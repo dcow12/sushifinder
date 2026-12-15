@@ -32,6 +32,7 @@ export function Deliveries({
   const [message, setMessage] = useState<string | null>(null);
 
   async function act(work: () => Promise<void>) {
+    if (busy) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -80,10 +81,10 @@ export function Deliveries({
         checked against it.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <button type="button" className="btn" disabled={disabled || busy} onClick={deliver}>
+        <button type="button" className="btn" disabled={disabled} aria-disabled={busy} onClick={deliver}>
           Add a sample line
         </button>
-        <button type="button" className="chip min-h-13" disabled={disabled || busy} onClick={undo}>
+        <button type="button" className="chip min-h-13" disabled={disabled} aria-disabled={busy} onClick={undo}>
           Take them back
         </button>
       </div>

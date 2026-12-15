@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { ApiSearchResponse } from "@/lib/api";
 import { describeFilters, listCuts, summarizeResults, type FilterKey } from "@/lib/describe";
 import { DEFAULT_FILTERS, search } from "@/lib/search";
@@ -45,6 +45,12 @@ export function SearchView() {
   const [draft, setDraft] = useState(query);
   const [lastQuery, setLastQuery] = useState(query);
   const [shown, setShown] = useState(PAGE);
+  const chipRow = useRef<HTMLDivElement>(null);
+  /** Each chip turns into another one when pressed, so focus stays with the row. */
+  const swap = (change: () => void) => {
+    chipRow.current?.focus({ preventScroll: true });
+    change();
+  };
   if (query !== lastQuery) {
     // The address changed, either from typing or from outside (a link, the back button).
     setLastQuery(query);
@@ -96,16 +102,22 @@ export function SearchView() {
         />
       </form>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
+      <div
+        ref={chipRow}
+        role="group"
+        aria-label="Filters"
+        tabIndex={-1}
+        className="mt-5 flex flex-wrap items-center gap-2 outline-none"
+      >
         {chips.map((chip) => (
-          <button key={chip.key} type="button" className="chip" data-on="true" onClick={() => clear(chip.key)}>
+          <button key={chip.key} type="button" className="chip" data-on="true" onClick={() => swap(() => clear(chip.key))}>
             {chip.label}
             <span aria-hidden="true">×</span>
             <span className="sr-only">, remove filter</span>
           </button>
         ))}
         {SUGGESTED.filter((s) => s.off(filters)).map((s) => (
-          <button key={s.label} type="button" className="chip" onClick={() => update(s.patch)}>
+          <button key={s.label} type="button" className="chip" onClick={() => swap(() => update(s.patch))}>
             <span aria-hidden="true">+</span>
             {s.label}
           </button>

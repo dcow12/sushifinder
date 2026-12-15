@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FAMILY_LABELS, hasTaste, listWords, NO_TASTE, strongest, word, type Limits, type Taste } from "@/lib/taste";
 import { setTaste, useTaste } from "@/lib/use-taste";
 import { Belt } from "./belt";
@@ -30,6 +30,12 @@ export function TasteView() {
   const [limits, setLimits] = useState<Limits>({ maxDistance: null, maxPiecePrice: null });
   const sentence = describe(taste);
   const touched = sentence !== null || taste.fat !== null;
+  const below = useRef<HTMLDivElement>(null);
+  /** For buttons that go away once the profile has changed. */
+  const replace = (next: Taste) => {
+    below.current?.focus({ preventScroll: true });
+    setTaste(next);
+  };
 
   return (
     <>
@@ -42,7 +48,7 @@ export function TasteView() {
 
       <Belt taste={taste} />
 
-      <div className="wrap pb-28">
+      <div ref={below} tabIndex={-1} className="wrap pb-28 outline-none">
         {!hasTaste(taste) && (
           <div className="mt-8 flex flex-wrap items-center gap-2">
             <p className="mr-2 text-lg font-light">Or start from a mood:</p>
@@ -51,7 +57,7 @@ export function TasteView() {
                 key={start.label}
                 type="button"
                 className="chip min-h-11"
-                onClick={() => setTaste({ ...taste, ...start.taste })}
+                onClick={() => replace({ ...taste, ...start.taste })}
               >
                 {start.label}
               </button>
@@ -63,7 +69,7 @@ export function TasteView() {
         <p className="mt-12 max-w-[60ch] text-muted">
           Kept in this browser only.{" "}
           {touched && (
-            <button type="button" className="link text-soy" onClick={() => setTaste(NO_TASTE)}>
+            <button type="button" className="link text-soy" onClick={() => replace(NO_TASTE)}>
               Forget everything
             </button>
           )}

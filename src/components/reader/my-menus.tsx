@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { formatAgo, plural } from "@/lib/format";
 import type { ImportSummary } from "./types";
 
@@ -10,9 +11,10 @@ export function MyMenus({
   onOpen: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
     <section className="mt-24 md:mt-32">
-      <h2 className="display text-[clamp(2.75rem,7vw,6rem)]">Your menus</h2>
+      <h2 ref={heading} tabIndex={-1} className="display outline-none text-[clamp(2.75rem,7vw,6rem)]">Your menus</h2>
       <ul className="mt-8 border-t border-soy">
         {menus.map((menu) => {
           const name = menu.restaurant?.name ?? menu.label;
@@ -35,7 +37,10 @@ export function MyMenus({
                 type="button"
                 className="chip min-h-11"
                 aria-label={`Remove ${name}`}
-                onClick={() => onRemove(menu.id)}
+                onClick={() => {
+                  heading.current?.focus({ preventScroll: true });
+                  onRemove(menu.id);
+                }}
               >
                 Remove
               </button>

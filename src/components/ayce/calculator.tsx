@@ -205,13 +205,25 @@ function Elsewhere({ places, current }: { places: PlaceComparison[]; current: st
   );
 }
 
-function StepButton({ label, children, ...props }: { label: string } & React.ComponentProps<"button">) {
+/** Stays focusable at its limit, so the keyboard does not lose its place at zero. */
+function StepButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="button"
       aria-label={label}
-      className="grid size-11 place-items-center rounded-md border border-soy text-2xl leading-none transition-colors hover:bg-soy hover:text-shari disabled:pointer-events-none disabled:opacity-25"
-      {...props}
+      className="grid size-11 place-items-center rounded-md border border-soy text-2xl leading-none transition-colors hover:bg-soy hover:text-shari aria-disabled:pointer-events-none aria-disabled:opacity-25"
+      aria-disabled={disabled}
+      onClick={disabled ? undefined : onClick}
     >
       {children}
     </button>
