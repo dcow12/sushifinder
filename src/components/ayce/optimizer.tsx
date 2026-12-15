@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
+import { Blank } from "@/components/blank";
 import { getCut } from "@/lib/catalog";
 import { formatDate, formatPrice, formatPriceShort } from "@/lib/format";
 import { describeRules, optimize, type Appetite, type PackagePlan } from "@/lib/optimizer";
@@ -163,25 +164,6 @@ export function Optimizer() {
         )}
       </section>
     </>
-  );
-}
-
-/** A gap in the sentence. A native select, so it works with any keyboard or phone. */
-function Blank({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string | number;
-  onChange: (value: string) => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} className="blank">
-      {children}
-    </select>
   );
 }
 

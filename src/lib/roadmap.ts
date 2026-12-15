@@ -10,12 +10,12 @@ export const WORKING: RoadmapItem[] = [
   { title: "AYCE optimizer", text: "Finds the plate worth the most inside each package's limits, and the piece that pays it off." },
   { title: "Menu citations", text: "Each result shows the menu line behind it and the date it was checked." },
   { title: "Search by meaning", text: "A small language model on the server answers descriptions like “buttery, not fishy”." },
+  { title: "Taste profile", text: "Love or pass on a few plates and get picks by fattiness, texture, flavor, preparation and ingredients. Each pick says why." },
   { title: "Menu reader", text: "Reads a menu photo, link or pasted text into cuts, prices and preparation. You check it, then it is saved." },
   { title: "Availability alerts", text: "A saved craving is checked against every new menu line. Matches appear on the site." },
 ];
 
 export const PLANNED: RoadmapItem[] = [
-  { title: "Taste profile", text: "Picks based on fattiness, texture, flavor and preparation, each with its reason." },
   { title: "Rare finds", text: "Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu, with season and last check." },
   { title: "A live menu pipeline", text: "Public menus collected within each site's access rules, stored and re-verified." },
 ];

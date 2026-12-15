@@ -136,7 +136,8 @@
       "pieces": 2,
       "menuText": "KINMEDAI ABURI  golden eye snapper, torched, 2 pc  18  (winter)",
       "lastVerified": "2026-12-14",
-      "seasonal": true
+      "seasonal": true,
+      "preparation": "torched"
     },
     {
       "id": "a-ikura-nigiri",
@@ -147,7 +148,8 @@
       "price": 12,
       "pieces": 2,
       "menuText": "IKURA  house-cured salmon roe, 2 pc  12",
-      "lastVerified": "2026-12-14"
+      "lastVerified": "2026-12-14",
+      "preparation": "cured"
     },
     {
       "id": "a-tamago-nigiri",
@@ -201,8 +203,12 @@
       "style": "nigiri",
       "price": 7.5,
       "pieces": 2,
-      "menuText": "Hamachi ........ 7.50 / 2 pc",
-      "lastVerified": "2026-12-11"
+      "menuText": "Hamachi, jalapeño and ponzu ........ 7.50 / 2 pc",
+      "lastVerified": "2026-12-11",
+      "ingredients": [
+        "jalapeño",
+        "ponzu"
+      ]
     },
     {
       "id": "b-uni-nigiri",
@@ -389,7 +395,10 @@
       "price": 12,
       "pieces": 8,
       "menuText": "una-kyu (8) 12",
-      "lastVerified": "2026-11-28"
+      "lastVerified": "2026-11-28",
+      "ingredients": [
+        "cucumber"
+      ]
     },
     {
       "id": "e-akami-nigiri",
@@ -444,7 +453,8 @@
       "price": 3.5,
       "pieces": 1,
       "menuText": "Seared albacore  3.50 / piece",
-      "lastVerified": "2026-12-02"
+      "lastVerified": "2026-12-02",
+      "preparation": "torched"
     },
     {
       "id": "e-saba-nigiri",
@@ -511,7 +521,8 @@
       "pieces": 1,
       "menuText": "nodoguro, binchotan-seared   14",
       "lastVerified": "2026-12-16",
-      "seasonal": true
+      "seasonal": true,
+      "preparation": "torched"
     },
     {
       "id": "f-hokkaido-uni-nigiri",
@@ -544,7 +555,8 @@
       "price": 15,
       "pieces": 1,
       "menuText": "wagyu, japanese a5, seared   15",
-      "lastVerified": "2026-12-16"
+      "lastVerified": "2026-12-16",
+      "preparation": "torched"
     },
     {
       "id": "f-amaebi-nigiri",
@@ -566,7 +578,8 @@
       "price": 7,
       "pieces": 1,
       "menuText": "anago, simmered   7",
-      "lastVerified": "2026-12-16"
+      "lastVerified": "2026-12-16",
+      "preparation": "simmered"
     },
     {
       "id": "g-akami-sashimi",
@@ -598,8 +611,12 @@
       "style": "nigiri",
       "price": 8.5,
       "pieces": 2,
-      "menuText": "Hotate, two pieces | 8.5",
-      "lastVerified": "2026-11-19"
+      "menuText": "Hotate, yuzu and sea salt, two pieces | 8.5",
+      "lastVerified": "2026-11-19",
+      "ingredients": [
+        "yuzu",
+        "sea salt"
+      ]
     },
     {
       "id": "g-aji-nigiri",
@@ -610,7 +627,10 @@
       "price": 7,
       "pieces": 2,
       "menuText": "Aji with ginger, two pieces | 7",
-      "lastVerified": "2026-09-30"
+      "lastVerified": "2026-09-30",
+      "ingredients": [
+        "ginger"
+      ]
     },
     {
       "id": "g-ika-nigiri",
@@ -620,8 +640,11 @@
       "style": "nigiri",
       "price": 6,
       "pieces": 2,
-      "menuText": "Ika, two pieces | 6",
-      "lastVerified": "2026-11-19"
+      "menuText": "Ika with shiso, two pieces | 6",
+      "lastVerified": "2026-11-19",
+      "ingredients": [
+        "shiso"
+      ]
     },
     {
       "id": "h-otoro-nigiri",
@@ -753,7 +776,8 @@
       "price": 6.5,
       "pieces": 2,
       "menuText": "shime saba, 2 pieces - 6.5",
-      "lastVerified": "2026-12-05"
+      "lastVerified": "2026-12-05",
+      "preparation": "cured"
     },
     {
       "id": "i-tai-nigiri",
@@ -763,8 +787,12 @@
       "style": "nigiri",
       "price": 8,
       "pieces": 2,
-      "menuText": "madai, 2 pieces - 8",
-      "lastVerified": "2026-12-05"
+      "menuText": "madai, kombu-cured, 2 pieces - 8",
+      "lastVerified": "2026-12-05",
+      "preparation": "cured",
+      "ingredients": [
+        "kombu"
+      ]
     },
     {
       "id": "i-negitoro-roll",
@@ -830,8 +858,11 @@
       "style": "nigiri",
       "price": 6,
       "pieces": 1,
-      "menuText": "Kampachi   6",
-      "lastVerified": "2026-12-17"
+      "menuText": "Kampachi, yuzu kosho   6",
+      "lastVerified": "2026-12-17",
+      "ingredients": [
+        "yuzu kosho"
+      ]
     },
     {
       "id": "j-hotate-nigiri",
