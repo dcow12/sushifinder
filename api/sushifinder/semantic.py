@@ -31,6 +31,8 @@ OFF_TOPIC = [
 
 #: Cuts this close to the best one are offered too.
 SPREAD = 0.028
+#: Added for each attribute the query names and the cut has, such as "creamy".
+BOOST = 0.03
 LIMIT = 5
 
 
@@ -77,10 +79,21 @@ class SemanticIndex:
                 if cut in self._ontology.by_id
             ]
             best = ranked[0][1] if ranked else 0.0
-            if not facets.active and float((self._off_topic @ vector).max()) >= best:
+            if (
+                not facets.active
+                and not facets.mentioned
+                and float((self._off_topic @ vector).max()) >= best
+            ):
                 match.off_topic = True
                 return match
-            ranked = [(cut, score) for cut, score in ranked if cut in allowed]
+            ranked = sorted(
+                (
+                    (cut, score + BOOST * facets.liked(self._ontology.by_id[cut]))
+                    for cut, score in ranked
+                    if cut in allowed
+                ),
+                key=lambda pair: -pair[1],
+            )
             if ranked:
                 floor = ranked[0][1] - SPREAD
                 match.cuts = [cut for cut, score in ranked[:LIMIT] if score >= floor]

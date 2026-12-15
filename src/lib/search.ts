@@ -16,7 +16,10 @@ interface BaseResult {
   restaurant: Restaurant;
   cut: Cut;
   title: string;
-  match: "direct" | "related" | "browse";
+  /** "meaning" comes from the search service, the rest from the craving map. */
+  match: "direct" | "meaning" | "related" | "browse";
+  /** Why a match by meaning was made. */
+  reason?: string | null;
   menuText: string;
   lastVerified: string;
 }
@@ -48,19 +51,21 @@ export interface SearchResponse {
   exclusions: Exclusion[];
 }
 
-type Craving = Pick<ParsedQuery, "cuts" | "related" | "unknown">;
+type Craving = Pick<ParsedQuery, "cuts" | "related" | "excluded" | "unknown">;
 
-const MATCH_RANK = { direct: 0, browse: 0, related: 1 };
+const MATCH_RANK = { direct: 0, browse: 0, meaning: 1, related: 2 };
 
 export function search(craving: Craving, filters: Filters): SearchResponse {
   const direct = new Set(craving.cuts);
   const related = new Set(craving.related);
-  const browsing = direct.size === 0;
+  const excluded = new Set(craving.excluded);
+  const browsing = direct.size === 0 && related.size === 0;
 
   // Asked for something the map does not know: say so instead of listing everything.
   if (browsing && craving.unknown.length > 0) return { results: [], exclusions: [] };
 
   const matchOf = (cutId: string): SearchResult["match"] | null => {
+    if (excluded.has(cutId)) return null;
     if (browsing) return "browse";
     if (direct.has(cutId)) return "direct";
     return related.has(cutId) ? "related" : null;
@@ -104,7 +109,7 @@ export function search(craving: Craving, filters: Filters): SearchResponse {
       const wanted = tier.includes.filter((i) => matchOf(i.cut) !== null);
       const answers = wanted.filter((i) => matchOf(i.cut) !== "related");
       const inclusions = (answers.length ? answers : wanted).sort(
-        (a, b) => Number(a.limit !== undefined) - Number(b.limit !== undefined),
+        (a, b) => Number(a.limit != null) - Number(b.limit != null),
       );
       if (inclusions.length) {
         const found = inclusions.map((i) => getCut(i.cut));

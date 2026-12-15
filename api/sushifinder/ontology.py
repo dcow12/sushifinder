@@ -5,13 +5,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .schemas import Cut, CutGroup
+from .schemas import AbsentName, Cut, CutGroup
 
 
 class Ontology:
-    def __init__(self, cuts: list[Cut], groups: list[CutGroup]) -> None:
+    def __init__(
+        self, cuts: list[Cut], groups: list[CutGroup], absent: list[AbsentName] | None = None
+    ) -> None:
         self.cuts = cuts
         self.groups = groups
+        #: Names people ask for that no sample menu lists.
+        self.absent = absent or []
         self.by_id = {cut.id: cut for cut in cuts}
 
     @classmethod
@@ -20,6 +24,7 @@ class Ontology:
         return cls(
             [Cut.model_validate(c) for c in raw["cuts"]],
             [CutGroup.model_validate(g) for g in raw["groups"]],
+            [AbsentName.model_validate(a) for a in raw["absent"]],
         )
 
     def describe(self, cut: Cut) -> str:

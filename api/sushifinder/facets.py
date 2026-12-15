@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from .query import normalize
 from .schemas import Cut
 
 COOKED = {"grilled", "poached", "simmered"}
@@ -25,12 +26,14 @@ WORDS: dict[str, tuple[str, str]] = {
         ("flavor", "tangy"): "tangy sour vinegary vinegar acidic",
         ("flavor", "rich"): "rich heavy",
         ("flavor", "mild"): "mild bland subtle",
-        ("flavor", "buttery"): "buttery",
+        ("flavor", "buttery"): "buttery butter",
+        ("flavor", "clean"): "clean light refreshing delicate",
         ("texture", "chewy"): "chewy rubbery tough",
         ("texture", "creamy"): "creamy mushy slimy custardy",
         ("texture", "melting"): "melting",
         ("texture", "popping"): "popping bursting poppy",
         ("texture", "firm"): "firm",
+        ("texture", "crisp"): "crisp crunchy",
         ("fat", "high"): "fatty greasy oily",
         ("preparation", "raw"): "raw uncooked",
         ("preparation", "cooked"): "cooked",
@@ -39,8 +42,9 @@ WORDS: dict[str, tuple[str, str]] = {
 }
 
 NEGATION = re.compile(
-    r"\b(?:not|no|without|nothing|isnt|isn't|hate|dislike|avoid|don't (?:eat|like|want)|"
-    r"dont (?:eat|like|want)|less)\s+(?:too\s+|very\s+|so\s+|any\s+|anything\s+|really\s+)*"
+    r"\b(?:not|no|without|nothing|isnt|isn t|hates?|dislikes?|avoid|scared of|afraid of|"
+    r"(?:do not|don t|dont|can t|cant|cannot) (?:eat|like|want)|less)\s+"
+    r"(?:too\s+|very\s+|so\s+|any\s+|anything\s+|really\s+|eating\s+)*"
     r"([a-z]+)(?:\s+(?:or|and|,)\s+([a-z]+))?"
 )
 
@@ -49,6 +53,8 @@ NEGATION = re.compile(
 class Facets:
     wanted: list[tuple[str, str]] = field(default_factory=list)
     avoided: list[tuple[str, str]] = field(default_factory=list)
+    #: Attributes named in passing. They raise a cut without ruling others out.
+    mentioned: list[tuple[str, str]] = field(default_factory=list)
     #: The query without its negated parts, which is what gets embedded.
     remainder: str = ""
 
@@ -60,6 +66,10 @@ class Facets:
         return all(_has(cut, *w) for w in self.wanted) and not any(
             _has(cut, *a) for a in self.avoided
         )
+
+    def liked(self, cut: Cut) -> int:
+        """How many of the mentioned attributes a cut has."""
+        return sum(_has(cut, *m) for m in self.mentioned)
 
     def labels(self) -> list[str]:
         return [_label(v) for _, v in self.wanted] + [f"not {_label(v)}" for _, v in self.avoided]
@@ -76,6 +86,8 @@ def _has(cut: Cut, kind: str, value: str) -> bool:
         return value in cut.texture
     if kind == "fat":
         return cut.fat >= 3
+    if kind == "diet":
+        return False  # Nothing on the craving map is vegan.
     if kind == "seafood":
         return cut.family in SEAFOOD_FREE
     if value == "cooked":
@@ -84,7 +96,7 @@ def _has(cut: Cut, kind: str, value: str) -> bool:
 
 
 def read_facets(query: str) -> Facets:
-    text = query.lower().replace("’", "'")
+    text = normalize(query)
     facets = Facets()
 
     def drop(match: re.Match[str]) -> str:
@@ -93,9 +105,17 @@ def read_facets(query: str) -> Facets:
         return " " if known else match.group(0)
 
     text = NEGATION.sub(drop, text)
-    if re.search(r"\b(?:vegetarian|no seafood|no fish|seafood.free)\b", text):
+    if re.search(r"\b(?:low fat|lean|not fatty)\b", text):
+        facets.avoided.append(("fat", "high"))
+        text = re.sub(r"\b(?:low fat|lean)\b", " ", text)
+    if re.search(r"\bvegan\b", text):
+        facets.wanted.append(("diet", "vegan"))
+    if re.search(r"\b(?:vegetarian|no seafood|no fish|seafood free)\b", text):
         facets.wanted.append(("seafood", "none"))
     if re.search(r"\b(?:fully cooked|cooked)\b", text):
         facets.wanted.append(("preparation", "cooked"))
+    for word in re.findall(r"[a-z]+", text):
+        if word in WORDS and WORDS[word] not in facets.wanted + facets.mentioned:
+            facets.mentioned.append(WORDS[word])
     facets.remainder = re.sub(r"\s+", " ", text).strip(" ,.")
     return facets

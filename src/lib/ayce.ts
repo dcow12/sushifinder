@@ -95,7 +95,7 @@ function breakEven(tier: AyceTier, lines: PlanLine[], coveredValue: number): num
   if (gap <= 0) return 0;
   // Only cuts without a cap can be ordered again and again.
   const open = lines.filter(
-    (l) => l.covered > 0 && tier.includes.find((i) => i.cut === l.cut.id)?.limit === undefined,
+    (l) => l.covered > 0 && tier.includes.find((i) => i.cut === l.cut.id)?.limit == null,
   );
   const pieces = open.reduce((n, l) => n + l.pieces, 0);
   if (!pieces) return null;

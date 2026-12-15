@@ -39,10 +39,17 @@ SORTS = [
     (re.compile(r"\b(?:near(?:est|by)?|closest|close by|near me|around me)\b"), "distance"),
     (re.compile(r"\b(?:recently verified|most recent|freshest menu)\b"), "verified"),
 ]
+#: Ends just before a name that should be left out.
+NEGATION = re.compile(
+    r"(?:^|\s)(?:no|not|without|except(?: for)?|minus|avoid(?:ing)?|hates?|dislikes?|nothing with|"
+    r"anything but|allerg(?:ic|y) to|scared of|(?:i m )?not into|"
+    r"(?:do not|don t|dont|can t|cant|cannot) (?:eat|like|want|have))"
+    r"(?: any| the| raw| eating)? $"
+)
 FILLER = frozenset(
-    """a an and any are around at available best can craving cravings do eat eating feel find for
-    from fresh get give good great have i in is it like looking me menu menus my near need of on one
-    or per piece pieces place places please restaurant restaurants sell sells serve serves serving
+    """a allergy an and any are around at available best but can craving cravings do eat eating feel
+    find for from fresh get give good great have i m in is it like looking me menu menus my near need
+    of on one or per piece pieces place places please restaurant restaurants sell sells serve serves serving
     show some something spot spots sushi that the there thing to want we what where which who with
     would person pp each""".split()
 )
@@ -62,8 +69,14 @@ class ParsedQuery:
     terms: list[Term] = field(default_factory=list)
     cuts: list[str] = field(default_factory=list)
     related: list[str] = field(default_factory=list)
+    #: Cuts named after "no", "without", "allergic to" and the like.
+    excluded: list[str] = field(default_factory=list)
+    #: Names the map knows but no menu lists, such as crab.
+    absent: list[str] = field(default_factory=list)
     filters: dict[str, Any] = field(default_factory=dict)
     unknown: list[str] = field(default_factory=list)
+    #: The normalized query without the parts that rule something out.
+    positive: str = ""
 
 
 def normalize(text: str) -> str:
@@ -90,10 +103,16 @@ class QueryReader:
             for c in ontology.cuts
             for a in c.aliases
         ]
+        terms += [
+            Term(normalize(a), n.label, (), tuple(n.related), False)
+            for n in ontology.absent
+            for a in n.aliases
+        ]
         self._terms = sorted(terms, key=lambda t: -len(t.text))
 
     def parse(self, query: str) -> ParsedQuery:
         text = f" {normalize(query)} "
+        whole = text
         filters: dict[str, Any] = {}
 
         def take(pattern: re.Pattern[str]) -> re.Match[str] | None:
@@ -126,12 +145,34 @@ class QueryReader:
                 filters["sort"] = sort
                 break
 
-        found: list[Term] = []
+        # Longest names first. Each one is blanked out in place, so positions hold.
+        spans: list[tuple[int, int, Term]] = []
         for term in self._terms:
             at = text.find(f" {term.text} ")
             if at != -1:
-                text = f"{text[:at]} | {text[at + len(term.text) + 2 :]}"
+                start, end = at + 1, at + 1 + len(term.text)
+                text = text[:start] + "|" * len(term.text) + text[end:]
+                spans.append((start, end, term))
+
+        found: list[Term] = []
+        excluded: list[str] = []
+        previous_end, previous_negated = 0, False
+        for start, end, term in sorted(spans, key=lambda s: s[0]):
+            before = text[previous_end:start]
+            negation = NEGATION.search(before)
+            negated = negation is not None or (
+                previous_negated and re.fullmatch(r"\s+(?:or|nor)\s+", before) is not None
+            )
+            if negated:
+                excluded.extend(term.cuts)
+                whole = whole.replace(f" {term.text} ", " ", 1)
+                if negation:
+                    phrase = negation[0]
+                    whole = whole.replace(phrase.rstrip(), "", 1)
+                    text = text[: start - len(phrase)] + " " * len(phrase) + text[start:]
+            else:
                 found.append(term)
+            previous_end, previous_negated = end, negated
 
         plain = [t for t in found if not t.qualifier]
         qualifiers = [t for t in found if t.qualifier]
@@ -140,7 +181,12 @@ class QueryReader:
             for q in qualifiers:
                 narrowed = [c for c in direct if c in q.cuts]
                 direct = narrowed or _unique([*direct, *q.cuts])
-        related = [c for c in _unique([c for t in found for c in t.related]) if c not in direct]
+        direct = [c for c in direct if c not in excluded]
+        related = [
+            c
+            for c in _unique([c for t in found for c in t.related])
+            if c not in direct and c not in excluded
+        ]
         unknown = _unique(
             [
                 word
@@ -148,7 +194,16 @@ class QueryReader:
                 if word and word not in FILLER and not re.fullmatch(r"[$\d.]+", word)
             ]
         )
-        return ParsedQuery(found, direct, related, filters, unknown)
+        return ParsedQuery(
+            terms=found,
+            cuts=direct,
+            related=related,
+            excluded=_unique(excluded),
+            absent=[t.label for t in found if not t.cuts],
+            filters=filters,
+            unknown=unknown,
+            positive=whole.strip(),
+        )
 
     def read(self, query: str, overrides: Mapping[str, str | None]) -> tuple[ParsedQuery, Filters]:
         """Combine the sentence with explicit filters, using the site's URL rules."""

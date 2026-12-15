@@ -67,6 +67,18 @@ describe("search", () => {
     expect(run("pepperoni pizza").results).toEqual([]);
   });
 
+  it("never lists a cut that was ruled out", () => {
+    const { results } = run("no shellfish");
+    expect(results.length).toBeGreaterThan(40);
+    expect(results.some((r) => r.kind === "piece" && r.cut.family === "shellfish")).toBe(false);
+  });
+
+  it("offers only close cousins for a name no menu lists", () => {
+    const { results } = run("crab");
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((r) => r.match === "related")).toBe(true);
+  });
+
   it("lists everything when there is no craving", () => {
     expect(run("").results.length).toBeGreaterThan(80);
   });

@@ -55,6 +55,13 @@ class CutGroup(Model):
     qualifier: bool = False
 
 
+class AbsentName(Model):
+    id: str
+    label: str
+    aliases: list[str]
+    related: list[str]
+
+
 class Restaurant(Model):
     id: str
     name: str
@@ -159,6 +166,8 @@ class SearchResponse(Model):
     results: list[SearchResult]
     exclusions: list[Exclusion]
     unknown: list[str]
+    excluded: list[str]
+    absent: list[str]
     meaning: Meaning
 
 
