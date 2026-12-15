@@ -4,10 +4,15 @@ import { CravingsList } from "@/components/home/cravings-list";
 import { CitationDemo, FinePrintDemo, NamesDemo, PiecePriceDemo } from "@/components/home/demos";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { RareTeaser } from "@/components/home/rare-teaser";
+import { ReaderTeaser } from "@/components/home/reader-teaser";
+import { TasteTeaser } from "@/components/home/taste-teaser";
 import { Reveal } from "@/components/reveal";
 import { SectionLabel } from "@/components/section-label";
 import { ayceTiers, cuts, items, restaurants } from "@/lib/catalog";
+import { lowerFirst } from "@/lib/format";
 import { PLANNED } from "@/lib/roadmap";
+import { listWords } from "@/lib/taste";
 
 const STATS = [
   { value: restaurants.length, label: "Sample restaurants" },
@@ -63,18 +68,15 @@ export default function HomePage() {
 
       <AyceTeaser />
 
-      <section className="wrap py-24 md:py-36">
+      <ReaderTeaser />
+      <TasteTeaser />
+      <RareTeaser />
+
+      <section className="wrap pb-24 md:pb-32">
         <SectionLabel as="h2">Planned, not built yet</SectionLabel>
-        <ul className="grid gap-x-16 md:grid-cols-2">
-          {PLANNED.map((item) => (
-            <li key={item.title} className="border-b border-line py-6">
-              <h3 className="text-2xl font-light">{item.title}</h3>
-              <p className="mt-1 text-muted">{item.text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-8">
-          <Link href="/roadmap" className="link font-medium">
+        <p className="quiet mt-8 max-w-[40ch] text-[clamp(1.375rem,2.4vw,2rem)]!">
+          {listWords(PLANNED.map((item, index) => (index ? lowerFirst(item.title) : item.title)))}.{" "}
+          <Link href="/roadmap" className="link">
             Read the roadmap
           </Link>
         </p>

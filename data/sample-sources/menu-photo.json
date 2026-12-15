@@ -1,0 +1,308 @@
+{
+  "about": "What the menu reader makes of menu-photo.jpg. Shown on the home page, and checked by a test.",
+  "title": "Harbor Counter",
+  "items": [
+    {
+      "name": "Bluefin Otoro",
+      "cut": "otoro",
+      "style": "nigiri",
+      "price": 19.5,
+      "pieces": 2,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.108,
+        0.2444,
+        0.3494,
+        0.0275
+      ]
+    },
+    {
+      "name": "Bluefin Chutoro",
+      "cut": "chutoro",
+      "style": "nigiri",
+      "price": 15.0,
+      "pieces": 2,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.1074,
+        0.2712,
+        0.3506,
+        0.0269
+      ]
+    },
+    {
+      "name": "Akami (lean tuna)",
+      "cut": "akami",
+      "style": "nigiri",
+      "price": 10.5,
+      "pieces": 2,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.1062,
+        0.3,
+        0.35,
+        0.0256
+      ]
+    },
+    {
+      "name": "Salmon Belly Aburi",
+      "cut": "salmon-belly",
+      "style": "nigiri",
+      "price": 9.0,
+      "pieces": 2,
+      "preparation": "torched",
+      "ingredients": [
+        "sea salt",
+        "yuzu kosho"
+      ],
+      "seasonal": false,
+      "box": [
+        0.1043,
+        0.3275,
+        0.3531,
+        0.0444
+      ]
+    },
+    {
+      "name": "Hamachi",
+      "cut": "hamachi",
+      "style": "nigiri",
+      "price": 8.0,
+      "pieces": 2,
+      "preparation": null,
+      "ingredients": [
+        "jalapeño",
+        "ponzu"
+      ],
+      "seasonal": false,
+      "box": [
+        0.1019,
+        0.3725,
+        0.3549,
+        0.0444
+      ]
+    },
+    {
+      "name": "Hotate (scallop)",
+      "cut": "hotate",
+      "style": "nigiri",
+      "price": 8.5,
+      "pieces": 2,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.1019,
+        0.4181,
+        0.3549,
+        0.0237
+      ]
+    },
+    {
+      "name": "Ikura",
+      "cut": "ikura",
+      "style": "nigiri",
+      "price": 10.0,
+      "pieces": 2,
+      "preparation": "marinated",
+      "ingredients": [
+        "shiso"
+      ],
+      "seasonal": false,
+      "box": [
+        0.1,
+        0.4462,
+        0.3555,
+        0.0425
+      ]
+    },
+    {
+      "name": "Unagi",
+      "cut": "unagi",
+      "style": "nigiri",
+      "price": 8.0,
+      "pieces": 2,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.0988,
+        0.4913,
+        0.358,
+        0.0262
+      ]
+    },
+    {
+      "name": "Tamago",
+      "cut": "tamago",
+      "style": "nigiri",
+      "price": 5.0,
+      "pieces": 2,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.0975,
+        0.5212,
+        0.3593,
+        0.025
+      ]
+    },
+    {
+      "name": "Hokkaido Uni",
+      "cut": "hokkaido-uni",
+      "style": "nigiri",
+      "price": 18.0,
+      "pieces": 1,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": true,
+      "box": [
+        0.5099,
+        0.2325,
+        0.3753,
+        0.03
+      ]
+    },
+    {
+      "name": "Kinmedai",
+      "cut": "kinmedai",
+      "style": "nigiri",
+      "price": 11.0,
+      "pieces": 1,
+      "preparation": "torched",
+      "ingredients": [
+        "lemon"
+      ],
+      "seasonal": true,
+      "box": [
+        0.5105,
+        0.2612,
+        0.3753,
+        0.0469
+      ]
+    },
+    {
+      "name": "Nodoguro",
+      "cut": "nodoguro",
+      "style": "nigiri",
+      "price": 14.0,
+      "pieces": 1,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": true,
+      "box": [
+        0.5105,
+        0.3075,
+        0.3772,
+        0.0294
+      ]
+    },
+    {
+      "name": "Salmon",
+      "cut": "salmon",
+      "style": "sashimi",
+      "price": 15.0,
+      "pieces": 5,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.5099,
+        0.39,
+        0.3796,
+        0.0256
+      ]
+    },
+    {
+      "name": "Tai (sea bream)",
+      "cut": "tai",
+      "style": "sashimi",
+      "price": 17.0,
+      "pieces": 5,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.5105,
+        0.4206,
+        0.3796,
+        0.025
+      ]
+    },
+    {
+      "name": "Bluefin Toro",
+      "cut": "otoro",
+      "style": "sashimi",
+      "price": 38.0,
+      "pieces": 5,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.5111,
+        0.45,
+        0.3796,
+        0.0237
+      ]
+    },
+    {
+      "name": "Negitoro",
+      "cut": "negitoro",
+      "style": "roll",
+      "price": 12.0,
+      "pieces": 6,
+      "preparation": "chopped",
+      "ingredients": [
+        "scallion"
+      ],
+      "seasonal": false,
+      "box": [
+        0.5099,
+        0.5344,
+        0.384,
+        0.0412
+      ]
+    },
+    {
+      "name": "Salmon Avocado",
+      "cut": "salmon",
+      "style": "roll",
+      "price": 9.5,
+      "pieces": 6,
+      "preparation": null,
+      "ingredients": [
+        "avocado"
+      ],
+      "seasonal": false,
+      "box": [
+        0.5105,
+        0.5825,
+        0.3846,
+        0.0225
+      ]
+    },
+    {
+      "name": "Spicy Tuna",
+      "cut": null,
+      "style": "roll",
+      "price": 9.0,
+      "pieces": 6,
+      "preparation": null,
+      "ingredients": [],
+      "seasonal": false,
+      "box": [
+        0.5093,
+        0.6112,
+        0.387,
+        0.0256
+      ]
+    }
+  ]
+}

@@ -7,15 +7,12 @@ import { Nigiri } from "@/components/art/nigiri";
 import type { ApiSearchResponse } from "@/lib/api";
 import { describeFilters, listCuts, netaFor, summarizeResults } from "@/lib/describe";
 import { parseQuery } from "@/lib/parse-query";
+import { lowerFirst } from "@/lib/format";
 import { DEFAULT_FILTERS, search } from "@/lib/search";
 import { useApi } from "@/lib/use-api";
 
 const EXAMPLE = "Bluefin fatty tuna";
 const SUGGESTIONS = ["Creamy but not briny", "Uni under $10", "Unlimited bluefin within 20 miles for under $70"];
-
-/** Mid-sentence case that leaves AYCE alone. */
-const lowerFirst = (text: string) =>
-  text.startsWith("AYCE") ? text : text[0].toLowerCase() + text.slice(1);
 
 export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
   const router = useRouter();

@@ -1,4 +1,5 @@
 import { cuts, getCut, pricePerPiece } from "./catalog";
+import { isStale } from "./format";
 import type { Catalog, Cut, CutId, MenuItem, Restaurant } from "./types";
 
 export type Verdict = "love" | "no";
@@ -137,9 +138,12 @@ function judge(taste: Taste, cut: Cut, item: MenuItem): { score: number; reasons
 
 const rolled = ({ item }: Pick) => Number(item.style === "roll" || item.style === "handroll");
 
-/** Suits better, then the fish itself before a roll with it, then the lower price. */
-const compareLines = (a: Pick, b: Pick) =>
-  Math.abs(a.score - b.score) > 1e-9 ? b.score - a.score : rolled(a) - rolled(b) || a.perPiece - b.perPiece;
+/** Suits better, then the fish itself before a roll with it, then a recent check, then the lower price. */
+const compareLines = (a: Pick, b: Pick, today: string) => {
+  if (Math.abs(a.score - b.score) > 1e-9) return b.score - a.score;
+  const old = (p: Pick) => Number(isStale(p.item.lastVerified, today));
+  return rolled(a) - rolled(b) || old(a) - old(b) || a.perPiece - b.perPiece;
+};
 
 export interface Limits {
   maxDistance: number | null;
@@ -150,7 +154,13 @@ export interface Limits {
  * Cuts that have not been rated yet, best match first, each with the menu line that
  * suits best. At most two of a family come before the others get a turn.
  */
-export function recommend({ restaurants, items }: Catalog, taste: Taste, limits: Limits, count = 6): Pick[] {
+export function recommend(
+  { restaurants, items }: Catalog,
+  taste: Taste,
+  limits: Limits,
+  today: string,
+  count = 6,
+): Pick[] {
   if (!hasTaste(taste)) return [];
   const places = new Map(restaurants.map((r) => [r.id, r]));
   const best = new Map<CutId, Pick>();
@@ -166,7 +176,7 @@ export function recommend({ restaurants, items }: Catalog, taste: Taste, limits:
     const pick: Pick = { item, restaurant, cut, perPiece, lines: 1, ...judge(taste, cut, item) };
     const other = best.get(cut.id);
     if (other) pick.lines = other.lines += 1;
-    if (!other || compareLines(pick, other) < 0) best.set(cut.id, pick);
+    if (!other || compareLines(pick, other, today) < 0) best.set(cut.id, pick);
   }
 
   const ranked = [...best.values()]

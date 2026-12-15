@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ayceTiers, cuts, getCut, items, restaurants } from "./catalog";
+import { AS_OF, ayceTiers, cuts, getCut, items, restaurants } from "./catalog";
 import { explain, hasTaste, leanOn, NO_TASTE, recommend, strongest, traitsOf, type Limits, type Pick, type Taste, type Trait } from "./taste";
 
 const catalog = { restaurants, items, ayceTiers };
@@ -9,7 +9,7 @@ const taste = (love: string[], no: string[] = [], more: Partial<Taste> = {}): Ta
   ratings: Object.fromEntries([...love.map((id) => [id, "love"]), ...no.map((id) => [id, "no"])]),
   ...more,
 });
-const picks = (t: Taste, limits: Limits = anywhere, count = 6) => recommend(catalog, t, limits, count);
+const picks = (t: Taste, limits: Limits = anywhere, count = 6) => recommend(catalog, t, limits, AS_OF, count);
 const ids = (list: Pick[]) => list.map((p) => p.cut.id);
 
 describe("recommend", () => {
@@ -126,6 +126,16 @@ describe("reasons", () => {
     ]);
     const tako = picks(taste(["tamago", "ebi"])).find((p) => p.cut.id === "tako")!;
     expect(tako.reasons.map(explain)).toContain("As lean as shrimp");
+  });
+});
+
+describe("old menu lines", () => {
+  const nodoguro = (today: string) =>
+    recommend(catalog, taste(["otoro", "salmon-belly"]), anywhere, today).find((p) => p.cut.id === "nodoguro")!;
+
+  it("lose to a recent check of the same cut, even when they are cheaper", () => {
+    expect(nodoguro("2026-11-01")).toMatchObject({ perPiece: 11, restaurant: { id: "l" }, lines: 2 });
+    expect(nodoguro(AS_OF)).toMatchObject({ perPiece: 14, restaurant: { id: "f" }, lines: 2 });
   });
 });
 

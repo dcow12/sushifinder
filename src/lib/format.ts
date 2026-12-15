@@ -49,3 +49,6 @@ export function formatAgo(iso: string, now: Date): string {
 export function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;
 }
+
+/** Mid-sentence case that leaves AYCE alone. */
+export const lowerFirst = (text: string) => (text.startsWith("AYCE") ? text : text[0].toLowerCase() + text.slice(1));

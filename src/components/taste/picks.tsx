@@ -5,18 +5,20 @@ import { useMemo, useRef } from "react";
 import { Nigiri } from "@/components/art/nigiri";
 import { Blank } from "@/components/blank";
 import { Citation } from "@/components/citation";
-import { formatPrice, formatPriceShort, plural } from "@/lib/format";
+import { formatPrice, formatPriceShort, lowerFirst, plural } from "@/lib/format";
 import { explain, hasTaste, recommend, type Limits, type Pick, type Taste, type Verdict } from "@/lib/taste";
 import { useCatalog } from "@/lib/use-catalog";
 import { rate } from "@/lib/use-taste";
+import { useToday } from "@/lib/use-today";
 
 const DISTANCES = [5, 10, 15, 20];
 const PRICES = [4, 6, 8, 10, 15];
 
 export function Picks({ taste, limits, onLimits }: { taste: Taste; limits: Limits; onLimits: (limits: Limits) => void }) {
   const catalog = useCatalog();
+  const today = useToday();
   const heading = useRef<HTMLHeadingElement>(null);
-  const picks = useMemo(() => recommend(catalog, taste, limits), [catalog, taste, limits]);
+  const picks = useMemo(() => recommend(catalog, taste, limits, today), [catalog, taste, limits, today]);
   if (!hasTaste(taste)) return null;
 
   return (
@@ -91,10 +93,10 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
         {rest.length > 0 && <p className="mt-1.5">{rest.join(". ")}</p>}
         {against.length > 0 && <p className="mt-1.5 text-muted">But: {against.map(lowerFirst).join(", and ")}</p>}
         <div className="mt-4 flex flex-wrap gap-1.5">
-          <button type="button" className="chip" aria-label={`I love ${cut.label}`} onClick={() => onRate("love")}>
+          <button type="button" className="chip" aria-label={`Love it: ${cut.label}`} onClick={() => onRate("love")}>
             Love it
           </button>
-          <button type="button" className="chip" aria-label={`I pass on ${cut.label}`} onClick={() => onRate("no")}>
+          <button type="button" className="chip" aria-label={`Pass: ${cut.label}`} onClick={() => onRate("no")}>
             Pass
           </button>
         </div>
@@ -123,4 +125,3 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
   );
 }
 
-const lowerFirst = (text: string) => text[0].toLowerCase() + text.slice(1);

@@ -1,3 +1,4 @@
+import history from "../../data/sample-sightings.json";
 import type { components } from "./api-schema";
 import { cuts, getCut, pricePerPiece } from "./catalog";
 import { daysBetween, formatMonths, MONTHS } from "./format";
@@ -7,27 +8,47 @@ export type RareCut = components["schemas"]["RareCut"];
 export type Place = components["schemas"]["Place"];
 export type Check = components["schemas"]["Check"];
 
-/** What the bundled menus alone can say: the latest check, without the ones before it. */
+interface Sighting extends Check {
+  menuText: string | null;
+}
+
+/** The same answer the service gives, from the bundled menus and the checks before them. */
 export function fromCatalog({ restaurants, items }: Catalog): RareCut[] {
   return cuts
     .filter((cut) => cut.rare)
     .map((cut) => ({
       cut: cut.id,
-      places: items
-        .filter((item) => item.cut === cut.id)
-        .map((item): Place => {
-          const perPiece = pricePerPiece(item);
-          return {
-            restaurant: restaurants.find((r) => r.id === item.restaurantId)!,
-            onMenu: true,
-            lastChecked: item.lastVerified,
-            lastSeen: item.lastVerified,
-            perPiece,
-            menuText: item.menuText,
-            checks: [{ date: item.lastVerified, onMenu: true, perPiece }],
-          };
+      places: restaurants
+        .flatMap((restaurant): Place[] => {
+          const here = (entry: { cut: string; restaurantId: string }) =>
+            entry.cut === cut.id && entry.restaurantId === restaurant.id;
+          const sightings: Sighting[] = [
+            ...history.sightings.filter(here).map((s) => ({ ...s, date: s.seenOn })),
+            ...items
+              .filter(here)
+              .map((i) => ({ date: i.lastVerified, onMenu: true, perPiece: pricePerPiece(i), menuText: i.menuText })),
+          ];
+          const seen = sightings.filter((s) => s.onMenu).at(-1);
+          if (!seen) return [];
+          const last = sightings[sightings.length - 1];
+          return [
+            {
+              restaurant,
+              onMenu: last.onMenu,
+              lastChecked: last.date,
+              lastSeen: seen.date,
+              perPiece: seen.perPiece!,
+              menuText: seen.menuText!,
+              checks: sightings.map(({ date, onMenu, perPiece }) => ({ date, onMenu, perPiece })),
+            },
+          ];
         })
-        .sort((a, b) => b.lastSeen.localeCompare(a.lastSeen)),
+        .sort(
+          (a, b) =>
+            Number(b.onMenu) - Number(a.onMenu) ||
+            b.lastSeen.localeCompare(a.lastSeen) ||
+            a.restaurant.distanceMi - b.restaurant.distanceMi,
+        ),
     }));
 }
 
