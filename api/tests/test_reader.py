@@ -1,0 +1,170 @@
+"""The menu reader on menus written for this project."""
+
+from __future__ import annotations
+
+import pytest
+
+from sushifinder.config import REPO_DIR
+from sushifinder.ontology import Ontology
+from sushifinder.reader import Draft, MenuReader, SourceLine
+from sushifinder.reader.page import read_page
+from sushifinder.reader.photo import UnreadableImage, prepare, read_photo
+
+SOURCES = REPO_DIR / "data" / "sample-sources"
+
+
+@pytest.fixture(scope="module")
+def reader(ontology: Ontology) -> MenuReader:
+    return MenuReader(ontology)
+
+
+def read(reader: MenuReader, text: str) -> Draft:
+    return reader.read([SourceLine(line) for line in text.strip().splitlines()])
+
+
+def rows(draft: Draft) -> list[tuple]:
+    return [(i.cut, i.style, i.price, i.pieces) for i in draft.items if i.keep]
+
+
+def test_printed_menu_photographed_at_an_angle(reader: MenuReader) -> None:
+    draft = reader.read(read_photo(prepare((SOURCES / "menu-photo.jpg").read_bytes())))
+    assert draft.title == "Harbor Counter"
+    assert rows(draft) == [
+        ("otoro", "nigiri", 19.5, 2),
+        ("chutoro", "nigiri", 15, 2),
+        ("akami", "nigiri", 10.5, 2),
+        ("salmon-belly", "nigiri", 9, 2),
+        ("hamachi", "nigiri", 8, 2),
+        ("hotate", "nigiri", 8.5, 2),
+        ("ikura", "nigiri", 10, 2),
+        ("unagi", "nigiri", 8, 2),
+        ("tamago", "nigiri", 5, 2),
+        ("hokkaido-uni", "nigiri", 18, 1),
+        ("kinmedai", "nigiri", 11, 1),
+        ("nodoguro", "nigiri", 14, 1),
+        ("salmon", "sashimi", 15, 5),
+        ("tai", "sashimi", 17, 5),
+        ("otoro", "sashimi", 38, 5),
+        ("negitoro", "roll", 12, 6),
+        ("salmon", "roll", 9.5, 6),
+    ]
+    by_name = {i.name: i for i in draft.items}
+    aburi = by_name["Salmon Belly Aburi"]
+    assert (aburi.preparation, aburi.ingredients) == ("torched", ["sea salt", "yuzu kosho"])
+    assert by_name["Kinmedai"].seasonal and not by_name["Salmon"].seasonal
+    assert by_name["Nodoguro"].preparation is None
+    assert by_name["Bluefin Toro"].options == ["otoro", "chutoro"]
+    assert all(i.box and 0 <= i.box[0] < 1 for i in draft.items)
+
+
+def test_chalkboard(reader: MenuReader) -> None:
+    draft = reader.read(read_photo(prepare((SOURCES / "menu-board.jpg").read_bytes())))
+    assert rows(draft) == [
+        ("akami", "nigiri", 5, 1),
+        ("chutoro", "nigiri", 7.5, 1),
+        ("kampachi", "nigiri", 5.5, 1),
+        ("aji", "nigiri", 4.5, 1),
+        ("saba", "nigiri", 4, 1),
+        ("ebi", "nigiri", 3.5, 1),
+        ("a5-wagyu", "nigiri", 12, 1),
+        ("negitoro", "handroll", 8, 1),
+        ("unagi", "handroll", 7, 1),
+    ]
+
+
+def test_web_page(reader: MenuReader) -> None:
+    title, lines = read_page((SOURCES / "menu-page.html").read_text())
+    draft = reader.read(lines)
+    assert title == "Tidewater Sushi, sample menu page"
+    assert [(i.cut, i.price, i.pieces) for i in draft.items if i.keep] == [
+        ("salmon", 7.5, 2),
+        ("salmon-belly", 9, 2),
+        ("akami", 11, 2),
+        ("hamachi-belly", 10.5, 2),
+        ("anago", 9.5, 2),
+        ("amaebi", 12, 2),
+        ("kampachi", 19, 5),
+        ("tai", 18, 5),
+        ("tako", 14, 4),
+    ]
+    everything = " ".join([i.source for i in draft.items] + draft.skipped)
+    assert "never be read" not in everything and "Uni special" not in everything
+    assert len(draft.packages) == 1
+
+
+def test_structured_data(reader: MenuReader) -> None:
+    page = """<title>Menu</title><script type="application/ld+json">{"@type": "Restaurant",
+    "hasMenu": {"@type": "Menu", "hasMenuSection": [{"@type": "MenuSection", "name": "Sashimi",
+    "hasMenuItem": [{"@type": "MenuItem", "name": "Chutoro, 5 slices", "description": "Sea salt",
+    "offers": {"@type": "Offer", "price": "28.00"}}]}]}}</script><p>Otoro $1</p>"""
+    draft = reader.read(read_page(page)[1])
+    assert rows(draft) == [("chutoro", "sashimi", 28, 5)]
+    assert draft.items[0].ingredients == ["sea salt"]
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("Otoro nigiri (2)  19.00", ("otoro", "nigiri", 19, 2)),
+        ("SALMON BELLY ........ $8.5 / 2pc", ("salmon-belly", "nigiri", 8.5, 2)),
+        ("Hamachi S7.00 ea", ("hamachi", "nigiri", 7, 1)),
+        ("Uni, Hokkaido 1 pc 18", ("hokkaido-uni", "nigiri", 18, 1)),
+        ("Ikura gunkan, two pieces, 9", ("ikura", "nigiri", 9, 2)),
+        ("Saba x2 7", ("saba", "nigiri", 7, 2)),
+        ("Toro sashimi 5 slices 32", ("otoro", "sashimi", 32, 5)),
+        ("Negitoro temaki 8,50 each", ("negitoro", "handroll", 8.5, 1)),
+        ("Kinmedal nigiri 1pc $11", ("kinmedai", "nigiri", 11, 1)),
+    ],
+)
+def test_single_lines(reader: MenuReader, line: str, expected: tuple) -> None:
+    assert rows(read(reader, line)) == [expected]
+
+
+def test_two_price_columns(reader: MenuReader) -> None:
+    draft = read(reader, "NIGIRI (2 pc) / SASHIMI (5 pc)\nAkami 9 / 16\nTai 8 / 15")
+    assert rows(draft) == [
+        ("akami", "nigiri", 9, 2),
+        ("akami", "sashimi", 16, 5),
+        ("tai", "nigiri", 8, 2),
+        ("tai", "sashimi", 15, 5),
+    ]
+
+
+def test_price_on_the_next_line(reader: MenuReader) -> None:
+    assert rows(read(reader, "Menu\nHotate, 2 pc\n$8.50\nEbi, 2 pc\n6")) == [
+        ("hotate", "nigiri", 8.5, 2),
+        ("ebi", "nigiri", 6, 2),
+    ]
+
+
+def test_doubts_are_shown_and_not_kept(reader: MenuReader) -> None:
+    draft = read(
+        reader,
+        "Counter\nUni  MP\nChicken katsu 14\nSpicy tuna roll 8\nShima aji 12\nSake 9\n"
+        "NIGIRI 2 pc\nSake 6",
+    )
+    by_source = {i.source: i for i in draft.items}
+    assert "Market price" in by_source["Uni  MP"].issues
+    assert not by_source["Uni  MP"].keep
+    assert not by_source["Chicken katsu 14"].keep
+    assert "Striped jack" in by_source["Shima aji 12"].issues[0]
+    assert not by_source["Sake 9"].keep
+    assert by_source["Sake 6"].cut == "salmon"
+    assert by_source["Sake 6"].issues == ["Sake can also be rice wine"]
+
+
+def test_text_around_the_menu(reader: MenuReader) -> None:
+    draft = read(
+        reader,
+        "Nami\nTamago 2 pc 5\nOpen Mon to Sat 5 pm to 10 pm\n20% gratuity for parties of 6\n"
+        "Call 555 010 0000\n12 Bay Street\nDrinks\nHot sake 9\nAYCE 45 per person, 90 min",
+    )
+    assert rows(draft) == [("tamago", "nigiri", 5, 2)]
+    assert len(draft.packages) == 1
+    assert len(draft.skipped) == 5
+
+
+def test_bad_uploads() -> None:
+    for data in (b"", b"GIF89a", b"not an image", b"\xff\xd8\xff\xe0broken"):
+        with pytest.raises(UnreadableImage):
+            prepare(data)

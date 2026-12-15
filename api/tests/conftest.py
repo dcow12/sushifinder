@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -62,6 +63,17 @@ def embedder() -> OnnxEmbedder:
             pytest.fail("The embedding model is missing. Run python -m sushifinder.fetch_model")
         pytest.skip("The embedding model has not been downloaded")
     return OnnxEmbedder(MODEL, name="gte-small")
+
+
+def finish(client: TestClient, job_id: str, timeout: float = 20) -> dict:
+    """Wait for a background job and return how it ended."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        job = client.get(f"/api/jobs/{job_id}").json()
+        if job["status"] in ("done", "failed"):
+            return job
+        time.sleep(0.05)
+    raise AssertionError("the job did not finish")
 
 
 @pytest.fixture

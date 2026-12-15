@@ -13,7 +13,7 @@ import numpy as np
 from ..embeddings import Vector
 from ..geo import bounding_box, haversine_miles
 from ..schemas import Restaurant
-from .base import Connection, Store, as_float32
+from .base import VISIBLE, Connection, Store, as_float32
 
 SCHEMA = Path(__file__).with_name("sqlite.sql")
 
@@ -56,8 +56,8 @@ class SqliteStore(Store):
         finally:
             raw.close()
 
-    def add_restaurant(self, r: Restaurant) -> None:
-        super().add_restaurant(r)
+    def add_restaurant(self, r: Restaurant, owner: str | None = None) -> None:
+        super().add_restaurant(r, owner)
         with self.transaction() as db:
             db.run(
                 "INSERT OR REPLACE INTO restaurant_boxes (id, south, north, west, east) "
@@ -65,26 +65,30 @@ class SqliteStore(Store):
                 [r.id],
             )
 
-    def restaurants_near(self, lat: float, lng: float, miles: float | None) -> list[Restaurant]:
-        sql, params = "SELECT * FROM restaurants", []
+    def remove_restaurant(self, restaurant_id: str) -> None:
+        with self.transaction() as db:
+            db.run(
+                "DELETE FROM restaurant_boxes WHERE id IN "
+                "(SELECT rowid FROM restaurants WHERE id = ?)",
+                [restaurant_id],
+            )
+        super().remove_restaurant(restaurant_id)
+
+    def restaurants_near(
+        self, lat: float, lng: float, miles: float | None, visitor: str | None = None
+    ) -> list[Restaurant]:
+        sql, params = "SELECT * FROM restaurants r WHERE ", []
         if miles is not None:
             south, north, west, east = bounding_box(lat, lng, miles + 0.05)
             sql = (
                 "SELECT r.* FROM restaurant_boxes b JOIN restaurants r ON r.rowid = b.id "
-                "WHERE b.north >= ? AND b.south <= ? AND b.east >= ? AND b.west <= ?"
+                "WHERE b.north >= ? AND b.south <= ? AND b.east >= ? AND b.west <= ? AND "
             )
             params = [south, north, west, east]
         with self.transaction() as db:
-            rows = list(db.execute(sql, params))
+            rows = list(db.execute(sql + VISIBLE, [*params, visitor]))
         found = [
-            Restaurant(
-                id=r["id"],
-                name=r["name"],
-                kind=r["kind"],
-                lat=r["lat"],
-                lng=r["lng"],
-                distance_mi=round(haversine_miles(lat, lng, r["lat"], r["lng"]), 1),
-            )
+            self._restaurant(r, round(haversine_miles(lat, lng, r["lat"], r["lng"]), 1))
             for r in rows
         ]
         if miles is not None:

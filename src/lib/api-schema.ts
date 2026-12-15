@@ -156,6 +156,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/imports/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Photo
+         * @description Upload a JPEG, PNG or WebP photo of a menu. It is read on this server.
+         */
+        post: operations["read_photo_api_imports_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Page
+         * @description Read one public web page. Obeys robots.txt and refuses internal addresses.
+         */
+        post: operations["read_page_api_imports_page_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Text */
+        post: operations["read_text_api_imports_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Sample
+         * @description Menus made for trying this out. They go through the same reader.
+         */
+        post: operations["read_sample_api_imports_sample_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Imports */
+        get: operations["list_imports_api_imports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import */
+        get: operations["get_import_api_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Import
+         * @description Remove the import, its photo and the menu saved from it.
+         */
+        delete: operations["delete_import_api_imports__import_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/{import_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Image */
+        get: operations["get_image_api_imports__import_id__image_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/{import_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Import
+         * @description Save the reviewed lines. Saving again replaces the earlier version.
+         */
+        post: operations["save_import_api_imports__import_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -260,6 +412,14 @@ export interface components {
             /** Lastverified */
             lastVerified: string;
         };
+        /** Body_read_photo_api_imports_photo_post */
+        Body_read_photo_api_imports_photo_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Catalog */
         Catalog: {
             /** Asof */
@@ -306,11 +466,64 @@ export interface components {
              * @default false
              */
             rare: boolean;
+            /** Related */
+            related?: string[];
+        };
+        /** Draft */
+        Draft: {
+            /** Title */
+            title?: string | null;
+            /** Items */
+            items?: components["schemas"]["DraftItem"][];
+            /** Skipped */
+            skipped?: string[];
+            /** Packages */
+            packages?: string[];
+        };
+        /** DraftItem */
+        DraftItem: {
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Box */
+            box?: [
+                number,
+                number,
+                number,
+                number
+            ] | null;
+            /** Name */
+            name: string;
+            /** Cut */
+            cut: string | null;
+            /** Options */
+            options?: string[];
             /**
-             * Related
-             * @default []
+             * Style
+             * @enum {string}
              */
-            related: string[];
+            style: "nigiri" | "sashimi" | "roll" | "handroll";
+            /** Price */
+            price: number | null;
+            /** Pieces */
+            pieces: number;
+            /** Preparation */
+            preparation?: string | null;
+            /** Ingredients */
+            ingredients?: string[];
+            /**
+             * Seasonal
+             * @default false
+             */
+            seasonal: boolean;
+            /** Issues */
+            issues?: string[];
+            /**
+             * Keep
+             * @default true
+             */
+            keep: boolean;
         };
         /** Drop */
         Drop: {
@@ -371,6 +584,45 @@ export interface components {
             jobs: string;
             /** Model */
             model: string | null;
+        };
+        /** ImportDetail */
+        ImportDetail: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "page" | "text";
+            /** Label */
+            label: string;
+            /** Url */
+            url: string | null;
+            /** Createdat */
+            createdAt: string;
+            restaurant: components["schemas"]["Restaurant"] | null;
+            /** Lines */
+            lines: number;
+            draft: components["schemas"]["Draft"] | null;
+        };
+        /** ImportSummary */
+        ImportSummary: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "page" | "text";
+            /** Label */
+            label: string;
+            /** Url */
+            url: string | null;
+            /** Createdat */
+            createdAt: string;
+            restaurant: components["schemas"]["Restaurant"] | null;
+            /** Lines */
+            lines: number;
         };
         /** Inbox */
         Inbox: {
@@ -459,6 +711,10 @@ export interface components {
              * @default false
              */
             seasonal: boolean;
+            /** Preparation */
+            preparation?: string | null;
+            /** Ingredients */
+            ingredients?: string[];
         };
         /** Origin */
         Origin: {
@@ -468,6 +724,11 @@ export interface components {
             lat: number;
             /** Lng */
             lng: number;
+        };
+        /** PageIn */
+        PageIn: {
+            /** Url */
+            url: string;
         };
         /** PieceResult */
         PieceResult: {
@@ -519,6 +780,59 @@ export interface components {
              * @default 0
              */
             distanceMi: number;
+            source?: components["schemas"]["Source"] | null;
+        };
+        /** ReviewedItem */
+        ReviewedItem: {
+            /** Draftid */
+            draftId?: string | null;
+            /** Name */
+            name: string;
+            /** Cut */
+            cut: string;
+            /**
+             * Style
+             * @enum {string}
+             */
+            style: "nigiri" | "sashimi" | "roll" | "handroll";
+            /** Price */
+            price: number;
+            /** Pieces */
+            pieces: number;
+            /** Preparation */
+            preparation?: string | null;
+            /** Ingredients */
+            ingredients?: string[];
+            /**
+             * Seasonal
+             * @default false
+             */
+            seasonal: boolean;
+        };
+        /** SampleIn */
+        SampleIn: {
+            /**
+             * Sample
+             * @enum {string}
+             */
+            sample: "photo" | "board" | "page";
+        };
+        /** SaveIn */
+        SaveIn: {
+            /** Name */
+            name: string;
+            /** Distancemi */
+            distanceMi: number;
+            /** Items */
+            items: components["schemas"]["ReviewedItem"][];
+        };
+        /** Saved */
+        Saved: {
+            restaurant: components["schemas"]["Restaurant"];
+            /** Lines */
+            lines: number;
+            /** Jobid */
+            jobId: string | null;
         };
         /** SearchResponse */
         SearchResponse: {
@@ -543,6 +857,33 @@ export interface components {
             months: number[];
             /** Note */
             note: string;
+        };
+        /**
+         * Source
+         * @description Where an imported menu came from.
+         */
+        Source: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "page" | "text";
+            /** Label */
+            label: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** Started */
+        Started: {
+            /** Id */
+            id: string;
+            /** Jobid */
+            jobId: string;
+        };
+        /** TextIn */
+        TextIn: {
+            /** Text */
+            text: string;
         };
         /** TierInclusion */
         TierInclusion: {
@@ -608,7 +949,10 @@ export interface operations {
     catalog_api_catalog_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Random id kept by the browser */
+                "x-visitor"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -621,6 +965,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Catalog"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -639,7 +992,10 @@ export interface operations {
                 style?: string | null;
                 sort?: string | null;
             };
-            header?: never;
+            header?: {
+                /** @description Random id kept by the browser */
+                "x-visitor"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -868,6 +1224,318 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    read_photo_api_imports_photo_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_photo_api_imports_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Started"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_page_api_imports_page_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Started"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_text_api_imports_text_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Started"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_sample_api_imports_sample_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Started"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_imports_api_imports_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_import_api_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_import_api_imports__import_id__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_image_api_imports__import_id__image_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_import_api_imports__import_id__save_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

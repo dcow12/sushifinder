@@ -1,0 +1,159 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ApiError } from "@/lib/api";
+import { plural } from "@/lib/format";
+import { refreshInbox } from "@/lib/inbox";
+import { waitForJob } from "@/lib/jobs";
+import { visitorApi } from "@/lib/visitor";
+import { MyMenus } from "./my-menus";
+import { Review } from "./review";
+import { SourcePicker, type Source } from "./source-picker";
+import { SourceImage } from "./source-image";
+import type { ImportDetail, ImportSummary, Saved, Started } from "./types";
+
+type Stage =
+  | { step: "choose" }
+  | { step: "reading"; id: string | null; photo: boolean }
+  | { step: "review"; detail: ImportDetail }
+  | { step: "saved"; saved: Saved };
+
+const messageOf = (error: unknown) =>
+  error instanceof ApiError
+    ? error.offline
+      ? "The SushiFinder service is not running, so menus cannot be read right now."
+      : error.message
+    : "Something went wrong. Try again.";
+
+function start(source: Source): Promise<Started> {
+  if (source.kind === "photo") {
+    const form = new FormData();
+    form.set("file", source.file);
+    return visitorApi("/imports/photo", "POST", form);
+  }
+  if (source.kind === "page") return visitorApi("/imports/page", "POST", { url: source.url });
+  if (source.kind === "text") return visitorApi("/imports/text", "POST", { text: source.text });
+  return visitorApi("/imports/sample", "POST", { sample: source.sample });
+}
+
+export function MenuReader() {
+  const [stage, setStage] = useState<Stage>({ step: "choose" });
+  const [problem, setProblem] = useState<string | null>(null);
+  const [menus, setMenus] = useState<ImportSummary[]>([]);
+
+  const loadMenus = () =>
+    visitorApi<ImportSummary[]>("/imports").then(setMenus, () => setMenus([]));
+  useEffect(() => void loadMenus(), []);
+
+  async function read(source: Source) {
+    setProblem(null);
+    const photo = source.kind === "photo" || (source.kind === "sample" && source.sample !== "page");
+    setStage({ step: "reading", id: null, photo });
+    let id: string | null = null;
+    try {
+      const started = await start(source);
+      id = started.id;
+      setStage({ step: "reading", id, photo });
+      await waitForJob(started.jobId);
+      await open(id);
+    } catch (error) {
+      setStage({ step: "choose" });
+      setProblem(messageOf(error));
+      // An import that could not be read is of no use to anyone.
+      if (id) void visitorApi(`/imports/${id}`, "DELETE").catch(() => undefined);
+    }
+  }
+
+  async function open(id: string) {
+    setStage({ step: "review", detail: await visitorApi<ImportDetail>(`/imports/${id}`) });
+    window.scrollTo({ top: 0 });
+    void loadMenus();
+  }
+
+  async function remove(id: string) {
+    await visitorApi(`/imports/${id}`, "DELETE").catch(() => undefined);
+    if (stage.step === "review" && stage.detail.id === id) setStage({ step: "choose" });
+    void loadMenus();
+    void refreshInbox();
+  }
+
+  async function finish(saved: Saved) {
+    setStage({ step: "saved", saved });
+    window.scrollTo({ top: 0 });
+    void loadMenus();
+    if (saved.jobId) await waitForJob(saved.jobId).catch(() => undefined);
+    void refreshInbox();
+  }
+
+  return (
+    <>
+      {stage.step === "choose" && (
+        <>
+          <p className="quiet mt-6 max-w-[40ch] text-[clamp(1.375rem,2.4vw,2rem)]!">
+            A photo, a link or pasted text. It picks out the fish, the price and how it is made, and you check every
+            line before it counts.
+          </p>
+          <p role="alert" className="mt-8 max-w-2xl border-l-4 border-akami pl-4 text-lg font-medium empty:hidden">
+            {problem}
+          </p>
+          <SourcePicker onPick={read} />
+        </>
+      )}
+
+      {stage.step === "reading" && (
+        <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+          {stage.photo && stage.id ? (
+            <SourceImage id={stage.id} scanning />
+          ) : (
+            <div className="scan relative h-72 bg-shari" aria-hidden="true" />
+          )}
+          <div role="status">
+            <p className="display text-[clamp(2.5rem,5vw,4.5rem)]">
+              {stage.photo ? "Reading the photo" : "Reading the page"}
+            </p>
+            <p className="mt-4 max-w-md text-lg font-light">
+              {stage.photo
+                ? "Finding the text, then sorting it into dishes. The photo stays on the SushiFinder server."
+                : "Checking that the site allows it, then sorting the text into dishes."}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {stage.step === "review" && (
+        <Review
+          key={stage.detail.id}
+          detail={stage.detail}
+          onSaved={finish}
+          onCancel={() => void remove(stage.detail.id)}
+        />
+      )}
+
+      {stage.step === "saved" && (
+        <div className="mt-12 max-w-3xl" role="status">
+          <p className="text-[clamp(1.5rem,3vw,2.5rem)] font-light leading-tight">
+            {plural(stage.saved.lines, "line")} from {stage.saved.restaurant.name}{" "}
+            {stage.saved.lines === 1 ? "is" : "are"} in your search now, next to the sample menus.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/search" className="btn">
+              Search the menus
+            </Link>
+            <button type="button" className="btn btn-pale" onClick={() => setStage({ step: "choose" })}>
+              Read another
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage.step !== "reading" && stage.step !== "review" && menus.length > 0 && (
+        <MyMenus
+          menus={menus}
+          onOpen={(id) => void open(id).catch((error) => setProblem(messageOf(error)))}
+          onRemove={(id) => void remove(id)}
+        />
+      )}
+    </>
+  );
+}

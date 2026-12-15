@@ -18,7 +18,9 @@ if TYPE_CHECKING:
 
 def find_matches(services: Services, alert: StoredAlert, item_ids: list[str]) -> list[PieceResult]:
     """The new lines that answer an alert. Close cousins do not count."""
-    found = services.search.search(alert.query, alert.params, only_items=set(item_ids))
+    found = services.search.search(
+        alert.query, alert.params, only_items=set(item_ids), visitor=alert.visitor
+    )
     return [
         r
         for r in found.results

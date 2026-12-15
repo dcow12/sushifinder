@@ -39,6 +39,7 @@ class SearchService:
         query: str,
         overrides: Mapping[str, str | None] | None = None,
         only_items: set[str] | None = None,
+        visitor: str | None = None,
     ) -> SearchResponse:
         """Search the menus. With only_items, consider just those lines and no packages."""
         parsed, filters = self._reader.read(query, overrides or {})
@@ -67,7 +68,9 @@ class SearchService:
         origin = self._store.origin()
         nearby = {
             r.id: r
-            for r in self._store.restaurants_near(origin.lat, origin.lng, filters.max_distance)
+            for r in self._store.restaurants_near(
+                origin.lat, origin.lng, filters.max_distance, visitor
+            )
         }
         allowed = [c.id for c in self._ontology.cuts if c.id not in parsed.excluded]
         wanted = allowed if browsing else list(matches)

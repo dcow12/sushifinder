@@ -222,6 +222,80 @@
     background: var(--color-akami);
   }
 
+  .field {
+    min-height: 3.25rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-soy);
+    border-radius: 0.375rem;
+    background: var(--color-shari);
+  }
+  .field::placeholder,
+  .field-quiet::placeholder {
+    color: var(--color-muted);
+    opacity: 0.8;
+  }
+  /* Reads as text until it is touched. */
+  .field-quiet {
+    min-height: 2.5rem;
+    padding: 0.125rem 0.375rem;
+    border-bottom: 1px solid var(--color-line);
+    background: transparent;
+    transition:
+      background-color 160ms,
+      border-color 160ms;
+  }
+  .field-quiet:hover,
+  .field-quiet:focus {
+    border-color: var(--color-akami);
+    background: var(--color-shari);
+  }
+
+  /* A serving tray that takes a photo. */
+  .tray {
+    display: flex;
+    min-height: clamp(18rem, 34vw, 30rem);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border: 0.625rem solid var(--color-soy);
+    border-radius: 0.75rem;
+    background: var(--color-shari);
+    transition: background-color 200ms;
+  }
+  .tray[data-over="true"] {
+    background: var(--color-chutoro);
+  }
+  .tray:has(:focus-visible) {
+    outline: 3px solid var(--color-glaze);
+    outline-offset: 3px;
+  }
+
+  /* While a menu is read, a knife edge passes over it. */
+  .scan::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--color-akami);
+    animation: scan 1.8s var(--ease-slice) infinite alternate;
+  }
+  .photo-box {
+    position: absolute;
+    border-bottom: 2px solid transparent;
+    transition:
+      background-color 160ms,
+      border-color 160ms;
+  }
+  .photo-box[data-keep="true"] {
+    border-color: var(--color-akami);
+  }
+  .photo-box:hover,
+  .photo-box[data-active="true"] {
+    border-color: var(--color-akami);
+    background: rgb(155 18 48 / 0.18);
+  }
+
   /* The wall of wooden plates: a rail, a hook and a plate per match. */
   .plate-rail {
     display: grid;
@@ -437,6 +511,14 @@
 @keyframes turn {
   to {
     transform: rotate(1turn);
+  }
+}
+@keyframes scan {
+  from {
+    top: 0;
+  }
+  to {
+    top: calc(100% - 3px);
   }
 }
 @keyframes hang {

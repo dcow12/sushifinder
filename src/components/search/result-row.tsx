@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Nigiri } from "@/components/art/nigiri";
+import { Citation } from "@/components/citation";
 import { AS_OF, ayceTiers, getCut } from "@/lib/catalog";
-import { formatDate, formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
+import { formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
 import type { SearchResult } from "@/lib/search";
 import type { TierInclusion } from "@/lib/types";
 
@@ -64,7 +65,7 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
           )}
           <blockquote className="border-l-2 border-chutoro pl-3 text-soy">{result.menuText}</blockquote>
           <p className="mt-2 text-sm">
-            Sample menu, last verified <time dateTime={result.lastVerified}>{formatDate(result.lastVerified)}</time>
+            <Citation restaurant={restaurant} lastVerified={result.lastVerified} />
             {stale && <span className="font-medium text-akami">. Over 45 days ago, check before you go</span>}
             {AYCE_RESTAURANTS.has(restaurant.id) && (
               <>

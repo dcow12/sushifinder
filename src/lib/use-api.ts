@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, ApiError } from "./api";
+import { ApiError } from "./api";
+import { visitorApi } from "./visitor";
 
 export interface ApiState<T> {
   /** The latest answer. Stays on screen while a newer one loads. */
@@ -20,7 +21,7 @@ export function useApi<T>(path: string | null, delay = 0): ApiState<T> {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const data = await api<T>(path, { signal: controller.signal });
+        const data = await visitorApi<T>(path, "GET", undefined, controller.signal);
         setSettled({ path, data, error: null });
       } catch (error) {
         if (controller.signal.aborted) return;

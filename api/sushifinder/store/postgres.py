@@ -14,7 +14,7 @@ from psycopg_pool import ConnectionPool
 from ..embeddings import Vector
 from ..geo import METERS_PER_MILE
 from ..schemas import Restaurant
-from .base import Connection, Store, as_float32
+from .base import VISIBLE, Connection, Store, as_float32
 
 SCHEMA = Path(__file__).with_name("postgres.sql")
 
@@ -54,29 +54,21 @@ class PostgresStore(Store):
         with self._pool.connection() as raw:
             raw.execute(SCHEMA.read_text(encoding="utf-8"))
 
-    def restaurants_near(self, lat: float, lng: float, miles: float | None) -> list[Restaurant]:
+    def restaurants_near(
+        self, lat: float, lng: float, miles: float | None, visitor: str | None = None
+    ) -> list[Restaurant]:
         sql = (
-            "SELECT id, name, kind, lat, lng, "
-            "ST_Distance(spot, ST_MakePoint(?, ?)::geography, false) / ? AS miles FROM restaurants"
+            "SELECT r.*, ST_Distance(spot, ST_MakePoint(?, ?)::geography, false) / ? AS miles "
+            "FROM restaurants r WHERE "
         )
         params: list[Any] = [lng, lat, METERS_PER_MILE]
         if miles is not None:
             # Half of the last shown digit, so "within 5.2 mi" keeps a place listed at 5.2.
-            sql += " WHERE ST_DWithin(spot, ST_MakePoint(?, ?)::geography, ?, false)"
+            sql += "ST_DWithin(spot, ST_MakePoint(?, ?)::geography, ?, false) AND "
             params += [lng, lat, (miles + 0.05) * METERS_PER_MILE]
         with self.transaction() as db:
-            rows = list(db.execute(sql, params))
-        found = [
-            Restaurant(
-                id=r["id"],
-                name=r["name"],
-                kind=r["kind"],
-                lat=r["lat"],
-                lng=r["lng"],
-                distance_mi=round(r["miles"], 1),
-            )
-            for r in rows
-        ]
+            rows = list(db.execute(sql + VISIBLE, [*params, visitor]))
+        found = [self._restaurant(r, round(r["miles"], 1)) for r in rows]
         if miles is not None:
             found = [r for r in found if r.distance_mi <= miles]
         return sorted(found, key=lambda r: (r.distance_mi, r.id))

@@ -12,13 +12,16 @@ CREATE TABLE IF NOT EXISTS restaurants (
     kind   text NOT NULL,
     lat    double precision NOT NULL,
     lng    double precision NOT NULL,
+    -- The visitor who imported it. Empty for the bundled samples.
+    owner  text,
+    source jsonb,
     spot   geography(Point, 4326) GENERATED ALWAYS AS (ST_MakePoint(lng, lat)::geography) STORED
 );
 CREATE INDEX IF NOT EXISTS restaurants_spot ON restaurants USING gist (spot);
 
 CREATE TABLE IF NOT EXISTS menu_items (
     id            text PRIMARY KEY,
-    restaurant_id text NOT NULL REFERENCES restaurants(id),
+    restaurant_id text NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
     cut           text NOT NULL,
     name          text NOT NULL,
     style         text NOT NULL,
@@ -27,7 +30,9 @@ CREATE TABLE IF NOT EXISTS menu_items (
     menu_text     text NOT NULL,
     last_verified date NOT NULL,
     first_seen    timestamptz NOT NULL,
-    seasonal      boolean NOT NULL DEFAULT false
+    seasonal      boolean NOT NULL DEFAULT false,
+    preparation   text,
+    ingredients   jsonb NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS menu_items_cut ON menu_items (cut);
 
@@ -64,6 +69,20 @@ CREATE TABLE IF NOT EXISTS alert_matches (
     read_at    timestamptz,
     UNIQUE (alert_id, item_id)
 );
+
+-- Menus a visitor brought in, with the photo or text they came from.
+CREATE TABLE IF NOT EXISTS imports (
+    id            text PRIMARY KEY,
+    visitor       text NOT NULL,
+    kind          text NOT NULL,
+    label         text NOT NULL,
+    url           text,
+    content       bytea,
+    draft         jsonb,
+    restaurant_id text REFERENCES restaurants(id) ON DELETE SET NULL,
+    created_at    timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS imports_visitor ON imports (visitor);
 
 CREATE TABLE IF NOT EXISTS jobs (
     id          text PRIMARY KEY,

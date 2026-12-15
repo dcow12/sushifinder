@@ -20,11 +20,13 @@ function visitorId(): string {
   }
 }
 
-/** A request on behalf of this browser, with an optional JSON body. */
-export function visitorApi<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+/** A request on behalf of this browser. The body is sent as JSON, or as it is for a form. */
+export function visitorApi<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<T> {
+  const json = body !== undefined && !(body instanceof FormData);
   return api<T>(path, {
     method,
-    headers: { "X-Visitor": visitorId(), ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
+    headers: { "X-Visitor": visitorId(), ...(json && { "Content-Type": "application/json" }) },
+    body: json ? JSON.stringify(body) : (body as FormData | undefined),
   });
 }

@@ -24,6 +24,9 @@ from ..schemas import AyceTier, MenuItem, Origin, Restaurant, Style
 
 SCHEMA_VERSION = "1"
 
+#: Samples are for everyone. An imported menu is only for the visitor who brought it.
+VISIBLE = "(r.owner IS NULL OR r.owner = ?)"
+
 
 class NewItem(NamedTuple):
     item: MenuItem
@@ -45,6 +48,17 @@ class StoredMatch(NamedTuple):
     item_id: str
     created_at: str
     read_at: str | None
+
+
+class StoredImport(NamedTuple):
+    id: str
+    visitor: str
+    kind: str
+    label: str
+    url: str | None
+    draft: dict[str, Any] | None
+    restaurant_id: str | None
+    created_at: str
 
 
 JobStatus = Literal["queued", "running", "done", "failed"]
@@ -104,8 +118,10 @@ class Store(ABC):
     def save_cut_vector(self, model: str, cut: str, text_hash: str, vector: Vector) -> None: ...
 
     @abstractmethod
-    def restaurants_near(self, lat: float, lng: float, miles: float | None) -> list[Restaurant]:
-        """Restaurants with their distance filled in, nearest first."""
+    def restaurants_near(
+        self, lat: float, lng: float, miles: float | None, visitor: str | None = None
+    ) -> list[Restaurant]:
+        """Restaurants this visitor may see, with their distance filled in, nearest first."""
 
     def close(self) -> None:  # noqa: B027 - optional for a subclass
         """Release connections."""
@@ -200,15 +216,35 @@ class Store(ABC):
             menu_text=row["menu_text"],
             last_verified=_text(row["last_verified"]),
             seasonal=bool(row["seasonal"]),
+            preparation=row["preparation"],
+            ingredients=_json(row["ingredients"]),
         )
 
-    def add_restaurant(self, r: Restaurant) -> None:
+    @staticmethod
+    def _restaurant(row: dict[str, Any], miles: float) -> Restaurant:
+        return Restaurant(
+            id=row["id"],
+            name=row["name"],
+            kind=row["kind"],
+            lat=row["lat"],
+            lng=row["lng"],
+            distance_mi=miles,
+            source=_json(row["source"]),
+        )
+
+    def add_restaurant(self, r: Restaurant, owner: str | None = None) -> None:
+        source = r.source.model_dump_json() if r.source else None
         with self.transaction() as db:
             db.run(
-                "INSERT INTO restaurants (id, name, kind, lat, lng) VALUES (?, ?, ?, ?, ?) "
-                "ON CONFLICT (id) DO NOTHING",
-                [r.id, r.name, r.kind, r.lat, r.lng],
+                "INSERT INTO restaurants (id, name, kind, lat, lng, owner, source) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
+                [r.id, r.name, r.kind, r.lat, r.lng, owner, source],
             )
+
+    def remove_restaurant(self, restaurant_id: str) -> None:
+        """Remove a restaurant with its menu lines."""
+        with self.transaction() as db:
+            db.run("DELETE FROM restaurants WHERE id = ?", [restaurant_id])
 
     def add_items(self, items: Iterable[NewItem]) -> int:
         added = 0
@@ -216,8 +252,8 @@ class Store(ABC):
             for item, first_seen in items:
                 added += db.run(
                     "INSERT INTO menu_items (id, restaurant_id, cut, name, style, price, pieces, "
-                    "menu_text, last_verified, first_seen, seasonal) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
+                    "menu_text, last_verified, first_seen, seasonal, preparation, ingredients) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
                     [
                         item.id,
                         item.restaurant_id,
@@ -230,6 +266,8 @@ class Store(ABC):
                         item.last_verified,
                         first_seen,
                         item.seasonal,
+                        item.preparation,
+                        json.dumps(item.ingredients),
                     ],
                 )
         return added
@@ -348,6 +386,62 @@ class Store(ABC):
             params += item_ids
         with self.transaction() as db:
             return db.run(sql, params)
+
+    # Imported menus.
+
+    def add_import(
+        self, visitor: str, kind: str, label: str, url: str | None, content: bytes | None
+    ) -> str:
+        import_id = new_id()
+        with self.transaction() as db:
+            db.run(
+                "INSERT INTO imports (id, visitor, kind, label, url, content, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [import_id, visitor, kind, label, url, content, now_iso()],
+            )
+        return import_id
+
+    def imports(self, visitor: str) -> list[StoredImport]:
+        return self._imports("visitor = ? ORDER BY created_at DESC, id", [visitor])
+
+    def find_import(self, import_id: str, visitor: str | None = None) -> StoredImport | None:
+        """One import. With a visitor, only if it is theirs."""
+        found = self._imports("id = ?", [import_id])
+        return found[0] if found and visitor in (None, found[0].visitor) else None
+
+    def _imports(self, where: str, params: list[Any]) -> list[StoredImport]:
+        columns = "id, visitor, kind, label, url, draft, restaurant_id, created_at"
+        with self.transaction() as db:
+            return [
+                StoredImport(
+                    r["id"],
+                    r["visitor"],
+                    r["kind"],
+                    r["label"],
+                    r["url"],
+                    _json(r["draft"]),
+                    r["restaurant_id"],
+                    _text(r["created_at"]),
+                )
+                for r in db.execute(f"SELECT {columns} FROM imports WHERE {where}", params)
+            ]
+
+    def import_content(self, import_id: str) -> bytes | None:
+        with self.transaction() as db:
+            rows = list(db.execute("SELECT content FROM imports WHERE id = ?", [import_id]))
+        return bytes(rows[0]["content"]) if rows and rows[0]["content"] is not None else None
+
+    def save_draft(self, import_id: str, draft_json: str) -> None:
+        with self.transaction() as db:
+            db.run("UPDATE imports SET draft = ? WHERE id = ?", [draft_json, import_id])
+
+    def link_import(self, import_id: str, restaurant_id: str) -> None:
+        with self.transaction() as db:
+            db.run("UPDATE imports SET restaurant_id = ? WHERE id = ?", [restaurant_id, import_id])
+
+    def delete_import(self, import_id: str) -> None:
+        with self.transaction() as db:
+            db.run("DELETE FROM imports WHERE id = ?", [import_id])
 
     # Background jobs.
 

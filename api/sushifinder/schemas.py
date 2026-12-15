@@ -42,7 +42,7 @@ class Cut(Model):
     look: str
     season: Season | None = None
     rare: bool = False
-    related: list[str] = []
+    related: list[str] = Field(default_factory=list)
 
 
 class CutGroup(Model):
@@ -62,6 +62,14 @@ class AbsentName(Model):
     related: list[str]
 
 
+class Source(Model):
+    """Where an imported menu came from."""
+
+    kind: Literal["photo", "page", "text"]
+    label: str
+    url: str | None = None
+
+
 class Restaurant(Model):
     id: str
     name: str
@@ -69,6 +77,8 @@ class Restaurant(Model):
     lat: float
     lng: float
     distance_mi: float = 0.0
+    #: Null for the bundled samples.
+    source: Source | None = None
 
 
 class MenuItem(Model):
@@ -82,6 +92,10 @@ class MenuItem(Model):
     menu_text: str
     last_verified: str
     seasonal: bool = False
+    #: Only when the menu says so. Otherwise the cut's usual preparation applies.
+    preparation: str | None = None
+    #: What comes on top of the fish itself.
+    ingredients: list[str] = Field(default_factory=list)
 
     @property
     def per_piece(self) -> float:
