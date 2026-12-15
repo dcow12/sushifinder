@@ -1,0 +1,196 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Nigiri } from "@/components/art/nigiri";
+import { ApiError } from "@/lib/api";
+import type { components } from "@/lib/api-schema";
+import { describeFilters, listCuts, netaFor } from "@/lib/describe";
+import { plural } from "@/lib/format";
+import { parseQuery } from "@/lib/parse-query";
+import { readSearchState } from "@/lib/search-params";
+import { visitorApi } from "@/lib/visitor";
+import { Deliveries } from "./deliveries";
+
+type Alert = components["schemas"]["Alert"];
+type Params = Record<string, string>;
+
+const EXAMPLES = ["Kinmedai within 15 miles", "Hokkaido uni", "Torched fish with crispy skin"];
+
+/** Filters that came along from the search page. Only those a single dish can meet. */
+const carried = (params: URLSearchParams): Params =>
+  Object.fromEntries(["mi", "pc", "style"].flatMap((key) => (params.get(key) ? [[key, params.get(key)!]] : [])));
+
+const stateFor = (query: string, params: Params) => readSearchState(new URLSearchParams({ q: query, ...params }));
+
+const messageOf = (error: unknown) =>
+  error instanceof ApiError ? error.message : "Something went wrong. Try again.";
+
+export function AlertsView() {
+  const search = useSearchParams();
+  const [query, setQuery] = useState(() => search.get("q") ?? "");
+  const [params, setParams] = useState<Params>(() => carried(search));
+  const [seasonalOnly, setSeasonalOnly] = useState(false);
+  const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const load = () =>
+    visitorApi<Alert[]>("/alerts").then(
+      (found) => {
+        setAlerts(found);
+        setOffline(false);
+      },
+      () => setOffline(true),
+    );
+  useEffect(() => void load(), []);
+
+  const { parsed, filters } = stateFor(query, params);
+  const packages = filters.mode === "ayce";
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setProblem(null);
+    try {
+      const alert = await visitorApi<Alert>("/alerts", "POST", { query, params, seasonalOnly });
+      setAlerts([alert, ...(alerts ?? [])]);
+      setQuery("");
+      setParams({});
+      setSeasonalOnly(false);
+    } catch (error) {
+      setProblem(messageOf(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function remove(alert: Alert) {
+    try {
+      await visitorApi(`/alerts/${alert.id}`, "DELETE");
+      setAlerts((current) => current?.filter((a) => a.id !== alert.id) ?? null);
+    } catch (error) {
+      setProblem(messageOf(error));
+    }
+  }
+
+  return (
+    <>
+      <form onSubmit={save} className="mt-12 md:mt-16">
+        <label htmlFor="watch" className="text-muted">
+          What should it watch for?
+        </label>
+        <input
+          id="watch"
+          required
+          autoComplete="off"
+          maxLength={200}
+          placeholder="Nodoguro under $15"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setProblem(null);
+          }}
+          className="display w-full border-b-2 border-soy bg-transparent py-2 text-[clamp(2.25rem,6vw,5rem)] leading-none outline-none placeholder:text-chutoro focus:border-akami"
+        />
+        <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2">
+          {query.trim() ? (
+            <p className="mr-2" aria-live="polite">
+              {parsed.cuts.length
+                ? `Watches for ${listCuts(parsed.cuts, 5)}`
+                : parsed.unknown.length
+                  ? "Not a name on the craving map, so it is matched by meaning"
+                  : "Watches every cut"}
+              {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${c.label.toLowerCase()}`)}
+            </p>
+          ) : (
+            EXAMPLES.map((example) => (
+              <button key={example} type="button" className="chip" onClick={() => setQuery(example)}>
+                {example}
+              </button>
+            ))
+          )}
+          {Object.keys(params).length > 0 && (
+            <button type="button" className="chip" onClick={() => setParams({})}>
+              Drop the filters from search
+            </button>
+          )}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <button type="submit" className="btn" disabled={saving || packages || offline}>
+            Save alert
+          </button>
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              checked={seasonalOnly}
+              onChange={(event) => setSeasonalOnly(event.target.checked)}
+              className="size-5 accent-akami"
+            />
+            Only when the menu marks it as seasonal
+          </label>
+        </div>
+        <p role="status" className="mt-4 font-medium text-akami empty:hidden">
+          {offline
+            ? "The SushiFinder service is not running, so alerts cannot be saved right now."
+            : packages
+              ? "Alerts watch single dishes, not AYCE packages. Leave out the AYCE part."
+              : problem}
+        </p>
+      </form>
+
+      <div className="mt-16 grid gap-16 md:mt-24 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
+        <section aria-label="Saved alerts">
+          <h2 className="border-b border-soy pb-4 text-xl font-light">
+            {alerts?.length ? `Watching for ${plural(alerts.length, "craving")}` : "No alerts yet"}
+          </h2>
+          {alerts?.length === 0 && (
+            <p className="mt-5 max-w-md text-lg font-light">
+              Write it the way you would say it, with a price or a distance if that matters.
+            </p>
+          )}
+          <ul>
+            {alerts?.map((alert) => (
+              <SavedAlert key={alert.id} alert={alert} onRemove={() => remove(alert)} />
+            ))}
+          </ul>
+          <p className="mt-6 max-w-md text-sm text-muted">
+            Kept for this browser only. Matches show up on the wall below and nothing is emailed or texted.
+          </p>
+        </section>
+        <Deliveries disabled={offline} hasAlerts={Boolean(alerts?.length)} onDelivered={load} />
+      </div>
+    </>
+  );
+}
+
+function SavedAlert({ alert, onRemove }: { alert: Alert; onRemove: () => void }) {
+  const { filters } = stateFor(alert.query, alert.params);
+  const notes = [
+    ...describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => c.label),
+    ...(alert.seasonalOnly ? ["Seasonal only"] : []),
+  ];
+  return (
+    <li className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 border-b border-line py-5 sm:gap-x-6">
+      <Nigiri neta={netaFor(parseQuery(alert.query))} simple />
+      <div className="min-w-0">
+        <h3 className="display text-[clamp(1.6rem,2.8vw,2.5rem)] break-words">{alert.query}</h3>
+        <p className="mt-2 text-muted">
+          {notes.length > 0 && `${notes.join(", ")}. `}
+          {alert.matchingNow > 0 ? (
+            <Link href={`/search?${new URLSearchParams({ q: alert.query, ...alert.params })}`} className="link text-soy">
+              {plural(alert.matchingNow, "line")} on menus already
+            </Link>
+          ) : (
+            "Not on any menu yet"
+          )}
+        </p>
+      </div>
+      <button type="button" className="chip" onClick={onRemove} aria-label={`Remove the alert for ${alert.query}`}>
+        Remove
+      </button>
+    </li>
+  );
+}

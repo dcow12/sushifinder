@@ -39,6 +39,7 @@ jobs:
         working-directory: api
     env:
       TEST_POSTGRES_URL: postgresql://sushi:sushi@127.0.0.1:5432/sushi_test
+      TEST_REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -50,14 +51,16 @@ jobs:
         with:
           path: api/.models
           key: gte-small-${{ hashFiles('api/sushifinder/fetch_model.py') }}
-      - name: Start PostgreSQL with PostGIS and pgvector
+      - name: Start PostgreSQL with PostGIS and pgvector, and Redis
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-16 postgresql-16-postgis-3 postgresql-16-pgvector
-          sudo systemctl start postgresql
+          sudo apt-get install -y -qq postgresql-16 postgresql-16-postgis-3 postgresql-16-pgvector redis-server
+          sudo systemctl start postgresql redis-server
           sudo -u postgres psql -c "CREATE ROLE sushi SUPERUSER LOGIN PASSWORD 'sushi'"
           sudo -u postgres createdb -O sushi sushi_test
-      - run: pip install -e ".[dev,postgres]"
+      - run: pip install -e ".[dev,postgres,worker]"
       - run: python -m sushifinder.fetch_model
       - run: ruff check . && ruff format --check .
+      - name: The committed API description is current
+        run: python -m sushifinder.export_schema | diff openapi.json -
       - run: pytest

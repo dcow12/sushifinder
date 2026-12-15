@@ -35,8 +35,12 @@ class SearchService:
         self._semantic = semantic
 
     def search(
-        self, query: str, overrides: Mapping[str, str | None] | None = None
+        self,
+        query: str,
+        overrides: Mapping[str, str | None] | None = None,
+        only_items: set[str] | None = None,
     ) -> SearchResponse:
+        """Search the menus. With only_items, consider just those lines and no packages."""
         parsed, filters = self._reader.read(query, overrides or {})
         found = self._meaning(parsed)
         matches, reasons = self._rank_cuts(parsed, found)
@@ -76,6 +80,8 @@ class SearchService:
                 style=filters.style,
                 max_piece_price=filters.max_piece_price,
             ):
+                if only_items is not None and item.id not in only_items:
+                    continue
                 response.results.append(
                     PieceResult(
                         id=item.id,
@@ -90,7 +96,7 @@ class SearchService:
                         per_piece=round(item.per_piece, 4),
                     )
                 )
-        if filters.mode != "alacarte":
+        if filters.mode != "alacarte" and only_items is None:
             self._add_packages(response, filters, nearby, matches, reasons, browsing)
 
         response.results.sort(key=cmp_to_key(_comparator(filters)))

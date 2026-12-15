@@ -18,6 +18,8 @@ class Settings(BaseSettings):
 
     #: A file path for SQLite, or a postgresql:// address.
     database_url: str = str(API_DIR / ".data" / "sushifinder.db")
+    #: Set to use Celery for background jobs. Without it they run in this process.
+    redis_url: str | None = None
     data_dir: Path = REPO_DIR / "data"
     model_dir: Path = API_DIR / ".models" / "gte-small"
 

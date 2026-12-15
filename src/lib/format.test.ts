@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, formatDate, formatMonths, formatPriceShort, isStale } from "./format";
+import { daysBetween, formatAgo, formatDate, formatMonths, formatPriceShort, isStale } from "./format";
 
 describe("format", () => {
   it("formats dates without a timezone shift", () => expect(formatDate("2026-12-01")).toBe("Dec 1, 2026"));
@@ -17,4 +17,14 @@ describe("format", () => {
     expect(formatMonths([6, 7, 8])).toBe("Jun to Aug");
     expect(formatMonths([])).toBe("All year");
   });
+});
+
+describe("formatAgo", () => {
+  const now = new Date("2026-12-20T12:00:00Z");
+  it.each([
+    ["2026-12-20T11:59:40Z", "just now"],
+    ["2026-12-20T11:48:00Z", "12 min ago"],
+    ["2026-12-20T08:30:00Z", "3 h ago"],
+    ["2026-12-18T08:30:00Z", "Dec 18, 2026"],
+  ])("%s reads as %s", (iso, text) => expect(formatAgo(iso, now)).toBe(text));
 });

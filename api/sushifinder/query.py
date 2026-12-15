@@ -47,11 +47,11 @@ NEGATION = re.compile(
     r"(?: any| the| raw| eating)? $"
 )
 FILLER = frozenset(
-    """a allergy an and any are around at available best but can craving cravings do eat eating feel
-    find for from fresh get give good great have i m in is it like looking me menu menus my near need
-    of on one or per piece pieces place places please restaurant restaurants sell sells serve serves serving
-    show some something spot spots sushi that the there thing to want we what where which who with
-    would person pp each""".split()
+    """a allergy an and any are around at available best but can craving cravings do eat eating
+    feel find for from fresh get give good great have i m in is it like looking me menu
+    menus my near need of on one or per piece pieces place places please restaurant
+    restaurants sell sells serve serves serving show some something spot spots sushi that
+    the there thing to want we what where which who with would person pp each""".split()
 )
 
 

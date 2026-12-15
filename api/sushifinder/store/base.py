@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
 from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any, NamedTuple, Self
+from typing import Any, Literal, NamedTuple, Self
 
 import numpy as np
 
@@ -29,6 +30,34 @@ class NewItem(NamedTuple):
     first_seen: str
 
 
+class StoredAlert(NamedTuple):
+    id: str
+    visitor: str
+    query: str
+    params: dict[str, str]
+    seasonal_only: bool
+    created_at: str
+
+
+class StoredMatch(NamedTuple):
+    id: str
+    alert_id: str
+    item_id: str
+    created_at: str
+    read_at: str | None
+
+
+JobStatus = Literal["queued", "running", "done", "failed"]
+
+
+class StoredJob(NamedTuple):
+    id: str
+    name: str
+    status: JobStatus
+    result: Any
+    error: str | None
+
+
 class Connection(ABC):
     """The small part of a database connection the store needs."""
 
@@ -40,8 +69,12 @@ class Connection(ABC):
         """Execute a statement and return the number of rows it changed."""
 
 
+def new_id() -> str:
+    return uuid.uuid4().hex
+
+
 def now_iso() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
 def _text(value: Any) -> str:
@@ -219,6 +252,136 @@ class Store(ABC):
                     t.last_verified,
                 ],
             )
+
+    def first_seen(self, item_ids: list[str]) -> dict[str, str]:
+        if not item_ids:
+            return {}
+        marks = ", ".join("?" * len(item_ids))
+        with self.transaction() as db:
+            rows = db.execute(
+                f"SELECT id, first_seen FROM menu_items WHERE id IN ({marks})", item_ids
+            )
+            return {r["id"]: _text(r["first_seen"]) for r in rows}
+
+    def remove_items(self, item_ids: list[str]) -> None:
+        with self.transaction() as db:
+            for item_id in item_ids:
+                db.run("DELETE FROM menu_items WHERE id = ?", [item_id])
+
+    # Alerts. A visitor is a random id kept by the browser, not an account.
+
+    def add_alert(
+        self, visitor: str, query: str, params: dict[str, str], seasonal_only: bool
+    ) -> StoredAlert:
+        alert = StoredAlert(new_id(), visitor, query, params, seasonal_only, now_iso())
+        with self.transaction() as db:
+            db.run(
+                "INSERT INTO alerts (id, visitor, query, params, seasonal_only, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                [alert.id, visitor, query, json.dumps(params), seasonal_only, alert.created_at],
+            )
+        return alert
+
+    def alerts(self, visitor: str | None = None) -> list[StoredAlert]:
+        where, params = ("WHERE visitor = ?", [visitor]) if visitor else ("", [])
+        with self.transaction() as db:
+            rows = db.execute(f"SELECT * FROM alerts {where} ORDER BY created_at DESC, id", params)
+            return [
+                StoredAlert(
+                    r["id"],
+                    r["visitor"],
+                    r["query"],
+                    _json(r["params"]),
+                    bool(r["seasonal_only"]),
+                    _text(r["created_at"]),
+                )
+                for r in rows
+            ]
+
+    def delete_alert(self, visitor: str, alert_id: str) -> bool:
+        with self.transaction() as db:
+            return bool(
+                db.run("DELETE FROM alerts WHERE id = ? AND visitor = ?", [alert_id, visitor])
+            )
+
+    def add_matches(self, alert_id: str, item_ids: Iterable[str]) -> int:
+        added = 0
+        with self.transaction() as db:
+            for item_id in item_ids:
+                added += db.run(
+                    "INSERT INTO alert_matches (id, alert_id, item_id, created_at) "
+                    "VALUES (?, ?, ?, ?) ON CONFLICT (alert_id, item_id) DO NOTHING",
+                    [new_id(), alert_id, item_id, now_iso()],
+                )
+        return added
+
+    def inbox(self, visitor: str) -> list[StoredMatch]:
+        with self.transaction() as db:
+            rows = db.execute(
+                "SELECT m.* FROM alert_matches m JOIN alerts a ON a.id = m.alert_id "
+                "WHERE a.visitor = ? ORDER BY m.created_at DESC, m.id",
+                [visitor],
+            )
+            return [
+                StoredMatch(
+                    r["id"],
+                    r["alert_id"],
+                    r["item_id"],
+                    _text(r["created_at"]),
+                    _text(r["read_at"]) if r["read_at"] else None,
+                )
+                for r in rows
+            ]
+
+    def mark_read(self, visitor: str, item_ids: list[str] | None = None) -> int:
+        sql = (
+            "UPDATE alert_matches SET read_at = ? WHERE read_at IS NULL "
+            "AND alert_id IN (SELECT id FROM alerts WHERE visitor = ?)"
+        )
+        params: list[Any] = [now_iso(), visitor]
+        if item_ids is not None:
+            if not item_ids:
+                return 0
+            sql += f" AND item_id IN ({', '.join('?' * len(item_ids))})"
+            params += item_ids
+        with self.transaction() as db:
+            return db.run(sql, params)
+
+    # Background jobs.
+
+    def create_job(self, name: str) -> str:
+        job_id = new_id()
+        with self.transaction() as db:
+            db.run(
+                "INSERT INTO jobs (id, name, status, created_at) VALUES (?, ?, 'queued', ?)",
+                [job_id, name, now_iso()],
+            )
+        return job_id
+
+    def set_job(
+        self, job_id: str, status: JobStatus, result: Any = None, error: str | None = None
+    ) -> None:
+        finished = now_iso() if status in ("done", "failed") else None
+        with self.transaction() as db:
+            db.run(
+                "UPDATE jobs SET status = ?, result = ?, error = ?, finished_at = ? WHERE id = ?",
+                [
+                    status,
+                    None if result is None else json.dumps(result),
+                    error,
+                    finished,
+                    job_id,
+                ],
+            )
+
+    def job(self, job_id: str) -> StoredJob | None:
+        with self.transaction() as db:
+            rows = list(db.execute("SELECT * FROM jobs WHERE id = ?", [job_id]))
+        if not rows:
+            return None
+        r = rows[0]
+        result = None if r["result"] is None else _json(r["result"])
+        return StoredJob(r["id"], r["name"], r["status"], result, r["error"])
 
     # Embeddings.
 

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint . && openapi-typescript api/openapi.json -o src/lib/api-schema.ts --check",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "api:types": "api/.venv/bin/python -m sushifinder.export_schema > api/openapi.json && openapi-typescript api/openapi.json -o src/lib/api-schema.ts",

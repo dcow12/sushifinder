@@ -42,6 +42,36 @@ CREATE TABLE IF NOT EXISTS ayce_tiers (
     last_verified      TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS alerts (
+    id            TEXT PRIMARY KEY,
+    visitor       TEXT NOT NULL,
+    query         TEXT NOT NULL,
+    params        TEXT NOT NULL,
+    seasonal_only INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS alerts_visitor ON alerts (visitor);
+
+-- One row per alert and menu line, so nothing is announced twice.
+CREATE TABLE IF NOT EXISTS alert_matches (
+    id         TEXT PRIMARY KEY,
+    alert_id   TEXT NOT NULL REFERENCES alerts(id) ON DELETE CASCADE,
+    item_id    TEXT NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    read_at    TEXT,
+    UNIQUE (alert_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS jobs (
+    id          TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    status      TEXT NOT NULL,
+    result      TEXT,
+    error       TEXT,
+    created_at  TEXT NOT NULL,
+    finished_at TEXT
+);
+
 -- Unit vectors stored as float32. Compared in memory, see store/sqlite.py.
 CREATE TABLE IF NOT EXISTS cut_embeddings (
     cut       TEXT NOT NULL,
