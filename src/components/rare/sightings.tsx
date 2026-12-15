@@ -72,12 +72,31 @@ export function Sightings({ places, axis, today }: { places: Place[]; axis: Axis
                   </>
                 )}
               </p>
-              <p className="sr-only">
-                {plural(checks.length, "check")}:{" "}
-                {checks
-                  .map((c) => `${formatDate(c.date)}, ${c.perPiece ? formatPrice(c.perPiece) : "not on the menu"}`)
-                  .join("; ")}
-              </p>
+              <details className="sightings-note text-[0.9375rem]">
+                <summary className="link w-fit">
+                  {plural(checks.length, "check")}
+                  <span className="sr-only"> at {restaurant.name}</span>
+                </summary>
+                <table className="tabular mt-2">
+                  <caption className="sr-only">Every check of this menu, latest first</caption>
+                  <thead className="sr-only">
+                    <tr>
+                      <th scope="col">Checked</th>
+                      <th scope="col">A piece</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...checks].reverse().map((check) => (
+                      <tr key={check.date}>
+                        <td className="py-1 pr-8">{formatDate(check.date)}</td>
+                        <td className={`py-1 ${check.perPiece ? "font-medium" : "text-muted"}`}>
+                          {check.perPiece ? formatPrice(check.perPiece) : "Not on the menu"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
             </li>
           );
         })}

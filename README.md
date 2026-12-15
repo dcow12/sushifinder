@@ -27,7 +27,12 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ## Planned
 
-A live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
+- Scheduled checks of public menus, within each site's access rules
+- Menus built by scripts, which need a real browser to read
+- AYCE packages split into cuts when they come from a photo
+- Accounts, so alerts and taste follow you to another browser
+
+The site lists the same at `/roadmap`, from `src/lib/roadmap.ts`.
 
 ## Quick start
 
@@ -120,7 +125,7 @@ src/
 
 - Nothing is crawled. A page is read once, when someone gives its link, and only if the site's robots.txt allows it.
 - A price is stored together with the menu line it was read from.
-- Each line shows when it was last verified. After 45 days it is flagged as old.
+- Each line shows when it was last verified. After 45 days it is flagged as old. The samples age like real menus would: they were written in December 2026, so from February 2027 every sample line carries the flag.
 - Anything read by a machine is reviewed by a person before it is saved.
 
 ## Credits
