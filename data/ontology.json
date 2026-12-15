@@ -1,0 +1,1161 @@
+{
+  "version": 1,
+  "cuts": [
+    {
+      "id": "otoro",
+      "label": "Otoro",
+      "species": "Bluefin tuna",
+      "family": "tuna",
+      "neta": "otoro",
+      "aliases": [
+        "otoro",
+        "o-toro",
+        "oo toro",
+        "ootoro",
+        "fattiest tuna"
+      ],
+      "fat": 5,
+      "texture": [
+        "melting",
+        "silky"
+      ],
+      "flavor": [
+        "rich",
+        "sweet"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "bluefin tuna"
+      ],
+      "note": "The fattiest cut, from the front of the belly",
+      "season": {
+        "months": [
+          12,
+          1,
+          2
+        ],
+        "note": "Bluefin carries the most fat in winter"
+      },
+      "related": [
+        "chutoro",
+        "negitoro"
+      ]
+    },
+    {
+      "id": "chutoro",
+      "label": "Chutoro",
+      "species": "Bluefin tuna",
+      "family": "tuna",
+      "neta": "chutoro",
+      "aliases": [
+        "chutoro",
+        "chu-toro",
+        "chuutoro",
+        "medium fatty tuna",
+        "medium toro"
+      ],
+      "fat": 4,
+      "texture": [
+        "silky",
+        "tender"
+      ],
+      "flavor": [
+        "rich",
+        "savory"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "bluefin tuna"
+      ],
+      "note": "Medium-fatty belly and back, between akami and otoro",
+      "season": {
+        "months": [
+          12,
+          1,
+          2
+        ],
+        "note": "Bluefin carries the most fat in winter"
+      },
+      "related": [
+        "otoro",
+        "akami"
+      ]
+    },
+    {
+      "id": "akami",
+      "label": "Bluefin akami",
+      "species": "Bluefin tuna",
+      "family": "tuna",
+      "neta": "akami",
+      "aliases": [
+        "akami",
+        "lean tuna",
+        "lean bluefin",
+        "red tuna"
+      ],
+      "fat": 1,
+      "texture": [
+        "firm",
+        "tender"
+      ],
+      "flavor": [
+        "savory",
+        "iron"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "bluefin tuna"
+      ],
+      "note": "The lean red loin",
+      "related": [
+        "chutoro",
+        "yellowfin"
+      ]
+    },
+    {
+      "id": "negitoro",
+      "label": "Negitoro",
+      "species": "Bluefin tuna",
+      "family": "tuna",
+      "neta": "negitoro",
+      "aliases": [
+        "negitoro",
+        "negi toro",
+        "chopped toro",
+        "minced toro",
+        "toro scallion"
+      ],
+      "fat": 4,
+      "texture": [
+        "creamy"
+      ],
+      "flavor": [
+        "rich",
+        "savory"
+      ],
+      "preparation": "chopped",
+      "ingredients": [
+        "bluefin tuna",
+        "scallion"
+      ],
+      "note": "Scraped fatty tuna with scallion",
+      "related": [
+        "chutoro",
+        "otoro"
+      ]
+    },
+    {
+      "id": "yellowfin",
+      "label": "Yellowfin tuna",
+      "species": "Yellowfin tuna",
+      "family": "tuna",
+      "neta": "akami",
+      "aliases": [
+        "yellowfin",
+        "yellow fin",
+        "ahi"
+      ],
+      "fat": 1,
+      "texture": [
+        "firm"
+      ],
+      "flavor": [
+        "mild",
+        "savory"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "yellowfin tuna"
+      ],
+      "note": "A leaner, milder tuna than bluefin",
+      "related": [
+        "akami"
+      ]
+    },
+    {
+      "id": "albacore",
+      "label": "Albacore",
+      "species": "Albacore tuna",
+      "family": "tuna",
+      "neta": "albacore",
+      "aliases": [
+        "albacore",
+        "white tuna",
+        "shiro maguro",
+        "bincho"
+      ],
+      "fat": 2,
+      "texture": [
+        "tender"
+      ],
+      "flavor": [
+        "mild",
+        "buttery"
+      ],
+      "preparation": "torched",
+      "ingredients": [
+        "albacore tuna"
+      ],
+      "note": "Pale tuna, often seared at the edge",
+      "related": [
+        "yellowfin"
+      ]
+    },
+    {
+      "id": "salmon",
+      "label": "Salmon",
+      "species": "Salmon",
+      "family": "salmon",
+      "neta": "salmon",
+      "aliases": [
+        "salmon",
+        "sake nigiri",
+        "shake"
+      ],
+      "fat": 3,
+      "texture": [
+        "tender",
+        "silky"
+      ],
+      "flavor": [
+        "buttery",
+        "mild"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "salmon"
+      ],
+      "note": "The everyday favorite",
+      "related": [
+        "salmon-belly"
+      ]
+    },
+    {
+      "id": "salmon-belly",
+      "label": "Salmon belly",
+      "species": "Salmon",
+      "family": "salmon",
+      "neta": "salmon",
+      "aliases": [
+        "salmon belly",
+        "fatty salmon",
+        "salmon toro",
+        "sake toro",
+        "harasu"
+      ],
+      "fat": 4,
+      "texture": [
+        "melting",
+        "silky"
+      ],
+      "flavor": [
+        "buttery",
+        "rich"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "salmon"
+      ],
+      "note": "The striped, fattier underside of the fish",
+      "related": [
+        "salmon"
+      ]
+    },
+    {
+      "id": "hamachi",
+      "label": "Yellowtail",
+      "species": "Yellowtail",
+      "family": "jack",
+      "neta": "hamachi",
+      "aliases": [
+        "hamachi",
+        "yellowtail",
+        "yellow tail",
+        "buri"
+      ],
+      "fat": 3,
+      "texture": [
+        "firm",
+        "silky"
+      ],
+      "flavor": [
+        "buttery",
+        "clean"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "yellowtail"
+      ],
+      "note": "Rich but clean, with a faint tang",
+      "season": {
+        "months": [
+          12,
+          1,
+          2
+        ],
+        "note": "Winter yellowtail, called buri, is the fattiest"
+      },
+      "related": [
+        "hamachi-belly",
+        "kampachi"
+      ]
+    },
+    {
+      "id": "hamachi-belly",
+      "label": "Yellowtail belly",
+      "species": "Yellowtail",
+      "family": "jack",
+      "neta": "hamachi",
+      "aliases": [
+        "hamachi belly",
+        "yellowtail belly",
+        "hamachi toro",
+        "fatty yellowtail"
+      ],
+      "fat": 4,
+      "texture": [
+        "silky",
+        "melting"
+      ],
+      "flavor": [
+        "buttery",
+        "rich"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "yellowtail"
+      ],
+      "note": "The fatty strip under the ribs",
+      "season": {
+        "months": [
+          12,
+          1,
+          2
+        ],
+        "note": "Winter yellowtail, called buri, is the fattiest"
+      },
+      "related": [
+        "hamachi"
+      ]
+    },
+    {
+      "id": "kampachi",
+      "label": "Amberjack",
+      "species": "Amberjack",
+      "family": "jack",
+      "neta": "hamachi",
+      "aliases": [
+        "kampachi",
+        "kanpachi",
+        "amberjack"
+      ],
+      "fat": 2,
+      "texture": [
+        "firm",
+        "crisp"
+      ],
+      "flavor": [
+        "clean",
+        "mild"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "amberjack"
+      ],
+      "note": "Leaner and snappier than yellowtail",
+      "season": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "note": "At its best in summer"
+      },
+      "related": [
+        "hamachi"
+      ]
+    },
+    {
+      "id": "uni",
+      "label": "Sea urchin",
+      "species": "Sea urchin",
+      "family": "shellfish",
+      "neta": "uni",
+      "aliases": [
+        "uni",
+        "sea urchin",
+        "urchin"
+      ],
+      "fat": 3,
+      "texture": [
+        "creamy"
+      ],
+      "flavor": [
+        "briny",
+        "sweet"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "sea urchin"
+      ],
+      "note": "Custard-soft and briny",
+      "related": [
+        "hokkaido-uni"
+      ]
+    },
+    {
+      "id": "hokkaido-uni",
+      "label": "Hokkaido uni",
+      "species": "Sea urchin",
+      "family": "shellfish",
+      "neta": "uni",
+      "aliases": [
+        "hokkaido uni",
+        "hokkaido sea urchin",
+        "bafun uni",
+        "japanese uni"
+      ],
+      "fat": 4,
+      "texture": [
+        "creamy",
+        "melting"
+      ],
+      "flavor": [
+        "sweet",
+        "briny"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "sea urchin"
+      ],
+      "note": "Sea urchin from Japan's northern island",
+      "season": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "note": "Peaks in summer, with different coasts open through the year"
+      },
+      "rare": true,
+      "related": [
+        "uni"
+      ]
+    },
+    {
+      "id": "ikura",
+      "label": "Salmon roe",
+      "species": "Salmon roe",
+      "family": "roe",
+      "neta": "ikura",
+      "aliases": [
+        "ikura",
+        "salmon roe",
+        "salmon eggs"
+      ],
+      "fat": 2,
+      "texture": [
+        "popping"
+      ],
+      "flavor": [
+        "briny",
+        "savory"
+      ],
+      "preparation": "cured",
+      "ingredients": [
+        "salmon roe",
+        "soy"
+      ],
+      "note": "Soy-cured pearls that pop",
+      "season": {
+        "months": [
+          9,
+          10,
+          11
+        ],
+        "note": "Fresh roe arrives in autumn"
+      },
+      "related": []
+    },
+    {
+      "id": "hotate",
+      "label": "Scallop",
+      "species": "Scallop",
+      "family": "shellfish",
+      "neta": "hotate",
+      "aliases": [
+        "hotate",
+        "scallop",
+        "scallops"
+      ],
+      "fat": 1,
+      "texture": [
+        "tender",
+        "silky"
+      ],
+      "flavor": [
+        "sweet",
+        "clean"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "scallop"
+      ],
+      "note": "Sweet and soft",
+      "season": {
+        "months": [
+          12,
+          1,
+          2
+        ],
+        "note": "Sweetest in the cold months"
+      },
+      "related": []
+    },
+    {
+      "id": "amaebi",
+      "label": "Sweet shrimp",
+      "species": "Sweet shrimp",
+      "family": "shellfish",
+      "neta": "amaebi",
+      "aliases": [
+        "amaebi",
+        "ama ebi",
+        "sweet shrimp",
+        "raw shrimp"
+      ],
+      "fat": 1,
+      "texture": [
+        "silky",
+        "creamy"
+      ],
+      "flavor": [
+        "sweet",
+        "clean"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "sweet shrimp"
+      ],
+      "note": "Served raw, sticky and sweet",
+      "related": [
+        "ebi"
+      ]
+    },
+    {
+      "id": "ebi",
+      "label": "Shrimp",
+      "species": "Shrimp",
+      "family": "shellfish",
+      "neta": "ebi",
+      "aliases": [
+        "ebi",
+        "shrimp",
+        "cooked shrimp"
+      ],
+      "fat": 0,
+      "texture": [
+        "firm"
+      ],
+      "flavor": [
+        "mild",
+        "sweet"
+      ],
+      "preparation": "poached",
+      "ingredients": [
+        "shrimp"
+      ],
+      "note": "Butterflied and poached",
+      "related": [
+        "amaebi"
+      ]
+    },
+    {
+      "id": "unagi",
+      "label": "Freshwater eel",
+      "species": "Eel",
+      "family": "eel",
+      "neta": "unagi",
+      "aliases": [
+        "unagi",
+        "freshwater eel",
+        "eel",
+        "bbq eel"
+      ],
+      "fat": 4,
+      "texture": [
+        "tender"
+      ],
+      "flavor": [
+        "sweet",
+        "smoky"
+      ],
+      "preparation": "grilled",
+      "ingredients": [
+        "eel",
+        "sweet soy"
+      ],
+      "note": "Grilled and lacquered with sweet soy",
+      "related": [
+        "anago"
+      ]
+    },
+    {
+      "id": "anago",
+      "label": "Sea eel",
+      "species": "Sea eel",
+      "family": "eel",
+      "neta": "unagi",
+      "aliases": [
+        "anago",
+        "sea eel",
+        "conger eel",
+        "saltwater eel"
+      ],
+      "fat": 2,
+      "texture": [
+        "tender",
+        "melting"
+      ],
+      "flavor": [
+        "sweet",
+        "mild"
+      ],
+      "preparation": "simmered",
+      "ingredients": [
+        "sea eel",
+        "sweet soy"
+      ],
+      "note": "Simmered until it falls apart",
+      "season": {
+        "months": [
+          6,
+          7,
+          8
+        ],
+        "note": "Traditionally a summer fish"
+      },
+      "related": [
+        "unagi"
+      ]
+    },
+    {
+      "id": "saba",
+      "label": "Mackerel",
+      "species": "Mackerel",
+      "family": "silver",
+      "neta": "saba",
+      "aliases": [
+        "saba",
+        "mackerel"
+      ],
+      "fat": 3,
+      "texture": [
+        "firm"
+      ],
+      "flavor": [
+        "savory",
+        "tangy"
+      ],
+      "preparation": "cured",
+      "ingredients": [
+        "mackerel",
+        "rice vinegar"
+      ],
+      "note": "Cured in salt and vinegar",
+      "season": {
+        "months": [
+          10,
+          11,
+          12
+        ],
+        "note": "Fattest from autumn into winter"
+      },
+      "related": [
+        "aji"
+      ]
+    },
+    {
+      "id": "aji",
+      "label": "Horse mackerel",
+      "species": "Horse mackerel",
+      "family": "silver",
+      "neta": "saba",
+      "aliases": [
+        "aji",
+        "horse mackerel",
+        "jack mackerel"
+      ],
+      "fat": 2,
+      "texture": [
+        "firm"
+      ],
+      "flavor": [
+        "clean",
+        "savory"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "horse mackerel",
+        "ginger",
+        "scallion"
+      ],
+      "note": "Bright, topped with ginger and scallion",
+      "season": {
+        "months": [
+          5,
+          6,
+          7
+        ],
+        "note": "Best from late spring into summer"
+      },
+      "related": [
+        "saba"
+      ]
+    },
+    {
+      "id": "tai",
+      "label": "Sea bream",
+      "species": "Sea bream",
+      "family": "white fish",
+      "neta": "whitefish",
+      "aliases": [
+        "tai",
+        "sea bream",
+        "red snapper",
+        "madai",
+        "snapper"
+      ],
+      "fat": 1,
+      "texture": [
+        "firm"
+      ],
+      "flavor": [
+        "clean",
+        "mild"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "sea bream"
+      ],
+      "note": "Delicate white fish",
+      "season": {
+        "months": [
+          3,
+          4
+        ],
+        "note": "Prized in spring"
+      },
+      "related": [
+        "kinmedai"
+      ]
+    },
+    {
+      "id": "kinmedai",
+      "label": "Kinmedai",
+      "species": "Splendid alfonsino",
+      "family": "white fish",
+      "neta": "kinmedai",
+      "aliases": [
+        "kinmedai",
+        "golden eye snapper",
+        "goldeneye snapper",
+        "splendid alfonsino",
+        "golden eye",
+        "alfonsino"
+      ],
+      "fat": 4,
+      "texture": [
+        "silky",
+        "tender"
+      ],
+      "flavor": [
+        "sweet",
+        "smoky"
+      ],
+      "preparation": "torched",
+      "ingredients": [
+        "splendid alfonsino"
+      ],
+      "note": "Golden-eye snapper, often torched on the skin",
+      "season": {
+        "months": [
+          12,
+          1,
+          2
+        ],
+        "note": "Richest in winter"
+      },
+      "rare": true,
+      "related": [
+        "nodoguro",
+        "tai"
+      ]
+    },
+    {
+      "id": "nodoguro",
+      "label": "Nodoguro",
+      "species": "Blackthroat seaperch",
+      "family": "white fish",
+      "neta": "kinmedai",
+      "aliases": [
+        "nodoguro",
+        "blackthroat seaperch",
+        "black throat sea perch",
+        "akamutsu",
+        "rosy seabass"
+      ],
+      "fat": 5,
+      "texture": [
+        "melting",
+        "silky"
+      ],
+      "flavor": [
+        "rich",
+        "smoky"
+      ],
+      "preparation": "torched",
+      "ingredients": [
+        "blackthroat seaperch"
+      ],
+      "note": "Blackthroat seaperch, sometimes called the toro of white fish",
+      "season": {
+        "months": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "note": "Fattiest from autumn into winter"
+      },
+      "rare": true,
+      "related": [
+        "kinmedai"
+      ]
+    },
+    {
+      "id": "a5-wagyu",
+      "label": "Japanese A5 wagyu",
+      "species": "Beef",
+      "family": "beef",
+      "neta": "wagyu",
+      "aliases": [
+        "a5 wagyu",
+        "japanese a5 wagyu",
+        "japanese a5",
+        "wagyu",
+        "wagyu beef",
+        "a5 beef",
+        "a5"
+      ],
+      "fat": 5,
+      "texture": [
+        "melting",
+        "tender"
+      ],
+      "flavor": [
+        "rich",
+        "smoky"
+      ],
+      "preparation": "torched",
+      "ingredients": [
+        "beef"
+      ],
+      "note": "Top-grade Japanese beef, seared for a moment",
+      "rare": true,
+      "related": []
+    },
+    {
+      "id": "tamago",
+      "label": "Egg",
+      "species": "Egg",
+      "family": "egg",
+      "neta": "tamago",
+      "aliases": [
+        "tamago",
+        "tamagoyaki",
+        "egg",
+        "omelet"
+      ],
+      "fat": 1,
+      "texture": [
+        "tender"
+      ],
+      "flavor": [
+        "sweet",
+        "mild"
+      ],
+      "preparation": "grilled",
+      "ingredients": [
+        "egg",
+        "dashi",
+        "sugar"
+      ],
+      "note": "Layered sweet omelet",
+      "related": []
+    },
+    {
+      "id": "tako",
+      "label": "Octopus",
+      "species": "Octopus",
+      "family": "shellfish",
+      "neta": "tako",
+      "aliases": [
+        "tako",
+        "octopus"
+      ],
+      "fat": 0,
+      "texture": [
+        "chewy",
+        "firm"
+      ],
+      "flavor": [
+        "mild",
+        "sweet"
+      ],
+      "preparation": "poached",
+      "ingredients": [
+        "octopus"
+      ],
+      "note": "Poached and sliced thin",
+      "related": [
+        "ika"
+      ]
+    },
+    {
+      "id": "ika",
+      "label": "Squid",
+      "species": "Squid",
+      "family": "shellfish",
+      "neta": "ika",
+      "aliases": [
+        "ika",
+        "squid",
+        "cuttlefish"
+      ],
+      "fat": 0,
+      "texture": [
+        "chewy",
+        "silky"
+      ],
+      "flavor": [
+        "clean",
+        "sweet"
+      ],
+      "preparation": "raw",
+      "ingredients": [
+        "squid"
+      ],
+      "note": "Scored so it softens as you chew",
+      "related": [
+        "tako"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "toro",
+      "label": "Fatty tuna",
+      "aliases": [
+        "fatty tuna",
+        "toro",
+        "tuna belly",
+        "maguro toro",
+        "fatty bluefin"
+      ],
+      "cuts": [
+        "otoro",
+        "chutoro"
+      ],
+      "related": [
+        "negitoro",
+        "akami"
+      ],
+      "note": "Fatty tuna, toro, otoro and chutoro all come from the belly side of the same fish"
+    },
+    {
+      "id": "bluefin",
+      "label": "Bluefin tuna",
+      "aliases": [
+        "bluefin tuna",
+        "bluefin",
+        "blue fin",
+        "hon maguro",
+        "honmaguro",
+        "kuromaguro"
+      ],
+      "cuts": [
+        "akami",
+        "chutoro",
+        "otoro",
+        "negitoro"
+      ],
+      "related": [
+        "yellowfin"
+      ],
+      "note": "Every cut taken from bluefin",
+      "qualifier": true
+    },
+    {
+      "id": "tuna",
+      "label": "Tuna",
+      "aliases": [
+        "tuna",
+        "maguro"
+      ],
+      "cuts": [
+        "akami",
+        "chutoro",
+        "otoro",
+        "negitoro",
+        "yellowfin",
+        "albacore"
+      ],
+      "related": [],
+      "note": "Any tuna species"
+    },
+    {
+      "id": "eel",
+      "label": "Eel",
+      "aliases": [
+        "eels"
+      ],
+      "cuts": [
+        "unagi",
+        "anago"
+      ],
+      "related": [],
+      "note": "Freshwater and sea eel"
+    },
+    {
+      "id": "roe",
+      "label": "Roe",
+      "aliases": [
+        "roe",
+        "fish eggs"
+      ],
+      "cuts": [
+        "ikura"
+      ],
+      "related": [
+        "uni"
+      ],
+      "note": "Fish eggs"
+    },
+    {
+      "id": "shellfish",
+      "label": "Shellfish",
+      "aliases": [
+        "shellfish"
+      ],
+      "cuts": [
+        "hotate",
+        "amaebi",
+        "ebi",
+        "uni",
+        "hokkaido-uni",
+        "tako",
+        "ika"
+      ],
+      "related": [],
+      "note": "Shrimp, scallop, urchin, octopus and squid"
+    },
+    {
+      "id": "white-fish",
+      "label": "White fish",
+      "aliases": [
+        "white fish",
+        "whitefish",
+        "shiromi"
+      ],
+      "cuts": [
+        "tai",
+        "kinmedai",
+        "nodoguro"
+      ],
+      "related": [],
+      "note": "Shiromi, the delicate pale fish"
+    },
+    {
+      "id": "silver-fish",
+      "label": "Silver-skinned fish",
+      "aliases": [
+        "silver fish",
+        "hikarimono",
+        "shiny fish"
+      ],
+      "cuts": [
+        "saba",
+        "aji"
+      ],
+      "related": [],
+      "note": "Hikarimono, usually cured"
+    },
+    {
+      "id": "jack",
+      "label": "Yellowtail family",
+      "aliases": [
+        "jackfish"
+      ],
+      "cuts": [
+        "hamachi",
+        "hamachi-belly",
+        "kampachi"
+      ],
+      "related": [],
+      "note": "Yellowtail and amberjack"
+    },
+    {
+      "id": "any-uni",
+      "label": "Sea urchin, any origin",
+      "aliases": [
+        "sea urchins"
+      ],
+      "cuts": [
+        "uni",
+        "hokkaido-uni"
+      ],
+      "related": [],
+      "note": "Any sea urchin"
+    },
+    {
+      "id": "rare",
+      "label": "Rare finds",
+      "aliases": [
+        "rare sushi",
+        "rare fish",
+        "rare"
+      ],
+      "cuts": [
+        "hokkaido-uni",
+        "kinmedai",
+        "nodoguro",
+        "a5-wagyu"
+      ],
+      "related": [],
+      "note": "Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu"
+    },
+    {
+      "id": "fatty",
+      "label": "Fatty cuts",
+      "aliases": [
+        "fatty fish",
+        "fatty",
+        "buttery fish",
+        "melt in your mouth"
+      ],
+      "cuts": [
+        "otoro",
+        "chutoro",
+        "salmon-belly",
+        "hamachi-belly",
+        "nodoguro",
+        "kinmedai"
+      ],
+      "related": [
+        "a5-wagyu"
+      ],
+      "note": "The richest fish on the counter"
+    }
+  ]
+}

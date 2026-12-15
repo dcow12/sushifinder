@@ -1,0 +1,104 @@
+export type Style = "nigiri" | "sashimi" | "roll" | "handroll";
+
+export type CutId = string;
+
+/** Which drawing the Nigiri component uses for a cut. */
+export type Neta =
+  | "otoro" | "chutoro" | "akami" | "negitoro" | "albacore" | "salmon" | "hamachi"
+  | "uni" | "ikura" | "hotate" | "amaebi" | "ebi" | "unagi" | "saba" | "whitefish"
+  | "kinmedai" | "wagyu" | "tamago" | "tako" | "ika";
+
+export interface Season {
+  /** Calendar months, 1 to 12. */
+  months: number[];
+  note: string;
+}
+
+export interface Cut {
+  id: CutId;
+  label: string;
+  species: string;
+  family: string;
+  neta: Neta;
+  aliases: string[];
+  /** 0 (lean) to 5 (fattiest). */
+  fat: number;
+  texture: string[];
+  flavor: string[];
+  preparation: string;
+  ingredients: string[];
+  note: string;
+  season?: Season;
+  rare?: boolean;
+  related: CutId[];
+}
+
+export interface CutGroup {
+  id: string;
+  label: string;
+  aliases: string[];
+  cuts: CutId[];
+  related: CutId[];
+  note: string;
+  /** Qualifiers narrow the other words: "bluefin" in "bluefin fatty tuna". */
+  qualifier?: boolean;
+}
+
+export interface Restaurant {
+  id: string;
+  name: string;
+  kind: string;
+  lat: number;
+  lng: number;
+  /** Derived from the sample origin, rounded to a tenth of a mile. */
+  distanceMi: number;
+}
+
+export interface MenuItem {
+  id: string;
+  restaurantId: string;
+  cut: CutId;
+  name: string;
+  style: Style;
+  /** Price of the whole order as printed on the menu. */
+  price: number;
+  /** Pieces in that order. */
+  pieces: number;
+  menuText: string;
+  lastVerified: string;
+  seasonal?: boolean;
+}
+
+export interface TierInclusion {
+  cut: CutId;
+  /** Pieces allowed per person. Unlimited when absent. */
+  limit?: number;
+}
+
+export interface AyceTier {
+  id: string;
+  restaurantId: string;
+  name: string;
+  /** Flat price per person. */
+  price: number;
+  timeLimitMinutes: number;
+  includes: TierInclusion[];
+  excludes: CutId[];
+  styles: Style[];
+  menuText: string;
+  lastVerified: string;
+}
+
+export type Mode = "any" | "alacarte" | "ayce";
+export type Sort = "match" | "price" | "distance" | "verified";
+
+export interface Filters {
+  maxDistance: number | null;
+  /** Cap on one à la carte piece. Never applied to AYCE. */
+  maxPiecePrice: number | null;
+  /** Cap on the flat AYCE price per person. Never applied to à la carte. */
+  maxAycePrice: number | null;
+  mode: Mode;
+  style: Style | null;
+  sort: Sort;
+}
