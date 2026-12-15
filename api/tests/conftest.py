@@ -6,6 +6,7 @@ import os
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import pytest
 from fastapi.testclient import TestClient
@@ -19,6 +20,21 @@ from sushifinder.store import Store, open_store
 DATA = REPO_DIR / "data"
 MODEL = Settings().model_dir
 POSTGRES = os.environ.get("TEST_POSTGRES_URL")
+
+
+def _own_postgres(url: str) -> str:
+    """Give each parallel test worker a database of its own."""
+    import psycopg
+
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if not worker:
+        return url
+    name = f"{psycopg.conninfo.conninfo_to_dict(url)['dbname']}_{worker}"
+    with psycopg.connect(url, autocommit=True) as db:
+        if not db.execute("SELECT 1 FROM pg_database WHERE datname = %s", [name]).fetchone():
+            db.execute(f'CREATE DATABASE "{name}"')
+    parts = urlsplit(url)
+    return urlunsplit(parts._replace(path=f"/{name}"))
 
 
 def _empty_postgres(url: str) -> None:
@@ -39,8 +55,9 @@ def database_url(request: pytest.FixtureRequest, tmp_path: Path) -> str:
         return str(tmp_path / "test.db")
     if not POSTGRES:
         pytest.skip("TEST_POSTGRES_URL is not set")
-    _empty_postgres(POSTGRES)
-    return POSTGRES
+    url = _own_postgres(POSTGRES)
+    _empty_postgres(url)
+    return url
 
 
 @pytest.fixture

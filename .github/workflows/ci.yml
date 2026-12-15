@@ -58,9 +58,13 @@ jobs:
           sudo systemctl start postgresql redis-server
           sudo -u postgres psql -c "CREATE ROLE sushi SUPERUSER LOGIN PASSWORD 'sushi'"
           sudo -u postgres createdb -O sushi sushi_test
-      - run: pip install -e ".[dev,postgres,worker]"
+      - run: pip install -e ".[dev,postgres,worker,vision]"
       - run: python -m sushifinder.fetch_model
       - run: ruff check . && ruff format --check .
       - name: The committed API description is current
         run: python -m sushifinder.export_schema | diff openapi.json -
-      - run: pytest
+      - run: pytest -n auto -m "not postgres and not redis"
+      - name: pytest on PostgreSQL and Redis
+        run: |
+          pytest -n auto -m postgres
+          pytest -m redis
