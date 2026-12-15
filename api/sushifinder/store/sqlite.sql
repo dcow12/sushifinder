@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS ayce_tiers (
     time_limit_minutes INTEGER NOT NULL,
     includes           TEXT NOT NULL,
     excludes           TEXT NOT NULL,
+    rules              TEXT NOT NULL,
     styles             TEXT NOT NULL,
     menu_text          TEXT NOT NULL,
     last_verified      TEXT NOT NULL

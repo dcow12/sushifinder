@@ -93,6 +93,16 @@ class TierInclusion(Model):
     limit: int | None = None
 
 
+class TierRules(Model):
+    """House rules that change whether a package is worth it."""
+
+    days: Literal["weekend", "weekday"] | None = None
+    #: Charged for every piece left on the plate.
+    leftover_fee: float | None = None
+    #: Everyone at the table has to order it.
+    whole_table: bool | None = None
+
+
 class AyceTier(Model):
     id: str
     restaurant_id: str
@@ -101,6 +111,7 @@ class AyceTier(Model):
     time_limit_minutes: int
     includes: list[TierInclusion]
     excludes: list[str]
+    rules: TierRules
     styles: list[Style]
     menu_text: str
     last_verified: str

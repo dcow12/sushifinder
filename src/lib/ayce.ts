@@ -103,6 +103,12 @@ function breakEven(tier: AyceTier, lines: PlanLine[], coveredValue: number): num
   return Math.ceil(gap / average - 1e-9);
 }
 
+/** The plan ordered piece by piece. Cuts that are not on this menu cost nothing. */
+export function alaCarteCost(menu: MenuItem[], plan: Plan): number {
+  const prices = piecePrices(menu);
+  return cents(Object.entries(plan).reduce((sum, [cut, pieces]) => sum + Math.max(0, pieces) * (prices.get(cut) ?? 0), 0));
+}
+
 export interface Recommendation {
   comparisons: TierComparison[];
   /** Cheapest way to eat this plan. Null means à la carte. */
@@ -121,6 +127,6 @@ export function comparePlan(tiers: AyceTier[], menu: MenuItem[], plan: Plan): Re
   return {
     comparisons,
     best: cheapest && cheapest.savings > 0 ? cheapest : null,
-    alaCarteTotal: comparisons[0]?.alaCarteTotal ?? 0,
+    alaCarteTotal: alaCarteCost(menu, plan),
   };
 }

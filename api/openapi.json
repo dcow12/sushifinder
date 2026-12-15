@@ -699,6 +699,9 @@
             "type": "array",
             "title": "Excludes"
           },
+          "rules": {
+            "$ref": "#/components/schemas/TierRules"
+          },
           "styles": {
             "items": {
               "type": "string",
@@ -730,6 +733,7 @@
           "timeLimitMinutes",
           "includes",
           "excludes",
+          "rules",
           "styles",
           "menuText",
           "lastVerified"
@@ -1575,6 +1579,50 @@
           "cut"
         ],
         "title": "TierInclusion"
+      },
+      "TierRules": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "weekend",
+                  "weekday"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "leftoverFee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leftoverfee"
+          },
+          "wholeTable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wholetable"
+          }
+        },
+        "type": "object",
+        "title": "TierRules",
+        "description": "House rules that change whether a package is worth it."
       },
       "ValidationError": {
         "properties": {

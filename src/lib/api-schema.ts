@@ -252,6 +252,7 @@ export interface components {
             includes: components["schemas"]["TierInclusion"][];
             /** Excludes */
             excludes: string[];
+            rules: components["schemas"]["TierRules"];
             /** Styles */
             styles: ("nigiri" | "sashimi" | "roll" | "handroll")[];
             /** Menutext */
@@ -549,6 +550,18 @@ export interface components {
             cut: string;
             /** Limit */
             limit?: number | null;
+        };
+        /**
+         * TierRules
+         * @description House rules that change whether a package is worth it.
+         */
+        TierRules: {
+            /** Days */
+            days?: ("weekend" | "weekday") | null;
+            /** Leftoverfee */
+            leftoverFee?: number | null;
+            /** Wholetable */
+            wholeTable?: boolean | null;
         };
         /** ValidationError */
         ValidationError: {

@@ -85,6 +85,21 @@ export interface TierInclusion {
   limit?: number | null;
 }
 
+/** House rules that change whether a package is worth it. */
+export interface TierRules {
+  days?: "weekend" | "weekday" | null;
+  /** Charged for every piece left on the plate. */
+  leftoverFee?: number | null;
+  /** Everyone at the table has to order it. */
+  wholeTable?: boolean | null;
+}
+
+export interface Catalog {
+  restaurants: Restaurant[];
+  items: MenuItem[];
+  ayceTiers: AyceTier[];
+}
+
 export interface AyceTier {
   id: string;
   restaurantId: string;
@@ -94,6 +109,7 @@ export interface AyceTier {
   timeLimitMinutes: number;
   includes: TierInclusion[];
   excludes: CutId[];
+  rules: TierRules;
   styles: Style[];
   menuText: string;
   lastVerified: string;
