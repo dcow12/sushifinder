@@ -48,12 +48,12 @@ export function SourceImage({
     const element = frame.current;
     if (!box || !element) return;
     const middle = (box[1] + box[3] / 2) * element.scrollHeight;
-    element.scrollTo({ top: middle - element.clientHeight / 2, behavior: "smooth" });
+    element.scrollTo({ top: middle - element.clientHeight / 2 });
   }, [active, rows]);
 
   if (!url) return <div className="min-h-72 bg-shari" />;
   return (
-    <div ref={frame} className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-shari">
+    <div ref={frame} className="max-h-[calc(100dvh-8rem)] scroll-smooth overflow-y-auto overscroll-contain bg-shari">
       <div className={`relative ${scanning ? "scan" : ""}`}>
         {/* A blob address cannot go through next/image. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

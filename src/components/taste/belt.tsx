@@ -33,7 +33,7 @@ export function Belt({ taste }: { taste: Taste }) {
   }, [items]);
 
   const turn = (direction: 1 | -1) =>
-    belt.current?.scrollBy({ left: direction * belt.current.clientWidth * 0.8, behavior: "smooth" });
+    belt.current?.scrollBy({ left: direction * belt.current.clientWidth * 0.8 });
 
   return (
     <section aria-label="Plates to rate" className="on-dark mt-10 bg-soy text-blush md:mt-14">

@@ -92,7 +92,7 @@ export function SearchView() {
             setDraft(text);
             go(text, { ...DEFAULT_FILTERS, ...parseFilters(text), ...setByHand(filters, parsed.filters) });
           }}
-          className="display w-full border-b-2 border-soy bg-transparent py-2 text-[clamp(2.5rem,7.6vw,6.5rem)] leading-none outline-none placeholder:text-chutoro focus:border-akami"
+          className="display w-full border-b-2 border-soy bg-transparent py-2 text-[clamp(2.5rem,7.6vw,6.5rem)] leading-none outline-none placeholder:text-chutoro focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)]"
         />
       </form>
 

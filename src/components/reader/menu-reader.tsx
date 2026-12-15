@@ -21,10 +21,12 @@ type Stage =
   | { step: "review"; detail: ImportDetail }
   | { step: "saved"; saved: Saved };
 
+const OFFLINE = "The SushiFinder service is not running, so menus cannot be read right now.";
+
 const messageOf = (error: unknown) =>
   error instanceof ApiError
     ? error.offline
-      ? "The SushiFinder service is not running, so menus cannot be read right now."
+      ? OFFLINE
       : error.message
     : "Something went wrong. Try again.";
 
@@ -44,7 +46,9 @@ export function MenuReader() {
   const [problem, setProblem] = useState<string | null>(null);
   const [menus, setMenus] = useState<ImportSummary[]>([]);
 
-  const sentToClaude = useApi<components["schemas"]["Health"]>("/health").data?.photoReader === "claude";
+  const health = useApi<components["schemas"]["Health"]>("/health");
+  const sentToClaude = health.data?.photoReader === "claude";
+  const notice = problem ?? (health.offline ? OFFLINE : null);
 
   const loadMenus = () =>
     visitorApi<ImportSummary[]>("/imports").then(setMenus, () => setMenus([]));
@@ -99,7 +103,7 @@ export function MenuReader() {
             line before it counts.
           </p>
           <p role="alert" className="mt-8 max-w-2xl border-l-4 border-akami pl-4 text-lg font-medium empty:hidden">
-            {problem}
+            {notice}
           </p>
           <SourcePicker sentToClaude={sentToClaude} onPick={read} />
         </>
