@@ -1,0 +1,57 @@
+"""Builds the pieces once at start-up and hands them to the routes."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import Depends, Request
+
+from .config import Settings
+from .embeddings import Embedder, ModelMissing, OnnxEmbedder
+from .ontology import Ontology
+from .search import SearchService
+from .semantic import SemanticIndex
+from .store import Store, open_store
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Services:
+    store: Store
+    ontology: Ontology
+    search: SearchService
+    semantic: SemanticIndex | None
+    model_name: str | None
+
+
+def build_services(settings: Settings, embedder: Embedder | None = None) -> Services:
+    store = open_store(settings.database_url)
+    store.migrate()
+    store.seed(settings.data_dir)
+    ontology = Ontology.load(settings.data_dir)
+    semantic = None
+    if embedder is None:
+        try:
+            embedder = OnnxEmbedder(settings.model_dir, name="gte-small")
+        except ModelMissing as error:
+            log.warning("Search by meaning is off. %s", error)
+    if embedder is not None:
+        semantic = SemanticIndex(store, ontology, embedder)
+        semantic.refresh()
+    return Services(
+        store=store,
+        ontology=ontology,
+        search=SearchService(store, ontology, semantic),
+        semantic=semantic,
+        model_name=embedder.name if embedder else None,
+    )
+
+
+def get_services(request: Request) -> Services:
+    return request.app.state.services
+
+
+ServicesDep = Annotated[Services, Depends(get_services)]

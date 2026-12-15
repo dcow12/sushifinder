@@ -1,0 +1,299 @@
+{
+  "about": "Descriptions written without naming the cut. A case is a hit when one of the expected cuts is in the top three. 'tuning' was used to choose the model and the wording of cut descriptions. 'held_out' was written afterwards and scored once. 'off_topic' should return nothing.",
+  "tuning": [
+    {
+      "query": "melts in your mouth, very rich fish",
+      "expect": [
+        "otoro",
+        "nodoguro",
+        "chutoro",
+        "salmon-belly",
+        "hamachi-belly"
+      ]
+    },
+    {
+      "query": "little orange balls that burst when you bite",
+      "expect": [
+        "ikura"
+      ]
+    },
+    {
+      "query": "creamy ocean custard",
+      "expect": [
+        "uni",
+        "hokkaido-uni"
+      ]
+    },
+    {
+      "query": "grilled with sweet sauce on top",
+      "expect": [
+        "unagi",
+        "anago"
+      ]
+    },
+    {
+      "query": "something cooked, I don't eat raw fish",
+      "expect": [
+        "ebi",
+        "unagi",
+        "anago",
+        "tako",
+        "tamago"
+      ]
+    },
+    {
+      "query": "chewy tentacles",
+      "expect": [
+        "tako",
+        "ika"
+      ]
+    },
+    {
+      "query": "sweet omelette for kids",
+      "expect": [
+        "tamago"
+      ]
+    },
+    {
+      "query": "pickled oily fish with vinegar",
+      "expect": [
+        "saba"
+      ]
+    },
+    {
+      "query": "seared Japanese steak",
+      "expect": [
+        "a5-wagyu"
+      ]
+    },
+    {
+      "query": "light delicate white fish",
+      "expect": [
+        "tai",
+        "kinmedai",
+        "nodoguro"
+      ]
+    },
+    {
+      "query": "lean red meat fish, not greasy",
+      "expect": [
+        "akami",
+        "yellowfin"
+      ]
+    },
+    {
+      "query": "minced tuna with green onion",
+      "expect": [
+        "negitoro"
+      ]
+    },
+    {
+      "query": "soft and sugary shellfish",
+      "expect": [
+        "hotate",
+        "amaebi",
+        "uni",
+        "hokkaido-uni"
+      ]
+    },
+    {
+      "query": "fish with torched crispy skin",
+      "expect": [
+        "kinmedai",
+        "nodoguro"
+      ]
+    },
+    {
+      "query": "briny and salty pearls",
+      "expect": [
+        "ikura"
+      ]
+    },
+    {
+      "query": "the most marbled piece on the menu",
+      "expect": [
+        "otoro",
+        "a5-wagyu",
+        "chutoro"
+      ]
+    },
+    {
+      "query": "barbecue flavored sushi",
+      "expect": [
+        "unagi"
+      ]
+    },
+    {
+      "query": "sticky raw prawn",
+      "expect": [
+        "amaebi"
+      ]
+    },
+    {
+      "query": "mild beginner friendly orange fish",
+      "expect": [
+        "salmon",
+        "salmon-belly"
+      ]
+    },
+    {
+      "query": "fish topped with ginger and scallion",
+      "expect": [
+        "aji",
+        "negitoro"
+      ]
+    },
+    {
+      "query": "squishy yellow stuff from a spiky sea creature",
+      "expect": [
+        "uni",
+        "hokkaido-uni"
+      ]
+    },
+    {
+      "query": "vegetarian, no seafood",
+      "expect": [
+        "tamago"
+      ]
+    },
+    {
+      "query": "luxury winter fish from deep water",
+      "expect": [
+        "kinmedai",
+        "nodoguro",
+        "otoro"
+      ]
+    },
+    {
+      "query": "firm crunchy slices of fish",
+      "expect": [
+        "kampachi",
+        "hamachi",
+        "tai",
+        "aji"
+      ]
+    }
+  ],
+  "held_out": [
+    {
+      "query": "ruby coloured fish with a clean meaty taste",
+      "expect": [
+        "akami",
+        "yellowfin"
+      ]
+    },
+    {
+      "query": "silvery fish that has been marinated",
+      "expect": [
+        "saba",
+        "aji"
+      ]
+    },
+    {
+      "query": "cooked crustacean, nothing raw",
+      "expect": [
+        "ebi"
+      ]
+    },
+    {
+      "query": "rich beef that dissolves on the tongue",
+      "expect": [
+        "a5-wagyu"
+      ]
+    },
+    {
+      "query": "custardy and sweet from cold northern seas",
+      "expect": [
+        "hokkaido-uni",
+        "uni"
+      ]
+    },
+    {
+      "query": "smoky and sweet glazed",
+      "expect": [
+        "unagi",
+        "anago"
+      ]
+    },
+    {
+      "query": "slippery white and a bit chewy",
+      "expect": [
+        "ika",
+        "tako"
+      ]
+    },
+    {
+      "query": "stripy orange fatty slice",
+      "expect": [
+        "salmon-belly",
+        "salmon"
+      ]
+    },
+    {
+      "query": "plump and gently sweet from a shell",
+      "expect": [
+        "hotate"
+      ]
+    },
+    {
+      "query": "spring fish with a subtle taste",
+      "expect": [
+        "tai"
+      ]
+    },
+    {
+      "query": "finely chopped fatty tuna",
+      "expect": [
+        "negitoro"
+      ]
+    },
+    {
+      "query": "winter yellowtail at its fattiest",
+      "expect": [
+        "hamachi",
+        "hamachi-belly"
+      ]
+    },
+    {
+      "query": "breakfast flavour, soft and sweet",
+      "expect": [
+        "tamago"
+      ]
+    },
+    {
+      "query": "fish with a snappy bite, not too oily",
+      "expect": [
+        "kampachi",
+        "tai",
+        "akami",
+        "yellowfin"
+      ]
+    },
+    {
+      "query": "the priciest fattiest tuna",
+      "expect": [
+        "otoro"
+      ]
+    },
+    {
+      "query": "bursting salty bubbles",
+      "expect": [
+        "ikura"
+      ]
+    }
+  ],
+  "off_topic": [
+    "pepperoni pizza",
+    "cheeseburger with fries",
+    "car insurance quote",
+    "birthday party venue",
+    "python tutorial",
+    "chocolate cake",
+    "wireless headphones",
+    "chicken tikka masala",
+    "asdf qwerty",
+    "weather tomorrow",
+    "caesar salad",
+    "spaghetti carbonara"
+  ]
+}

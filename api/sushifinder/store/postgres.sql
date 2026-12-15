@@ -1,0 +1,55 @@
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS postgis;
+
+CREATE TABLE IF NOT EXISTS meta (
+    key   text PRIMARY KEY,
+    value text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS restaurants (
+    id     text PRIMARY KEY,
+    name   text NOT NULL,
+    kind   text NOT NULL,
+    lat    double precision NOT NULL,
+    lng    double precision NOT NULL,
+    spot   geography(Point, 4326) GENERATED ALWAYS AS (ST_MakePoint(lng, lat)::geography) STORED
+);
+CREATE INDEX IF NOT EXISTS restaurants_spot ON restaurants USING gist (spot);
+
+CREATE TABLE IF NOT EXISTS menu_items (
+    id            text PRIMARY KEY,
+    restaurant_id text NOT NULL REFERENCES restaurants(id),
+    cut           text NOT NULL,
+    name          text NOT NULL,
+    style         text NOT NULL,
+    price         double precision NOT NULL CHECK (price > 0),
+    pieces        integer NOT NULL CHECK (pieces > 0),
+    menu_text     text NOT NULL,
+    last_verified date NOT NULL,
+    first_seen    timestamptz NOT NULL,
+    seasonal      boolean NOT NULL DEFAULT false
+);
+CREATE INDEX IF NOT EXISTS menu_items_cut ON menu_items (cut);
+
+CREATE TABLE IF NOT EXISTS ayce_tiers (
+    id                 text PRIMARY KEY,
+    restaurant_id      text NOT NULL REFERENCES restaurants(id),
+    name               text NOT NULL,
+    price              double precision NOT NULL CHECK (price > 0),
+    time_limit_minutes integer NOT NULL,
+    includes           jsonb NOT NULL,
+    excludes           jsonb NOT NULL,
+    styles             jsonb NOT NULL,
+    menu_text          text NOT NULL,
+    last_verified      date NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS cut_embeddings (
+    cut       text NOT NULL,
+    model     text NOT NULL,
+    text_hash text NOT NULL,
+    vector    vector(384) NOT NULL,
+    PRIMARY KEY (cut, model)
+);
+CREATE INDEX IF NOT EXISTS cut_embeddings_vector
+    ON cut_embeddings USING hnsw (vector vector_ip_ops);

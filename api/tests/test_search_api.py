@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+
+def get(client: TestClient, **params: str) -> dict:
+    response = client.get("/api/search", params=params)
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_health(client: TestClient) -> None:
+    body = client.get("/api/health").json()
+    assert body["status"] == "ok"
+    assert body["model"] == "gte-small"
+
+
+def test_project_description_rows(client: TestClient) -> None:
+    rows = {r["id"]: r for r in get(client, q="bluefin tuna")["results"]}
+    assert rows["a-otoro-nigiri"]["perPiece"] == 8.5
+    assert rows["a-otoro-nigiri"]["restaurant"]["distanceMi"] == 2.3
+    assert rows["b-chutoro-nigiri"]["perPiece"] == 6
+    assert rows["c-premium"]["tier"]["price"] == 65
+    assert rows["c-premium"]["title"] == "Bluefin akami AYCE"
+
+
+def test_unlimited_bluefin_sentence(client: TestClient) -> None:
+    body = get(client, q="Find unlimited bluefin tuna within 20 miles for under $70.")
+    assert body["filters"] == {
+        "maxDistance": 20,
+        "maxPiecePrice": None,
+        "maxAycePrice": 70,
+        "mode": "ayce",
+        "style": None,
+        "sort": "match",
+    }
+    assert [r["id"] for r in body["results"]] == ["e-all", "c-premium", "k-weekend"]
+    assert body["meaning"]["used"] is False
+
+
+def test_packages_that_leave_it_out(client: TestClient) -> None:
+    ruled_out = [e["tier"]["id"] for e in get(client, q="otoro ayce")["exclusions"]]
+    assert "c-premium" in ruled_out
+    assert "h-reserve" not in ruled_out
+
+
+def test_descriptions_are_answered_by_meaning(client: TestClient) -> None:
+    body = get(client, q="little orange balls that burst when you bite")
+    assert body["meaning"]["used"]
+    assert body["results"][0]["cut"]["id"] == "ikura"
+    assert body["results"][0]["match"] == "meaning"
+    assert body["results"][0]["reason"]
+
+
+def test_meaning_respects_filters(client: TestClient) -> None:
+    body = get(client, q="creamy ocean custard under $9", mi="6")
+    assert body["results"]
+    for r in body["results"]:
+        assert r["restaurant"]["distanceMi"] <= 6
+        if r["kind"] == "piece":
+            assert r["perPiece"] <= 9
+
+
+def test_constraints_narrow_a_named_craving(client: TestClient) -> None:
+    cuts = {r["cut"]["id"] for r in get(client, q="shellfish, nothing raw")["results"]}
+    assert cuts == {"ebi", "tako"}
+
+
+def test_off_topic(client: TestClient) -> None:
+    body = get(client, q="pepperoni pizza")
+    assert body["results"] == []
+    assert body["meaning"]["offTopic"] is True
+
+
+def test_empty_query_lists_everything(client: TestClient) -> None:
+    assert len(get(client)["results"]) == 87
+
+
+def test_sort_by_last_verified(client: TestClient) -> None:
+    dates = [r["lastVerified"] for r in get(client, q="tuna", sort="verified")["results"]]
+    assert dates == sorted(dates, reverse=True)
+
+
+def test_long_queries_are_refused(client: TestClient) -> None:
+    assert client.get("/api/search", params={"q": "x" * 201}).status_code == 422
+
+
+def test_catalog(client: TestClient) -> None:
+    body = client.get("/api/catalog").json()
+    assert len(body["restaurants"]) == 12
+    assert len(body["items"]) == 81
+    assert body["ayceTiers"][0]["includes"][0] == {"cut": "salmon", "limit": None}
