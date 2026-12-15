@@ -80,7 +80,7 @@ class Handler(BaseHTTPRequestHandler):
 def fetcher() -> Iterator[PageFetcher]:
     Handler.seen.clear()
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: server.serve_forever(poll_interval=0.02), daemon=True).start()
 
     def resolver(host: str, _port: int) -> list[str]:
         if host == "mixed.test":
@@ -154,7 +154,7 @@ def test_connects_to_the_address_it_checked() -> None:
     """A name that changes its answer between check and use gains nothing."""
     answers = iter([["127.0.0.1"], ["127.0.0.1"], ["10.0.0.9"]])
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: server.serve_forever(poll_interval=0.02), daemon=True).start()
     fetcher = PageFetcher(
         lambda *_: next(answers), lambda ip: ip == "127.0.0.1", {"http": server.server_port}
     )

@@ -6,7 +6,7 @@ export type CutId = string;
 export type Neta =
   | "otoro" | "chutoro" | "akami" | "negitoro" | "albacore" | "salmon" | "hamachi"
   | "uni" | "ikura" | "hotate" | "amaebi" | "ebi" | "unagi" | "saba" | "whitefish"
-  | "kinmedai" | "wagyu" | "tamago" | "tako" | "ika";
+  | "kinmedai" | "nodoguro" | "wagyu" | "tamago" | "tako" | "ika";
 
 export interface Season {
   /** Calendar months, 1 to 12. */

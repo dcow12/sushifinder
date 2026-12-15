@@ -334,6 +334,123 @@
     border-radius: 50%;
   }
 
+  /* Sightings of a rare cut over time. Rows share one axis. */
+  .sightings {
+    --name: 11.5rem;
+    --price: 6.5rem;
+  }
+  .sightings-months,
+  .sightings-row {
+    display: grid;
+    grid-template-columns: var(--name) minmax(0, 1fr) var(--price);
+    column-gap: 1.5rem;
+  }
+  .sightings-months > div {
+    position: relative;
+    grid-column: 2;
+    height: 1.75rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .sightings-months span {
+    position: absolute;
+    padding-left: 0.375rem;
+  }
+  .sightings-row {
+    align-items: center;
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .sightings-note {
+    grid-column: 2 / -1;
+    margin-top: 0.5rem;
+  }
+  .sightings-track {
+    position: relative;
+    height: 3rem;
+  }
+  .sightings-track > i {
+    position: absolute;
+    inset-block: -0.5rem;
+    width: 1px;
+    background: var(--color-line);
+  }
+  .sightings-track > b {
+    position: absolute;
+    top: 50%;
+    height: 4px;
+    margin-top: -2px;
+    background: var(--color-akami);
+  }
+  .sighting-hit {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 2.75rem;
+    transform: translate(-50%, -50%);
+  }
+  .sighting-dot {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid var(--color-akami);
+    border-radius: 50%;
+    background: var(--color-akami);
+    box-shadow: 0 0 0 2px var(--color-otoro);
+  }
+  .sighting-dot[data-missing="true"] {
+    border-color: var(--color-muted);
+    background: var(--color-otoro);
+  }
+  .sighting-tip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% - 0.25rem);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--color-soy);
+    color: var(--color-blush);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sighting-tip strong {
+    display: block;
+    color: var(--color-shari);
+    font-weight: 600;
+  }
+  .sighting-hit[data-side="left"] .sighting-tip {
+    right: 0;
+  }
+  .sighting-hit[data-side="right"] .sighting-tip {
+    left: 0;
+  }
+  .sighting-hit:hover .sighting-tip {
+    visibility: visible;
+  }
+  @media (max-width: 40rem) {
+    .sightings-months,
+    .sightings-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-inline: 0.5rem;
+    }
+    .sightings-months > div {
+      grid-column: 1 / -1;
+    }
+    .sightings-row > :nth-child(3) {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .sightings-track,
+    .sightings-note {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* A serving tray that takes a photo. */
   .tray {
     display: flex;

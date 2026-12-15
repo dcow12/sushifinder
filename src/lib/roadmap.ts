@@ -11,11 +11,11 @@ export const WORKING: RoadmapItem[] = [
   { title: "Menu citations", text: "Each result shows the menu line behind it and the date it was checked." },
   { title: "Search by meaning", text: "A small language model on the server answers descriptions like “buttery, not fishy”." },
   { title: "Taste profile", text: "Love or pass on a few plates and get picks by fattiness, texture, flavor, preparation and ingredients. Each pick says why." },
+  { title: "Rare finds", text: "Follows Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu from menu to menu, with season, price and every check." },
   { title: "Menu reader", text: "Reads a menu photo, link or pasted text into cuts, prices and preparation. You check it, then it is saved." },
   { title: "Availability alerts", text: "A saved craving is checked against every new menu line. Matches appear on the site." },
 ];
 
 export const PLANNED: RoadmapItem[] = [
-  { title: "Rare finds", text: "Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu, with season and last check." },
   { title: "A live menu pipeline", text: "Public menus collected within each site's access rules, stored and re-verified." },
 ];

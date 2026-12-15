@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { ayceTiers, getCut, items, restaurants } from "./catalog";
+import { fromCatalog, inOrder, runs, seasonIn, timeAxis, type Check } from "./rare";
+
+const check = (date: string, onMenu = true): Check => ({ date, onMenu, perPiece: onMenu ? 10 : null });
+
+describe("seasonIn", () => {
+  it.each([
+    ["kinmedai", 12, true, "In season until Feb"],
+    ["kinmedai", 2, true, "In season until the end of Feb"],
+    ["kinmedai", 3, false, "Out of season until Dec"],
+    ["nodoguro", 12, true, "In season until the end of Dec"],
+    ["nodoguro", 1, false, "Out of season until Sep"],
+    ["hokkaido-uni", 12, false, "Out of season until Jun"],
+    ["a5-wagyu", 12, false, "No season, sold all year"],
+  ])("%s in month %i", (cut, month, inSeason, text) => {
+    expect(seasonIn(getCut(cut), month)).toEqual({ inSeason, text });
+  });
+});
+
+describe("fromCatalog", () => {
+  const rare = fromCatalog({ restaurants, items, ayceTiers });
+
+  it("lists the four rare cuts with their latest menu line", () => {
+    expect(rare.map((r) => r.cut).sort()).toEqual(["a5-wagyu", "hokkaido-uni", "kinmedai", "nodoguro"]);
+    const [latest] = rare.find((r) => r.cut === "nodoguro")!.places;
+    expect(latest).toMatchObject({ onMenu: true, lastSeen: "2026-12-16", perPiece: 14 });
+  });
+
+  it("puts what is in season first", () => {
+    expect(inOrder(rare, 12).map((r) => r.cut)).toEqual(["kinmedai", "nodoguro", "hokkaido-uni", "a5-wagyu"]);
+    expect(inOrder(rare, 7)[0].cut).toBe("hokkaido-uni");
+  });
+});
+
+describe("the timeline", () => {
+  it("runs from the first check to today and marks each month", () => {
+    const place = { ...fromCatalog({ restaurants, items, ayceTiers })[0].places[0] };
+    place.checks = [check("2026-11-15"), check("2026-12-20")];
+    const axis = timeAxis([{ cut: "nodoguro", places: [place] }], "2027-01-04");
+    expect(axis.at("2026-11-15")).toBe(0);
+    expect(axis.at("2027-01-04")).toBe(1);
+    expect(axis.at("2026-12-10")).toBe(0.5);
+    expect(axis.months.map((m) => m.label)).toEqual(["Dec", "Jan"]);
+  });
+
+  it("breaks a run where a check came up empty", () => {
+    expect(
+      runs([check("2026-10-01"), check("2026-10-08"), check("2026-10-15", false), check("2026-10-22")]),
+    ).toEqual([
+      ["2026-10-01", "2026-10-08"],
+      ["2026-10-22", "2026-10-22"],
+    ]);
+    expect(runs([check("2026-10-01", false)])).toEqual([]);
+  });
+});

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
@@ -22,7 +23,7 @@ import numpy as np
 from ..embeddings import Vector
 from ..schemas import AyceTier, MenuItem, Origin, Restaurant, Style
 
-SCHEMA_VERSION = "1"
+log = logging.getLogger(__name__)
 
 #: Samples are for everyone. An imported menu is only for the visitor who brought it.
 VISIBLE = "(r.owner IS NULL OR r.owner = ?)"
@@ -31,6 +32,19 @@ VISIBLE = "(r.owner IS NULL OR r.owner = ?)"
 class NewItem(NamedTuple):
     item: MenuItem
     first_seen: str
+
+
+class Sighting(NamedTuple):
+    """What one look at one menu found out about one cut."""
+
+    restaurant_id: str
+    cut: str
+    seen_on: str
+    on_menu: bool
+    per_piece: float | None = None
+    menu_text: str | None = None
+    #: The line it was read from, while that line is still stored.
+    item_id: str | None = None
 
 
 class StoredAlert(NamedTuple):
@@ -270,7 +284,57 @@ class Store(ABC):
                         json.dumps(item.ingredients),
                     ],
                 )
+                self._add_sighting(
+                    db,
+                    Sighting(
+                        item.restaurant_id,
+                        item.cut,
+                        item.last_verified,
+                        True,
+                        item.price / item.pieces,
+                        item.menu_text,
+                        item.id,
+                    ),
+                )
         return added
+
+    @staticmethod
+    def _add_sighting(db: Connection, s: Sighting) -> None:
+        db.run(
+            "INSERT INTO sightings (id, restaurant_id, cut, seen_on, on_menu, per_piece, "
+            "menu_text, item_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT (restaurant_id, cut, seen_on) DO NOTHING",
+            [new_id(), *s],
+        )
+
+    def add_sightings(self, sightings: Iterable[Sighting]) -> None:
+        with self.transaction() as db:
+            for sighting in sightings:
+                self._add_sighting(db, sighting)
+
+    def sightings(self, cuts: list[str], restaurant_ids: list[str]) -> list[Sighting]:
+        """Checks for these cuts, by cut, then restaurant, then date."""
+        if not cuts or not restaurant_ids:
+            return []
+        marks = [", ".join("?" * len(ids)) for ids in (cuts, restaurant_ids)]
+        with self.transaction() as db:
+            rows = db.execute(
+                f"SELECT * FROM sightings WHERE cut IN ({marks[0]}) "
+                f"AND restaurant_id IN ({marks[1]}) ORDER BY cut, restaurant_id, seen_on",
+                [*cuts, *restaurant_ids],
+            )
+            return [
+                Sighting(
+                    r["restaurant_id"],
+                    r["cut"],
+                    _text(r["seen_on"]),
+                    bool(r["on_menu"]),
+                    r["per_piece"],
+                    r["menu_text"],
+                    r["item_id"],
+                )
+                for r in rows
+            ]
 
     def add_tier(self, t: AyceTier) -> None:
         with self.transaction() as db:
@@ -490,9 +554,17 @@ class Store(ABC):
 
     def seed(self, data_dir: Path) -> bool:
         """Load the bundled sample menus into an empty database."""
-        if self.meta("seeded"):
+        menus = (data_dir / "sample-menus.json").read_text(encoding="utf-8")
+        history = (data_dir / "sample-sightings.json").read_text(encoding="utf-8")
+        version = text_hash(menus + history)
+        if seeded := self.meta("seeded"):
+            if seeded != version:
+                log.warning(
+                    "The sample menus changed since this database was made. To load them, "
+                    "stop the service and delete the database."
+                )
             return False
-        raw = json.loads((data_dir / "sample-menus.json").read_text(encoding="utf-8"))
+        raw = json.loads(menus)
         for r in raw["restaurants"]:
             self.add_restaurant(Restaurant.model_validate(r))
         self.add_items(
@@ -501,9 +573,15 @@ class Store(ABC):
         )
         for t in raw["ayceTiers"]:
             self.add_tier(AyceTier.model_validate(t))
+        self.add_sightings(
+            Sighting(
+                s["restaurantId"], s["cut"], s["seenOn"], s["onMenu"], s["perPiece"], s["menuText"]
+            )
+            for s in json.loads(history)["sightings"]
+        )
         self.set_meta("origin", json.dumps(raw["origin"]))
         self.set_meta("as_of", raw["asOf"])
-        self.set_meta("seeded", SCHEMA_VERSION)
+        self.set_meta("seeded", version)
         return True
 
 
