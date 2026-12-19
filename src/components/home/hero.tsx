@@ -91,9 +91,8 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
           </p>
         </div>
 
-        <div
-          className="pointer-events-none relative z-0 -mr-[12vw] ml-auto mt-2 w-[92vw] max-w-[25rem] self-end md:absolute md:bottom-[-1.2%] md:right-[-5vw] md:m-0 md:w-[min(56vw,98svh)] md:max-w-[62rem]"
-        >
+        {/* Runs past the page margin on the right, and stops short of the search field on the left. */}
+        <div className="pointer-events-none relative z-0 -mr-[12vw] ml-auto mt-2 w-[92vw] max-w-[25rem] self-end [--out:calc(5vw+max(0px,(100vw-88rem)/4))] md:absolute md:bottom-[-1.2%] md:right-[calc(-1*var(--out))] md:m-0 md:w-[min(56vw,98svh)] md:max-w-[62rem] lg:max-w-[min(62rem,calc(100%+var(--out)-38rem))]">
           <div key={neta} className="place">
             <Nigiri neta={neta} className="block w-full" />
           </div>
