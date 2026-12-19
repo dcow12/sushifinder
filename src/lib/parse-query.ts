@@ -70,16 +70,21 @@ const SPELLED = new RegExp(
 const spelled = (_: string, tens?: string, unit?: string, small?: string) =>
   String(small ? ONES.indexOf(small) + 1 : (TENS.indexOf(tens!) + 2) * 10 + (unit ? ONES.indexOf(unit) + 1 : 0));
 
+/** Write out numbers the way people type them into a search, not a menu. */
+const readNumbers = (input: string) =>
+  input
+    .toLowerCase()
+    .replace(SPELLED, spelled)
+    // "$4-6" and "between $4 and $6" both become "$4 to 6".
+    .replace(/\bbetween\s+(\$?\s*\d+(?:\.\d+)?)\s+and\s+\$?\s*(?=\d)/g, "$1 to ")
+    .replace(/(\d)\s*(?:[-\u2013\u2014]|\bto\b)\s*\$?\s*(?=\d)/g, "$1 to ");
+
 export function normalize(input: string): string {
   return input
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/all-you-can-eat/g, "all you can eat")
-    .replace(SPELLED, spelled)
-    // "$4-6" and "between $4 and $6" both become "$4 to 6".
-    .replace(/\bbetween\s+(\$?\s*\d+(?:\.\d+)?)\s+and\s+\$?\s*(?=\d)/g, "$1 to ")
-    .replace(/(\d)\s*(?:[-\u2013\u2014]|\bto\b)\s*\$?\s*(?=\d)/g, "$1 to ")
     .replace(/[^a-z0-9$.\s-]/g, " ")
     .replace(/(?<!\d)\.|\.(?!\d)/g, " ")
     .replace(/-/g, " ")
@@ -176,7 +181,7 @@ function spellingOf(word: string): string | null {
 
 export function parseQuery(input: string): ParsedQuery {
   const corrected: ParsedQuery["corrected"] = [];
-  const words = normalize(input).split(" ").map((word) => {
+  const words = normalize(readNumbers(input)).split(" ").map((word) => {
     const name = spellingOf(word);
     if (name) corrected.push({ typed: word, name });
     return name ?? word;

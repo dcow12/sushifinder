@@ -80,6 +80,16 @@ NOISE = re.compile(
     r"\b\d+ \w+(?: \w+)? (?:street|st|avenue|ave|road|rd|blvd|boulevard|lane|drive)\b|@"
 )
 
+#: Upgrades to another dish, such as "Add quail egg +2".
+EXTRA = re.compile(r"^(?:add|extra|substitute|upgrade)\b")
+
+#: Under an all-you-can-eat line, these prices are for people, not dishes.
+PER_PERSON = re.compile(
+    r"\b(?:adults?|kids?|child(?:ren)?|seniors?|students?|lunch|dinner|weekdays?|weekends?|person)\b"
+)
+
+FOREIGN_MONEY = re.compile(r"[€£¥￥]|\b(?:eur|euros?|gbp|jpy|yen)\b", re.I)
+
 AYCE = re.compile(r"\b(?:ayce|all you can eat|tabehodai|unlimited|bottomless)\b")
 
 

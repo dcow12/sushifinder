@@ -126,6 +126,8 @@ def test_structured_data(reader: MenuReader) -> None:
         ("Toro sashimi 5 slices 32", ("otoro", "sashimi", 32, 5)),
         ("Negitoro temaki 8,50 each", ("negitoro", "handroll", 8.5, 1)),
         ("Kinmedal nigiri 1pc $11", ("kinmedai", "nigiri", 11, 1)),
+        ("King Salmon 2 for 9", ("salmon", "nigiri", 9, 2)),
+        ("Botan ebi (sweet shrimp) x2 ... 14.00", ("amaebi", "nigiri", 14, 2)),
     ],
 )
 def test_single_lines(reader: MenuReader, line: str, expected: tuple) -> None:
@@ -140,6 +142,45 @@ def test_two_price_columns(reader: MenuReader) -> None:
         ("tai", "nigiri", 8, 2),
         ("tai", "sashimi", 15, 5),
     ]
+
+
+def test_columns_with_and_without_cents(reader: MenuReader) -> None:
+    draft = read(reader, "Nigiri | Sashimi\nSalmon 3.50 | 9\nTuna 4 | 11")
+    assert [i.price for i in draft.items] == [3.5, 9, 4, 11]
+
+
+@pytest.mark.parametrize("line", ["Otoro 1pc 12 / 2pc 22", "Otoro $12 (1 pc) / $22 (2 pc)"])
+def test_two_sizes_of_one_dish(reader: MenuReader, line: str) -> None:
+    draft = read(reader, line)
+    assert rows(draft) == [("otoro", "nigiri", 12, 1), ("otoro", "nigiri", 22, 2)]
+    assert [i.name for i in draft.items] == ["Otoro", "Otoro"]
+
+
+def test_names_lose_list_numbers_and_stray_marks(reader: MenuReader) -> None:
+    draft = read(reader, "1. Bluefin Tuna (Akami) $5.50 ea\n5. Kinmedai $9.00 ea, lightly torched")
+    assert [i.name for i in draft.items] == ["Bluefin Tuna (Akami)", "Kinmedai, lightly torched"]
+
+
+def test_other_currencies_are_not_kept(reader: MenuReader) -> None:
+    item = read(reader, "Maguro €4,50").items[0]
+    assert item.name == "Maguro"
+    assert "The price is not in dollars" in item.issues
+    assert not item.keep
+
+
+def test_extras_and_package_prices_are_not_dishes(reader: MenuReader) -> None:
+    draft = read(
+        reader,
+        "All You Can Eat\nAdults $32.95, Kids (under 10) $16.95\nOtoro 2 pc 19\nAdd quail egg +2\n"
+        "Phone 555-0199",
+    )
+    assert rows(draft) == [("otoro", "nigiri", 19, 2)]
+    assert len(draft.packages) == 2
+    assert draft.skipped == ["Add quail egg +2", "Phone 555-0199"]
+
+
+def test_a_phone_number_alone_is_contact_detail(reader: MenuReader) -> None:
+    assert read(reader, "Otoro 2 pc 19\nCall us 555-0199").skipped == ["Call us 555-0199"]
 
 
 def test_price_on_the_next_line(reader: MenuReader) -> None:

@@ -19,9 +19,12 @@ from ..schemas import Style
 from .draft import Box, Draft, DraftItem, SourceLine
 from .vocabulary import (
     AYCE,
+    EXTRA,
+    FOREIGN_MONEY,
     NOISE,
     NOT_SUSHI,
     OTHER_SECTIONS,
+    PER_PERSON,
     SEASONAL,
     read_ingredients,
     read_preparation,
@@ -47,9 +50,22 @@ NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "a pa
 COUNT_WORD = r"(?:pcs?|pc\.|pieces?|pz|slices?|kan|cuts?)"
 PIECES = [
     re.compile(rf"\(?\s*(?<![\d.$])(\d{{1,2}})\s*-?\s*{COUNT_WORD}(?![a-z])\.?\s*\)?", re.I),
+    re.compile(r"(?<![\d.$])\b(\d{1,2})\s+for(?=\s+\$?\s*\d)", re.I),
     re.compile(r"\(\s*x?\s*(\d{1,2})\s*x?\s*\)"),
     re.compile(r"(?<![\w.$])x\s?(\d{1,2})\b", re.I),
     re.compile(rf"\b({'|'.join(NUMBERS)})\s+{COUNT_WORD}\b", re.I),
+]
+AMOUNT = r"\$?\s?\d{1,3}(?:[.,]\d{1,2})?"
+#: "1pc 12 / 2pc 22" and "$12 (1 pc) / $22 (2 pc)": one dish in several sizes.
+SIZES = [
+    re.compile(
+        rf"(?<![\d.$])(?P<count>\d{{1,2}})\s*{COUNT_WORD}\s*[:–-]?\s*(?P<price>{AMOUNT})(?![\d.,])",
+        re.I,
+    ),
+    re.compile(
+        rf"(?<![\d.,])(?P<price>{AMOUNT})\s*[/(]?\s*(?P<count>\d{{1,2}})\s*{COUNT_WORD}(?![a-z])\)?",
+        re.I,
+    ),
 ]
 EACH = re.compile(r"(?:/\s*|\bper\s+|\ba\s+|\b)(?:each|ea|piece|pc)\b\.?", re.I)
 PRICE = re.compile(
@@ -76,6 +92,8 @@ class _Section:
     sushi: bool = True
     #: One (style, pieces) per price column, when the heading names several.
     columns: list[tuple[Style, int | None]] = field(default_factory=list)
+    #: The line above was about all you can eat.
+    package: bool = False
 
 
 @dataclass
@@ -96,7 +114,9 @@ def _tidy(text: str) -> str:
 
 def _strip_name(text: str) -> str:
     text = re.sub(r"\(\s*\)", " ", text)
-    text = re.sub(r"\s+", " ", text).strip(" ,;:|/-–—*•·.")
+    text = re.sub(r"^\s*\(?\d{1,2}[.)]\s+(?=[A-Za-z])", "", text)
+    text = re.sub(r"\s+(?=[,;:])", "", re.sub(r"\s+", " ", text))
+    text = text.strip(" ,;:|/-–—*•·.+$€£¥￥")
     if text.count("(") != text.count(")"):
         text = text.replace("(", " ").replace(")", " ").strip()
     if len(text) > 3 and text == text.upper():
@@ -125,7 +145,7 @@ def _take_pieces(text: str) -> tuple[str, int | None]:
     return text, None
 
 
-def _prices(text: str) -> list[_Price]:
+def _prices(text: str, columns: int = 0) -> list[_Price]:
     found = []
     for match in PRICE.finditer(text):
         value = float(match[2].replace(",", "."))
@@ -135,7 +155,7 @@ def _prices(text: str) -> list[_Price]:
         followed_by_word = bool(re.match(r"[a-z]", rest))
         if PRICE_RANGE[0] <= value <= PRICE_RANGE[1] and (marked or not followed_by_word):
             found.append(_Price(value, match.start(), match.end(), marked))
-    if any(p.marked for p in found):
+    if any(p.marked for p in found) and not 1 < len(found) == columns:
         # "Table 4 ... $12": once real prices are written out, bare numbers are something else.
         bare_last = [p for p in found if p.marked or p is found[-1]]
         found = [p for p in bare_last if p.marked] or bare_last
@@ -183,12 +203,15 @@ class MenuReader:
     ) -> None:
         plain = normalize(line.text)
         without_count, pieces = _take_pieces(line.text)
-        prices = _prices(without_count)
+        prices = _prices(without_count, len(section.columns))
 
-        if AYCE.search(plain) and (prices or len(plain.split()) < 12):
+        about_package = section.package and prices and PER_PERSON.search(plain)
+        section.package = False
+        if about_package or (AYCE.search(plain) and (prices or len(plain.split()) < 12)):
             draft.packages.append(line.text)
+            section.package = True
             return
-        if NOISE.search(plain) or "@" in line.text:
+        if NOISE.search(plain) or "@" in line.text or EXTRA.search(plain):
             draft.skipped.append(line.text)
             return
 
@@ -208,6 +231,15 @@ class MenuReader:
                 return
             draft.skipped.append(line.text)
             return
+
+        for pattern in SIZES:
+            sizes = list(pattern.finditer(line.text))
+            name = line.text[: sizes[0].start()] if len(sizes) > 1 else ""
+            if re.search(r"[A-Za-z]{2}", name) and section.sushi:
+                for size in sizes:
+                    for price in _prices(size["price"]):
+                        self._add(draft, section, line, name, [price], int(size["count"]), None)
+                return
 
         # A price alone on its line belongs to the dish above it.
         letters = re.sub(r"[^a-z]", "", normalize(PRICE.sub(" ", without_count)))
@@ -314,6 +346,9 @@ class MenuReader:
                 issues.append(issue or "No price found")
             if line.score < LOW_SCORE:
                 issues.append("This line was hard to read")
+            foreign = FOREIGN_MONEY.search(line.text) is not None
+            if foreign:
+                issues.append("The price is not in dollars")
             label = _strip_name(name) or _strip_name(line.text)
             if columns and not self._style(plain):
                 label = f"{label} {style}"
@@ -332,7 +367,7 @@ class MenuReader:
                     ingredients=read_ingredients(plain),
                     seasonal=section.seasonal or bool(SEASONAL.search(normalize(line.text))),
                     issues=issues,
-                    keep=dish.known,
+                    keep=dish.known and not foreign,
                 )
             )
 
