@@ -901,6 +901,7 @@
         "tamago",
         "tamagoyaki",
         "egg",
+        "eggs",
         "omelet"
       ],
       "fat": 1,
@@ -1188,6 +1189,16 @@
     }
   ],
   "absent": [
+    {
+      "id": "omakase",
+      "label": "Omakase",
+      "aliases": [
+        "omakase",
+        "chef s choice",
+        "tasting menu"
+      ],
+      "related": []
+    },
     {
       "id": "crab",
       "label": "Crab",

@@ -31,6 +31,8 @@ export interface ParsedQuery {
   filters: Partial<Filters>;
   /** Words that matched nothing, so the UI can say so. */
   unknown: string[];
+  /** Typing mistakes that were read as a name on the map. */
+  corrected: { typed: string; name: string }[];
 }
 
 const NUMBER = String.raw`(\d+(?:\.\d+)?)`;
@@ -59,12 +61,25 @@ const FILLER = new Set(
   thing to want we what where which who with would person pp each`.split(/\s+/),
 );
 
+const ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const SPELLED = new RegExp(
+  String.raw`\b(?:(${TENS.join("|")})(?:[\s-]+(${ONES.slice(0, 9).join("|")}))?|(${ONES.join("|")}))(?=\s+(?:mi|miles?|dollars|bucks)\b)`,
+  "g",
+);
+const spelled = (_: string, tens?: string, unit?: string, small?: string) =>
+  String(small ? ONES.indexOf(small) + 1 : (TENS.indexOf(tens!) + 2) * 10 + (unit ? ONES.indexOf(unit) + 1 : 0));
+
 export function normalize(input: string): string {
   return input
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/all-you-can-eat/g, "all you can eat")
+    .replace(SPELLED, spelled)
+    // "$4-6" and "between $4 and $6" both become "$4 to 6".
+    .replace(/\bbetween\s+(\$?\s*\d+(?:\.\d+)?)\s+and\s+\$?\s*(?=\d)/g, "$1 to ")
+    .replace(/(\d)\s*(?:[-\u2013\u2014]|\bto\b)\s*\$?\s*(?=\d)/g, "$1 to ")
     .replace(/[^a-z0-9$.\s-]/g, " ")
     .replace(/(?<!\d)\.|\.(?!\d)/g, " ")
     .replace(/-/g, " ")
@@ -75,6 +90,8 @@ export function normalize(input: string): string {
 /** Ends just before a name that should be left out. */
 const NEGATION =
   /(?:^|\s)(?:no|not|without|except(?: for)?|minus|avoid(?:ing)?|hates?|dislikes?|nothing with|anything but|allerg(?:ic|y) to|scared of|(?:i m )?not into|(?:do not|don t|dont|can t|cant|cannot) (?:eat|like|want|have))(?: any| the| raw| eating)? $/;
+
+const unique = <T,>(values: T[]) => [...new Set(values)];
 
 interface IndexedTerm extends Omit<CravingTerm, "text"> {
   alias: string;
@@ -113,10 +130,58 @@ const termIndex: IndexedTerm[] = [
   ),
 ].sort((a, b) => b.alias.length - a.alias.length);
 
-const unique = <T,>(values: T[]) => [...new Set(values)];
+/**
+ * Words close to a name but meant as themselves, and names that sit too close
+ * to ordinary words to be guessed at.
+ */
+const NOT_TYPOS = new Set(
+  "flute founder founders madam saloon salon shake snapped squad swallows torso venerable".split(" "),
+);
+const SPELLINGS = unique([
+  ...termIndex.map((t) => t.alias).filter((a) => /^[a-z]{5,}$/.test(a) && !NOT_TYPOS.has(a)),
+  ...["toro", "tuna", "nigiri", "sashimi", "temaki", "gunkan"],
+]).sort();
+
+/** Letters added, dropped, changed or swapped to get from one word to the other. */
+export function editDistance(a: string, b: string): number {
+  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const change = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(rows[i - 1][j] + 1, row[j - 1] + 1, rows[i - 1][j - 1] + change);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        row[j] = Math.min(row[j], rows[i - 2][j - 2] + 1);
+    }
+    rows.push(row);
+  }
+  return rows[a.length][b.length];
+}
+
+/** The name a mistyped word stands for: same first letter, one slip, or two in a long word. */
+function spellingOf(word: string): string | null {
+  if (word.length < 5 || FILLER.has(word) || NOT_TYPOS.has(word) || SPELLINGS.includes(word)) return null;
+  let best: string | null = null;
+  let distance = word.length >= 8 ? 2 : 1;
+  for (const name of SPELLINGS) {
+    if (name[0] !== word[0] || Math.abs(name.length - word.length) > distance) continue;
+    const d = editDistance(word, name);
+    if (d < distance || (d === distance && best === null)) {
+      best = name;
+      distance = d;
+    }
+  }
+  return best;
+}
 
 export function parseQuery(input: string): ParsedQuery {
-  let text = ` ${normalize(input)} `;
+  const corrected: ParsedQuery["corrected"] = [];
+  const words = normalize(input).split(" ").map((word) => {
+    const name = spellingOf(word);
+    if (name) corrected.push({ typed: word, name });
+    return name ?? word;
+  });
+  let text = ` ${words.join(" ")} `;
   const filters: Partial<Filters> = {};
 
   const take = (pattern: RegExp): RegExpMatchArray | null => {
@@ -126,7 +191,7 @@ export function parseQuery(input: string): ParsedQuery {
   };
 
   const distance = take(
-    new RegExp(String.raw`\b(?:${CAP}\s+)?${NUMBER}\s*(?:mi|mile|miles)\b(?:\s+(?:away|radius|or less))?`),
+    new RegExp(String.raw`\b(?:${CAP}\s+)?(?:\d+(?:\.\d+)?\s+to\s+)?${NUMBER}\s*(?:mi|mile|miles)\b(?:\s+(?:away|radius|or less))?`),
   );
   if (distance) filters.maxDistance = Number(distance[1]);
 
@@ -138,12 +203,20 @@ export function parseQuery(input: string): ParsedQuery {
     filters.mode = "alacarte";
   }
 
+  // "2 for $17" is a price for two, so one piece is half of it.
+  const order = isAyce
+    ? null
+    : take(new RegExp(String.raw`\b${NUMBER}\s+(?:(?:pieces?|pcs?)\s+)?for\s+(?:${CAP}\s+)?\$\s*${NUMBER}`));
+  if (order && Number(order[1]) > 0) filters.maxPiecePrice = Math.round((Number(order[2]) / Number(order[1])) * 100) / 100;
+
   const price =
+    order ??
+    take(new RegExp(String.raw`(?:\b${CAP}\s+)?\$\s*\d+(?:\.\d+)?\s+to\s+${NUMBER}(?:\s*(?:dollars|bucks|usd)\b)?`)) ??
     take(new RegExp(String.raw`\b(?:for\s+)?${CAP}\s+\$\s*${NUMBER}`)) ??
     take(new RegExp(String.raw`\$\s*${NUMBER}(?:\s+(?:or less|max|and under))?`)) ??
     take(new RegExp(String.raw`\b(?:for\s+)?(?:${CAP}\s+)?${NUMBER}\s*(?:dollars|bucks|usd)\b`)) ??
     take(new RegExp(String.raw`\b(?:for\s+)?${CAP}\s+${NUMBER}\b`));
-  if (price) {
+  if (price && !order) {
     // A dollar cap means the package price when the sentence is about AYCE,
     // and the price of one piece otherwise.
     if (isAyce) filters.maxAycePrice = Number(price[1]);
@@ -214,5 +287,5 @@ export function parseQuery(input: string): ParsedQuery {
     text.split(/[\s|]+/).filter((word) => word && !FILLER.has(word) && !/^[$\d.]+$/.test(word)),
   );
 
-  return { terms, cuts: direct, related, excluded: unique(excluded), absent, filters, unknown };
+  return { terms, cuts: direct, related, excluded: unique(excluded), absent, filters, unknown, corrected };
 }

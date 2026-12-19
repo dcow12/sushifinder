@@ -81,6 +81,37 @@ def test_names_no_menu_lists(client: TestClient) -> None:
     assert {r["match"] for r in body["results"]} <= {"related"}
 
 
+def test_close_cousins_never_lead(client: TestClient) -> None:
+    for sort in ("match", "price", "distance", "verified"):
+        kinds = [r["match"] == "related" for r in get(client, q="otoro", sort=sort)["results"]]
+        assert kinds[0] is False, sort
+        assert kinds == sorted(kinds), sort
+
+
+def test_best_match_follows_closeness(client: TestClient) -> None:
+    body = get(client, q="something light and clean")
+    pieces = [r["cut"]["id"] for r in body["results"] if r["kind"] == "piece"]
+    order = [cut for cut in body["meaning"]["cuts"] if cut in pieces]
+    assert list(dict.fromkeys(pieces)) == order
+
+
+def test_aburi_means_torched(client: TestClient) -> None:
+    cuts = get(client, q="aburi")["meaning"]["cuts"]
+    assert "kinmedai" in cuts
+    assert "akami" not in cuts
+
+
+def test_ayce_with_unknown_words_lists_packages(client: TestClient) -> None:
+    results = get(client, q="ayce with no time limit")["results"]
+    assert len(results) == 6
+    assert get(client, q="vegan ayce")["results"] == []
+
+
+def test_typing_mistakes(client: TestClient) -> None:
+    assert get(client, q="ottoro")["results"][0]["cut"]["id"] == "otoro"
+    assert get(client, q="salmn")["results"][0]["cut"]["id"] == "salmon"
+
+
 def test_vegan_finds_nothing(client: TestClient) -> None:
     body = get(client, q="vegan")
     assert body["results"] == []

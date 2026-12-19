@@ -42,6 +42,8 @@ class MeaningMatch:
     reasons: dict[str, str] = field(default_factory=dict)
     facets: Facets = field(default_factory=Facets)
     off_topic: bool = False
+    #: Whether the cuts are in order of closeness. Plain constraints have no order.
+    ranked: bool = False
 
 
 class SemanticIndex:
@@ -97,6 +99,7 @@ class SemanticIndex:
             if ranked:
                 floor = ranked[0][1] - SPREAD
                 match.cuts = [cut for cut, score in ranked[:LIMIT] if score >= floor]
+                match.ranked = True
         match.reasons = {c: self._reason(self._ontology.by_id[c]) for c in match.cuts}
         return match
 
