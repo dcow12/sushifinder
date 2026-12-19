@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef } from "react";
-import { Nigiri } from "@/components/art/nigiri";
+import { Sushi } from "@/components/art/sushi";
 import { Blank } from "@/components/blank";
 import { Citation } from "@/components/citation";
 import { formatPrice, formatPriceShort, lowerFirst, plural } from "@/lib/format";
@@ -86,7 +86,7 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
   const against = reasons.filter((r) => r.against).map(explain);
   return (
     <li className="sweep-row grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b border-line py-8 sm:grid-cols-[9rem_1fr_auto] sm:gap-x-8">
-      <Nigiri neta={cut.neta} simple className="w-full" />
+      <Sushi neta={cut.neta} style={item.style} className="w-full" />
       <div className="min-w-0">
         <h3 className="display sweep w-fit text-row">{cut.label}</h3>
         <p className="mt-3 text-xl font-light leading-snug">{main}</p>

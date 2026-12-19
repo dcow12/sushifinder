@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { Sushi } from "@/components/art/sushi";
 import { STYLE_LABELS } from "@/lib/describe";
 import { formatPriceShort } from "@/lib/format";
-import type { Filters, Mode, Style } from "@/lib/types";
+import type { Filters, Mode, Neta, Style } from "@/lib/types";
 
 interface Props {
   filters: Filters;
+  /** What to draw the styles with. */
+  neta: Neta;
   onChange: (patch: Partial<Filters>) => void;
 }
 
@@ -16,7 +19,7 @@ const MODES: [Mode, string][] = [
   ["ayce", "AYCE"],
 ];
 
-export function FilterPanel({ filters, onChange }: Props) {
+export function FilterPanel({ filters, neta, onChange }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <div className="lg:sticky lg:top-24 lg:self-start">
@@ -68,6 +71,7 @@ export function FilterPanel({ filters, onChange }: Props) {
           value={filters.style ?? "any"}
           options={[["any", "Any"], ...(Object.entries(STYLE_LABELS) as [Style, string][])]}
           onChange={(style) => onChange({ style: style === "any" ? null : style })}
+          picture={(style) => style !== "any" && <Sushi neta={neta} style={style} className="ml-auto w-14" />}
         />
       </div>
     </div>
@@ -80,12 +84,14 @@ function Choice<T extends string>({
   value,
   options,
   onChange,
+  picture,
 }: {
   legend: string;
   name: string;
   value: T;
   options: [T, string][];
   onChange: (value: T) => void;
+  picture?: (value: T) => React.ReactNode;
 }) {
   return (
     <fieldset>
@@ -102,6 +108,7 @@ function Choice<T extends string>({
               className="size-4 accent-akami"
             />
             {label}
+            {picture?.(option)}
           </label>
         ))}
       </div>

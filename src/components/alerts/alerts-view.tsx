@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Nigiri } from "@/components/art/nigiri";
+import { Sushi } from "@/components/art/sushi";
 import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { describeFilters, listCuts, netaFor } from "@/lib/describe";
@@ -185,7 +185,7 @@ function SavedAlert({ alert, onRemove }: { alert: Alert; onRemove: () => void })
   ];
   return (
     <li className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 border-b border-line py-5 sm:gap-x-6">
-      <Nigiri neta={netaFor(parseQuery(alert.query))} simple />
+      <Sushi neta={netaFor(parseQuery(alert.query))} style={filters.style ?? "nigiri"} />
       <div className="min-w-0">
         <h3 className="display text-card break-words">{alert.query}</h3>
         <p className="mt-2 text-muted">

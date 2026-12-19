@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Nigiri } from "@/components/art/nigiri";
+import { Sushi } from "@/components/art/sushi";
 import { Citation } from "@/components/citation";
 import { ayceTiers, getCut } from "@/lib/catalog";
 import { formatPrice, formatPriceShort, plural } from "@/lib/format";
@@ -22,7 +22,7 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
         <span className="display tabular hidden pt-1 text-2xl text-muted sm:block" aria-hidden="true">
           {rank}
         </span>
-        <Nigiri neta={cut.neta} simple className="w-full max-sm:mt-1" />
+        <Sushi neta={cut.neta} style={ayce ? "nigiri" : result.item.style} className="w-full max-sm:mt-1" />
         <div className="min-w-0">
           <h2 className={`display sweep w-fit text-row ${ayce ? "[--to:var(--color-glaze)]" : ""}`}>
             {result.title}

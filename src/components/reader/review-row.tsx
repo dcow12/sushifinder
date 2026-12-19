@@ -1,6 +1,6 @@
 "use client";
 
-import { Nigiri } from "@/components/art/nigiri";
+import { Sushi } from "@/components/art/sushi";
 import { cuts, getCut } from "@/lib/catalog";
 import { STYLE_LABELS } from "@/lib/describe";
 import type { Style } from "@/lib/types";
@@ -48,7 +48,7 @@ export function ReviewRow({
           aria-label={`Save ${row.name || "this line"}`}
         />
       </label>
-      <div className="hidden pt-2 sm:block">{cut && <Nigiri neta={cut.neta} simple />}</div>
+      <div className="hidden pt-2 sm:block">{cut && <Sushi neta={cut.neta} style={row.style || "nigiri"} />}</div>
 
       <div className="min-w-0 pr-2">
         <div className="flex flex-wrap items-center gap-2">
