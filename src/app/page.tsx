@@ -74,7 +74,7 @@ export default function HomePage() {
 
       <section className="wrap pb-24 md:pb-32">
         <SectionLabel as="h2">Planned, not built yet</SectionLabel>
-        <p className="quiet mt-8 max-w-[40ch] text-[clamp(1.375rem,2.4vw,2rem)]!">
+        <p className="quiet mt-8 max-w-[40ch] text-lead!">
           {listWords(PLANNED.map((item, index) => (index ? lowerFirst(item.title) : item.title)))}.{" "}
           <Link href="/roadmap" className="link">
             Read the roadmap

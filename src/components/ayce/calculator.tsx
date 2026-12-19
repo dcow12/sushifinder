@@ -149,7 +149,7 @@ export function Calculator() {
                   ))}
                 </div>
                 <div aria-live="polite">
-                  <p className="display mt-7 text-[clamp(2.75rem,5.6vw,4.75rem)]">
+                  <p className="display mt-7 text-section">
                     {result.best ? `${result.best.tier.name} wins` : "Order by the piece"}
                   </p>
                   <p className="mt-3 text-lg font-light">
@@ -178,7 +178,7 @@ export function Calculator() {
 function Elsewhere({ places, current }: { places: PlaceComparison[]; current: string }) {
   return (
     <section className="mt-24 md:mt-32">
-      <h2 className="display text-[clamp(2.75rem,7vw,6rem)]">The same order elsewhere</h2>
+      <h2 className="display text-section">The same order elsewhere</h2>
       <ol className="dim-list mt-8">
         {places.slice(0, 8).map((place) => (
           <li
@@ -288,7 +288,7 @@ function TierNotes({ comparison: c }: { comparison: TierComparison }) {
           ))}
         </ul>
       )}
-      <blockquote className="mt-4 border-l-2 border-glaze pl-3 text-[0.9375rem]">{c.tier.menuText}</blockquote>
+      <blockquote className="mt-4 border-l-2 border-glaze pl-3 text-base">{c.tier.menuText}</blockquote>
       <p className="mt-2 text-sm text-muted">
         Sample menu, last verified {formatDate(c.tier.lastVerified)}. {c.tier.timeLimitMinutes} minute limit.
         {describeRules(c.tier).map((rule) => ` ${rule}.`)}

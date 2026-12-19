@@ -21,7 +21,7 @@ export function TasteTeaser() {
   return (
     <section className="on-dark overflow-hidden bg-soy text-blush">
       <div className="wrap py-24 md:py-32">
-        <h2 className="display max-w-[14ch] text-[clamp(3.5rem,11vw,10.5rem)]">Love two, find a third</h2>
+        <h2 className="display max-w-[14ch] text-page">Love two, find a third</h2>
         <div className="mt-14 grid items-center gap-x-12 gap-y-14 lg:mt-20 lg:grid-cols-[1.1fr_1fr]">
           <ul className="belt-still">
             {RATED.map(([id, verdict]) => {
@@ -39,7 +39,7 @@ export function TasteTeaser() {
           </ul>
           <div className="border-t border-blush/25 pt-8 lg:border-l lg:border-t-0 lg:py-4 lg:pl-12">
             <p className="text-lg font-light text-chutoro">So try</p>
-            <p className="display mt-2 text-[clamp(3rem,7vw,6.5rem)]">{pick.cut.label}</p>
+            <p className="display mt-2 text-section">{pick.cut.label}</p>
             <ul className="mt-5 text-xl font-light">
               {pick.reasons
                 .filter((r) => !r.against)

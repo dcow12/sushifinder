@@ -18,7 +18,7 @@ export function RareTeaser() {
   return (
     <section className="wrap grid gap-x-20 gap-y-16 py-24 md:py-36 lg:grid-cols-[1fr_20rem]">
       <div>
-        <h2 className="display text-[clamp(3rem,7.2vw,7rem)]">Here, gone, back again</h2>
+        <h2 className="display text-section">Here, gone, back again</h2>
         <p className="mt-6 max-w-xl text-lg font-light">
           Nodoguro comes and goes. Every check of a menu leaves a dot, so you can see where it is, where it was and when
           someone last looked.

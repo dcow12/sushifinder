@@ -11,7 +11,7 @@ export default function OptimizerPage() {
   return (
     <div className="wrap pb-28 pt-10 md:pt-14">
       <AyceTabs current="/ayce/optimizer" />
-      <h1 className="display text-[clamp(3.5rem,11vw,10.5rem)]">Beat the set price</h1>
+      <h1 className="display text-page">Beat the set price</h1>
       <Optimizer />
     </div>
   );

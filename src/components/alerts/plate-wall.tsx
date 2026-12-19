@@ -25,7 +25,7 @@ export function PlateWall() {
     <section id="inbox" aria-labelledby="inbox-title" className="on-dark bg-soy pb-24 pt-16 text-blush md:pb-32 md:pt-24">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="inbox-title" ref={heading} tabIndex={-1} className="display outline-none text-[clamp(2.75rem,7vw,6rem)]">
+          <h2 id="inbox-title" ref={heading} tabIndex={-1} className="display outline-none text-section">
             {inbox?.unread ? `${inbox.unread} new on the wall` : entries.length ? "Nothing new" : "An empty wall"}
           </h2>
           {Boolean(inbox?.unread) && (

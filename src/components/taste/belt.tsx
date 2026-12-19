@@ -48,7 +48,7 @@ export function Belt({ taste }: { taste: Taste }) {
                 <Nigiri neta={cut.neta} simple className="relative w-[86%]" />
               </div>
               <h2 className="mt-5 text-xl font-medium">{cut.label}</h2>
-              <p className="mt-0.5 min-h-12 text-[0.9375rem] leading-snug text-chutoro">{cut.note}</p>
+              <p className="mt-0.5 min-h-12 text-base leading-snug text-chutoro">{cut.note}</p>
               <div className="mt-3 flex justify-center gap-1.5">
                 <button
                   type="button"
@@ -76,7 +76,7 @@ export function Belt({ taste }: { taste: Taste }) {
         })}
       </ul>
       <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-6">
-        <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] text-chutoro">
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-chutoro">
           Lowest price a piece:
           {RIMS.map((rim, index) => (
             <span key={rim.name} className="flex items-center gap-2">

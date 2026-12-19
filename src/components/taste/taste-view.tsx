@@ -40,8 +40,8 @@ export function TasteView() {
   return (
     <>
       <div className="wrap pt-10 md:pt-16">
-        <h1 className="display text-[clamp(3.5rem,11.5vw,11rem)]">What do you love?</h1>
-        <p className="quiet mt-6 min-h-[2.4em] max-w-[34ch] text-[clamp(1.375rem,2.4vw,2rem)]!" aria-live="polite">
+        <h1 className="display text-page">What do you love?</h1>
+        <p className="quiet mt-6 min-h-[2.4em] max-w-[34ch] text-lead!" aria-live="polite">
           {sentence ?? "Take a plate you love, pass on one you don’t. Two or three are enough to start."}
         </p>
       </div>

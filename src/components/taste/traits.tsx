@@ -25,7 +25,7 @@ export function Traits({ taste }: { taste: Taste }) {
 
   return (
     <section className="mt-24 md:mt-32" aria-labelledby="traits">
-      <h2 id="traits" className="display text-[clamp(2.75rem,7vw,6rem)]">
+      <h2 id="traits" className="display text-section">
         Fine-tune it
       </h2>
       <p className="mt-5 max-w-[52ch] text-lg font-light">

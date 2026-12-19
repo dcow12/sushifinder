@@ -59,7 +59,7 @@ export function Review({
 
   return (
     <form onSubmit={save}>
-      <p className="quiet mt-6 max-w-[46ch] text-[clamp(1.375rem,2.4vw,2rem)]!" role="status">
+      <p className="quiet mt-6 max-w-[46ch] text-lead!" role="status">
         {plural(rows.length, "line")} read from {nameSource(detail)}.{" "}
         {doubtful.length > 0
           ? `${plural(doubtful.length, "line")} marked in red ${doubtful.length === 1 ? "needs" : "need"} a look.`
@@ -104,7 +104,7 @@ export function Review({
             <div className="mt-8">
               <p className="text-glaze">An AYCE package is on this menu. Packages are not imported yet.</p>
               {draft.packages?.map((line) => (
-                <blockquote key={line} className="mt-2 border-l-2 border-glaze pl-3 text-[0.9375rem]">
+                <blockquote key={line} className="mt-2 border-l-2 border-glaze pl-3 text-base">
                   {line}
                 </blockquote>
               ))}

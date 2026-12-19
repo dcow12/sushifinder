@@ -35,7 +35,7 @@ export function ReaderTeaser() {
         ))}
       </div>
       <div>
-        <h2 className="display text-[clamp(3rem,7.2vw,7rem)]">Bring your own menu</h2>
+        <h2 className="display text-section">Bring your own menu</h2>
         <p className="mt-6 max-w-md text-lg font-light">
           A photo, a link or pasted text. It picks out the fish, the price and how it is made. You check every line
           before it counts.
