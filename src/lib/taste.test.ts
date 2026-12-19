@@ -152,4 +152,12 @@ describe("leanings", () => {
     expect(likes.sort()).toEqual(["flavor:rich", "texture:melting", "texture:silky"]);
     expect(dislikes[0]).toBe("flavor:briny");
   });
+
+  it("never names the same fish twice in a family reason", () => {
+    const say = (id: string, loved: string[]) =>
+      explain({ against: false, traits: [`family:${getCut(id).family}`], because: loved });
+    expect(say("salmon-belly", ["salmon"])).toBe("Salmon again");
+    expect(say("hamachi", ["kampachi"])).toBe("The same family as amberjack");
+    expect(say("akami", ["otoro"])).toBe("Tuna again, like otoro");
+  });
 });

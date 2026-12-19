@@ -226,6 +226,11 @@ export function explain({ against, traits, because, fat }: Reason): string {
   const family = traits[0].startsWith("family:") ? FAMILY_LABELS[word(traits[0])] : null;
   if (family) {
     if (!cited) return `${capitalize(family)}, as you asked`;
+    // Naming the fish twice, as in "Salmon again, like salmon belly", says nothing more.
+    if (family.split(" ").some((name) => cited.split(" ").includes(name))) {
+      if (against) return `The same family as the ${cited} you passed on`;
+      return family.includes(" ") ? `The same family as ${cited}` : `${capitalize(family)} again`;
+    }
     return against ? `${capitalize(family)}, like the ${cited} you passed on` : `${capitalize(family)} again, like ${cited}`;
   }
   const words = capitalize(listWords(traits.map((t) => (t.startsWith("extra:") ? `with ${word(t)}` : word(t)))));
