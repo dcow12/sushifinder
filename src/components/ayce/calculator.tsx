@@ -186,10 +186,10 @@ function Elsewhere({ places, current }: { places: PlaceComparison[]; current: st
             className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 border-t border-line py-4"
           >
             <span className="text-xl font-light">
-              {place.restaurant.name}, {place.restaurant.distanceMi} mi
+              {place.restaurant.name}, <span className="whitespace-nowrap">{place.restaurant.distanceMi} mi</span>
               {place.restaurant.id === current && <span className="text-muted"> (the one above)</span>}
             </span>
-            <span className={`display tabular text-4xl ${place.best ? "text-glaze" : "text-akami"}`}>
+            <span className={`display tabular text-right text-4xl ${place.best ? "text-glaze" : "text-akami"}`}>
               {formatPrice(place.total)}
             </span>
             <span className="text-muted">

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import type { ApiSearchResponse } from "@/lib/api";
 import { describeFilters, listCuts, netaFor, summarizeResults, type FilterKey } from "@/lib/describe";
+import { facetsOf } from "@/lib/facets";
 import { DEFAULT_FILTERS, search } from "@/lib/search";
 import { readSearchState, writeSearchParams } from "@/lib/search-params";
 import type { Filters, Sort } from "@/lib/types";
@@ -40,11 +41,16 @@ export function SearchView() {
   const waiting = remote.loading;
   const needsMeaning = parsed.unknown.length > 0;
   const { results, exclusions } = !waiting && remote.data ? remote.data : local;
+  // The same craving without any filter, so the panel can show what each one leaves.
+  const open = useMemo(() => search(parsed, DEFAULT_FILTERS).results, [parsed]);
+  const remoteOpen = useApi<ApiSearchResponse>(`/search?${writeSearchParams(query, DEFAULT_FILTERS)}`, 180);
+  const facets = facetsOf(!remoteOpen.loading && remoteOpen.data ? remoteOpen.data.results : open, filters);
   const meaning = !waiting && remote.data?.meaning.used ? remote.data.meaning : null;
 
   const [draft, setDraft] = useState(query);
   const [lastQuery, setLastQuery] = useState(query);
   const [shown, setShown] = useState(PAGE);
+  const [panelOpen, setPanelOpen] = useState(false);
   const chipRow = useRef<HTMLDivElement>(null);
   /** Each chip turns into another one when pressed, so focus stays with the row. */
   const swap = (change: () => void) => {
@@ -122,10 +128,19 @@ export function SearchView() {
             {s.label}
           </button>
         ))}
+        <button
+          type="button"
+          className="chip lg:hidden"
+          aria-expanded={panelOpen}
+          aria-controls="filters"
+          onClick={() => setPanelOpen(!panelOpen)}
+        >
+          {panelOpen ? "Hide filters" : "All filters"}
+        </button>
       </div>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
-        <FilterPanel filters={filters} neta={netaFor(parsed)} onChange={update} />
+      <div className="mt-10 grid gap-12 md:mt-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <FilterPanel filters={filters} facets={facets} open={panelOpen} neta={netaFor(parsed)} onChange={update} />
 
         <section aria-label="Results">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-soy pb-4">

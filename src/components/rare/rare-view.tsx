@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Nigiri } from "@/components/art/nigiri";
 import { getCut } from "@/lib/catalog";
-import { formatDate, plural } from "@/lib/format";
+import { formatDate, formatPrice, plural } from "@/lib/format";
 import { fromCatalog, inOrder, seasonIn, timeAxis, type Axis, type RareCut } from "@/lib/rare";
 import { capitalize, listWords, lower } from "@/lib/taste";
 import { useApi } from "@/lib/use-api";
@@ -26,14 +26,24 @@ export function RareView() {
 
   return (
     <>
-      <p className="quiet mt-6 max-w-[38ch] text-lead!">
-        {inSeason.length
-          ? `${capitalize(listWords(inSeason))} ${inSeason.length === 1 ? "is" : "are"} in season. `
-          : "None of these is in season. "}
-        {plural(serving.size, "menu")} had one of the four when last checked
-        {lastLook && `, most recently on ${formatDate(lastLook)}`}.
-      </p>
-      <p className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted">
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+        <div>
+          <h1 className="display max-w-[11ch] text-page">Catch it while it lasts</h1>
+          <p className="quiet mt-6 max-w-[38ch] text-lead!">
+            {inSeason.length
+              ? `${capitalize(listWords(inSeason))} ${inSeason.length === 1 ? "is" : "are"} in season. `
+              : "None of these is in season. "}
+            {plural(serving.size, "menu")} had one of the four when last checked
+            {lastLook && `, most recently on ${formatDate(lastLook)}`}.
+          </p>
+        </div>
+        <ul className="dim-list border-t border-soy" aria-label="The four on this page">
+          {rare.map((entry) => (
+            <Glance key={entry.cut} entry={entry} month={month} />
+          ))}
+        </ul>
+      </div>
+      <p className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted">
         <span className="flex items-center gap-2">
           <span className="sighting-dot static! transform-none!" aria-hidden="true" /> On the menu
         </span>
@@ -42,7 +52,7 @@ export function RareView() {
           there
         </span>
       </p>
-      <div className="mt-12 md:mt-16">
+      <div className="mt-10 md:mt-12">
         {rare.map((entry) => (
           <RareSection key={entry.cut} entry={entry} axis={axis} month={month} today={today} />
         ))}
@@ -51,6 +61,38 @@ export function RareView() {
         A dot is one look at one menu. Nothing here is live, so call before a long drive.
       </p>
     </>
+  );
+}
+
+/** One line per cut: is it on a menu now, and from how much. */
+function Glance({ entry, month }: { entry: RareCut; month: number }) {
+  const cut = getCut(entry.cut);
+  const here = entry.places.filter((p) => p.onMenu);
+  return (
+    <li className="border-b border-line">
+      <a
+        href={`#rare-${cut.id}`}
+        className="sweep-row grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 py-3 sm:gap-x-6"
+      >
+        <Nigiri neta={cut.neta} simple />
+        <span className="min-w-0">
+          <span className="display sweep block w-fit text-card">{cut.label}</span>
+          <span className="mt-1 block text-sm text-muted">{seasonIn(cut, month).text}</span>
+        </span>
+        <span className="text-right">
+          {here.length > 0 ? (
+            <>
+              <span className="display tabular block text-3xl text-akami">
+                {formatPrice(Math.min(...here.map((p) => p.perPiece)))}
+              </span>
+              <span className="mt-1 block text-sm text-muted">lowest of {plural(here.length, "menu")}</span>
+            </>
+          ) : (
+            <span className="display block text-3xl text-muted">Gone</span>
+          )}
+        </span>
+      </a>
+    </li>
   );
 }
 

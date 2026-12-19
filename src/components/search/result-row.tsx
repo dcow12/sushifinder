@@ -42,9 +42,15 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
             <>
               <p className="display tabular text-row text-akami">{formatPrice(result.perPiece)}</p>
               <p className="mt-1.5 text-sm text-muted">
-                {result.item.pieces > 1
-                  ? `a piece, ${formatPriceShort(result.item.price)} for ${result.item.pieces}`
-                  : "a piece"}
+                a piece
+                {result.item.pieces > 1 && (
+                  <>
+                    <span className="max-sm:sr-only">, </span>
+                    <span className="max-sm:block">
+                      {formatPriceShort(result.item.price)} for {result.item.pieces}
+                    </span>
+                  </>
+                )}
               </p>
             </>
           )}
