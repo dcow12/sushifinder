@@ -29,6 +29,8 @@ class Handler(BaseHTTPRequestHandler):
             if host == "norobots.test":
                 return self.reply(404, b"")
             return self.reply(200, b"User-agent: *\nDisallow: /private\n", {})
+        if self.path == "/men%C3%BC?tag=%E5%AF%BF%E5%8F%B8&x=1%202":
+            return self.reply(200, b"Uni $8", HTML)
         if self.path == "/menu":
             return self.reply(200, "Ötoro $9".encode(), HTML)
         if self.path == "/big":
@@ -116,6 +118,18 @@ def test_reads_a_page(fetcher: PageFetcher) -> None:
 def test_follows_redirects_and_unpacks(fetcher: PageFetcher) -> None:
     assert fetcher.fetch("http://menu.test/moved").url == "http://menu.test/menu"
     assert fetcher.fetch("http://norobots.test/packed").text == "Uni $8"
+
+
+def test_addresses_outside_ascii(fetcher: PageFetcher) -> None:
+    page = fetcher.fetch("http://müsli.test/menü?tag=寿司&x=1%202#prices")
+    assert page.text == "Uni $8"
+    assert {host for host, _ in Handler.seen} == {"xn--msli-0ra.test"}
+
+
+def test_a_failed_handshake_is_not_a_bad_certificate(fetcher: PageFetcher) -> None:
+    plain = fetcher._ports["http"]
+    secure = PageFetcher(fetcher._resolve, fetcher._allowed, {"https": plain})
+    assert refused(secure, "https://menu.test/menu") == "The site could not be reached."
 
 
 def test_robots_rules(fetcher: PageFetcher) -> None:

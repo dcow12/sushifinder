@@ -18,6 +18,7 @@ from .draft import SourceLine
 MAX_SIDE = 2200
 MAX_PIXELS = 50_000_000
 FORMATS = ("JPEG", "PNG", "WEBP")
+TOO_MANY_PIXELS = "This image has too many pixels. Use one under 50 megapixels."
 
 
 class UnreadableImage(Exception):
@@ -29,8 +30,10 @@ def prepare(data: bytes) -> bytes:
     try:
         image = Image.open(io.BytesIO(data), formats=FORMATS)
         if image.width * image.height > MAX_PIXELS:
-            raise UnreadableImage("This image has too many pixels. Use one under 50 megapixels.")
+            raise UnreadableImage(TOO_MANY_PIXELS)
         image = ImageOps.exif_transpose(image).convert("RGB")
+    except Image.DecompressionBombError as error:
+        raise UnreadableImage(TOO_MANY_PIXELS) from error
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError) as error:
         raise UnreadableImage("This file is not a JPEG, PNG or WebP image.") from error
     if min(image.size) < 80:

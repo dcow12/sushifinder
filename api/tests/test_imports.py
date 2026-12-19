@@ -1,13 +1,20 @@
 from __future__ import annotations
 
+import struct
+from zlib import compress, crc32
+
 import pytest
 from conftest import finish
 from fastapi.testclient import TestClient
 
 from sushifinder.config import REPO_DIR
+from sushifinder.limits import TOO_LARGE
+from sushifinder.reader.photo import TOO_MANY_PIXELS
+from sushifinder.routes.imports import MAX_IMPORTS, MAX_UPLOAD
 
 ME = {"X-Visitor": "visitor-aaaaaaaaaaaa"}
 SOMEONE_ELSE = {"X-Visitor": "visitor-bbbbbbbbbbbb"}
+BY_HAND = {"name": "Uni", "cut": "uni", "style": "nigiri", "price": 9, "pieces": 2}
 PHOTO = REPO_DIR / "data" / "sample-sources" / "menu-board.jpg"
 
 
@@ -107,3 +114,50 @@ def test_refusals(client: TestClient) -> None:
     url = f"/api/imports/{found['id']}/save"
     assert client.post(url, json=body, headers=ME).status_code == 422
     assert client.post(url, json=body | {"items": []}, headers=ME).status_code == 422
+
+
+def test_a_failed_read_leaves_nothing_behind(client: TestClient) -> None:
+    """Otherwise it would count against the limit with no way to remove it."""
+    for _ in range(MAX_IMPORTS + 1):
+        started = client.post("/api/imports/text", json={"text": "Hello"}, headers=ME)
+        assert started.status_code == 202
+        assert finish(client, started.json()["jobId"])["status"] == "failed"
+    assert client.get(f"/api/imports/{started.json()['id']}", headers=ME).status_code == 404
+
+
+def test_an_import_the_service_never_finished(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = client.app.state.services.store
+    visitor = ME["X-Visitor"]
+    fresh = store.add_import(visitor, "text", "Pasted text", None, b"Uni 9")
+    body = {"name": "X", "distanceMi": 1, "items": [BY_HAND]}
+    assert client.post(f"/api/imports/{fresh}/save", json=body, headers=ME).status_code == 409
+    with monkeypatch.context() as patch:
+        patch.setattr("sushifinder.store.base.now_iso", lambda: "2026-01-01T00:00:00.000+00:00")
+        old = store.add_import(visitor, "text", "Pasted text", None, b"Uni 9")
+    read(client, "text", json={"text": "Uni 2 pc 9"})
+    left = {i.id for i in store.imports(visitor)}
+    assert fresh in left and old not in left
+
+
+def test_pictures_and_bodies_that_are_too_large(client: TestClient) -> None:
+    def upload(data: bytes) -> tuple[int, str]:
+        answer = client.post("/api/imports/photo", files={"file": ("x.png", data)}, headers=ME)
+        return answer.status_code, answer.json()["detail"]
+
+    assert upload(png_header(20_000)) == (422, TOO_MANY_PIXELS)
+    assert upload(png_header(9_000)) == (422, TOO_MANY_PIXELS)
+    assert upload(b"0" * (MAX_UPLOAD + 1)) == (413, "This photo is larger than 10 MB.")
+    assert upload(b"0" * (MAX_UPLOAD * 2)) == (413, TOO_LARGE)
+
+
+def png_header(side: int) -> bytes:
+    """A tiny file that claims to be a huge picture."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", crc32(kind + data))
+
+    size = struct.pack(">IIBBBBB", side, side, 8, 2, 0, 0, 0)
+    pixels = chunk(b"IDAT", compress(bytes(100)))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", size) + pixels + chunk(b"IEND", b"")

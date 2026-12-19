@@ -17,7 +17,8 @@ import time
 import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
-from urllib.parse import urljoin, urlsplit
+from string import punctuation
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
 AGENT = "SushiFinder"
@@ -92,7 +93,8 @@ class PageFetcher:
         deadline = time.monotonic() + TOTAL_SECONDS
         robots: dict[str, RobotFileParser] = {}
         for _ in range(MAX_REDIRECTS + 1):
-            parts = self._check(url)
+            url = self._check(url)
+            parts = urlsplit(url)
             site = f"{parts.scheme}://{parts.netloc}"
             if site not in robots:
                 robots[site] = self._robots(site, deadline)
@@ -113,7 +115,8 @@ class PageFetcher:
             return Page(url, kind, body)
         raise FetchRefused("This link redirects too many times.")
 
-    def _check(self, url: str):
+    def _check(self, url: str) -> str:
+        """Refuse what should not be fetched. Returns the address as it goes over the wire."""
         if len(url) > 2000 or re.search(r"[\x00-\x20\x7f\\]", url):
             raise FetchRefused("This does not look like a web address.")
         try:
@@ -127,7 +130,13 @@ class PageFetcher:
             raise FetchRefused("Addresses with a user name in them are not read.")
         if port is not None and port != self._ports[parts.scheme]:
             raise FetchRefused("Only the usual web ports are read.")
-        return parts
+        try:
+            host = parts.hostname.encode("idna").decode("ascii")
+        except UnicodeError as error:
+            raise FetchRefused("This does not look like a web address.") from error
+        site = parts.netloc if parts.netloc.isascii() else host + (f":{port}" if port else "")
+        path, query = (quote(part, safe=punctuation) for part in (parts.path, parts.query))
+        return urlunsplit((parts.scheme, site, path, query, ""))
 
     def _robots(self, site: str, deadline: float) -> RobotFileParser:
         """Rules follow RFC 9309: a missing file allows, an unreachable one forbids."""
@@ -135,7 +144,7 @@ class PageFetcher:
         url = f"{site}/robots.txt"
         try:
             for _ in range(MAX_REDIRECTS + 1):
-                self._check(url)
+                url = self._check(url)
                 status, headers, body = self._get(url, deadline, MAX_ROBOTS_BYTES, truncate=True)
                 if status in (301, 302, 303, 307, 308) and headers.get("location"):
                     url = urljoin(url, headers["location"])
@@ -169,7 +178,7 @@ class PageFetcher:
             path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
             connection.request(
                 "GET",
-                path.encode("ascii", "ignore").decode("ascii"),
+                path,
                 headers={
                     "Host": parts.netloc,
                     "User-Agent": USER_AGENT,
@@ -215,7 +224,9 @@ class PageFetcher:
                 return ssl.create_default_context().wrap_socket(raw, server_hostname=host)
             except OSError as error:
                 raw.close()
-                raise FetchRefused("The site's certificate is not valid.") from error
+                if isinstance(error, ssl.SSLCertVerificationError):
+                    raise FetchRefused("The site's certificate is not valid.") from error
+                raise
         raise last or OSError("no address")
 
     @staticmethod
