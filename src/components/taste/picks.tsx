@@ -101,7 +101,7 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
           </button>
         </div>
       </div>
-      <div className="text-balance text-muted max-sm:col-start-2 sm:w-64 sm:text-right">
+      <div className="text-balance text-muted max-sm:col-start-2 sm:w-64 sm:text-right lg:w-96">
         <p className="display tabular text-row text-akami">{formatPrice(perPiece)}</p>
         <p className="mt-1.5 text-sm">
           {item.pieces > 1 ? `a piece, ${formatPriceShort(item.price)} for ${item.pieces}` : "a piece"}

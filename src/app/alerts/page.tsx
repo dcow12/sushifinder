@@ -12,8 +12,7 @@ export default function AlertsPage() {
   return (
     <>
       <div className="wrap pb-20 pt-10 md:pb-28 md:pt-16">
-        <h1 className="display max-w-[12ch] text-page">Know when it lands</h1>
-        <Suspense fallback={<div className="min-h-dvh" />}>
+        <Suspense fallback={<h1 className="display min-h-dvh max-w-[12ch] text-page">Know when it lands</h1>}>
           <AlertsView />
         </Suspense>
       </div>

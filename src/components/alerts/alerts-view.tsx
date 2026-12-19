@@ -7,11 +7,13 @@ import { Sushi } from "@/components/art/sushi";
 import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { describeFilters, listCuts, netaFor } from "@/lib/describe";
-import { plural } from "@/lib/format";
+import { formatPrice, plural } from "@/lib/format";
 import { parseQuery } from "@/lib/parse-query";
+import { search as searchMenus } from "@/lib/search";
 import { readSearchState } from "@/lib/search-params";
 import { visitorApi } from "@/lib/visitor";
 import { Deliveries } from "./deliveries";
+import { PreviewPlate } from "./preview-plate";
 
 type Alert = components["schemas"]["Alert"];
 type Params = Record<string, string>;
@@ -56,6 +58,23 @@ export function AlertsView() {
 
   const { parsed, filters } = stateFor(query, params);
   const packages = filters.mode === "ayce";
+  const written = query.trim() !== "";
+  // What the sample menus already have, so nobody waits for something they could eat today.
+  const today = searchMenus(parsed, { ...filters, mode: "alacarte" }).results.filter(
+    (r) => r.kind === "piece" && r.match !== "related" && (!seasonalOnly || r.item.seasonal),
+  );
+  const cheapest = Math.min(...today.map((r) => (r.kind === "piece" ? r.perPiece : Infinity)));
+  const byMeaning = parsed.cuts.length === 0 && parsed.unknown.length > 0;
+  const status = byMeaning
+    ? null
+    : today.length
+      ? `${plural(today.length, "menu line")} today, ${today.length > 1 ? "from" : "at"} ${formatPrice(cheapest)} a piece`
+      : "On no menu today";
+  const plateName = parsed.cuts.length === 1 ? listCuts(parsed.cuts, 1) : (parsed.terms[0]?.label ?? query.trim());
+  const notes = [
+    ...describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => c.label),
+    ...(seasonalOnly ? ["Seasonal only"] : []),
+  ];
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -89,68 +108,81 @@ export function AlertsView() {
 
   return (
     <>
-      <form onSubmit={save} className="mt-12 md:mt-16">
-        <label htmlFor="watch" className="text-muted">
-          What should it watch for?
-        </label>
-        <input
-          id="watch"
-          required
-          autoComplete="off"
-          maxLength={200}
-          placeholder="Nodoguro under $15"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setProblem(null);
-          }}
-          className="display w-full border-b-2 border-soy bg-transparent py-2 text-section leading-none outline-none placeholder:text-example focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)]"
-        />
-        <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2">
-          {query.trim() ? (
-            <p className="mr-2" aria-live="polite">
-              {parsed.cuts.length
-                ? `Watches for ${listCuts(parsed.cuts, 5)}`
-                : parsed.unknown.length
-                  ? "Not a name on the craving map, so it is matched by meaning"
-                  : "Watches every cut"}
-              {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${c.label.toLowerCase()}`)}
-            </p>
-          ) : (
-            EXAMPLES.map((example) => (
-              <button key={example} type="button" className="chip" onClick={() => next(() => setQuery(example))}>
-                {example}
-              </button>
-            ))
-          )}
-          {Object.keys(params).length > 0 && (
-            <button type="button" className="chip" onClick={() => next(() => setParams({}))}>
-              Drop the filters from search
-            </button>
-          )}
-        </div>
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <button ref={submit} type="submit" className="btn" disabled={packages || offline} aria-disabled={saving}>
-            Save alert
-          </button>
-          <label className="flex min-h-11 items-center gap-3">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-20">
+        <div>
+          <h1 className="display max-w-[12ch] text-page">Know when it lands</h1>
+          <form onSubmit={save} className="mt-12 md:mt-16">
+            <label htmlFor="watch" className="text-muted">
+              What should it watch for?
+            </label>
             <input
-              type="checkbox"
-              checked={seasonalOnly}
-              onChange={(event) => setSeasonalOnly(event.target.checked)}
-              className="size-5 accent-akami"
+              id="watch"
+              required
+              autoComplete="off"
+              maxLength={200}
+              placeholder="Nodoguro under $15"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setProblem(null);
+              }}
+              className="display w-full border-b-2 border-soy bg-transparent py-2 text-section leading-none outline-none placeholder:text-example focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)]"
             />
-            Only when the menu marks it as seasonal
-          </label>
+            <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2">
+              {written ? (
+                <p className="mr-2" aria-live="polite">
+                  {parsed.cuts.length
+                    ? `Watches for ${listCuts(parsed.cuts, 5)}`
+                    : parsed.unknown.length
+                      ? "Not a name on the craving map, so it is matched by meaning"
+                      : "Watches every cut"}
+                  {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${c.label.toLowerCase()}`)}
+                  {status && !packages && `. ${status}`}
+                </p>
+              ) : (
+                EXAMPLES.map((example) => (
+                  <button key={example} type="button" className="chip" onClick={() => next(() => setQuery(example))}>
+                    {example}
+                  </button>
+                ))
+              )}
+              {Object.keys(params).length > 0 && (
+                <button type="button" className="chip" onClick={() => next(() => setParams({}))}>
+                  Drop the filters from search
+                </button>
+              )}
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <button ref={submit} type="submit" className="btn" disabled={packages || offline} aria-disabled={saving}>
+                Save alert
+              </button>
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={seasonalOnly}
+                  onChange={(event) => setSeasonalOnly(event.target.checked)}
+                  className="size-5 accent-akami"
+                />
+                Only when the menu marks it as seasonal
+              </label>
+            </div>
+            <p role="status" className="mt-4 font-medium text-akami empty:hidden">
+              {offline
+                ? "The SushiFinder service is not running, so alerts cannot be saved right now."
+                : packages
+                  ? "Alerts watch single dishes, not AYCE packages. Leave out the AYCE part."
+                  : problem}
+            </p>
+          </form>
         </div>
-        <p role="status" className="mt-4 font-medium text-akami empty:hidden">
-          {offline
-            ? "The SushiFinder service is not running, so alerts cannot be saved right now."
-            : packages
-              ? "Alerts watch single dishes, not AYCE packages. Leave out the AYCE part."
-              : problem}
-        </p>
-      </form>
+        <PreviewPlate
+          name={written ? plateName : null}
+          neta={parsed.cuts.length ? netaFor(parsed) : null}
+          style={filters.style ?? "nigiri"}
+          notes={notes}
+          status={status ?? "Matched by meaning once it is saved"}
+        />
+      </div>
 
       <div className="mt-16 grid gap-16 md:mt-24 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
         <section aria-label="Saved alerts">
