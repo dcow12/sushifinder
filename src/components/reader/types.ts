@@ -1,4 +1,3 @@
-import { formatPriceShort } from "@/lib/format";
 import type { components } from "@/lib/api-schema";
 
 type Schemas = components["schemas"];
@@ -32,7 +31,7 @@ export const toRow = (draft: DraftItem): Row => ({
   name: draft.name,
   cut: draft.cut ?? "",
   style: draft.style,
-  price: draft.price === null ? "" : formatPriceShort(draft.price).slice(1),
+  price: draft.price === null ? "" : draft.price.toFixed(2),
   pieces: draft.pieces.toString(),
   preparation: draft.preparation ?? "",
   ingredients: draft.ingredients.join(", "),

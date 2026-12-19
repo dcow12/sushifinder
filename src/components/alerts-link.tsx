@@ -23,9 +23,9 @@ export function AlertsLink({ onlyUnread, className = "" }: { onlyUnread?: boolea
   return (
     <Link
       href={unread ? "/alerts#inbox" : "/alerts"}
-      className={`flex items-center gap-2 font-medium transition-colors hover:text-akami ${className}`}
+      className={`flex items-center justify-center gap-2 font-medium transition-colors hover:text-akami ${className}`}
     >
-      Alerts
+      <span className={onlyUnread ? "max-xs:sr-only" : undefined}>Alerts</span>
       {unread > 0 && (
         <span className="plate-count tabular">
           {unread}
