@@ -32,7 +32,7 @@ export function CravingsList() {
             <span className="display tabular self-start pt-1 text-2xl text-muted md:pt-3 md:text-3xl">{index + 1}</span>
             <span className="display sweep w-fit py-1 text-[clamp(2.6rem,8.6vw,7.25rem)]">{row.name}</span>
             <span className="hidden transition-[transform,opacity] duration-300 ease-settle md:block md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-visible:translate-y-0 md:group-focus-visible:opacity-100">
-              <Nigiri neta={row.neta} />
+              <Nigiri neta={row.neta} simple />
             </span>
             <span className="text-right">
               <span className="display tabular block text-[1.75rem] text-akami md:text-4xl">{formatPriceShort(row.from)}</span>

@@ -56,7 +56,7 @@ export function FinePrintDemo() {
         {premium.includes.slice(0, 5).map(({ cut, limit }) => (
           <li key={cut} className="flex items-center justify-between gap-4 border-t border-line py-2">
             <span className="flex items-center gap-4 text-lg">
-              <Nigiri neta={getCut(cut).neta} className="w-16" />
+              <Nigiri neta={getCut(cut).neta} simple className="w-16" />
               {getCut(cut).label}
             </span>
             <span className="text-glaze">{limit ? `${limit} pieces each` : "Unlimited"}</span>
@@ -65,7 +65,7 @@ export function FinePrintDemo() {
         {premium.excludes.map((cut) => (
           <li key={cut} className="flex items-center justify-between gap-4 border-y border-line py-2 text-muted">
             <span className="flex items-center gap-4 text-lg">
-              <Nigiri neta={getCut(cut).neta} className="w-16 opacity-50 grayscale" />
+              <Nigiri neta={getCut(cut).neta} simple className="w-16 opacity-50 grayscale" />
               {getCut(cut).label}
             </span>
             <span>Not included</span>

@@ -1,10 +1,13 @@
+import { useId } from "react";
+
 /** Where each tuna cut comes from. The fish faces left. */
 export function TunaMap({ className }: { className?: string }) {
+  const clip = useId();
   const body = "M28 148C70 96 168 62 284 64C390 66 474 98 548 138C474 186 384 224 276 226C160 228 70 196 28 148Z";
   return (
     <svg viewBox="0 0 660 330" className={className} role="img" aria-label="A bluefin tuna with three cuts marked: akami along the back, chutoro below it, and otoro at the front of the belly.">
       <defs>
-        <clipPath id="tuna-body">
+        <clipPath id={clip}>
           <path d={body} />
         </clipPath>
       </defs>
@@ -14,7 +17,7 @@ export function TunaMap({ className }: { className?: string }) {
       <path d="M366 214C376 238 398 256 424 262C414 242 412 224 418 202Z" fill="#33262b" />
       <path d="M440 98l12 -14 4 20ZM466 107l12 -13 4 19ZM492 117l11 -12 4 18ZM440 187l12 14 4 -20ZM466 176l12 13 4 -19ZM492 164l11 12 4 -18Z" fill="#33262b" />
       <path d={body} fill="#4a3239" />
-      <g clipPath="url(#tuna-body)">
+      <g clipPath={`url(#${clip})`}>
         <path d="M150 40H470L500 138C380 150 260 152 150 146Z" fill="#b21f38" />
         <path d="M150 146C260 152 380 150 500 138L440 240H300C260 200 200 176 150 172Z" fill="#dd6468" />
         <path d="M150 172C210 176 270 200 306 240H150Z" fill="#f2a5a1" />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Nigiri } from "@/components/art/nigiri";
+import { Reveal } from "@/components/reveal";
 import { AS_OF, ayceTiers, getCut, items, restaurants } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { explain, NO_TASTE, recommend, type Verdict } from "@/lib/taste";
@@ -21,7 +22,9 @@ export function TasteTeaser() {
   return (
     <section className="on-dark overflow-hidden bg-soy text-blush">
       <div className="wrap py-24 md:py-32">
-        <h2 className="display max-w-[14ch] text-page">Love two, find a third</h2>
+        <Reveal>
+          <h2 className="display max-w-[14ch] text-page">Name two you love</h2>
+        </Reveal>
         <div className="mt-14 grid items-center gap-x-12 gap-y-14 lg:mt-20 lg:grid-cols-[1.1fr_1fr]">
           <ul className="belt-still">
             {RATED.map(([id, verdict]) => {

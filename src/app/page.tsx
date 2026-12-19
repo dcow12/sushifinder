@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { AyceTeaser } from "@/components/home/ayce-teaser";
 import { CravingsList } from "@/components/home/cravings-list";
-import { CitationDemo, FinePrintDemo, NamesDemo, PiecePriceDemo } from "@/components/home/demos";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { RareTeaser } from "@/components/home/rare-teaser";
@@ -40,30 +39,7 @@ export default function HomePage() {
 
       <section className="wrap pb-20 md:pb-32">
         <SectionLabel as="h2">How a menu becomes an answer</SectionLabel>
-        <HowItWorks
-          steps={[
-            {
-              title: "One fish, many names",
-              text: "Fatty tuna, toro and otoro sit on the same map, so any of them finds the others.",
-              demo: <NamesDemo />,
-            },
-            {
-              title: "Priced by the piece",
-              text: "Two for $17 and six for $39 are hard to compare. One piece against one piece is not.",
-              demo: <PiecePriceDemo />,
-            },
-            {
-              title: "The AYCE fine print",
-              text: "Packages are read cut by cut: what is unlimited, what is capped and what costs extra.",
-              demo: <FinePrintDemo />,
-            },
-            {
-              title: "The line it came from",
-              text: "Every result carries its menu line and the day it was last checked.",
-              demo: <CitationDemo />,
-            },
-          ]}
-        />
+        <HowItWorks />
       </section>
 
       <AyceTeaser />

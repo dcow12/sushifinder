@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/reveal";
 import { useState } from "react";
 import { getCut } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
@@ -35,7 +36,9 @@ export function ReaderTeaser() {
         ))}
       </div>
       <div>
-        <h2 className="display text-section">Bring your own menu</h2>
+        <Reveal>
+          <h2 className="display text-section">Bring your own menu</h2>
+        </Reveal>
         <p className="mt-6 max-w-md text-lg font-light">
           A photo, a link or pasted text. It picks out the fish, the price and how it is made. You check every line
           before it counts.
