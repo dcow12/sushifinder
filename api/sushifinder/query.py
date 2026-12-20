@@ -127,6 +127,14 @@ def normalize(text: str) -> str:
     text = unicodedata.normalize("NFD", text.lower())
     text = "".join(ch for ch in text if not "\u0300" <= ch <= "\u036f")
     text = text.replace("all-you-can-eat", "all you can eat")
+    text = re.sub(r"[^a-z0-9$.\s-]", " ", text)
+    text = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", text)
+    return re.sub(r"\s+", " ", text.replace("-", " ")).strip()
+
+
+def read_numbers(text: str) -> str:
+    """Write out numbers the way people type them into a search, not a menu."""
+    text = text.lower()
     text = SPELLED.sub(_spelled, text)
     # "$4-6" and "between $4 and $6" both become "$4 to 6".
     text = re.sub(
@@ -135,9 +143,7 @@ def normalize(text: str) -> str:
     text = re.sub(
         r"(\d)\s*(?:[-\u2013\u2014]|\bto\b)\s*\$?\s*(?=\d)", r"\1 to ", text, flags=re.ASCII
     )
-    text = re.sub(r"[^a-z0-9$.\s-]", " ", text)
-    text = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", text)
-    return re.sub(r"\s+", " ", text.replace("-", " ")).strip()
+    return text
 
 
 def _unique(values: list[str]) -> list[str]:
@@ -178,7 +184,7 @@ class QueryReader:
         return best
 
     def parse(self, query: str) -> ParsedQuery:
-        words = normalize(query).split(" ")
+        words = normalize(read_numbers(query)).split(" ")
         text = f" {' '.join(self._spelling_of(word) or word for word in words)} "
         whole = text
         filters: dict[str, Any] = {}
