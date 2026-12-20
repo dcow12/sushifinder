@@ -4,12 +4,14 @@ import { Citation } from "@/components/citation";
 import { ayceTiers, getCut } from "@/lib/catalog";
 import { formatPrice, formatPriceShort, plural } from "@/lib/format";
 import type { SearchResult } from "@/lib/search";
-import type { TierInclusion } from "@/lib/types";
+import type { AyceTier, TierInclusion } from "@/lib/types";
 
 const AYCE_RESTAURANTS = new Set(ayceTiers.map((t) => t.restaurantId));
 
 const describeInclusion = ({ cut, limit }: TierInclusion) =>
   `${getCut(cut).label} ${limit ? `up to ${limit}` : "unlimited"}`;
+
+const describeTime = ({ timeLimitMinutes }: AyceTier) => (timeLimitMinutes ? `, ${timeLimitMinutes} minutes` : "");
 
 export function ResultRow({ result, rank, heading }: { result: SearchResult; rank: number; heading?: string }) {
   const { restaurant, cut } = result;
@@ -64,14 +66,14 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
           {ayce && (
             <p className="mb-2 text-glaze">
               {result.match === "browse"
-                ? `${plural(result.tier.includes.length, "cut")} included, ${result.tier.timeLimitMinutes} minutes`
-                : `${result.tier.name}, ${result.tier.timeLimitMinutes} minutes. ${result.inclusions.map(describeInclusion).join(", ")}`}
+                ? `${plural(result.tier.includes.length, "cut")} included${describeTime(result.tier)}`
+                : `${result.tier.name}${describeTime(result.tier)}. ${result.inclusions.map(describeInclusion).join(", ")}`}
             </p>
           )}
           <blockquote className="border-l-2 border-chutoro pl-3 text-soy">{result.menuText}</blockquote>
           <p className="mt-2 text-sm">
             <Citation restaurant={restaurant} lastVerified={result.lastVerified} />
-            {AYCE_RESTAURANTS.has(restaurant.id) && (
+            {(ayce || AYCE_RESTAURANTS.has(restaurant.id)) && (
               <>
                 {". "}
                 <Link href={`/ayce?at=${restaurant.id}`} className="link font-medium text-soy">

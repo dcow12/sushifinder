@@ -1,12 +1,10 @@
 "use client";
 
 import { Sushi } from "@/components/art/sushi";
-import { cuts, getCut } from "@/lib/catalog";
+import { getCut } from "@/lib/catalog";
 import { STYLE_LABELS } from "@/lib/describe";
 import type { Style } from "@/lib/types";
-import { missing, type Row } from "./types";
-
-const BY_LABEL = [...cuts].sort((a, b) => a.label.localeCompare(b.label));
+import { CUTS_BY_LABEL, missing, type Row } from "./types";
 
 export function ReviewRow({
   row,
@@ -101,7 +99,7 @@ export function ReviewRow({
               </optgroup>
             )}
             <optgroup label="All cuts">
-              {BY_LABEL.filter((c) => likely.length < 2 || !likely.includes(c.id)).map((c) => (
+              {CUTS_BY_LABEL.filter((c) => likely.length < 2 || !likely.includes(c.id)).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.label}
                 </option>

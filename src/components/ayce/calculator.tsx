@@ -3,10 +3,12 @@
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
+import { Citation } from "@/components/citation";
 import { comparePlan, piecePrices, type Plan, type TierComparison } from "@/lib/ayce";
 import { getCut } from "@/lib/catalog";
-import { formatDate, formatPrice, formatPriceShort, plural } from "@/lib/format";
+import { formatPrice, formatPriceShort, plural } from "@/lib/format";
 import { comparePlaces, describeRules, type PlaceComparison } from "@/lib/optimizer";
+import type { Restaurant } from "@/lib/types";
 import { useCatalog } from "@/lib/use-catalog";
 
 const PRESETS: { label: string; plan: Plan }[] = [
@@ -28,7 +30,8 @@ export function Calculator() {
     [catalog],
   );
   const [picked, setPicked] = useState(asked);
-  const restaurantId = withPackages.find((r) => r.id === picked)?.id ?? withPackages[0].id;
+  const restaurant = withPackages.find((r) => r.id === picked) ?? withPackages[0];
+  const restaurantId = restaurant.id;
   const [plan, setPlan] = useState<Plan>(PRESETS[1].plan);
 
   const { menu, prices, tiers } = useMemo(() => {
@@ -124,7 +127,7 @@ export function Calculator() {
               );
             })}
           </ul>
-          {missing.length > 0 && (
+          {prices.length > 0 && missing.length > 0 && (
             <p className="mt-4 text-muted">
               Not on the menu here, so left out: {missing.map((cut) => getCut(cut).label).join(", ")}
             </p>
@@ -133,7 +136,14 @@ export function Calculator() {
 
         <div className="lg:sticky lg:top-24 lg:self-start">
           <section className="bg-shari p-5 sm:p-8" aria-label="Comparison">
-            {ordered.length === 0 ? (
+            {prices.length === 0 ? (
+              <>
+                <p className="display text-6xl">No prices by the piece</p>
+                <p className="mt-4 max-w-sm text-lg font-light">
+                  This menu only lists packages, so there is nothing to weigh them against.
+                </p>
+              </>
+            ) : ordered.length === 0 ? (
               <>
                 <p className="display text-6xl">Empty board</p>
                 <p className="mt-4 max-w-sm text-lg font-light">Add a few pieces and the comparison appears here.</p>
@@ -164,8 +174,8 @@ export function Calculator() {
           </section>
 
           <div className="mt-8">
-            {result.comparisons.map((comparison) => (
-              <TierNotes key={comparison.tier.id} comparison={comparison} />
+            {(prices.length > 0 ? result.comparisons : []).map((comparison) => (
+              <TierNotes key={comparison.tier.id} comparison={comparison} restaurant={restaurant} />
             ))}
           </div>
         </div>
@@ -271,7 +281,7 @@ function breakEvenText(c: TierComparison): string {
   return `Breaks even after ${c.piecesToBreakEven} more covered ${c.piecesToBreakEven === 1 ? "piece" : "pieces"} at your average price. You are ${formatPrice(c.tier.price - c.coveredValue)} short.`;
 }
 
-function TierNotes({ comparison: c }: { comparison: TierComparison }) {
+function TierNotes({ comparison: c, restaurant }: { comparison: TierComparison; restaurant: Restaurant }) {
   const uncovered = c.lines.filter((l) => l.extra > 0);
   return (
     <section className="border-t border-line py-6">
@@ -290,7 +300,8 @@ function TierNotes({ comparison: c }: { comparison: TierComparison }) {
       )}
       <blockquote className="mt-4 border-l-2 border-glaze pl-3 text-base">{c.tier.menuText}</blockquote>
       <p className="mt-2 text-sm text-muted">
-        Sample menu, last verified {formatDate(c.tier.lastVerified)}. {c.tier.timeLimitMinutes} minute limit.
+        <Citation restaurant={restaurant} lastVerified={c.tier.lastVerified} />.
+        {c.tier.timeLimitMinutes && ` ${c.tier.timeLimitMinutes} minute limit.`}
         {describeRules(c.tier).map((rule) => ` ${rule}.`)}
       </p>
     </section>

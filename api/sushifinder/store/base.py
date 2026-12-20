@@ -202,7 +202,7 @@ class Store(ABC):
                     restaurant_id=r["restaurant_id"],
                     name=r["name"],
                     price=r["price"],
-                    time_limit_minutes=r["time_limit_minutes"],
+                    time_limit_minutes=r["time_limit_minutes"] or None,
                     includes=_json(r["includes"]),
                     excludes=_json(r["excludes"]),
                     rules=_json(r["rules"]),
@@ -256,8 +256,9 @@ class Store(ABC):
             )
 
     def remove_restaurant(self, restaurant_id: str) -> None:
-        """Remove a restaurant with its menu lines."""
+        """Remove a restaurant with its menu lines and packages."""
         with self.transaction() as db:
+            db.run("DELETE FROM ayce_tiers WHERE restaurant_id = ?", [restaurant_id])
             db.run("DELETE FROM restaurants WHERE id = ?", [restaurant_id])
 
     def add_items(self, items: Iterable[NewItem]) -> int:
@@ -347,7 +348,7 @@ class Store(ABC):
                     t.restaurant_id,
                     t.name,
                     t.price,
-                    t.time_limit_minutes,
+                    t.time_limit_minutes or 0,
                     json.dumps([i.model_dump(exclude_none=True) for i in t.includes]),
                     json.dumps(t.excludes),
                     json.dumps(t.rules.model_dump(exclude_none=True, by_alias=True)),

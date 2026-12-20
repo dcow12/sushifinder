@@ -71,7 +71,9 @@ class Word:
 
     @property
     def has_name(self) -> bool:
-        return re.search(r"[A-Za-z]{3}", self.text) is not None
+        # "21.95 per person" is a price.
+        text = re.sub(r"\d\W*(?:(?:per|a|for)\b\W*)?(?:person|adult|piece|order)\b", "", self.text)
+        return re.search(r"[A-Za-z]{3}", text) is not None
 
 
 _lock = Lock()
@@ -185,6 +187,14 @@ def _sharpness(gray: np.ndarray, box: np.ndarray, tries: np.ndarray) -> np.ndarr
     return (sharp / sharp.mean() - 1) * part.shape[1]
 
 
+def tidy(text: str) -> str:
+    """Undo what reading a photo does to text: lost spaces, and zeros read as the letter o."""
+    text = re.sub(r"(?<=\d)[oO]+(?=[\doO]*\b)", lambda m: "0" * len(m[0]), text)
+    text = re.sub(r"(?<=[a-z]{2})(?=[A-Z][a-z])|(?<=[A-Za-z]{3})(?=\$?\d)", " ", text)
+    text = re.sub(r"(?<=\d)( ?)pes\b", r"\1pcs", text)
+    return re.sub(r"\bA5(?=[a-z])", "A5 ", text)
+
+
 def to_words(
     boxes: np.ndarray,
     level: np.ndarray,
@@ -197,7 +207,7 @@ def to_words(
         x = box[:, 0]
         words.append(
             Word(
-                text=text.strip(),
+                text=tidy(text.strip()),
                 score=float(score),
                 x0=float(x.min()),
                 x1=float(x.max()),

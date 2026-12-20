@@ -93,8 +93,6 @@ PER_PERSON = re.compile(
 
 FOREIGN_MONEY = re.compile(r"[€£¥￥]|\b(?:eur|euros?|gbp|jpy|yen)\b", re.I)
 
-AYCE = re.compile(r"\b(?:ayce|all you can eat|tabehodai|unlimited|bottomless)\b")
-
 
 def read_preparation(text: str) -> str | None:
     for name, pattern in PREPARATIONS:

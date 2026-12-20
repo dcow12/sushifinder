@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PhotoMark } from "@/components/photo-mark";
 import { visitorApi } from "@/lib/visitor";
-import type { Row } from "./types";
+import type { Spot } from "./types";
 
 /** The photo lives behind the visitor id, so it is fetched and shown as a blob. */
 function usePhoto(id: string): string | null {
@@ -30,13 +30,13 @@ function usePhoto(id: string): string | null {
 export function SourceImage({
   id,
   scanning = false,
-  rows = [],
+  spots = [],
   active,
   onPick,
 }: {
   id: string;
   scanning?: boolean;
-  rows?: Row[];
+  spots?: Spot[];
   active?: string | null;
   onPick?: (key: string) => void;
 }) {
@@ -45,12 +45,12 @@ export function SourceImage({
 
   // Keep the active line in view when the photo is taller than its frame.
   useEffect(() => {
-    const box = rows.find((r) => r.key === active)?.draft?.box;
+    const box = spots.find((s) => s.key === active)?.box;
     const element = frame.current;
     if (!box || !element) return;
     const middle = (box[1] + box[3] / 2) * element.scrollHeight;
     element.scrollTo({ top: middle - element.clientHeight / 2 });
-  }, [active, rows]);
+  }, [active, spots]);
 
   if (!url) return <div className="min-h-72 bg-shari" />;
   return (
@@ -59,12 +59,12 @@ export function SourceImage({
         {/* A blob address cannot go through next/image. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt="The menu photo being read" className="block w-full" />
-        {rows.map(
-          ({ key, keep, draft }) =>
-            draft?.box && (
+        {spots.map(
+          ({ key, keep, box, drop }) =>
+            box && (
               <PhotoMark
                 key={key}
-                mark={{ box: draft.box, drop: draft.drop ?? 0 }}
+                mark={{ box, drop }}
                 keep={keep}
                 active={key === active}
                 onPick={() => onPick?.(key)}

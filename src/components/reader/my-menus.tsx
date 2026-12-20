@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { formatAgo, plural } from "@/lib/format";
-import type { ImportSummary } from "./types";
+import { formatAgo } from "@/lib/format";
+import { countOf, type ImportSummary } from "./types";
 
 export function MyMenus({
   menus,
@@ -24,7 +24,7 @@ export function MyMenus({
                 <h3 className="text-2xl font-light">{name}</h3>
                 <p className="mt-1 text-muted">
                   {menu.restaurant
-                    ? `${plural(menu.lines, "line")}, ${menu.restaurant.distanceMi} mi, read ${formatAgo(menu.createdAt, new Date())}`
+                    ? `${countOf(menu.lines, menu.packages)}, ${menu.restaurant.distanceMi} mi, read ${formatAgo(menu.createdAt, new Date())}`
                     : `Read ${formatAgo(menu.createdAt, new Date())}, not saved yet`}
                 </p>
               </div>

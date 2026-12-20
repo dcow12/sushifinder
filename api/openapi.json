@@ -1260,7 +1260,14 @@
             "title": "Price"
           },
           "timeLimitMinutes": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Timelimitminutes"
           },
           "includes": {
@@ -1539,12 +1546,12 @@
             "type": "array",
             "title": "Skipped"
           },
-          "packages": {
+          "tiers": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/DraftTier"
             },
             "type": "array",
-            "title": "Packages"
+            "title": "Tiers"
           }
         },
         "type": "object",
@@ -1686,6 +1693,129 @@
           "pieces"
         ],
         "title": "DraftItem"
+      },
+      "DraftTier": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "box": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Box"
+          },
+          "drop": {
+            "type": "number",
+            "title": "Drop",
+            "default": 0.0
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "includes": {
+            "items": {
+              "$ref": "#/components/schemas/TierInclusion"
+            },
+            "type": "array",
+            "title": "Includes"
+          },
+          "excludes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excludes"
+          },
+          "styles": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "nigiri",
+                "sashimi",
+                "roll",
+                "handroll"
+              ]
+            },
+            "type": "array",
+            "title": "Styles"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/TierRules"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "keep": {
+            "type": "boolean",
+            "title": "Keep",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "name",
+          "price",
+          "minutes",
+          "styles"
+        ],
+        "title": "DraftTier",
+        "description": "An all-you-can-eat package as the menu describes it."
       },
       "Drop": {
         "properties": {
@@ -1965,6 +2095,10 @@
             "type": "integer",
             "title": "Lines"
           },
+          "packages": {
+            "type": "integer",
+            "title": "Packages"
+          },
           "draft": {
             "anyOf": [
               {
@@ -1985,6 +2119,7 @@
           "createdAt",
           "restaurant",
           "lines",
+          "packages",
           "draft"
         ],
         "title": "ImportDetail"
@@ -2036,6 +2171,10 @@
           "lines": {
             "type": "integer",
             "title": "Lines"
+          },
+          "packages": {
+            "type": "integer",
+            "title": "Packages"
           }
         },
         "type": "object",
@@ -2046,7 +2185,8 @@
           "url",
           "createdAt",
           "restaurant",
-          "lines"
+          "lines",
+          "packages"
         ],
         "title": "ImportSummary"
       },
@@ -2509,6 +2649,32 @@
         ],
         "title": "Restaurant"
       },
+      "ReviewedInclusion": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 50.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut"
+        ],
+        "title": "ReviewedInclusion"
+      },
       "ReviewedItem": {
         "properties": {
           "draftId": {
@@ -2591,6 +2757,64 @@
         ],
         "title": "ReviewedItem"
       },
+      "ReviewedTier": {
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "title": "Draftid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "price": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Price"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 600.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "includes": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewedInclusion"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Includes"
+          },
+          "excludes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Excludes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draftId",
+          "name",
+          "price",
+          "includes"
+        ],
+        "title": "ReviewedTier"
+      },
       "SampleIn": {
         "properties": {
           "sample": {
@@ -2629,15 +2853,21 @@
             },
             "type": "array",
             "maxItems": 150,
-            "minItems": 1,
             "title": "Items"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewedTier"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Tiers"
           }
         },
         "type": "object",
         "required": [
           "name",
-          "distanceMi",
-          "items"
+          "distanceMi"
         ],
         "title": "SaveIn"
       },
@@ -2649,6 +2879,10 @@
           "lines": {
             "type": "integer",
             "title": "Lines"
+          },
+          "packages": {
+            "type": "integer",
+            "title": "Packages"
           },
           "jobId": {
             "anyOf": [
@@ -2666,6 +2900,7 @@
         "required": [
           "restaurant",
           "lines",
+          "packages",
           "jobId"
         ],
         "title": "Saved"

@@ -15,7 +15,7 @@ from sushifinder.ontology import Ontology
 from sushifinder.reader import Draft, MenuReader, SourceLine
 from sushifinder.reader.leaders import erase_leaders
 from sushifinder.reader.page import read_page
-from sushifinder.reader.photo import UnreadableImage, prepare, read_photo, turn_upright
+from sushifinder.reader.photo import UnreadableImage, prepare, read_photo, tidy, turn_upright
 
 SOURCES = REPO_DIR / "data" / "sample-sources"
 
@@ -184,7 +184,7 @@ def test_web_page(reader: MenuReader) -> None:
     ]
     everything = " ".join([i.source for i in draft.items] + draft.skipped)
     assert "never be read" not in everything and "Uni special" not in everything
-    assert len(draft.packages) == 1
+    assert len(draft.tiers) == 1
 
 
 def test_structured_data(reader: MenuReader) -> None:
@@ -316,7 +316,7 @@ def test_extras_and_package_prices_are_not_dishes(reader: MenuReader) -> None:
         "Phone 555-0199",
     )
     assert rows(draft) == [("otoro", "nigiri", 19, 2)]
-    assert len(draft.packages) == 2
+    assert [t.price for t in draft.tiers] == [32.95]
     assert draft.skipped == ["Add quail egg +2", "Phone 555-0199"]
 
 
@@ -354,7 +354,7 @@ def test_text_around_the_menu(reader: MenuReader) -> None:
         "Call 555 010 0000\n12 Bay Street\nDrinks\nHot sake 9\nAYCE 45 per person, 90 min",
     )
     assert rows(draft) == [("tamago", "nigiri", 5, 2)]
-    assert len(draft.packages) == 1
+    assert len(draft.tiers) == 1
     assert len(draft.skipped) == 5
 
 
@@ -362,3 +362,19 @@ def test_bad_uploads() -> None:
     for data in (b"", b"GIF89a", b"not an image", b"\xff\xd8\xff\xe0broken"):
         with pytest.raises(UnreadableImage):
             prepare(data)
+
+
+@pytest.mark.parametrize(
+    ("read", "meant"),
+    [
+        ("Gold - 4o per person (1oo min)", "Gold - 40 per person (100 min)"),
+        (
+            "Everything inClassic plus A5wagyu (2 pes)",
+            "Everything in Classic plus A5 wagyu (2 pcs)",
+        ),
+        ("Deluxe AYCE34.95", "Deluxe AYCE 34.95"),
+        ("McSushi Bar 2oz", "McSushi Bar 2oz"),
+    ],
+)
+def test_lost_spaces_and_zeros_read_as_letters(read: str, meant: str) -> None:
+    assert tidy(read) == meant

@@ -416,7 +416,7 @@ export interface components {
             /** Price */
             price: number;
             /** Timelimitminutes */
-            timeLimitMinutes: number;
+            timeLimitMinutes: number | null;
             /** Includes */
             includes: components["schemas"]["TierInclusion"][];
             /** Excludes */
@@ -506,8 +506,8 @@ export interface components {
             items?: components["schemas"]["DraftItem"][];
             /** Skipped */
             skipped?: string[];
-            /** Packages */
-            packages?: string[];
+            /** Tiers */
+            tiers?: components["schemas"]["DraftTier"][];
         };
         /** DraftItem */
         DraftItem: {
@@ -551,6 +551,48 @@ export interface components {
              * @default false
              */
             seasonal: boolean;
+            /** Issues */
+            issues?: string[];
+            /**
+             * Keep
+             * @default true
+             */
+            keep: boolean;
+        };
+        /**
+         * DraftTier
+         * @description An all-you-can-eat package as the menu describes it.
+         */
+        DraftTier: {
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Box */
+            box?: [
+                number,
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Drop
+             * @default 0
+             */
+            drop: number;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number | null;
+            /** Minutes */
+            minutes: number | null;
+            /** Includes */
+            includes?: components["schemas"]["TierInclusion"][];
+            /** Excludes */
+            excludes?: string[];
+            /** Styles */
+            styles: ("nigiri" | "sashimi" | "roll" | "handroll")[];
+            rules?: components["schemas"]["TierRules"];
             /** Issues */
             issues?: string[];
             /**
@@ -642,6 +684,8 @@ export interface components {
             restaurant: components["schemas"]["Restaurant"] | null;
             /** Lines */
             lines: number;
+            /** Packages */
+            packages: number;
             draft: components["schemas"]["Draft"] | null;
         };
         /** ImportSummary */
@@ -662,6 +706,8 @@ export interface components {
             restaurant: components["schemas"]["Restaurant"] | null;
             /** Lines */
             lines: number;
+            /** Packages */
+            packages: number;
         };
         /** Inbox */
         Inbox: {
@@ -844,6 +890,13 @@ export interface components {
             distanceMi: number;
             source?: components["schemas"]["Source"] | null;
         };
+        /** ReviewedInclusion */
+        ReviewedInclusion: {
+            /** Cut */
+            cut: string;
+            /** Limit */
+            limit?: number | null;
+        };
         /** ReviewedItem */
         ReviewedItem: {
             /** Draftid */
@@ -871,6 +924,21 @@ export interface components {
              */
             seasonal: boolean;
         };
+        /** ReviewedTier */
+        ReviewedTier: {
+            /** Draftid */
+            draftId: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /** Minutes */
+            minutes?: number | null;
+            /** Includes */
+            includes: components["schemas"]["ReviewedInclusion"][];
+            /** Excludes */
+            excludes?: string[];
+        };
         /** SampleIn */
         SampleIn: {
             /**
@@ -886,13 +954,17 @@ export interface components {
             /** Distancemi */
             distanceMi: number;
             /** Items */
-            items: components["schemas"]["ReviewedItem"][];
+            items?: components["schemas"]["ReviewedItem"][];
+            /** Tiers */
+            tiers?: components["schemas"]["ReviewedTier"][];
         };
         /** Saved */
         Saved: {
             restaurant: components["schemas"]["Restaurant"];
             /** Lines */
             lines: number;
+            /** Packages */
+            packages: number;
             /** Jobid */
             jobId: string | null;
         };

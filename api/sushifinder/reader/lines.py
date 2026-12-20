@@ -11,14 +11,24 @@ from __future__ import annotations
 import difflib
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ..ontology import Ontology
 from ..query import normalize
 from ..schemas import Style
-from .draft import Draft, DraftItem, SourceLine
+from .draft import Draft, DraftItem, SourceLine, extend
+from .packages import (
+    AYCE_WORDS,
+    BUILDS_ON,
+    Block,
+    PackageReader,
+    has_price,
+    is_about_package,
+    names_tier,
+    rejoin,
+    starts_tier,
+)
 from .vocabulary import (
-    AYCE,
     CLOCK,
     EXTRA,
     FOREIGN_MONEY,
@@ -74,6 +84,7 @@ PRICE = re.compile(
 )
 MARKET_PRICE = re.compile(r"\b(?:m\.?p\.?|market price|ask)\s*$", re.I)
 PRICE_RANGE = (1.0, 400.0)
+A_LA_CARTE = re.compile(r"(?:the )?(?:a la carte|by the piece)(?: menu| nigiri| sushi)?")
 
 
 @dataclass
@@ -93,8 +104,10 @@ class _Section:
     sushi: bool = True
     #: One (style, pieces) per price column, when the heading names several.
     columns: list[tuple[Style, int | None]] = field(default_factory=list)
-    #: The line above was about all you can eat.
-    package: bool = False
+    #: The lines of the all-you-can-eat package that is being described.
+    package: Block | None = None
+    #: How many separate places on the menu described packages so far.
+    packages: int = 0
 
 
 @dataclass
@@ -126,25 +139,6 @@ def _strip_name(text: str) -> str:
     if len(text) > 3 and text == text.upper():
         text = text.title().replace("'S", "'s")
     return text[:1].upper() + text[1:80]
-
-
-def _extend(item: DraftItem, line: SourceLine) -> None:
-    """Let the mark on the photo cover one more line, along the slope of the text."""
-    if item.box is None or line.box is None:
-        item.box, item.drop = (item.box, item.drop) if item.box else (line.box, line.drop)
-        return
-    areas = [(item.box, item.drop), (line.box, line.drop)]
-    widest, drop = max(areas, key=lambda area: area[0][2])
-    slope = drop / widest[2] if widest[2] else 0.0
-    left = min(box[0] for box, _ in areas)
-    right = max(box[0] + box[2] for box, _ in areas)
-    # Where the upper and lower edges would cross the left side of the photo.
-    upper = min(box[1] + max(0.0, -d) - slope * box[0] for box, d in areas)
-    lower = max(box[1] + box[3] - max(0.0, d) - slope * box[0] for box, d in areas)
-    top = upper + min(slope * left, slope * right)
-    bottom = lower + max(slope * left, slope * right)
-    item.box = (left, top, right - left, bottom - top)
-    item.drop = slope * (right - left)
 
 
 def _take_pieces(text: str) -> tuple[str, int | None]:
@@ -198,22 +192,75 @@ class MenuReader:
             for alias in cut.aliases:
                 names[normalize(alias)] = ([cut.id], None)
         self._names = dict(sorted(names.items(), key=lambda n: -len(n[0])))
+        self._packages = PackageReader(self._find, lambda name: self._names[name][0])
         self._fuzzy = [n for n, (cuts, _) in names.items() if len(n) >= 5 and cuts]
 
     def read(self, lines: Iterable[SourceLine]) -> Draft:
         draft = Draft()
         section = _Section()
+        blocks: list[Block] = []
         cleaned = [line._replace(text=_tidy(line.text)) for line in lines]
         cleaned = [line for line in cleaned if line.text]
         for index, line in enumerate(cleaned):
             following = cleaned[index + 1] if index + 1 < len(cleaned) else None
-            self._line(draft, section, line, following, first=index == 0)
+            if section.package and following:
+                text, rest = rejoin(line.text, following.text)
+                line, following = line._replace(text=text), following._replace(text=rest)
+                cleaned[index + 1] = following
+            if not self._package_line(blocks, section, line):
+                self._line(draft, section, line, following, first=index == 0)
             if len(draft.items) >= MAX_ITEMS:
                 break
         for index, item in enumerate(draft.items):
             item.id = str(index)
             _finish(item)
+        draft.tiers, nothing = self._packages.read(blocks, draft.items)
+        draft.skipped += nothing
         return draft
+
+    def _package_line(self, blocks: list[Block], section: _Section, line: SourceLine) -> bool:
+        """Collect the lines that describe all-you-can-eat packages. False for any other line."""
+        text, plain = line.text, normalize(line.text)
+        prices = _prices(_take_pieces(text)[0])
+        current = section.package
+        if current and text.startswith("("):
+            current.lines.append(line)
+            return True
+        opens = AYCE_WORDS.search(plain) and (has_price(text) or len(plain.split()) < 12)
+        if current and not has_price(text):  # "Unlimited nigiri" goes on about the same one.
+            opens = opens and names_tier(text) and not BUILDS_ON.search(AYCE_WORDS.sub(" ", text))
+        if not opens and not current:
+            return False
+        if opens or (current and starts_tier(text)):
+            if not current:
+                section.packages += 1
+            section.package = Block(section.packages, [line])
+            blocks.append(section.package)
+            return True
+        if NOISE.search(plain) and not is_about_package(text):
+            return False
+        if A_LA_CARTE.fullmatch(plain):
+            section.package = None
+            return True
+        styles = [style for pattern, style in STYLE_WORDS if pattern.search(plain)]
+        if not prices and styles and not self._find(plain):
+            kept = replace(section)
+            if self._heading(section, text, plain):
+                current.styles.append(section.style or styles[0])
+                section.package = current
+                return True
+            section.style = kept.style
+        belongs = (
+            is_about_package(text)
+            or (prices and PER_PERSON.search(plain))
+            or (not prices and self._find(plain))
+        )
+        if not belongs:
+            # A dish with its price ends the package. Other words may stand in between.
+            section.package = None if prices else current
+            return False
+        current.lines.append(line)
+        return True
 
     def _line(
         self,
@@ -226,13 +273,6 @@ class MenuReader:
         plain = normalize(line.text)
         without_count, pieces = _take_pieces(line.text)
         prices = _prices(without_count, len(section.columns))
-
-        about_package = section.package and prices and PER_PERSON.search(plain)
-        section.package = False
-        if about_package or (AYCE.search(plain) and (prices or len(plain.split()) < 12)):
-            draft.packages.append(line.text)
-            section.package = True
-            return
         noise = NOISE.search(plain) or CLOCK.search(line.text) or EXTRA.search(plain)
         if noise or "@" in line.text:
             draft.skipped.append(line.text)
@@ -275,7 +315,7 @@ class MenuReader:
             item = draft.items[-1]
             item.price = prices[0].value
             item.source = f"{item.source}  {line.text}"
-            _extend(item, line)
+            extend(item, line)
             if pieces and item.pieces == 0:
                 item.pieces = pieces
             item.issues = [i for i in item.issues if i != "No price found"]
@@ -354,7 +394,7 @@ class MenuReader:
     def _describe(self, item: DraftItem, line: SourceLine) -> None:
         plain = normalize(line.text)
         item.source = f"{item.source} / {line.text}"
-        _extend(item, line)
+        extend(item, line)
         item.preparation = item.preparation or read_preparation(plain)
         item.ingredients += [i for i in read_ingredients(plain) if i not in item.ingredients]
         item.seasonal = item.seasonal or bool(SEASONAL.search(plain))

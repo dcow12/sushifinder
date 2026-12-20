@@ -37,7 +37,8 @@ export interface PackagePlan {
   breakEvenAt: number | null;
   /** Included cuts without a price per piece here, so their value is unknown. */
   unpriced: CutId[];
-  minutesPerPiece: number;
+  /** Null when the package has no time limit. */
+  minutesPerPiece: number | null;
 }
 
 export interface RuledOut {
@@ -116,12 +117,16 @@ export function optimize(catalog: Catalog, appetite: Appetite): { plans: Package
       continue;
     }
     const menu = catalog.items.filter((i) => i.restaurantId === restaurant.id);
+    const prices = piecePrices(menu);
+    if (!tier.includes.some((i) => prices.has(i.cut))) {
+      ruledOut.push({ tier, restaurant, reason: "No prices by the piece to weigh it against" });
+      continue;
+    }
     const plate = bestPlate(tier, menu, appetite);
     const running = runningValue(plate);
     const value = running.at(-1) ?? 0;
     const endless = runningValue(bestPlate(tier, menu, { ...appetite, pieces: 200 }));
     const paidAt = [running, endless].map((r) => r.findIndex((total) => total >= tier.price)).find((i) => i >= 0);
-    const prices = piecePrices(menu);
     plans.push({
       tier,
       restaurant,
@@ -131,7 +136,7 @@ export function optimize(catalog: Catalog, appetite: Appetite): { plans: Package
       gain: cents(value - tier.price),
       breakEvenAt: paidAt === undefined ? null : paidAt + 1,
       unpriced: tier.includes.map((i) => i.cut).filter((cut) => !prices.has(cut)),
-      minutesPerPiece: tier.timeLimitMinutes / Math.max(1, running.length),
+      minutesPerPiece: tier.timeLimitMinutes && tier.timeLimitMinutes / Math.max(1, running.length),
     });
   }
 
@@ -165,7 +170,7 @@ export function comparePlaces(catalog: Catalog, plan: Plan): PlaceComparison[] {
 }
 
 /** House rules in words. */
-export function describeRules(tier: AyceTier): string[] {
+export function describeRules(tier: Pick<AyceTier, "rules">): string[] {
   const { days, leftoverFee, wholeTable } = tier.rules;
   return [
     ...(days ? [days === "weekend" ? "Saturdays and Sundays only" : "Weekdays only"] : []),

@@ -118,7 +118,8 @@ export interface AyceTier {
   name: string;
   /** Flat price per person. */
   price: number;
-  timeLimitMinutes: number;
+  /** Null when the menu gives no time limit. */
+  timeLimitMinutes: number | null;
   includes: TierInclusion[];
   excludes: CutId[];
   rules: TierRules;
