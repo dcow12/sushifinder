@@ -52,7 +52,7 @@ export function Calculator() {
   return (
     <>
       <div className="grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
-        <div>
+        <div className="[&_:is(button,input,label)]:scroll-mb-24">
           <fieldset>
             <legend className="text-xl font-light">Where</legend>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -113,7 +113,7 @@ export function Calculator() {
                       value={count}
                       onFocus={(event) => event.target.select()}
                       onChange={(event) => set(cut, Number(event.target.value.replace(/\D/g, "")) || 0)}
-                      className="display tabular h-11 w-12 scroll-mb-24 bg-transparent text-center text-3xl"
+                      className="display tabular h-11 w-12 bg-transparent text-center text-3xl"
                     />
                     <StepButton
                       label={`One more ${label}`}
@@ -243,7 +243,7 @@ function StepButton({
     <button
       type="button"
       aria-label={label}
-      className="grid size-11 scroll-mb-24 place-items-center rounded-md border border-soy text-2xl leading-none transition-colors hover:bg-soy hover:text-shari aria-disabled:pointer-events-none aria-disabled:opacity-25"
+      className="grid size-11 place-items-center rounded-md border border-soy text-2xl leading-none transition-colors hover:bg-soy hover:text-shari aria-disabled:pointer-events-none aria-disabled:opacity-25"
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
     >
