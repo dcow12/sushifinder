@@ -1587,6 +1587,11 @@
             ],
             "title": "Box"
           },
+          "drop": {
+            "type": "number",
+            "title": "Drop",
+            "default": 0.0
+          },
           "name": {
             "type": "string",
             "title": "Name"

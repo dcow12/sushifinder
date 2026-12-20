@@ -495,6 +495,10 @@ class Store(ABC):
             rows = list(db.execute("SELECT content FROM imports WHERE id = ?", [import_id]))
         return bytes(rows[0]["content"]) if rows and rows[0]["content"] is not None else None
 
+    def save_content(self, import_id: str, content: bytes) -> None:
+        with self.transaction() as db:
+            db.run("UPDATE imports SET content = ? WHERE id = ?", [content, import_id])
+
     def save_draft(self, import_id: str, draft_json: str) -> None:
         with self.transaction() as db:
             db.run("UPDATE imports SET draft = ? WHERE id = ?", [draft_json, import_id])

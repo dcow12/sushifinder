@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from .draft import Box, SourceLine
+from .draft import SourceLine
 from .leaders import erase_leaders
 
 MAX_SIDE = 2200
@@ -66,6 +66,8 @@ class Word:
     height: float
     #: left, top, right and bottom in the original picture.
     outline: tuple[float, float, float, float]
+    #: How far its line goes down for every pixel to the right.
+    slope: float
 
     @property
     def has_name(self) -> bool:
@@ -94,13 +96,13 @@ def recognize(image: np.ndarray) -> tuple[list[Word], tuple[int, int]]:
     if result.boxes is None or not len(result):
         return [], (width, height)
     boxes = np.asarray(result.boxes, dtype=float)
-    level = level_heights(image, boxes)
-    words = to_words(boxes, level, list(result.txts), list(result.scores))
+    level, slopes = level_out(image, boxes)
+    words = to_words(boxes, level, slopes, list(result.txts), list(result.scores))
     return words, (width, height)
 
 
-def level_heights(image: np.ndarray, boxes: np.ndarray) -> np.ndarray:
-    """How high the corners of the boxes would be if the page lay flat and square.
+def level_out(image: np.ndarray, boxes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How high the corners of the boxes would be on a flat, square page, and the slope of each.
 
     Lines that are parallel on paper all point at one spot in a photo. So one slope in the
     middle of the page, and how it changes further down, describe every line.
@@ -110,7 +112,7 @@ def level_heights(image: np.ndarray, boxes: np.ndarray) -> np.ndarray:
     edges = (boxes[:, 1] - boxes[:, 0] + boxes[:, 2] - boxes[:, 3]) / 2
     flat = edges[:, 0] > np.abs(edges[:, 1])
     if not flat.any():
-        return boxes[:, :, 1]
+        return boxes[:, :, 1], np.zeros(len(boxes))
     boxes_x, boxes_y = boxes.mean(axis=1).T
 
     # The boxes come from a coarse grid, where a slight slope is lost, so the letters decide: at
@@ -149,7 +151,8 @@ def level_heights(image: np.ndarray, boxes: np.ndarray) -> np.ndarray:
         reach = (0.3 * height / middle[0], 0.3 * height / middle[0] / middle[1])
         slope, change = _best(lined_up, (slope, change), reach)
     across = boxes[:, :, 0]
-    return (boxes[:, :, 1] - slope * across) / np.maximum(1 + change * across, 0.2)
+    level = (boxes[:, :, 1] - slope * across) / np.maximum(1 + change * across, 0.2)
+    return level, slope + change * level.mean(axis=1)
 
 
 def _best(
@@ -183,10 +186,14 @@ def _sharpness(gray: np.ndarray, box: np.ndarray, tries: np.ndarray) -> np.ndarr
 
 
 def to_words(
-    boxes: np.ndarray, level: np.ndarray, texts: list[str], scores: list[float]
+    boxes: np.ndarray,
+    level: np.ndarray,
+    slopes: np.ndarray,
+    texts: list[str],
+    scores: list[float],
 ) -> list[Word]:
     words = []
-    for box, y, text, score in zip(boxes, level, texts, scores, strict=True):
+    for box, y, slope, text, score in zip(boxes, level, slopes, texts, scores, strict=True):
         x = box[:, 0]
         words.append(
             Word(
@@ -202,6 +209,7 @@ def to_words(
                     float(box[:, 0].max()),
                     float(box[:, 1].max()),
                 ),
+                slope=float(slope),
             )
         )
     return [w for w in words if w.text]
@@ -276,9 +284,9 @@ def to_lines(words: list[Word], size: tuple[int, int]) -> list[SourceLine]:
             x1 = max(w.outline[2] for w in row) / size[0]
             y1 = max(w.outline[3] for w in row) / size[1]
             box = tuple(round(max(0.0, min(1.0, v)), 4) for v in (x0, y0, x1 - x0, y1 - y0))
-            lines.append(
-                SourceLine("   ".join(w.text for w in row), min(w.score for w in row), box)
-            )
+            drop = float(np.mean([w.slope for w in row])) * (x1 - x0) * size[0] / size[1]
+            text = "   ".join(w.text for w in row)
+            lines.append(SourceLine(text, min(w.score for w in row), box, round(drop, 4)))
     return lines
 
 
@@ -305,21 +313,19 @@ def _legibility(strip: np.ndarray) -> float:
     return float(scores[0]) if scores else 0.0
 
 
-def turn_back(box: Box, quarters: int) -> Box:
-    """Where a box lies in the picture before it was turned counterclockwise."""
-    left, top, width, height = box
-    for _ in range(quarters):
-        left, top, width, height = 1 - top - height, left, height, width
-    return (round(left, 4), round(top, 4), width, height)
+def turn_upright(jpeg: bytes) -> bytes:
+    """The same photo with its text the right way up. Not every photo says how it was held."""
+    picture = Image.open(io.BytesIO(jpeg)).convert("RGB")
+    quarters = quarters_to_upright(np.asarray(picture)[:, :, ::-1])
+    if quarters == 0:
+        return jpeg
+    out = io.BytesIO()
+    picture.rotate(90 * quarters, expand=True).save(out, "JPEG", quality=92)
+    return out.getvalue()
 
 
 def read_photo(jpeg: bytes) -> list[SourceLine]:
-    image = np.asarray(Image.open(io.BytesIO(jpeg)).convert("RGB"))[:, :, ::-1]
-    quarters = quarters_to_upright(image)
-    words, size = recognize(erase_leaders(np.rot90(image, quarters).copy()))
-    if not words:
-        return []
-    return [
-        line._replace(box=turn_back(line.box, quarters)) if line.box else line
-        for line in to_lines(words, size)
-    ]
+    """The lines of a photo that is the right way up."""
+    image = np.asarray(Image.open(io.BytesIO(jpeg)).convert("RGB"))[:, :, ::-1].copy()
+    words, size = recognize(erase_leaders(image))
+    return to_lines(words, size) if words else []

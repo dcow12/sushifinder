@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PhotoMark } from "@/components/photo-mark";
 import { visitorApi } from "@/lib/visitor";
 import type { Row } from "./types";
 
@@ -58,24 +59,18 @@ export function SourceImage({
         {/* A blob address cannot go through next/image. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt="The menu photo being read" className="block w-full" />
-        {rows.map((row) => {
-          const box = row.draft?.box;
-          if (!box) return null;
-          const [left, top, width, height] = box.map((v) => `${v * 100}%`);
-          return (
-            <button
-              key={row.key}
-              type="button"
-              tabIndex={-1}
-              aria-hidden="true"
-              data-active={row.key === active}
-              data-keep={row.keep}
-              className="photo-box"
-              style={{ left, top, width, height }}
-              onClick={() => onPick?.(row.key)}
-            />
-          );
-        })}
+        {rows.map(
+          ({ key, keep, draft }) =>
+            draft?.box && (
+              <PhotoMark
+                key={key}
+                mark={{ box: draft.box, drop: draft.drop ?? 0 }}
+                keep={keep}
+                active={key === active}
+                onPick={() => onPick?.(key)}
+              />
+            ),
+        )}
       </div>
     </div>
   );

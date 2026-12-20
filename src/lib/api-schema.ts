@@ -522,6 +522,11 @@ export interface components {
                 number,
                 number
             ] | null;
+            /**
+             * Drop
+             * @default 0
+             */
+            drop: number;
             /** Name */
             name: string;
             /** Cut */

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import io
 import struct
 from zlib import compress, crc32
 
 import pytest
 from conftest import finish
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from sushifinder.config import REPO_DIR
 from sushifinder.limits import TOO_LARGE
@@ -29,6 +31,17 @@ def read(client: TestClient, path: str, **kwargs: object) -> dict:
 def reviewed(draft: dict) -> list[dict]:
     fields = ("name", "cut", "style", "price", "pieces", "preparation", "ingredients", "seasonal")
     return [{"draftId": i["id"]} | {f: i[f] for f in fields} for i in draft["items"] if i["keep"]]
+
+
+def test_a_sideways_photo_is_shown_upright(client: TestClient) -> None:
+    board, sideways = Image.open(PHOTO), io.BytesIO()
+    board.rotate(90, expand=True).save(sideways, "JPEG")
+    found = read(client, "photo", files={"file": ("b.jpg", sideways.getvalue(), "image/jpeg")})
+    assert len(reviewed(found["draft"])) == 9
+    shown = client.get(f"/api/imports/{found['id']}/image", headers=ME)
+    assert shown.headers["cache-control"] == "private, no-store"
+    width, height = Image.open(io.BytesIO(shown.content)).size
+    assert width / height == pytest.approx(board.width / board.height, abs=0.01)
 
 
 def test_photo_to_search_result(client: TestClient) -> None:
