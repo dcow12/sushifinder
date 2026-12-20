@@ -11,6 +11,7 @@ import { DEFAULT_FILTERS, search } from "@/lib/search";
 import { readSearchState, writeSearchParams } from "@/lib/search-params";
 import type { Filters, Sort } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+import { useCatalog } from "@/lib/use-catalog";
 import { Exclusions } from "./exclusions";
 import { FilterPanel } from "./filter-panel";
 import { ResultRow } from "./result-row";
@@ -49,6 +50,9 @@ export function SearchView() {
   // An alert only helps when some menu line could answer this one day.
   const answerable = !waiting && remote.data ? remote.data.answerable : parsed.cuts.length > 0;
   const meaning = !waiting && remote.data?.meaning.used ? remote.data.meaning : null;
+
+  const { ayceTiers } = useCatalog();
+  const withPackages = useMemo(() => new Set(ayceTiers.map((t) => t.restaurantId)), [ayceTiers]);
 
   const [draft, setDraft] = useState(query);
   const [lastQuery, setLastQuery] = useState(query);
@@ -223,6 +227,7 @@ export function SearchView() {
                   result={result}
                   rank={index + 1}
                   heading={index === firstRelated ? "Close, but a different cut" : undefined}
+                  hasPackages={result.kind === "ayce" || withPackages.has(result.restaurant.id)}
                 />
               ))}
             </ol>
