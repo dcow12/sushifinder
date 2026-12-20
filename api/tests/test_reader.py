@@ -373,6 +373,7 @@ def test_bad_uploads() -> None:
             "Everything in Classic plus A5 wagyu (2 pcs)",
         ),
         ("Deluxe AYCE34.95", "Deluxe AYCE 34.95"),
+        ("AYCESUSHI Silver", "AYCE SUSHI Silver"),
         ("McSushi Bar 2oz", "McSushi Bar 2oz"),
     ],
 )

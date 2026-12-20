@@ -1776,6 +1776,13 @@
             "type": "array",
             "title": "Excludes"
           },
+          "also": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Also"
+          },
           "styles": {
             "items": {
               "type": "string",

@@ -21,7 +21,10 @@ export function ReviewPackage({
 }) {
   const gaps = row.keep ? missingInPackage(row) : [];
   const problems = [...row.draft.issues, ...(gaps.length ? [`Needs ${gaps.join(" and ")}`] : [])];
-  const rules = describeRules(row.draft);
+  const notes = [
+    ...describeRules(row.draft),
+    ...(row.draft.also.length ? [`Also named, but not on the craving map: ${row.draft.also.join(", ").toLowerCase()}`] : []),
+  ];
 
   /** Filling in the last gap also puts the package back in. */
   const fill = (patch: Partial<PackageRow>) => {
@@ -131,7 +134,7 @@ export function ReviewPackage({
             </select>
           </li>
         </ul>
-        {rules.length > 0 && <p className="mt-3 text-muted">{rules.join(". ")}</p>}
+        {notes.length > 0 && <p className="mt-3 text-muted">{notes.join(". ")}</p>}
       </div>
     </li>
   );

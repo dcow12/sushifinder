@@ -192,7 +192,7 @@ def tidy(text: str) -> str:
     text = re.sub(r"(?<=\d)[oO]+(?=[\doO]*\b)", lambda m: "0" * len(m[0]), text)
     text = re.sub(r"(?<=[a-z]{2})(?=[A-Z][a-z])|(?<=[A-Za-z]{3})(?=\$?\d)", " ", text)
     text = re.sub(r"(?<=\d)( ?)pes\b", r"\1pcs", text)
-    return re.sub(r"\bA5(?=[a-z])", "A5 ", text)
+    return re.sub(r"\b(A5(?=[a-z])|AYCE(?=[A-Z]{3}))", r"\1 ", text)
 
 
 def to_words(

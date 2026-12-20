@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from ..query import normalize
 from ..schemas import Style, TierInclusion, TierRules
@@ -28,7 +29,12 @@ TIER_WORD = (
     r"bronze|silver|gold|platinum|diamond|lunch|dinner|brunch|weekdays?|weekends?|"
     r"option [a-d1-4]|course [a-d1-4]|tier [1-4]|level [1-4]"
 )
-TIER_LINE = re.compile(rf"^\W*(?:the\s+)?(?:{TIER_WORD})\b", re.I)
+TIER_LINE = re.compile(rf"^\W*(?:the\s+)?({TIER_WORD})\b", re.I)
+DAY = r"(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?"
+#: "Fri-Sun & Holidays" can stand where others write "Dinner".
+DAYS = re.compile(
+    rf"\b{DAY}\s*(?:-|–|&|\+|/|to|and|thru|through)\s*{DAY}(?:\s*(?:&|\+|and)\s*holidays?)?", re.I
+)
 TIERS = re.compile(rf"\b({TIER_WORD})\b", re.I)
 CHILD = re.compile(
     r"\b(?:kids?|child(?:ren)?|seniors?|students?|toddlers?|under|ages?|years?)\b", re.I
@@ -41,7 +47,7 @@ HOURS = re.compile(
     r"\b(\d(?:\.\d)?|one|two|three)\s*-?\s*(?:hours?|hrs?)\b(?:\s*(?:and\s+)?(\d{1,2})\s*min\w*)?",
     re.I,
 )
-NOT_EATEN = r"(?:left ?overs?|unfinished|uneaten|unconsumed|wasted?)"
+NOT_EATEN = r"(?:left ?overs?|unfinished|uneaten|unconsumed|wasted)"
 LEFTOVER = re.compile(
     rf"\b{NOT_EATEN}\b[^.\n;]*?{AMOUNT}|\$\s?(\d{{1,2}}(?:\.\d{{1,2}})?)[^.\n;]*?\b{NOT_EATEN}\b",
     re.I,
@@ -49,7 +55,9 @@ LEFTOVER = re.compile(
 WHOLE_TABLE = re.compile(
     r"\b(?:whole|entire|full) (?:table|party)\b|\b(?:everyone|all guests) at the table\b", re.I
 )
-WEEKEND = re.compile(r"\bweekends?\b|\bsat(?:urdays?)?\b.{1,5}\bsun(?:days?)?\b", re.I)
+WEEKEND = re.compile(
+    r"\bweekends?\b|\b(?:sat(?:urdays?)?|fri(?:days?)?)\b.{1,5}\bsun(?:days?)?\b", re.I
+)
 WEEKDAY = re.compile(
     r"\bweekdays?\b|\bmon(?:days?)?\b\s*(?:-|–|to|through|thru)\s*\b(?:thu|fri)\w*", re.I
 )
@@ -63,7 +71,9 @@ EVERYTHING = re.compile(
 #: Everything too, unless a list of fish follows: "Unlimited sushi: salmon, tuna".
 UNLIMITED = re.compile(rf"\bunlimited {SUSHI}\b", re.I)
 BUILDS_ON = re.compile(r"\b(?:everything|all|plus|and|items?|menu|includes?|adds?|with)\b|\+", re.I)
-ADDS = re.compile(r"^\W*(?:adds?|also|plus|\+)\b", re.I)
+#: "Everything in A" means the package called "Option A".
+IN_LETTER = re.compile(r"\b(?i:everything|all|items?)\s+(?i:in|from|of)\s+([A-D1-4])\b")
+ADDS = re.compile(r"(?:^|:)\W*(?:adds?|also|plus|\+)\b", re.I)
 #: What follows these words is left out.
 WITHOUT = re.compile(
     r"\b(?:no|not|without|except(?:ing| for)?|excluding|excludes?|other than)\b:?", re.I
@@ -80,8 +90,9 @@ LIMIT = re.compile(rf"{MOST}|\b{COUNT}\s*{PIECE}", re.I)
 SURE_LIMIT = re.compile(
     rf"{MOST}|\([^)]*\b\d{{1,2}}\s*{PIECE}|\b{COUNT}\s*{PIECE}\s*(?:max|each|of|per person)", re.I
 )
-#: "One order each of otoro and uni", and "otoro, uni 2 pc each".
+#: "One order each of otoro and uni", "limit 2: otoro, uni" and "otoro, uni 2 pc each".
 FOR_ALL = re.compile(
+    rf"^\W*{MOST}[^,:]*:|"
     rf"^\W*(?:max\w*\s*)?{COUNT}\s*(?:{PIECE})?\s*(?:each|of each)\b|"
     rf"\b{COUNT}\s*(?:{PIECE})?\s*each\W*$",
     re.I,
@@ -97,18 +108,20 @@ NOT_PRICE = [
     re.compile(
         r"\b(?:under|over|ages?|aged|part(?:y|ies) of|tables? of)\s*\d+(?:\s*(?:-|to)\s*\d+)?", re.I
     ),
-    re.compile(r"\b\d+\s*(?:years?|yrs?|\+|%|guests?|people)", re.I),
+    re.compile(r"(?<!\$)(?<!\$ )\b\d+\s*(?:years?|yrs?|\+|%|guests?|people)", re.I),
 ]
 NOT_A_NAME = re.compile(
-    r"\b(?:sushi|menu|adults?|per person|person|pp|price|for|the|only|just)\b|[$\d]+", re.I
+    r"\b(?:sushi|menu|adults?|per person|person|pp|price|for|the|only|just)\b|"
+    r"(?<!tier )(?<!level )(?<!option )(?<!course )[$\d]+",
+    re.I,
 )
 STYLES: list[tuple[Style, str]] = [
-    ("nigiri", "nigiri"),
+    ("nigiri", "nigiri|sushi(?! rolls?)"),
     ("sashimi", "sashimi"),
     ("roll", r"(?<!hand )rolls?|maki"),
     ("handroll", "hand ?rolls?|temaki"),
 ]
-PRICE = re.compile(r"(?<![\w.,/:-])(\$\s?)?(\d{2,3}(?:\.\d{1,2})?)(?![\w:%]|\.\d)")
+PRICE = re.compile(r"(?<![\w.,/:-])(\$\s?)?(\d{2,3}(?:\.\d{1,2})?)(?!\w|%|:\d|\.\d)")
 PRICES = (12.0, 300.0)
 LONGEST = 600
 
@@ -133,6 +146,7 @@ class _Content:
     everything: bool = False
     #: The packages it names, or an empty list for "also" and "adds".
     builds_on: list[str] | None = None
+    also: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
     @property
@@ -150,7 +164,13 @@ def names_tier(text: str) -> bool:
 
 def starts_tier(text: str) -> bool:
     """Whether a line such as "Premium 65" opens another package under the same heading."""
-    return bool(TIER_LINE.search(text)) and bool(_prices(text))
+    return bool(TIER_LINE.search(text) or DAYS.match(text)) and has_price(text)
+
+
+def is_only_tier(text: str) -> bool:
+    """Whether a line has a package name and its price, and nothing else: "Regular menu 26"."""
+    rest = NOT_A_NAME.sub(" ", TIERS.sub(" ", DAYS.sub(" ", text)))
+    return starts_tier(text) and not re.search(r"[A-Za-z]", rest)
 
 
 def is_about_package(text: str) -> bool:
@@ -192,9 +212,10 @@ def _prices(text: str) -> list[tuple[str, float, int]]:
 
 
 class PackageReader:
-    def __init__(self, find: Find, cuts_of: Callable[[str], list[str]]) -> None:
+    def __init__(self, find: Find, names: dict[str, tuple[list[str], str | None]]) -> None:
         self._find = find
-        self._cuts_of = cuts_of
+        #: The cuts behind a name, or what it is when the craving map leaves it out.
+        self._names = names
 
     def read(
         self, blocks: list[Block], items: list[DraftItem]
@@ -214,16 +235,18 @@ class PackageReader:
                 blocks[at].styles = blocks[at].styles or blocks[at + 1].styles
         for block, text, content in zip(blocks, texts, read, strict=True):
             members, above = groups.setdefault(block.group, ([], []))
-            named: list[tuple[str, float | None]] = [*self._named_prices(text)]
+            named: list[tuple[str, float | None, str]] = [*self._named_prices(text)]
             if not named and not content.is_empty:
-                named = [(self._name(text), None)]
+                named = [(self._name(text), None, text)]
             if not named:  # Only a heading, with the packages under it.
                 above.append(text)
-            for name, price in named:
+            apart = self._apart([line.text for line in block.lines], [name for name, *_ in named])
+            for name, price, label in named:
                 tier = _tier(f"p{len(tiers)}", name, price, text, block)
+                tier.rules.days = _days(label)
                 members.append(tier)
                 tiers.append(tier)
-                contents.append(content)
+                contents.append(apart.get(name, content))
         for group, (members, above) in groups.items():
             last = [b for b in blocks if b.group == group][-1]
             closing = [line.text for line in last.lines[1:] if not self._find(normalize(line.text))]
@@ -233,21 +256,42 @@ class PackageReader:
             self._settle(tier, contents[at], tiers[:at], items)
         return tiers, nothing
 
-    def _named_prices(self, text: str) -> list[tuple[str, float]]:
+    def _apart(self, lines: list[str], names: list[str]) -> dict[str, _Content]:
+        """What each name in "Silver 38, Gold 52" includes, when a line for each one follows."""
+        if len(names) < 2:
+            return {}
+        shared = lines[:1]
+        own: dict[str, list[str]] = {}
+        current = shared
+        for line in lines[1:]:
+            start = TIER_LINE.search(line)
+            if start and (name := f"{start[1].title()} AYCE") in names:
+                current = own.setdefault(name, [])
+                line = line[start.end() :].lstrip(" :–-")
+            current.append(line)
+        if not own:
+            return {}
+        return {n: self._content(f"{_join(shared)}\n{_join(own.get(n, []))}") for n in names}
+
+    def _named_prices(self, text: str) -> list[tuple[str, float, str]]:
+        """The name and price of each package, and the words that say when it is served."""
         prices = _prices(text)
-        labels = [TIERS.search(label) for label, _, _ in prices]
-        if len(prices) > 1 and all(labels) and len({m[1].lower() for m in labels if m}) > 1:
+        names = [TIERS.search(label) or DAYS.search(label) for label, _, _ in prices]
+        if len(prices) > 1 and all(names) and len({m[0].lower() for m in names if m}) > 1:
             return [
-                (f"{m[1].title()} AYCE", price)
-                for m, (_, price, _) in zip(labels, prices, strict=True)
+                (f"{m[0].title()} AYCE", price, label)
+                for m, (label, price, _) in zip(names, prices, strict=True)
                 if m
             ]
-        return [(self._name(text[: prices[0][2]] or text), prices[0][1])] if prices else []
+        return [(self._name(text[: prices[0][2]] or text), prices[0][1], text)] if prices else []
 
     def _name(self, text: str) -> str:
         """What the menu calls it: "CLASSIC AYCE 38 pp" is the "Classic AYCE"."""
-        first = AYCE_WORDS.sub(" ", _blank(re.split(r"[\n.:,(]", text)[0]))
-        words = re.sub(r"[^\w\s+&'-]", " ", NOT_A_NAME.sub(" ", first)).strip(" -+&").split()
+        first = AYCE_WORDS.sub(" ", re.split(r"[\n.:,(]", text)[0])
+        if re.search(r"[A-Za-z]{3}", NOT_A_NAME.sub(" ", DAYS.sub(" ", first))):
+            first = DAYS.sub(" ", first)
+        words = re.sub(r"[^\w\s+&'-]", " ", NOT_A_NAME.sub(" ", _blank(first)))
+        words = re.sub(r"^(?:[\s+&-]|and\b)+|(?:[\s+&-]|\band)+$", "", words, flags=re.I).split()
         if not words or len(words) > 4 or self._find(normalize(" ".join(words))):
             return "AYCE"
         name = " ".join(words)
@@ -264,8 +308,10 @@ class PackageReader:
             covered = clause[: split.start()] if split else clause
             if split:
                 self._leave_out(content, clause[split.end() :])
-            named = [m.lower() for m in TIERS.findall(covered)]
-            if named and BUILDS_ON.search(covered) and not _prices(covered):
+            named = IN_LETTER.findall(covered)
+            if BUILDS_ON.search(covered) and not _prices(covered):
+                named += TIERS.findall(covered)
+            if named:
                 content.builds_on = [*(content.builds_on or []), *named]
             elif ADDS.search(covered):
                 content.builds_on = content.builds_on or []
@@ -291,6 +337,7 @@ class PackageReader:
                 limit = None
             count = next((g.lower() for g in limit.groups() if g), None) if limit else None
             most = (NUMBERS.get(count) or int(count)) if count else None
+            content.also += [m for _, n in self._find(normalize(part)) if (m := self._names[n][1])]
             for name, cuts in self._fish(part):
                 if len(cuts) > 1 and "akami" in cuts:
                     content.notes.append(f"“{name}” was read as lean tuna only")
@@ -302,7 +349,7 @@ class PackageReader:
         """The fish in a text. "Yellowtail (hamachi)" and "bluefin toro" are one each."""
         fish: list[tuple[str, list[str]]] = []
         for _, name in self._find(normalize(text)):
-            cuts = self._cuts_of(name)
+            cuts = self._names[name][0]
             for at, (other, known) in enumerate(fish):
                 if both := [cut for cut in known if cut in cuts]:
                     fish[at] = (name if len(cuts) < len(known) else other, both)
@@ -323,8 +370,8 @@ class PackageReader:
         base = None
         if content.builds_on:
             # A package can mention its own name. It does not build on itself.
-            others = [n for n in content.builds_on if n not in tier.name.lower()]
-            base = next((t for n in others for t in earlier if n in t.name.lower()), None)
+            others = [n for n in content.builds_on if not _is_called(tier, n)]
+            base = next((t for n in others for t in earlier if _is_called(t, n)), None)
         elif content.builds_on is not None and earlier:
             base = earlier[-1]
         includes = {i.cut: i.limit for i in base.includes} if base else {}
@@ -342,6 +389,7 @@ class PackageReader:
         ]
         covered = {i.cut for i in tier.includes}
         tier.excludes = [cut for cut in dict.fromkeys(left_out) if cut not in covered]
+        tier.also = list(dict.fromkeys([*(base.also if base else []), *content.also]))
         tier.issues += dict.fromkeys(content.notes)
         if tier.price is None:
             tier.issues.append("No price found")
@@ -364,6 +412,7 @@ def _join(lines: list[str]) -> str:
     for line in lines:
         goes_on = re.search(r"(?:[,&+(/]|\b(?:and|or|no|with|plus|except|of))\s*$", text, re.I)
         goes_on = goes_on or line.startswith("(")
+        goes_on = goes_on or re.search(rf"{MOST}[^\n,:]*:$", text, re.I)  # "Limit 2 each:"
         goes_on = goes_on or (
             line[:1].islower()
             and not text.endswith((".", ":"))
@@ -376,8 +425,19 @@ def _join(lines: list[str]) -> str:
 def _parts(text: str) -> list[str]:
     """The entries of a list. Commas inside brackets do not count."""
     return re.split(
-        r",(?![^()]*\))|/|&|\s[-–—·]\s|\b(?:and|or|plus)\b|\+(?!\s*\$?\d)", text, flags=re.I
+        r",(?![^()]*\))|/|&|\s[-–—·]\s|\b(?:and|or|plus)\b|\+(?!\s*\$?\d)|"
+        r"\s{2,}(?!max|limit|up to)(?=[A-Za-z])",  # Names side by side, with gaps between.
+        text,
+        flags=re.I,
     )
+
+
+def _is_called(tier: DraftTier, name: str) -> bool:
+    return re.search(rf"\b{re.escape(name)}\b", tier.name, re.I) is not None
+
+
+def _days(text: str) -> Literal["weekend", "weekday"] | None:
+    return "weekend" if WEEKEND.search(text) else "weekday" if WEEKDAY.search(text) else None
 
 
 def _tier(key: str, name: str, price: float | None, text: str, block: Block) -> DraftTier:
@@ -393,7 +453,6 @@ def _tier(key: str, name: str, price: float | None, text: str, block: Block) -> 
     for style, word in STYLES:
         if style not in styles and re.search(rf"\b(?:{word})\b", text, re.I):
             styles.append(style)
-    days = "weekend" if WEEKEND.search(text) else "weekday" if WEEKDAY.search(text) else None
     tier = DraftTier(
         id=key,
         source=" ".join(text.split())[:LONGEST],
@@ -402,7 +461,6 @@ def _tier(key: str, name: str, price: float | None, text: str, block: Block) -> 
         minutes=limit,
         styles=styles or ["nigiri"],
         rules=TierRules(
-            days=days,
             leftover_fee=float(fee[1] or fee[2]) if fee else None,
             whole_table=True if WHOLE_TABLE.search(text) else None,
         ),
