@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -85,7 +86,15 @@ class Saved(Model):
 def _start(
     services: Services, visitor: str, kind: str, label: str, url: str | None, content: bytes | None
 ) -> Started:
-    if len(services.store.imports(visitor)) >= MAX_IMPORTS:
+    long_ago = datetime.now(UTC) - timedelta(hours=1)
+    kept = []
+    for earlier in services.store.imports(visitor):
+        if earlier.draft is None and datetime.fromisoformat(earlier.created_at) < long_ago:
+            # The service stopped while reading it.
+            services.store.delete_import(earlier.id)
+        else:
+            kept.append(earlier)
+    if len(kept) >= MAX_IMPORTS:
         raise HTTPException(409, f"You can keep up to {MAX_IMPORTS} menus. Remove one first.")
     import_id = services.store.add_import(visitor, kind, label, url, content)
     job_id = services.jobs.submit(services, "read_menu", {"import_id": import_id})
@@ -182,6 +191,8 @@ def get_image(services: ServicesDep, visitor: VisitorDep, import_id: str) -> Res
 def save_import(services: ServicesDep, visitor: VisitorDep, import_id: str, body: SaveIn) -> Saved:
     """Save the reviewed lines. Saving again replaces the earlier version."""
     found = _mine(services, visitor, import_id)
+    if found.draft is None:
+        raise HTTPException(409, "This menu has not been read yet.")
     unknown = {i.cut for i in body.items} - set(services.ontology.by_id)
     if unknown:
         raise HTTPException(422, "Every line needs a cut from the craving map.")

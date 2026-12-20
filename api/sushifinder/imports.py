@@ -29,6 +29,15 @@ def read_menu(services: Services, payload: dict[str, Any]) -> dict[str, int]:
     found = services.store.find_import(payload["import_id"])
     if not found:
         raise JobFailed("This import was removed.")
+    try:
+        return _read(services, found)
+    except Exception:
+        # Nothing to review, so nothing to keep. It would only count against the limit.
+        services.store.delete_import(found.id)
+        raise
+
+
+def _read(services: Services, found: StoredImport) -> dict[str, int]:
     title, lines = _lines(services, found)
     if not lines:
         raise JobFailed(
