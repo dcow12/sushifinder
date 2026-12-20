@@ -551,7 +551,7 @@
     width: 2px;
     height: 2.75rem;
     margin-left: 1.5rem;
-    background: var(--color-chutoro);
+    background: var(--hook, var(--color-chutoro));
   }
   .plate-slot::before {
     position: absolute;
@@ -590,6 +590,19 @@
     max-height: 19rem;
     font-size: 2.5rem;
     text-wrap: wrap;
+  }
+  /* The one plate next to the alert form: a sign first, details second. */
+  .plate[data-sign] {
+    min-height: 33rem;
+    padding: 3.5rem 1.5rem 1.5rem;
+  }
+  .plate[data-sign] .plate-name {
+    max-height: 28rem;
+    font-size: 6.5rem;
+    text-wrap: balance;
+  }
+  .plate[data-sign="long"] .plate-name {
+    font-size: 3.5rem;
   }
   .plate-count {
     display: grid;
