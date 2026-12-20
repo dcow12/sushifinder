@@ -1038,6 +1038,61 @@
           }
         }
       }
+    },
+    "/api/rare": {
+      "get": {
+        "tags": [
+          "rare"
+        ],
+        "summary": "Rare",
+        "operationId": "rare_api_rare_get",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RareCut"
+                  },
+                  "title": "Response Rare Api Rare Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1318,6 +1373,37 @@
           "ayceTiers"
         ],
         "title": "Catalog"
+      },
+      "Check": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "onMenu": {
+            "type": "boolean",
+            "title": "Onmenu"
+          },
+          "perPiece": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perpiece"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "onMenu",
+          "perPiece"
+        ],
+        "title": "Check",
+        "description": "One look at one menu."
       },
       "Cut": {
         "properties": {
@@ -2283,6 +2369,72 @@
           "perPiece"
         ],
         "title": "PieceResult"
+      },
+      "Place": {
+        "properties": {
+          "restaurant": {
+            "$ref": "#/components/schemas/Restaurant"
+          },
+          "onMenu": {
+            "type": "boolean",
+            "title": "Onmenu"
+          },
+          "lastChecked": {
+            "type": "string",
+            "title": "Lastchecked"
+          },
+          "lastSeen": {
+            "type": "string",
+            "title": "Lastseen"
+          },
+          "perPiece": {
+            "type": "number",
+            "title": "Perpiece"
+          },
+          "menuText": {
+            "type": "string",
+            "title": "Menutext"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "restaurant",
+          "onMenu",
+          "lastChecked",
+          "lastSeen",
+          "perPiece",
+          "menuText",
+          "checks"
+        ],
+        "title": "Place"
+      },
+      "RareCut": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "places"
+        ],
+        "title": "RareCut"
       },
       "ReadIn": {
         "properties": {

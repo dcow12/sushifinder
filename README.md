@@ -19,6 +19,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | AYCE optimizer | Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
 | Taste profile | Love or pass on a few plates, or ask for traits by hand. Unrated cuts are ranked by fattiness, texture, flavor, preparation and ingredients, and every pick names the plates it rests on. Kept in the browser. | `src/lib/taste.ts`, `src/components/taste` |
+| Rare finds | Follows Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu from menu to menu: where each is, where it was, every check on a time axis, and the months it is in season. New and imported menu lines count as checks. | `api/sushifinder/routes/rare.py`, `src/components/rare` |
 | Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
 | Alerts and inbox | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
@@ -26,7 +27,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ## Planned
 
-A rare sushi tracker and a live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
+A live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
 
 ## Quick start
 
@@ -99,6 +100,7 @@ There are no accounts. Alerts and imported menus belong to a random id kept in t
 data/
   ontology.json        Cuts, aliases, groups, season and taste attributes
   sample-menus.json    Invented restaurants, menu lines and AYCE packages
+  sample-sightings.json Earlier checks of the rare cuts, also invented
   query-cases.json     Expected readings of example queries, run by both test suites
   semantic-cases.json  Descriptions with the cuts they should find
   sample-drops.json    Invented deliveries for trying out alerts
@@ -109,7 +111,7 @@ api/
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
 src/
-  app/                 Routes: home, search, ayce, ayce/optimizer, taste, menu-reader, alerts, roadmap
+  app/                 Routes: home, search, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```

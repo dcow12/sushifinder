@@ -246,6 +246,18 @@ const SLABS: Partial<Record<Neta, SlabSpec>> = {
     bands: [{ d: band(0.46, 1.1, 0.05, 20), fill: "#d8383e" }, { d: band(0.46, 0.54, 0.05, 21), fill: "#f7b3a6" }],
     marks: [{ seed: 25, count: 6, width: [0.016, 0.028], lean: 0.1, color: "#5b1a1a", opacity: 0.4 }],
   },
+  nodoguro: {
+    base: "#fcebdf", lip: "#dcae98",
+    bands: [
+      { d: band(0.58, 1.1, 0.05, 40), fill: "#e08a80" },
+      { d: band(0.58, 0.64, 0.05, 41), fill: "#f8d3c4" },
+      { d: band(0.9, 1.1, 0.04, 42), fill: "#c8656a" },
+    ],
+    marks: [
+      { seed: 43, count: 9, width: [0.01, 0.024], lean: 0.32, color: "#4a1c14", opacity: 0.55 },
+      { seed: 44, count: 12, width: [0.003, 0.006], lean: 0.32, color: "#fff6ef", opacity: 0.7 },
+    ],
+  },
   wagyu: {
     base: "#c8434a", lip: "#7d3a2c",
     bands: [{ d: band(0.88, 1.1, 0.05, 22), fill: "#7a3a2a" }],

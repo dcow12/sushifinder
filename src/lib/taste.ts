@@ -199,11 +199,12 @@ export const FAMILY_LABELS: Record<string, string> = {
   egg: "egg",
 };
 
-const lower = (id: CutId) => {
+/** A cut's name inside a sentence. */
+export const lower = (id: CutId) => {
   const { label } = getCut(id);
   return /^(Hokkaido|Japanese)/.test(label) ? label : label.toLowerCase();
 };
-const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
+export const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 /** A reason as a sentence that names what it rests on. */
 export function explain({ against, traits, because, fat }: Reason): string {

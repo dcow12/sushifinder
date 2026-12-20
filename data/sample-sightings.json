@@ -1,0 +1,365 @@
+{
+  "about": "Invented earlier checks of the rare cuts. The sample menus hold the latest ones.",
+  "sightings": [
+    {
+      "restaurantId": "f",
+      "cut": "nodoguro",
+      "seenOn": "2026-10-14",
+      "onMenu": true,
+      "perPiece": 12.0,
+      "menuText": "nodoguro, binchotan-seared  12"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "nodoguro",
+      "seenOn": "2026-10-28",
+      "onMenu": true,
+      "perPiece": 12.0,
+      "menuText": "nodoguro, binchotan-seared  12"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "nodoguro",
+      "seenOn": "2026-11-11",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "f",
+      "cut": "nodoguro",
+      "seenOn": "2026-11-25",
+      "onMenu": true,
+      "perPiece": 13.0,
+      "menuText": "nodoguro, binchotan-seared  13"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "nodoguro",
+      "seenOn": "2026-12-09",
+      "onMenu": true,
+      "perPiece": 13.0,
+      "menuText": "nodoguro, binchotan-seared  13"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-10-14",
+      "onMenu": true,
+      "perPiece": 16.0,
+      "menuText": "uni, hokkaido  16"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-10-28",
+      "onMenu": true,
+      "perPiece": 16.0,
+      "menuText": "uni, hokkaido  16"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-11-11",
+      "onMenu": true,
+      "perPiece": 17.0,
+      "menuText": "uni, hokkaido  17"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-11-25",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "f",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-12-09",
+      "onMenu": true,
+      "perPiece": 18.0,
+      "menuText": "uni, hokkaido  18"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-10-14",
+      "onMenu": true,
+      "perPiece": 15.0,
+      "menuText": "wagyu, japanese a5, seared  15"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-10-28",
+      "onMenu": true,
+      "perPiece": 15.0,
+      "menuText": "wagyu, japanese a5, seared  15"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-11-11",
+      "onMenu": true,
+      "perPiece": 15.0,
+      "menuText": "wagyu, japanese a5, seared  15"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-11-25",
+      "onMenu": true,
+      "perPiece": 15.0,
+      "menuText": "wagyu, japanese a5, seared  15"
+    },
+    {
+      "restaurantId": "f",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-12-09",
+      "onMenu": true,
+      "perPiece": 15.0,
+      "menuText": "wagyu, japanese a5, seared  15"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "kinmedai",
+      "seenOn": "2026-10-15",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "j",
+      "cut": "kinmedai",
+      "seenOn": "2026-11-05",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "j",
+      "cut": "kinmedai",
+      "seenOn": "2026-11-19",
+      "onMenu": true,
+      "perPiece": 9.5,
+      "menuText": "Kinmedai  9.5"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "kinmedai",
+      "seenOn": "2026-12-03",
+      "onMenu": true,
+      "perPiece": 10.0,
+      "menuText": "Kinmedai  10"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-10-15",
+      "onMenu": true,
+      "perPiece": 15.0,
+      "menuText": "Hokkaido bafun uni  15"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-11-05",
+      "onMenu": true,
+      "perPiece": 15.5,
+      "menuText": "Hokkaido bafun uni  15.5"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-11-19",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "j",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-12-03",
+      "onMenu": true,
+      "perPiece": 16.5,
+      "menuText": "Hokkaido bafun uni  16.5"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "nodoguro",
+      "seenOn": "2026-10-15",
+      "onMenu": true,
+      "perPiece": 13.0,
+      "menuText": "Nodoguro  13"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "nodoguro",
+      "seenOn": "2026-11-05",
+      "onMenu": true,
+      "perPiece": 13.0,
+      "menuText": "Nodoguro  13"
+    },
+    {
+      "restaurantId": "j",
+      "cut": "nodoguro",
+      "seenOn": "2026-11-19",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "j",
+      "cut": "nodoguro",
+      "seenOn": "2026-12-03",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "j",
+      "cut": "nodoguro",
+      "seenOn": "2026-12-17",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "a",
+      "cut": "kinmedai",
+      "seenOn": "2026-10-12",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "a",
+      "cut": "kinmedai",
+      "seenOn": "2026-11-02",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "a",
+      "cut": "kinmedai",
+      "seenOn": "2026-11-16",
+      "onMenu": true,
+      "perPiece": 8.5,
+      "menuText": "KINMEDAI ABURI  golden eye snapper, torched  8.5"
+    },
+    {
+      "restaurantId": "a",
+      "cut": "kinmedai",
+      "seenOn": "2026-11-30",
+      "onMenu": true,
+      "perPiece": 9.0,
+      "menuText": "KINMEDAI ABURI  golden eye snapper, torched  9"
+    },
+    {
+      "restaurantId": "b",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-10-09",
+      "onMenu": true,
+      "perPiece": 14.0,
+      "menuText": "Hokkaido uni  14"
+    },
+    {
+      "restaurantId": "b",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-10-30",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "b",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-11-20",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "b",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-12-11",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "h",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-10-10",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "h",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-10-31",
+      "onMenu": true,
+      "perPiece": 12.0,
+      "menuText": "A5 WAGYU (JAPAN)  12"
+    },
+    {
+      "restaurantId": "h",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-11-21",
+      "onMenu": true,
+      "perPiece": 13.0,
+      "menuText": "A5 WAGYU (JAPAN)  13"
+    },
+    {
+      "restaurantId": "c",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-10-14",
+      "onMenu": true,
+      "perPiece": 11.0,
+      "menuText": "A5 wagyu nigiri  11"
+    },
+    {
+      "restaurantId": "c",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-11-04",
+      "onMenu": true,
+      "perPiece": 11.0,
+      "menuText": "A5 wagyu nigiri  11"
+    },
+    {
+      "restaurantId": "c",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-11-25",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "c",
+      "cut": "a5-wagyu",
+      "seenOn": "2026-12-09",
+      "onMenu": false,
+      "perPiece": null,
+      "menuText": null
+    },
+    {
+      "restaurantId": "l",
+      "cut": "nodoguro",
+      "seenOn": "2026-09-23",
+      "onMenu": true,
+      "perPiece": 10.5,
+      "menuText": "NODOGURO  10.5"
+    },
+    {
+      "restaurantId": "l",
+      "cut": "hokkaido-uni",
+      "seenOn": "2026-09-23",
+      "onMenu": true,
+      "perPiece": 14.0,
+      "menuText": "HOKKAIDO UNI  14"
+    }
+  ]
+}

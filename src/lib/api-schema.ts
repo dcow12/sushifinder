@@ -325,6 +325,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rare */
+        get: operations["rare_api_rare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -431,6 +448,18 @@ export interface components {
             items: components["schemas"]["MenuItem"][];
             /** Aycetiers */
             ayceTiers: components["schemas"]["AyceTier"][];
+        };
+        /**
+         * Check
+         * @description One look at one menu.
+         */
+        Check: {
+            /** Date */
+            date: string;
+            /** Onmenu */
+            onMenu: boolean;
+            /** Perpiece */
+            perPiece: number | null;
         };
         /** Cut */
         Cut: {
@@ -762,6 +791,29 @@ export interface components {
             item: components["schemas"]["MenuItem"];
             /** Perpiece */
             perPiece: number;
+        };
+        /** Place */
+        Place: {
+            restaurant: components["schemas"]["Restaurant"];
+            /** Onmenu */
+            onMenu: boolean;
+            /** Lastchecked */
+            lastChecked: string;
+            /** Lastseen */
+            lastSeen: string;
+            /** Perpiece */
+            perPiece: number;
+            /** Menutext */
+            menuText: string;
+            /** Checks */
+            checks: components["schemas"]["Check"][];
+        };
+        /** RareCut */
+        RareCut: {
+            /** Cut */
+            cut: string;
+            /** Places */
+            places: components["schemas"]["Place"][];
         };
         /** ReadIn */
         ReadIn: {
@@ -1562,6 +1614,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rare_api_rare_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Random id kept by the browser */
+                "x-visitor"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RareCut"][];
                 };
             };
             /** @description Validation Error */

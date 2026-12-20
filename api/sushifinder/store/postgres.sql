@@ -36,6 +36,20 @@ CREATE TABLE IF NOT EXISTS menu_items (
 );
 CREATE INDEX IF NOT EXISTS menu_items_cut ON menu_items (cut);
 
+-- One row per cut each time a menu was checked, also when the cut was missing.
+CREATE TABLE IF NOT EXISTS sightings (
+    id            text PRIMARY KEY,
+    restaurant_id text NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
+    cut           text NOT NULL,
+    seen_on       date NOT NULL,
+    on_menu       boolean NOT NULL,
+    per_piece     double precision,
+    menu_text     text,
+    item_id       text REFERENCES menu_items(id) ON DELETE CASCADE,
+    UNIQUE (restaurant_id, cut, seen_on)
+);
+CREATE INDEX IF NOT EXISTS sightings_cut ON sightings (cut);
+
 CREATE TABLE IF NOT EXISTS ayce_tiers (
     id                 text PRIMARY KEY,
     restaurant_id      text NOT NULL REFERENCES restaurants(id),
