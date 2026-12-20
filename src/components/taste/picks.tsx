@@ -85,23 +85,15 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
   const [main, ...rest] = reasons.filter((r) => !r.against).map(explain);
   const against = reasons.filter((r) => r.against).map(explain);
   return (
-    <li className="sweep-row grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b border-line py-8 sm:grid-cols-[9rem_1fr_auto] sm:gap-x-8">
-      <Sushi neta={cut.neta} style={item.style} className="w-full" />
+    <li className="sweep-row grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b border-line py-8 sm:grid-cols-[9rem_1fr_auto] sm:grid-rows-[auto_1fr] sm:gap-x-8">
+      <Sushi neta={cut.neta} style={item.style} className="w-full sm:row-span-2" />
       <div className="min-w-0">
         <h3 className="display sweep w-fit text-row">{cut.label}</h3>
         <p className="mt-3 text-xl font-light leading-snug">{main}</p>
         {rest.length > 0 && <p className="mt-1.5">{rest.join(". ")}</p>}
         {against.length > 0 && <p className="mt-1.5 text-muted">But: {against.map(lowerFirst).join(", and ")}</p>}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          <button type="button" className="chip" aria-label={`Love it: ${cut.label}`} onClick={() => onRate("love")}>
-            Love it
-          </button>
-          <button type="button" className="chip" aria-label={`Pass: ${cut.label}`} onClick={() => onRate("no")}>
-            Pass
-          </button>
-        </div>
       </div>
-      <div className="text-balance text-muted max-sm:col-start-2 sm:w-64 sm:text-right lg:w-96">
+      <div className="text-pretty text-muted max-sm:col-start-2 sm:row-span-2 sm:w-64 sm:text-balance sm:text-right lg:w-96">
         <p className="display tabular text-row text-akami">{formatPrice(perPiece)}</p>
         <p className="mt-1.5 text-sm">
           {item.pieces > 1 ? `a piece, ${formatPriceShort(item.price)} for ${item.pieces}` : "a piece"}
@@ -120,6 +112,14 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
             </Link>
           </p>
         )}
+      </div>
+      <div className="col-start-2 flex flex-wrap gap-1.5 self-start">
+        <button type="button" className="chip" aria-label={`Love it: ${cut.label}`} onClick={() => onRate("love")}>
+          Love it
+        </button>
+        <button type="button" className="chip" aria-label={`Pass: ${cut.label}`} onClick={() => onRate("no")}>
+          Pass
+        </button>
       </div>
     </li>
   );

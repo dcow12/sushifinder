@@ -519,7 +519,9 @@
   }
   .photo-box {
     position: absolute;
-    border-bottom: 2px solid transparent;
+    /* The line goes under the box. Inside it, it would cut through small print. */
+    box-sizing: content-box;
+    border-bottom: 1.5px solid transparent;
     transition:
       background-color 160ms,
       border-color 160ms;
