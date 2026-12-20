@@ -97,7 +97,7 @@ export function HowItWorks() {
       </ol>
       <div className="hidden lg:block">
         <div className="sticky top-16 grid h-[calc(100svh-4rem)] items-center border-l border-line pl-16">
-          {STEPS.map(({ title, text, Demo }, index) => (
+          {STEPS.map(({ title, Demo }, index) => (
             <div
               key={title}
               aria-hidden={index !== active}

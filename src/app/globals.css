@@ -91,6 +91,8 @@
     font-optical-sizing: auto;
     text-transform: uppercase;
     line-height: 0.84;
+    /* The face is cut so tight that some pairs collide, like LA and KI. */
+    letter-spacing: 0.015em;
     text-wrap: balance;
   }
 
@@ -462,10 +464,14 @@
     .sightings-months,
     .sightings-row {
       grid-template-columns: minmax(0, 1fr) auto;
-      padding-inline: 0.5rem;
     }
     .sightings-months > div {
       grid-column: 1 / -1;
+    }
+    /* Room for half a dot at either end, so the text can keep to the margin. */
+    .sightings-months > div,
+    .sightings-track {
+      margin-inline: 0.5rem;
     }
     .sightings-row > :nth-child(3) {
       grid-row: 1;
@@ -625,6 +631,7 @@
   }
 
   .range {
+    --ink: var(--color-akami);
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
@@ -634,11 +641,11 @@
   }
   .range::-webkit-slider-runnable-track {
     height: 2px;
-    background: linear-gradient(to right, var(--color-akami) var(--at, 100%), var(--color-chutoro) var(--at, 100%));
+    background: linear-gradient(to right, var(--ink) var(--at, 100%), var(--color-chutoro) var(--at, 100%));
   }
   .range::-moz-range-track {
     height: 2px;
-    background: linear-gradient(to right, var(--color-akami) var(--at, 100%), var(--color-chutoro) var(--at, 100%));
+    background: linear-gradient(to right, var(--ink) var(--at, 100%), var(--color-chutoro) var(--at, 100%));
   }
   .range::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -647,8 +654,8 @@
     margin-top: -7px;
     border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
     border-bottom: 6px solid var(--color-shari);
-    background: var(--color-akami);
-    box-shadow: 0 0 0 1px var(--color-akami);
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
   }
   .range::-moz-range-thumb {
     width: 1.75rem;
@@ -656,8 +663,31 @@
     border: 0;
     border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
     border-bottom: 6px solid var(--color-shari);
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  /* Every menu line is a grain of rice above the slider, piled where it belongs. */
+  .grains {
+    position: relative;
+    display: block;
+    height: 2rem;
+    margin: 0.5rem 0.875rem -0.75rem;
+  }
+  .grains > i {
+    position: absolute;
+    width: 0.625rem;
+    height: 0.3125rem;
+    margin-left: -0.3125rem;
+    border-radius: 50% / 60% 60% 40% 40%;
     background: var(--color-akami);
-    box-shadow: 0 0 0 1px var(--color-akami);
+    transition: background-color 160ms;
+  }
+  .grains > i[data-ayce="true"] {
+    background: var(--color-glaze);
+  }
+  .grains > i[data-out="true"] {
+    background: var(--color-chutoro);
   }
 
   /* Right-hand drawer, a native modal dialog. */

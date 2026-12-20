@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Nigiri } from "@/components/art/nigiri";
 import { netaFor } from "@/lib/describe";
-import { formatPriceShort, plural } from "@/lib/format";
+import { formatPrice, plural } from "@/lib/format";
 import { parseQuery } from "@/lib/parse-query";
 import { DEFAULT_FILTERS, lowestPiecePrice, search } from "@/lib/search";
 
@@ -35,7 +35,7 @@ export function CravingsList() {
               <Nigiri neta={row.neta} simple />
             </span>
             <span className="text-right">
-              <span className="display tabular block text-[1.75rem] text-akami md:text-4xl">{formatPriceShort(row.from)}</span>
+              <span className="display tabular block text-[1.75rem] text-akami md:text-4xl">{formatPrice(row.from)}</span>
               <span className="mt-1 block text-sm text-muted">
                 a piece<span className="max-md:hidden">, {plural(row.places, "restaurant")}</span>
               </span>
