@@ -8,8 +8,10 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from . import alerts  # noqa: F401 - registers its jobs
 from .config import Settings
 from .embeddings import Embedder, ModelMissing, OnnxEmbedder
+from .jobs import JobRunner, open_runner
 from .ontology import Ontology
 from .search import SearchService
 from .semantic import SemanticIndex
@@ -25,6 +27,12 @@ class Services:
     search: SearchService
     semantic: SemanticIndex | None
     model_name: str | None
+    jobs: JobRunner
+    settings: Settings
+
+    def close(self) -> None:
+        self.jobs.close()
+        self.store.close()
 
 
 def build_services(settings: Settings, embedder: Embedder | None = None) -> Services:
@@ -47,6 +55,8 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
         search=SearchService(store, ontology, semantic),
         semantic=semantic,
         model_name=embedder.name if embedder else None,
+        jobs=open_runner(settings.redis_url),
+        settings=settings,
     )
 
 

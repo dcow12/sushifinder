@@ -130,6 +130,11 @@
     background: var(--fill);
     transition: transform 480ms var(--ease-settle);
   }
+  .btn:disabled,
+  .chip:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
   .btn:active {
     transform: scale(0.985);
   }
@@ -215,6 +220,77 @@
   }
   .chip[data-on="true"]:hover {
     background: var(--color-akami);
+  }
+
+  /* The wall of wooden plates: a rail, a hook and a plate per match. */
+  .plate-rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-top: 0.375rem solid #b98d62;
+  }
+  .plate-slot {
+    position: relative;
+    padding: 1.75rem 1.5rem 0 0;
+    border-top: 0.375rem solid #b98d62;
+  }
+  .plate-hook,
+  .plate-slot::before {
+    content: "";
+    width: 2px;
+    height: 2.75rem;
+    margin-left: 1.5rem;
+    background: var(--color-chutoro);
+  }
+  .plate-slot::before {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+  }
+  .plate {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    height: 100%;
+    min-height: 24rem;
+    padding: 3rem 1.25rem 1.25rem;
+    background: #f0d3a8;
+    color: var(--color-soy);
+    transform-origin: 1.5rem 0;
+    animation: hang 620ms var(--ease-settle);
+  }
+  .plate::before {
+    content: "";
+    position: absolute;
+    top: 0.625rem;
+    left: calc(1.5rem - 5px);
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-soy);
+  }
+  .plate[data-read="true"] {
+    background: #b98d62;
+  }
+  .plate-name {
+    writing-mode: vertical-rl;
+    max-height: 19rem;
+    font-size: 2.5rem;
+    text-wrap: wrap;
+  }
+  .plate-count {
+    display: grid;
+    place-items: center;
+    min-width: 1.375rem;
+    height: 1.625rem;
+    padding-inline: 0.3rem;
+    background: #f0d3a8;
+    color: var(--color-soy);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
   }
 
   .tabular {
@@ -338,6 +414,14 @@
 @keyframes turn {
   to {
     transform: rotate(1turn);
+  }
+}
+@keyframes hang {
+  from {
+    transform: rotate(-5deg);
+  }
+  45% {
+    transform: rotate(2deg);
   }
 }
 @keyframes place {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { ApiSearchResponse } from "@/lib/api";
@@ -184,6 +185,14 @@ export function SearchView() {
                 />
               ))}
             </ol>
+          )}
+          {query && filters.mode !== "ayce" && !(waiting && needsMeaning) && (
+            <p className="mt-8 text-lg font-light">
+              Not what you hoped for?{" "}
+              <Link href={`/alerts?${writeSearchParams(query, filters)}`} className="link font-medium">
+                Get an alert when a new line answers this
+              </Link>
+            </p>
           )}
           {results.length > shown && (
             <button type="button" className="btn mt-8" onClick={() => setShown(shown + PAGE)}>

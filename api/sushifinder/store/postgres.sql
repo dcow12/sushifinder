@@ -44,6 +44,36 @@ CREATE TABLE IF NOT EXISTS ayce_tiers (
     last_verified      date NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS alerts (
+    id            text PRIMARY KEY,
+    visitor       text NOT NULL,
+    query         text NOT NULL,
+    params        jsonb NOT NULL,
+    seasonal_only boolean NOT NULL DEFAULT false,
+    created_at    timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS alerts_visitor ON alerts (visitor);
+
+-- One row per alert and menu line, so nothing is announced twice.
+CREATE TABLE IF NOT EXISTS alert_matches (
+    id         text PRIMARY KEY,
+    alert_id   text NOT NULL REFERENCES alerts(id) ON DELETE CASCADE,
+    item_id    text NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL,
+    read_at    timestamptz,
+    UNIQUE (alert_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS jobs (
+    id          text PRIMARY KEY,
+    name        text NOT NULL,
+    status      text NOT NULL,
+    result      jsonb,
+    error       text,
+    created_at  timestamptz NOT NULL,
+    finished_at timestamptz
+);
+
 CREATE TABLE IF NOT EXISTS cut_embeddings (
     cut       text NOT NULL,
     model     text NOT NULL,

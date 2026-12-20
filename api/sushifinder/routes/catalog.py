@@ -13,13 +13,20 @@ router = APIRouter(tags=["catalog"])
 class Health(Model):
     status: str
     database: str
+    #: Where background jobs run: "local" or "celery".
+    jobs: str
     #: The embedding model in use, or null when search by meaning is off.
     model: str | None
 
 
 @router.get("/health")
 def health(services: ServicesDep) -> Health:
-    return Health(status="ok", database=services.store.name, model=services.model_name)
+    return Health(
+        status="ok",
+        database=services.store.name,
+        jobs=services.jobs.name,
+        model=services.model_name,
+    )
 
 
 @router.get("/catalog")
