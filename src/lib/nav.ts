@@ -1,0 +1,13 @@
+export interface NavItem {
+  href: string;
+  label: string;
+  note: string;
+  /** Shown in the top bar on wide screens as well as in the drawer. */
+  primary?: boolean;
+}
+
+export const NAV: NavItem[] = [
+  { href: "/search", label: "Search", note: "Find a cut by name or by sentence", primary: true },
+  { href: "/ayce", label: "AYCE or à la carte", note: "See which is cheaper for your order", primary: true },
+  { href: "/roadmap", label: "Roadmap", note: "What works and what comes next", primary: true },
+];

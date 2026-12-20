@@ -1,0 +1,22 @@
+{
+  "about": "Shared expectations for the query reader. Both the TypeScript and the Python test suites run these.",
+  "cases": [
+    {
+      "query": "Find unlimited bluefin tuna within 20 miles for under $70.",
+      "cuts": ["akami", "chutoro", "negitoro", "otoro"],
+      "filters": { "maxDistance": 20, "maxAycePrice": 70, "mode": "ayce" },
+      "unknown": []
+    },
+    { "query": "Bluefin fatty tuna", "cuts": ["chutoro", "otoro"], "filters": {}, "unknown": [] },
+    { "query": "toro", "cuts": ["chutoro", "otoro"], "filters": {}, "unknown": [] },
+    { "query": "O-toro nigiri under $10", "cuts": ["otoro"], "filters": { "maxPiecePrice": 10, "style": "nigiri" }, "unknown": [] },
+    { "query": "salmon and hokkaido uni", "cuts": ["hokkaido-uni", "salmon"], "filters": {}, "unknown": [] },
+    { "query": "cheapest eel rolls within 5 mi", "cuts": ["unagi"], "filters": { "maxDistance": 5, "style": "roll", "sort": "price" }, "unknown": [] },
+    { "query": "all-you-can-eat yellowtail, $50 or less", "cuts": ["hamachi"], "filters": { "maxAycePrice": 50, "mode": "ayce" }, "unknown": [] },
+    { "query": "nearest scallop hand roll", "cuts": ["hotate"], "filters": { "style": "handroll", "sort": "distance" }, "unknown": [] },
+    { "query": "less than 10 miles", "cuts": [], "filters": { "maxDistance": 10 }, "unknown": [] },
+    { "query": "uni for 12 dollars", "cuts": ["uni"], "filters": { "maxPiecePrice": 12 }, "unknown": [] },
+    { "query": "pepperoni pizza", "cuts": [], "filters": {}, "unknown": ["pepperoni", "pizza"] },
+    { "query": "", "cuts": [], "filters": {}, "unknown": [] }
+  ]
+}

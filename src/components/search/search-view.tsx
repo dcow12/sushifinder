@@ -1,0 +1,192 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { describeFilters, listCuts, summarizeResults, type FilterKey } from "@/lib/describe";
+import { DEFAULT_FILTERS, search } from "@/lib/search";
+import { readSearchState, writeSearchParams } from "@/lib/search-params";
+import type { Filters, Sort } from "@/lib/types";
+import { Exclusions } from "./exclusions";
+import { FilterPanel } from "./filter-panel";
+import { ResultRow } from "./result-row";
+
+const SORTS: [Sort, string][] = [
+  ["match", "Best match"],
+  ["price", "Lowest price"],
+  ["distance", "Nearest"],
+  ["verified", "Last verified"],
+];
+
+const SUGGESTED: { label: string; patch: Partial<Filters>; off: (f: Filters) => boolean }[] = [
+  { label: "Within 15 miles", patch: { maxDistance: 15 }, off: (f) => f.maxDistance === null },
+  { label: "Under $10 a piece", patch: { maxPiecePrice: 10 }, off: (f) => f.maxPiecePrice === null && f.mode !== "ayce" },
+  { label: "AYCE", patch: { mode: "ayce" }, off: (f) => f.mode === "any" },
+  { label: "Nigiri", patch: { style: "nigiri" }, off: (f) => f.style === null },
+];
+
+const PAGE = 20;
+
+export function SearchView() {
+  const params = useSearchParams();
+  const { query, parsed, filters } = useMemo(() => readSearchState(params), [params]);
+  const { results, exclusions } = useMemo(() => search(parsed, filters), [parsed, filters]);
+
+  const [draft, setDraft] = useState(query);
+  const [lastQuery, setLastQuery] = useState(query);
+  const [shown, setShown] = useState(PAGE);
+  if (query !== lastQuery) {
+    // The address changed, either from typing or from outside (a link, the back button).
+    setLastQuery(query);
+    setShown(PAGE);
+    if (draft.trim() !== query) setDraft(query);
+  }
+
+  const go = (nextQuery: string, nextFilters: Filters) => {
+    const next = writeSearchParams(nextQuery, nextFilters);
+    window.history.replaceState(null, "", next ? `?${next}` : window.location.pathname);
+  };
+  const update = (patch: Partial<Filters>) => go(query, { ...filters, ...patch });
+  const clear = (key: FilterKey) => update({ [key]: DEFAULT_FILTERS[key] });
+
+  const chips = describeFilters(filters);
+  const firstRelated = results.findIndex((r) => r.match === "related");
+  const visible = results.slice(0, shown);
+
+  return (
+    <div className="wrap pb-28 pt-8 md:pt-12">
+      <h1 className="sr-only">Search sushi by craving</h1>
+      <form
+        role="search"
+        action="/search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          (document.activeElement as HTMLElement | null)?.blur();
+        }}
+      >
+        <label htmlFor="q" className="text-muted">
+          What are you craving?
+        </label>
+        <input
+          id="q"
+          name="q"
+          type="search"
+          autoComplete="off"
+          enterKeyHint="search"
+          maxLength={200}
+          placeholder="Bluefin fatty tuna"
+          value={draft}
+          onChange={(event) => {
+            const text = event.target.value;
+            setDraft(text);
+            go(text, { ...DEFAULT_FILTERS, ...parseFilters(text), ...setByHand(filters, parsed.filters) });
+          }}
+          className="display w-full border-b-2 border-soy bg-transparent py-2 text-[clamp(2.5rem,7.6vw,6.5rem)] leading-none outline-none placeholder:text-chutoro focus:border-akami"
+        />
+      </form>
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        {chips.map((chip) => (
+          <button key={chip.key} type="button" className="chip" data-on="true" onClick={() => clear(chip.key)}>
+            {chip.label}
+            <span aria-hidden="true">×</span>
+            <span className="sr-only">, remove filter</span>
+          </button>
+        ))}
+        {SUGGESTED.filter((s) => s.off(filters)).map((s) => (
+          <button key={s.label} type="button" className="chip" onClick={() => update(s.patch)}>
+            <span aria-hidden="true">+</span>
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-12 grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <FilterPanel filters={filters} onChange={update} />
+
+        <section aria-label="Results">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-soy pb-4">
+            <div aria-live="polite" className="max-w-2xl">
+              <p className="text-xl font-light">
+                {results.length ? summarizeResults(results) || "Only close matches" : "No matches"}
+                {parsed.cuts.length > 0 && <> for {listCuts(parsed.cuts, 4)}</>}
+              </p>
+              {parsed.terms[0] && <p className="mt-1 text-muted">{parsed.terms[0].note}.</p>}
+              {parsed.unknown.length > 0 && parsed.cuts.length > 0 && (
+                <p className="mt-1 text-muted">Ignored, not on the craving map: {parsed.unknown.join(", ")}</p>
+              )}
+            </div>
+            <label className="flex items-center gap-2 text-muted">
+              Sort
+              <select
+                value={filters.sort}
+                onChange={(event) => update({ sort: event.target.value as Sort })}
+                className="rounded-md border border-soy bg-otoro py-2 pl-3 pr-8 font-medium text-soy"
+              >
+                {SORTS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {results.length === 0 ? (
+            <Empty
+              unknown={parsed.cuts.length ? [] : parsed.unknown}
+              hasFilters={chips.length > 0}
+              onReset={() => go(query, DEFAULT_FILTERS)}
+            />
+          ) : (
+            <ol>
+              {visible.map((result, index) => (
+                <ResultRow
+                  key={result.id}
+                  result={result}
+                  rank={index + 1}
+                  heading={filters.sort === "match" && index === firstRelated ? "Close, but a different cut" : undefined}
+                />
+              ))}
+            </ol>
+          )}
+          {results.length > shown && (
+            <button type="button" className="btn mt-8" onClick={() => setShown(shown + PAGE)}>
+              Show {Math.min(PAGE, results.length - shown)} more
+            </button>
+          )}
+          <Exclusions exclusions={exclusions} />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+const parseFilters = (text: string) => readSearchState(new URLSearchParams({ q: text })).parsed.filters;
+
+/** Filters the visitor set by hand survive a new sentence. The old sentence's do not. */
+function setByHand(current: Filters, fromSentence: Partial<Filters>): Partial<Filters> {
+  return Object.fromEntries(
+    Object.entries(current).filter(([name, value]) => {
+      const key = name as keyof Filters;
+      return value !== DEFAULT_FILTERS[key] && value !== fromSentence[key];
+    }),
+  );
+}
+
+function Empty({ unknown, hasFilters, onReset }: { unknown: string[]; hasFilters: boolean; onReset: () => void }) {
+  return (
+    <div className="py-16">
+      <p className="display text-5xl md:text-7xl">{unknown.length ? "Not on the map" : "Nothing fits"}</p>
+      <p className="mt-5 max-w-lg text-lg font-light">
+        {unknown.length
+          ? `The craving map has no entry for “${unknown.join(" ")}”. Try a fish, a cut or a style, like salmon belly, uni or tamago.`
+          : "No sample menu line meets all of these filters. Remove one, or clear them and start from the craving."}
+      </p>
+      {hasFilters && (
+        <button type="button" className="btn mt-8" onClick={onReset}>
+          Clear filters
+        </button>
+      )}
+    </div>
+  );
+}

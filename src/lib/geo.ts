@@ -1,0 +1,17 @@
+export interface Point {
+  lat: number;
+  lng: number;
+}
+
+const EARTH_RADIUS_MI = 3958.7613;
+const rad = (deg: number) => (deg * Math.PI) / 180;
+
+/** Great-circle distance in miles. */
+export function haversineMiles(a: Point, b: Point): number {
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_RADIUS_MI * Math.asin(Math.sqrt(h));
+}

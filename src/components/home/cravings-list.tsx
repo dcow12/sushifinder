@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { Nigiri } from "@/components/art/nigiri";
+import { netaFor } from "@/lib/describe";
+import { formatPriceShort, plural } from "@/lib/format";
+import { parseQuery } from "@/lib/parse-query";
+import { DEFAULT_FILTERS, lowestPiecePrice, search } from "@/lib/search";
+
+const CRAVINGS = ["Fatty tuna", "Sea urchin", "Salmon belly", "Scallop", "Kinmedai", "Eel", "A5 wagyu"];
+
+/** Nigiri only, so one piece is comparable with the next, ranked by lowest price. */
+const ROWS = CRAVINGS.map((name) => {
+  const parsed = parseQuery(name);
+  const { results } = search(parsed, { ...DEFAULT_FILTERS, style: "nigiri" });
+  const direct = results.filter((r) => r.match === "direct");
+  return {
+    name,
+    neta: netaFor(parsed),
+    places: new Set(direct.map((r) => r.restaurant.id)).size,
+    from: lowestPiecePrice(direct) ?? Infinity,
+  };
+}).sort((a, b) => a.from - b.from);
+
+export function CravingsList() {
+  return (
+    <ol className="dim-list">
+      {ROWS.map((row, index) => (
+        <li key={row.name} className="border-b border-line">
+          <Link
+            href={`/search?q=${encodeURIComponent(`${row.name} nigiri`)}`}
+            className="sweep-row group grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 py-4 md:grid-cols-[4.5rem_1fr_9rem_15rem] md:gap-x-6 md:py-3"
+          >
+            <span className="display tabular self-start pt-1 text-2xl text-muted md:pt-3 md:text-3xl">{index + 1}</span>
+            <span className="display sweep w-fit py-1 text-[clamp(2.6rem,8.6vw,7.25rem)]">{row.name}</span>
+            <span className="hidden transition-[transform,opacity] duration-300 ease-settle md:block md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-visible:translate-y-0 md:group-focus-visible:opacity-100">
+              <Nigiri neta={row.neta} />
+            </span>
+            <span className="text-right">
+              <span className="display tabular block text-[1.75rem] text-akami md:text-4xl">{formatPriceShort(row.from)}</span>
+              <span className="mt-1 block text-sm text-muted">
+                a piece<span className="max-md:hidden">, {plural(row.places, "restaurant")}</span>
+              </span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+}
