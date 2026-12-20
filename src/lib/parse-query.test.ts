@@ -2,10 +2,21 @@ import { describe, expect, it } from "vitest";
 import shared from "../../data/query-cases.json";
 import { parseQuery } from "./parse-query";
 
+interface Case {
+  query: string;
+  cuts: string[];
+  excluded?: string[];
+  related?: string[];
+  filters: Record<string, unknown>;
+  unknown: string[];
+}
+
 describe("parseQuery", () => {
-  it.each(shared.cases)("reads $query", ({ query, cuts, filters, unknown }) => {
+  it.each(shared.cases as Case[])("reads $query", ({ query, cuts, excluded, related, filters, unknown }) => {
     const parsed = parseQuery(query);
     expect([...parsed.cuts].sort()).toEqual(cuts);
+    expect([...parsed.excluded].sort()).toEqual(excluded ?? []);
+    if (related) expect([...parsed.related].sort()).toEqual(related);
     expect(parsed.filters).toEqual(filters);
     expect(parsed.unknown).toEqual(unknown);
   });
@@ -28,6 +39,11 @@ describe("parseQuery", () => {
 
   it("does not mistake a distance for a price", () => {
     expect(parseQuery("otoro under 10 miles").filters).toEqual({ maxDistance: 10 });
+  });
+
+  it("knows names that no menu lists", () => {
+    expect(parseQuery("crab").absent).toEqual(["Crab"]);
+    expect(parseQuery("crab or uni").cuts).toEqual(["uni"]);
   });
 
   it("reports words it does not know next to words it does", () => {

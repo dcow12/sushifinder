@@ -1,10 +1,11 @@
 import ontologyJson from "../../data/ontology.json";
 import menusJson from "../../data/sample-menus.json";
 import { haversineMiles } from "./geo";
-import type { AyceTier, Cut, CutGroup, CutId, MenuItem, Restaurant } from "./types";
+import type { AbsentName, AyceTier, Cut, CutGroup, CutId, MenuItem, Restaurant } from "./types";
 
 export const cuts = ontologyJson.cuts as Cut[];
 export const groups = ontologyJson.groups as CutGroup[];
+export const absentNames: AbsentName[] = ontologyJson.absent;
 
 export const AS_OF = menusJson.asOf;
 export const origin = menusJson.origin;

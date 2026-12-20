@@ -34,6 +34,7 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
           <p className="mt-2 text-lg font-light">
             {restaurant.name}, <span className="whitespace-nowrap">{restaurant.distanceMi} mi</span>
           </p>
+          {result.match === "meaning" && result.reason && <p className="mt-1 text-muted">{result.reason}</p>}
         </div>
         <div className="text-right">
           {ayce ? (

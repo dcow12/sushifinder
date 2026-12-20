@@ -1185,5 +1185,188 @@
       ],
       "note": "The richest fish on the counter"
     }
+  ],
+  "absent": [
+    {
+      "id": "crab",
+      "label": "Crab",
+      "aliases": [
+        "crab",
+        "kani",
+        "snow crab",
+        "king crab",
+        "california"
+      ],
+      "related": [
+        "amaebi",
+        "ebi"
+      ]
+    },
+    {
+      "id": "lobster",
+      "label": "Lobster",
+      "aliases": [
+        "lobster",
+        "ise ebi"
+      ],
+      "related": [
+        "amaebi",
+        "ebi"
+      ]
+    },
+    {
+      "id": "spicy-tuna",
+      "label": "Spicy tuna",
+      "aliases": [
+        "spicy tuna"
+      ],
+      "related": [
+        "negitoro",
+        "akami"
+      ]
+    },
+    {
+      "id": "smoked-salmon",
+      "label": "Smoked salmon",
+      "aliases": [
+        "smoked salmon",
+        "lox",
+        "philadelphia"
+      ],
+      "related": [
+        "salmon",
+        "salmon-belly"
+      ]
+    },
+    {
+      "id": "dragon-roll",
+      "label": "Dragon roll",
+      "aliases": [
+        "dragon",
+        "caterpillar"
+      ],
+      "related": [
+        "unagi"
+      ]
+    },
+    {
+      "id": "tobiko",
+      "label": "Flying fish roe",
+      "aliases": [
+        "tobiko",
+        "masago",
+        "flying fish roe"
+      ],
+      "related": [
+        "ikura"
+      ]
+    },
+    {
+      "id": "fluke",
+      "label": "Fluke",
+      "aliases": [
+        "hirame",
+        "fluke",
+        "halibut",
+        "flounder",
+        "engawa"
+      ],
+      "related": [
+        "tai"
+      ]
+    },
+    {
+      "id": "sea-bass",
+      "label": "Sea bass",
+      "aliases": [
+        "suzuki",
+        "sea bass",
+        "bass"
+      ],
+      "related": [
+        "tai",
+        "nodoguro"
+      ]
+    },
+    {
+      "id": "sardine",
+      "label": "Sardine",
+      "aliases": [
+        "iwashi",
+        "sardine",
+        "kohada",
+        "gizzard shad"
+      ],
+      "related": [
+        "aji",
+        "saba"
+      ]
+    },
+    {
+      "id": "bonito",
+      "label": "Bonito",
+      "aliases": [
+        "katsuo",
+        "bonito",
+        "skipjack"
+      ],
+      "related": [
+        "akami",
+        "albacore"
+      ]
+    },
+    {
+      "id": "clam",
+      "label": "Clam",
+      "aliases": [
+        "clam",
+        "hokkigai",
+        "mirugai",
+        "geoduck"
+      ],
+      "related": [
+        "hotate",
+        "ika"
+      ]
+    },
+    {
+      "id": "oyster",
+      "label": "Oyster",
+      "aliases": [
+        "oyster",
+        "oysters",
+        "kaki"
+      ],
+      "related": [
+        "uni",
+        "hotate"
+      ]
+    },
+    {
+      "id": "monkfish-liver",
+      "label": "Monkfish liver",
+      "aliases": [
+        "ankimo",
+        "monkfish liver"
+      ],
+      "related": [
+        "uni",
+        "otoro"
+      ]
+    },
+    {
+      "id": "avocado",
+      "label": "Avocado",
+      "aliases": [
+        "avocado",
+        "cucumber",
+        "kappa",
+        "vegetable",
+        "veggie"
+      ],
+      "related": [
+        "tamago"
+      ]
+    }
   ]
 }

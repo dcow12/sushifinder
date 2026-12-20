@@ -38,9 +38,9 @@ class SearchService:
         self, query: str, overrides: Mapping[str, str | None] | None = None
     ) -> SearchResponse:
         parsed, filters = self._reader.read(query, overrides or {})
-        found = self._meaning(query, parsed)
+        found = self._meaning(parsed)
         matches, reasons = self._rank_cuts(parsed, found)
-        browsing = not parsed.cuts and not parsed.unknown
+        browsing = not parsed.terms and not parsed.unknown
         meaning = Meaning(
             used=found is not None,
             cuts=found.cuts if found else [],
@@ -53,6 +53,8 @@ class SearchService:
             results=[],
             exclusions=[],
             unknown=parsed.unknown,
+            excluded=parsed.excluded,
+            absent=parsed.absent,
             meaning=meaning,
         )
         if not matches and not browsing:
@@ -63,7 +65,8 @@ class SearchService:
             r.id: r
             for r in self._store.restaurants_near(origin.lat, origin.lng, filters.max_distance)
         }
-        wanted = None if browsing else list(matches)
+        allowed = [c.id for c in self._ontology.cuts if c.id not in parsed.excluded]
+        wanted = allowed if browsing else list(matches)
         match_of = (lambda cut: "browse") if browsing else (lambda cut: matches[cut])
 
         if filters.mode != "ayce":
@@ -73,8 +76,6 @@ class SearchService:
                 style=filters.style,
                 max_piece_price=filters.max_piece_price,
             ):
-                if item.cut not in self._ontology.by_id:
-                    continue
                 response.results.append(
                     PieceResult(
                         id=item.id,
@@ -96,12 +97,12 @@ class SearchService:
         response.exclusions.sort(key=lambda e: (e.restaurant.distance_mi, e.tier.price))
         return response
 
-    def _meaning(self, query: str, parsed: ParsedQuery) -> MeaningMatch | None:
+    def _meaning(self, parsed: ParsedQuery) -> MeaningMatch | None:
         # Names the map knows need no guessing. Anything left over does.
         if self._semantic is None or not parsed.unknown:
             return None
         try:
-            return self._semantic.match(query)
+            return self._semantic.match(parsed.positive)
         except Exception:
             log.exception("semantic search failed, falling back to the craving map")
             return None
@@ -115,8 +116,10 @@ class SearchService:
         for cut in parsed.cuts:
             if allows(self._ontology.by_id[cut]):
                 matches[cut] = "direct"
-        if found and not found.off_topic and not parsed.cuts:
+        if found and not found.off_topic and not parsed.terms:
             for cut in found.cuts:
+                if cut in parsed.excluded:
+                    continue
                 matches.setdefault(cut, "meaning")
                 reasons[cut] = found.reasons[cut]
         for cut in parsed.related:
@@ -125,13 +128,18 @@ class SearchService:
         return matches, reasons
 
     def _add_packages(self, response, filters, nearby, matches, reasons, browsing) -> None:
+        excluded = set(response.excluded)
         wanted_cuts = {c for c, m in matches.items() if m != "related"}
         for tier in self._store.tiers(list(nearby)):
             if filters.style and filters.style not in tier.styles:
                 continue
             if filters.max_ayce_price is not None and tier.price > filters.max_ayce_price:
                 continue
-            wanted = [i for i in tier.includes if browsing or i.cut in matches]
+            wanted = [
+                i
+                for i in tier.includes
+                if (i.cut not in excluded if browsing else i.cut in matches)
+            ]
             answers = [i for i in wanted if browsing or i.cut in wanted_cuts]
             inclusions = sorted(answers or wanted, key=lambda i: i.limit is not None)
             restaurant = nearby[tier.restaurant_id]

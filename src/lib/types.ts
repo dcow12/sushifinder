@@ -30,7 +30,7 @@ export interface Cut {
   note: string;
   /** What it looks like on the plate. */
   look: string;
-  season?: Season;
+  season?: Season | null;
   rare?: boolean;
   related: CutId[];
 }
@@ -44,6 +44,14 @@ export interface CutGroup {
   note: string;
   /** Qualifiers narrow the other words: "bluefin" in "bluefin fatty tuna". */
   qualifier?: boolean;
+}
+
+/** A name people ask for that no sample menu lists. */
+export interface AbsentName {
+  id: string;
+  label: string;
+  aliases: string[];
+  related: CutId[];
 }
 
 export interface Restaurant {
@@ -74,7 +82,7 @@ export interface MenuItem {
 export interface TierInclusion {
   cut: CutId;
   /** Pieces allowed per person. Unlimited when absent. */
-  limit?: number;
+  limit?: number | null;
 }
 
 export interface AyceTier {

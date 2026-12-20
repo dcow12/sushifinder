@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
+import type { ApiSearchResponse } from "@/lib/api";
 import { describeFilters, listCuts, netaFor, summarizeResults } from "@/lib/describe";
 import { parseQuery } from "@/lib/parse-query";
 import { DEFAULT_FILTERS, search } from "@/lib/search";
+import { useApi } from "@/lib/use-api";
 
 const EXAMPLE = "Bluefin fatty tuna";
-const SUGGESTIONS = ["Uni under $10", "Salmon belly nigiri", "Unlimited bluefin within 20 miles for under $70"];
+const SUGGESTIONS = ["Creamy but not briny", "Uni under $10", "Unlimited bluefin within 20 miles for under $70"];
 
 /** Mid-sentence case that leaves AYCE alone. */
 const lowerFirst = (text: string) =>
@@ -20,18 +22,23 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
   const [text, setText] = useState("");
   const query = useDeferredValue(text.trim() || EXAMPLE);
 
-  const { parsed, reading, outcome } = useMemo(() => {
+  const { parsed, filters, local } = useMemo(() => {
     const parsed = parseQuery(query);
     const filters = { ...DEFAULT_FILTERS, ...parsed.filters };
-    const { results } = search(parsed, filters);
-    return {
-      parsed,
-      reading: [listCuts(parsed.cuts), ...describeFilters(filters).map((c) => lowerFirst(c.label))].filter(Boolean),
-      outcome: summarizeResults(results),
-    };
+    return { parsed, filters, local: search(parsed, filters) };
   }, [query]);
 
-  const neta = netaFor(parsed);
+  // Words the craving map does not know go to the service, which searches by meaning.
+  const remote = useApi<ApiSearchResponse>(
+    parsed.unknown.length ? `/search?q=${encodeURIComponent(query)}` : null,
+    220,
+  );
+  const byMeaning = !remote.loading && !parsed.cuts.length ? remote.data?.meaning.cuts : undefined;
+  const { results } = (!remote.loading && remote.data) || local;
+  const cuts = byMeaning?.length ? byMeaning : parsed.cuts;
+  const reading = [listCuts(cuts), ...describeFilters(filters).map((c) => lowerFirst(c.label))].filter(Boolean);
+  const outcome = summarizeResults(results);
+  const neta = netaFor({ cuts });
 
   return (
     <section className="relative flex min-h-[calc(100svh-6.25rem)] flex-col overflow-hidden">
@@ -79,8 +86,10 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
                 Reads as {reading.join(", ") || "everything on the menu"}.{" "}
                 <span className="text-akami">{outcome}.</span>
               </>
+            ) : remote.loading ? (
+              <>Looking by meaning</>
             ) : (
-              <>Nothing in the sample menus matches that yet. Try a fish, a cut or a price.</>
+              <>Nothing on the sample menus matches that. Try a fish, a cut, or how it should taste.</>
             )}
           </p>
         </div>

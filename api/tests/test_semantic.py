@@ -52,7 +52,7 @@ def test_negation_is_applied_to_attributes(index: SemanticIndex, ontology: Ontol
     match = index.match("creamy but not briny")
     assert match.cuts
     assert all("briny" not in ontology.by_id[c].flavor for c in match.cuts)
-    assert "uni" not in match.cuts
+    assert match.cuts[0] in {"negitoro", "amaebi"}
 
 
 def test_nothing_raw(index: SemanticIndex) -> None:

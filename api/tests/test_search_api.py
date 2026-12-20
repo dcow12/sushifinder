@@ -66,6 +66,27 @@ def test_constraints_narrow_a_named_craving(client: TestClient) -> None:
     assert cuts == {"ebi", "tako"}
 
 
+def test_names_after_a_negation_are_left_out(client: TestClient) -> None:
+    for query in ("no shellfish please", "creamy, but I'm allergic to shellfish"):
+        body = get(client, q=query)
+        assert "uni" in body["excluded"]
+        assert body["results"]
+        pieces = [r for r in body["results"] if r["kind"] == "piece"]
+        assert all(r["cut"]["family"] != "shellfish" for r in pieces)
+
+
+def test_names_no_menu_lists(client: TestClient) -> None:
+    body = get(client, q="california roll")
+    assert body["absent"] == ["Crab"]
+    assert {r["match"] for r in body["results"]} <= {"related"}
+
+
+def test_vegan_finds_nothing(client: TestClient) -> None:
+    body = get(client, q="vegan")
+    assert body["results"] == []
+    assert body["meaning"]["understood"] == ["vegan"]
+
+
 def test_off_topic(client: TestClient) -> None:
     body = get(client, q="pepperoni pizza")
     assert body["results"] == []

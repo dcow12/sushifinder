@@ -1,4 +1,4 @@
-import { cuts, groups } from "./catalog";
+import { absentNames, cuts, groups } from "./catalog";
 import type { CutId, Filters, Sort, Style } from "./types";
 
 /**
@@ -24,6 +24,10 @@ export interface ParsedQuery {
   cuts: CutId[];
   /** Close cousins, ranked below direct matches. */
   related: CutId[];
+  /** Cuts named after "no", "without", "allergic to" and the like. */
+  excluded: CutId[];
+  /** Names the map knows but no menu lists, such as crab. */
+  absent: string[];
   filters: Partial<Filters>;
   /** Words that matched nothing, so the UI can say so. */
   unknown: string[];
@@ -49,8 +53,8 @@ const SORT_WORDS: [RegExp, Sort][] = [
 ];
 
 const FILLER = new Set(
-  `a an and any are around at available best can craving cravings do eat eating feel find for from fresh get give
-  good great have i in is it like looking me menu menus my near need of on one or per piece pieces place places
+  `a allergy an and any are around at available best but can craving cravings do eat eating feel find for from fresh get give
+  good great have i m in is it like looking me menu menus my near need of on one or per piece pieces place places
   please restaurant restaurants sell sells serve serves serving show some something spot spots sushi that the there
   thing to want we what where which who with would person pp each`.split(/\s+/),
 );
@@ -67,6 +71,10 @@ export function normalize(input: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** Ends just before a name that should be left out. */
+const NEGATION =
+  /(?:^|\s)(?:no|not|without|except(?: for)?|minus|avoid(?:ing)?|hates?|dislikes?|nothing with|anything but|allerg(?:ic|y) to|scared of|(?:i m )?not into|(?:do not|don t|dont|can t|cant|cannot) (?:eat|like|want|have))(?: any| the| raw| eating)? $/;
 
 interface IndexedTerm extends Omit<CravingTerm, "text"> {
   alias: string;
@@ -91,6 +99,16 @@ const termIndex: IndexedTerm[] = [
       related: c.related,
       qualifier: false,
       note: c.note,
+    })),
+  ),
+  ...absentNames.flatMap((a) =>
+    a.aliases.map((alias) => ({
+      alias: normalize(alias),
+      label: a.label,
+      cuts: [],
+      related: a.related,
+      qualifier: false,
+      note: "",
     })),
   ),
 ].sort((a, b) => b.alias.length - a.alias.length);
@@ -145,19 +163,36 @@ export function parseQuery(input: string): ParsedQuery {
     }
   }
 
-  const terms: CravingTerm[] = [];
+  // Longest names first. Each one is blanked out in place, so positions hold.
+  const found: { entry: IndexedTerm; start: number; end: number }[] = [];
   for (const entry of termIndex) {
     const at = text.indexOf(` ${entry.alias} `);
     if (at === -1) continue;
-    text = `${text.slice(0, at)} | ${text.slice(at + entry.alias.length + 2)}`;
-    terms.push({
-      text: entry.alias,
-      label: entry.label,
-      cuts: entry.cuts,
-      related: entry.related,
-      qualifier: entry.qualifier,
-      note: entry.note,
-    });
+    const start = at + 1;
+    const end = start + entry.alias.length;
+    text = text.slice(0, start) + "|".repeat(entry.alias.length) + text.slice(end);
+    found.push({ entry, start, end });
+  }
+  found.sort((a, b) => a.start - b.start);
+
+  const terms: CravingTerm[] = [];
+  const excluded: CutId[] = [];
+  let previous = { end: 0, negated: false };
+  for (const { entry, start, end } of found) {
+    const before = text.slice(previous.end, start);
+    const negation = before.match(NEGATION);
+    const negated = negation !== null || (previous.negated && /^\s+(?:or|nor)\s+$/.test(before));
+    if (negated) {
+      excluded.push(...entry.cuts);
+      if (negation) {
+        const from = start - negation[0].length;
+        text = text.slice(0, from) + " ".repeat(negation[0].length) + text.slice(start);
+      }
+    } else {
+      const { alias, ...term } = entry;
+      terms.push({ text: alias, ...term });
+    }
+    previous = { end, negated };
   }
 
   const plain = terms.filter((t) => !t.qualifier);
@@ -170,11 +205,14 @@ export function parseQuery(input: string): ParsedQuery {
       direct = narrowed.length ? narrowed : unique([...direct, ...q.cuts]);
     }
   }
-  const related = unique(terms.flatMap((t) => t.related)).filter((id) => !direct.includes(id));
+  const out = new Set(excluded);
+  direct = direct.filter((id) => !out.has(id));
+  const related = unique(terms.flatMap((t) => t.related)).filter((id) => !direct.includes(id) && !out.has(id));
+  const absent = terms.filter((t) => t.cuts.length === 0).map((t) => t.label);
 
   const unknown = unique(
     text.split(/[\s|]+/).filter((word) => word && !FILLER.has(word) && !/^[$\d.]+$/.test(word)),
   );
 
-  return { terms, cuts: direct, related, filters, unknown };
+  return { terms, cuts: direct, related, excluded: unique(excluded), absent, filters, unknown };
 }

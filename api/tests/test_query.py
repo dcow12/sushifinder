@@ -21,6 +21,9 @@ NAMES = {
 def test_shared_cases(case: dict, ontology: Ontology) -> None:
     parsed = QueryReader(ontology).parse(case["query"])
     assert sorted(parsed.cuts) == case["cuts"]
+    assert sorted(parsed.excluded) == case.get("excluded", [])
+    if "related" in case:
+        assert sorted(parsed.related) == case["related"]
     assert parsed.filters == {NAMES.get(k, k): v for k, v in case["filters"].items()}
     assert parsed.unknown == case["unknown"]
 
@@ -40,6 +43,8 @@ def test_explicit_filters_override_the_sentence(ontology: Ontology) -> None:
         ("creamy but not briny", [], [("flavor", "briny")], "creamy but"),
         ("nothing raw", [], [("preparation", "raw")], ""),
         ("I don't eat raw fish", [], [("preparation", "raw")], "i fish"),
+        ("scared of raw fish", [], [("preparation", "raw")], "fish"),
+        ("low fat", [], [("fat", "high")], ""),
         ("not too fatty or chewy", [], [("fat", "high"), ("texture", "chewy")], ""),
         ("fully cooked and sweet", [("preparation", "cooked")], [], "fully cooked and sweet"),
         ("no rush", [], [], "no rush"),

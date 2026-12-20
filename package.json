@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api:types": "api/.venv/bin/python -m sushifinder.export_schema > api/openapi.json && openapi-typescript api/openapi.json -o src/lib/api-schema.ts",
+    "api": "api/.venv/bin/python -m uvicorn sushifinder.main:app --port 8000"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -22,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "openapi-typescript": "^7.13.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

@@ -2,10 +2,12 @@
 
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import type { ApiSearchResponse } from "@/lib/api";
 import { describeFilters, listCuts, summarizeResults, type FilterKey } from "@/lib/describe";
 import { DEFAULT_FILTERS, search } from "@/lib/search";
 import { readSearchState, writeSearchParams } from "@/lib/search-params";
 import type { Filters, Sort } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 import { Exclusions } from "./exclusions";
 import { FilterPanel } from "./filter-panel";
 import { ResultRow } from "./result-row";
@@ -29,7 +31,15 @@ const PAGE = 20;
 export function SearchView() {
   const params = useSearchParams();
   const { query, parsed, filters } = useMemo(() => readSearchState(params), [params]);
-  const { results, exclusions } = useMemo(() => search(parsed, filters), [parsed, filters]);
+  const local = useMemo(() => search(parsed, filters), [parsed, filters]);
+  const remote = useApi<ApiSearchResponse>(`/search?${writeSearchParams(query, filters)}`, 180);
+
+  // The craving map answers at once. The service then takes over, because it
+  // also knows imported menus and can search by meaning.
+  const waiting = remote.loading;
+  const needsMeaning = parsed.unknown.length > 0;
+  const { results, exclusions } = !waiting && remote.data ? remote.data : local;
+  const meaning = !waiting && remote.data?.meaning.used ? remote.data.meaning : null;
 
   const [draft, setDraft] = useState(query);
   const [lastQuery, setLastQuery] = useState(query);
@@ -48,6 +58,7 @@ export function SearchView() {
   const update = (patch: Partial<Filters>) => go(query, { ...filters, ...patch });
   const clear = (key: FilterKey) => update({ [key]: DEFAULT_FILTERS[key] });
 
+  const answered = parsed.cuts.filter((id) => results.some((r) => r.cut.id === id));
   const chips = describeFilters(filters);
   const firstRelated = results.findIndex((r) => r.match === "related");
   const visible = results.slice(0, shown);
@@ -107,12 +118,35 @@ export function SearchView() {
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-soy pb-4">
             <div aria-live="polite" className="max-w-2xl">
               <p className="text-xl font-light">
-                {results.length ? summarizeResults(results) || "Only close matches" : "No matches"}
-                {parsed.cuts.length > 0 && <> for {listCuts(parsed.cuts, 4)}</>}
+                {results.length ? summarizeResults(results) || "Only close matches" : waiting && needsMeaning ? "Looking by meaning" : "No matches"}
+                {answered.length > 0 && <> for {listCuts(answered, 4)}</>}
               </p>
               {parsed.terms[0] && <p className="mt-1 text-muted">{parsed.terms[0].note}.</p>}
-              {parsed.unknown.length > 0 && parsed.cuts.length > 0 && (
+              {parsed.absent.length > 0 && (
+                <p className="mt-1 text-muted">
+                  No sample menu lists {parsed.absent.join(" or ").toLowerCase()}.
+                  {results.length > 0 && " These are the closest."}
+                </p>
+              )}
+              {parsed.excluded.length > 0 && (
+                <p className="mt-1 text-muted">
+                  Left out: {listCuts(parsed.excluded, 7)}. This goes by name only, so ask the restaurant about
+                  allergies.
+                </p>
+              )}
+              {meaning && results.length > 0 && parsed.terms.length === 0 && (
+                <p className="mt-1 text-muted">Matched by meaning, not by name. Closest: {listCuts(meaning.cuts, 5)}.</p>
+              )}
+              {meaning && meaning.understood.length > 0 && (
+                <p className="mt-1 text-muted">Also read as: {meaning.understood.join(", ")}</p>
+              )}
+              {!meaning?.understood.length && parsed.unknown.length > 0 && parsed.cuts.length > 0 && (
                 <p className="mt-1 text-muted">Ignored, not on the craving map: {parsed.unknown.join(", ")}</p>
+              )}
+              {remote.offline && (
+                <p className="mt-1 text-muted">
+                  The search service is not running, so only names on the craving map work right now.
+                </p>
               )}
             </div>
             <label className="flex items-center gap-2 text-muted">
@@ -131,7 +165,9 @@ export function SearchView() {
             </label>
           </div>
 
-          {results.length === 0 ? (
+          {results.length === 0 && waiting && needsMeaning ? (
+            <div className="min-h-64" />
+          ) : results.length === 0 ? (
             <Empty
               unknown={parsed.cuts.length ? [] : parsed.unknown}
               hasFilters={chips.length > 0}
@@ -176,10 +212,10 @@ function setByHand(current: Filters, fromSentence: Partial<Filters>): Partial<Fi
 function Empty({ unknown, hasFilters, onReset }: { unknown: string[]; hasFilters: boolean; onReset: () => void }) {
   return (
     <div className="py-16">
-      <p className="display text-5xl md:text-7xl">{unknown.length ? "Not on the map" : "Nothing fits"}</p>
+      <p className="display text-5xl md:text-7xl">{unknown.length ? "Not on the menu" : "Nothing fits"}</p>
       <p className="mt-5 max-w-lg text-lg font-light">
         {unknown.length
-          ? `The craving map has no entry for “${unknown.join(" ")}”. Try a fish, a cut or a style, like salmon belly, uni or tamago.`
+          ? `Nothing on these menus is close to “${unknown.join(" ")}”. Try a fish, a cut, or how it should taste, like “creamy but not briny”.`
           : "No sample menu line meets all of these filters. Remove one, or clear them and start from the craving."}
       </p>
       {hasFilters && (
