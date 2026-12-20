@@ -85,7 +85,9 @@ DISHES = {
 }
 
 
-def dotted_menu(width: int = 1200, turn: int = 0) -> bytes:
+def dotted_menu(
+    width: int = 1200, turn: int = 0, mark: str = ".", apart: int = 15, angled: bool = False
+) -> bytes:
     """A menu with dotted lines between names and prices, drawn for the test."""
     page = Image.new("RGB", (1200, 1000), "white")
     draw, font = ImageDraw.Draw(page), ImageFont.load_default(44)
@@ -96,9 +98,12 @@ def dotted_menu(width: int = 1200, turn: int = 0) -> bytes:
         draw.text((1110, y), amount, font=font, fill="black", anchor="ra")
         start = 104 + draw.textlength(name, font=font)
         stop = 1096 - draw.textlength(amount, font=font)
-        for x in range(int(start), int(stop), 15):
-            draw.text((x, y), ".", font=font, fill="black")
+        for x in range(int(start), int(stop), apart):
+            draw.text((x, y), mark, font=font, fill="black")
     page = page.resize((width, width * 1000 // 1200), Image.Resampling.LANCZOS)
+    if angled:  # The corners of a page photographed from its lower left.
+        corners = (-96, -24, 0, 1000, 1200, 1024, 1262, 0)
+        page = page.transform(page.size, Image.Transform.QUAD, corners, fillcolor="sienna")
     out = io.BytesIO()
     page.rotate(turn, expand=True).save(out, "JPEG", quality=85)
     return out.getvalue()
@@ -110,6 +115,12 @@ def test_dotted_lines_small_photos_and_turned_photos(
 ) -> None:
     draft = reader.read(read_photo(prepare(dotted_menu(width, turn))))
     assert rows(draft) == [(cut, "nigiri", price, 2) for cut, price in DISHES.values()]
+
+
+def test_dashed_lines_and_a_page_at_an_angle(reader: MenuReader) -> None:
+    expected = [(cut, "nigiri", price, 2) for cut, price in DISHES.values()]
+    for photo in (dotted_menu(mark="-", apart=30), dotted_menu(angled=True)):
+        assert rows(reader.read(read_photo(prepare(photo)))) == expected
 
 
 def test_boxes_lie_on_the_photo_as_it_was_sent(reader: MenuReader) -> None:
@@ -182,6 +193,10 @@ def test_structured_data(reader: MenuReader) -> None:
         ("Negitoro temaki 8,50 each", ("negitoro", "handroll", 8.5, 1)),
         ("Kinmedal nigiri 1pc $11", ("kinmedai", "nigiri", 11, 1)),
         ("lka nigiri 1pc 3.50", ("ika", "nigiri", 3.5, 1)),
+        ("Iorse Mackerel nigiri 1pc 6", ("aji", "nigiri", 6, 1)),
+        ("IIokkaido Uni nigiri 1pc 12", ("hokkaido-uni", "nigiri", 12, 1)),
+        ("Λnago nigiri 1pc   .7.50", ("anago", "nigiri", 7.5, 1)),
+        ("Blue Mackerel nigiri 1pc - - 5", ("saba", "nigiri", 5, 1)),
         ("King Salmon 2 for 9", ("salmon", "nigiri", 9, 2)),
         ("Botan ebi (sweet shrimp) x2 ... 14.00", ("amaebi", "nigiri", 14, 2)),
     ],
@@ -208,6 +223,22 @@ def test_columns_with_and_without_cents(reader: MenuReader) -> None:
 def test_table_header(reader: MenuReader) -> None:
     draft = read(reader, "Item  Nigiri (2pcs)  Sashimi (5pcs)\nHamachi  7.50  15.00")
     assert rows(draft) == [("hamachi", "nigiri", 7.5, 2), ("hamachi", "sashimi", 15, 5)]
+
+
+def test_two_dishes_side_by_side(reader: MenuReader) -> None:
+    draft = read(
+        reader,
+        "NIGIRI 2PC\nKing Salmon   13   Squid   16.5\n"
+        "Hamachi   21   Amaebi   9\nSaba   4.5   Aji   8",
+    )
+    assert rows(draft) == [
+        ("salmon", "nigiri", 13, 2),
+        ("ika", "nigiri", 16.5, 2),
+        ("hamachi", "nigiri", 21, 2),
+        ("amaebi", "nigiri", 9, 2),
+        ("saba", "nigiri", 4.5, 2),
+        ("aji", "nigiri", 8, 2),
+    ]
 
 
 def test_several_fish_for_one_price(reader: MenuReader) -> None:
