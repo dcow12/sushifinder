@@ -93,7 +93,7 @@ export function AlertsView() {
             setQuery(event.target.value);
             setProblem(null);
           }}
-          className="display w-full border-b-2 border-soy bg-transparent py-2 text-[clamp(2.25rem,6vw,5rem)] leading-none outline-none placeholder:text-chutoro focus:border-akami"
+          className="display w-full border-b-2 border-soy bg-transparent py-2 text-[clamp(2.25rem,6vw,5rem)] leading-none outline-none placeholder:text-chutoro focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)]"
         />
         <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2">
           {query.trim() ? (
