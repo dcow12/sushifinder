@@ -1,0 +1,76 @@
+"""Builds the pieces once at start-up and hands them to the routes."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import Depends, Request
+
+from . import alerts, imports  # noqa: F401 - they register their jobs
+from .config import Settings
+from .embeddings import Embedder, ModelMissing, OnnxEmbedder
+from .jobs import JobRunner, open_runner
+from .ontology import Ontology
+from .reader import MenuReader
+from .reader.fetch import PageFetcher
+from .reader.vision import VisionReader
+from .search import SearchService
+from .semantic import SemanticIndex
+from .store import Store, open_store
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Services:
+    store: Store
+    ontology: Ontology
+    search: SearchService
+    semantic: SemanticIndex | None
+    model_name: str | None
+    jobs: JobRunner
+    reader: MenuReader
+    fetcher: PageFetcher
+    vision: VisionReader | None
+    settings: Settings
+
+    def close(self) -> None:
+        self.jobs.close()
+        self.store.close()
+
+
+def build_services(settings: Settings, embedder: Embedder | None = None) -> Services:
+    store = open_store(settings.database_url)
+    store.migrate()
+    store.seed(settings.data_dir)
+    ontology = Ontology.load(settings.data_dir)
+    semantic = None
+    if embedder is None:
+        try:
+            embedder = OnnxEmbedder(settings.model_dir, name="gte-small")
+        except ModelMissing as error:
+            log.warning("Search by meaning is off. %s", error)
+    if embedder is not None:
+        semantic = SemanticIndex(store, ontology, embedder)
+        semantic.refresh()
+    return Services(
+        store=store,
+        ontology=ontology,
+        search=SearchService(store, ontology, semantic),
+        semantic=semantic,
+        model_name=embedder.name if embedder else None,
+        jobs=open_runner(settings.redis_url),
+        reader=MenuReader(ontology),
+        fetcher=PageFetcher(),
+        vision=VisionReader(key.get_secret_value()) if (key := settings.vision_key) else None,
+        settings=settings,
+    )
+
+
+def get_services(request: Request) -> Services:
+    return request.app.state.services
+
+
+ServicesDep = Annotated[Services, Depends(get_services)]

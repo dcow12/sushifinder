@@ -1,0 +1,857 @@
+@import "tailwindcss";
+
+/* Palette: one bluefin, read from belly to loin, plus the blue of a glazed plate.
+   Red always means "by the piece". Blue always means "AYCE". */
+@theme {
+  --color-otoro: #f7d9d4;
+  --color-blush: #fdeeea;
+  --color-shari: #fffaf7;
+  --color-chutoro: #f2b3ac;
+  --color-akami: #9b1230;
+  --color-akami-deep: #7c0c24;
+  --color-soy: #2b0a12;
+  --color-muted: #74444c;
+  --color-example: #a85f5c;
+  --color-line: #2b0a1229;
+  --color-glaze: #1f3d8f;
+  --color-glaze-pale: #c9d4f5;
+
+  --font-display: var(--font-truculenta), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-albert), system-ui, sans-serif;
+
+  /* Display sizes. The hero, the footer line and the craving list set their own. */
+  --text-page: clamp(3.5rem, 2rem + 9vw, 10.5rem);
+  --text-section: clamp(2.75rem, 7vw, 6rem);
+  --text-row: clamp(2rem, 4vw, 3.5rem);
+  --text-card: clamp(1.75rem, 3vw, 2.75rem);
+  --text-lead: clamp(1.375rem, 2.4vw, 2rem);
+
+  --ease-slice: cubic-bezier(0.65, 0, 0.15, 1);
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-otoro);
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-otoro);
+    color: var(--color-soy);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  strong,
+  b {
+    font-weight: 600;
+  }
+  ::selection {
+    background: var(--color-akami);
+    color: var(--color-shari);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-glaze);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-shari);
+  }
+  button,
+  summary,
+  select,
+  label:has(input) {
+    cursor: pointer;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    --gutter: clamp(1rem, 4.4vw, 4rem);
+    padding-inline: var(--gutter);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-optical-sizing: auto;
+    text-transform: uppercase;
+    line-height: 0.84;
+    /* The face is cut so tight that some pairs collide, like LA and KI. */
+    letter-spacing: 0.015em;
+    text-wrap: balance;
+  }
+
+  .quiet {
+    font-weight: 300;
+    font-size: clamp(1.5rem, 3.3vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+
+  /* Small tracked label with a turning maki, above a hairline. */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  /* A button that fills like broth: the colour rises with a curved surface. */
+  .btn {
+    --fill: var(--color-soy);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.5rem 1.75rem;
+    border-radius: 0.375rem;
+    background: var(--color-akami);
+    color: var(--color-shari);
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 100% -12% auto;
+    height: 220%;
+    border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+    background: var(--fill);
+    transition: transform 480ms var(--ease-settle);
+  }
+  .btn:disabled,
+  .chip:disabled,
+  .btn[aria-disabled="true"],
+  .chip[aria-disabled="true"] {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .btn:active {
+    transform: scale(0.985);
+  }
+  .btn-pale {
+    --fill: var(--color-akami);
+    background: var(--color-shari);
+    color: var(--color-soy);
+    transition: color 200ms;
+  }
+  @media (hover: hover) {
+    .btn:hover::before {
+      transform: translateY(-74%);
+    }
+    .btn-pale:hover {
+      color: var(--color-shari);
+    }
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: color 160ms;
+  }
+  .link:hover {
+    color: var(--color-akami);
+  }
+
+  /* Text whose colour is cut across from left to right. */
+  .sweep {
+    --from: var(--color-soy);
+    --to: var(--color-akami);
+    background: linear-gradient(100deg, var(--to) 49.8%, var(--from) 50.2%) 100% 0 / 220% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transition: background-position 520ms var(--ease-slice);
+    /* The color only reaches as far as the box, which would cut off an accent. */
+    padding-top: 0.16em;
+    margin-top: -0.16em;
+  }
+  .sweep-row:focus-visible .sweep {
+    background-position: 0 0;
+  }
+  @media (hover: hover) {
+    .sweep-row:hover .sweep {
+      background-position: 0 0;
+    }
+    .dim-list:hover > :not(:hover) {
+      opacity: 0.32;
+    }
+  }
+  .dim-list > * {
+    transition: opacity 260ms;
+  }
+  .dim-list:has(:focus-visible) > :not(:has(:focus-visible)) {
+    opacity: 0.45;
+  }
+  @media (forced-colors: active) {
+    .sweep {
+      background: none;
+      color: CanvasText;
+    }
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.875rem;
+    border: 1px solid var(--color-soy);
+    border-radius: 0.375rem;
+    font-size: 1rem;
+    font-weight: 500;
+    transition:
+      background-color 160ms,
+      color 160ms;
+  }
+  .chip:hover {
+    background: var(--color-blush);
+  }
+  .chip[data-on="true"] {
+    background: var(--color-soy);
+    color: var(--color-shari);
+  }
+  .chip[data-on="true"]:hover {
+    background: var(--color-akami);
+  }
+
+  .field {
+    min-height: 3.25rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-soy);
+    border-radius: 0.375rem;
+    background: var(--color-shari);
+  }
+  .field::placeholder,
+  .field-quiet::placeholder {
+    color: var(--color-muted);
+    opacity: 0.8;
+  }
+  /* Reads as text until it is touched. */
+  .field-quiet {
+    min-height: 2.5rem;
+    padding: 0.125rem 0.375rem;
+    border-bottom: 1px solid var(--color-line);
+    background: transparent;
+    transition:
+      background-color 160ms,
+      border-color 160ms;
+  }
+  .field-quiet:hover,
+  .field-quiet:focus {
+    border-color: var(--color-akami);
+    background: var(--color-shari);
+  }
+
+  .chip-dark,
+  .belt .chip {
+    border-color: var(--color-chutoro);
+    color: var(--color-blush);
+  }
+  .chip-dark:hover,
+  .belt .chip:hover {
+    background: var(--color-akami-deep);
+  }
+  .belt .chip[data-on="true"] {
+    border-color: var(--color-shari);
+    background: var(--color-shari);
+    color: var(--color-soy);
+  }
+
+  /* Wanted is solid, ruled out is struck through, and shading comes from the ratings. */
+  .trait[data-state="up"] {
+    background: var(--color-chutoro);
+  }
+  .trait[data-state="down"] {
+    border-style: dashed;
+    color: var(--color-muted);
+  }
+  .trait[data-state="want"] {
+    background: var(--color-soy);
+    color: var(--color-shari);
+  }
+  .trait[data-state="never"] {
+    border-color: var(--color-akami);
+    color: var(--color-akami);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  /* The belt of a kaiten restaurant: crescent links that travel with the plates. */
+  .belt {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
+    --edge: max(1rem, (100vw - 88rem) / 2 + clamp(1rem, 4.4vw, 4rem) - 1rem);
+    padding: 2.25rem var(--edge) 1.75rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='240'%3E%3Cpath d='M0 1c44 70 44 168 0 238M96 1c44 70 44 168 0 238M-96 1c44 70 44 168 0 238' fill='none' stroke='%235a2a35' stroke-width='2'/%3E%3C/svg%3E")
+      0 1.75rem repeat-x local;
+    scrollbar-color: var(--color-chutoro) transparent;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--edge);
+  }
+  .belt-still {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .belt-still .belt-plate {
+    border-width: clamp(0.4rem, 1vw, 0.875rem);
+  }
+  .belt-still .belt-slot[data-verdict="love"] .belt-plate::after {
+    inset: clamp(-1.25rem, -1.2vw, -0.625rem);
+    border-width: 2px;
+  }
+  .belt-slot {
+    flex: none;
+    width: clamp(13.5rem, 19vw, 16.5rem);
+    padding-inline: 0.75rem;
+    scroll-snap-align: start;
+    text-align: center;
+  }
+  .belt-plate {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 12.5rem;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border: 0.875rem solid var(--rim);
+    border-radius: 50%;
+    background: var(--color-shari);
+    transition: opacity 260ms;
+  }
+  .belt-plate::before {
+    content: "";
+    position: absolute;
+    inset: 0.625rem;
+    border: 1px solid var(--color-chutoro);
+    border-radius: 50%;
+  }
+  .belt-slot[data-verdict="no"] .belt-plate {
+    opacity: 0.35;
+  }
+  .belt-slot[data-verdict="love"] .belt-plate::after {
+    content: "";
+    position: absolute;
+    inset: -1.25rem;
+    border: 3px solid var(--color-shari);
+    border-radius: 50%;
+  }
+
+  /* Sightings of a rare cut over time. Rows share one axis. */
+  .sightings {
+    --name: 11.5rem;
+    --price: 6.5rem;
+  }
+  .sightings-months,
+  .sightings-row {
+    display: grid;
+    grid-template-columns: var(--name) minmax(0, 1fr) var(--price);
+    column-gap: 1.5rem;
+  }
+  .sightings-months > div {
+    position: relative;
+    grid-column: 2;
+    height: 1.75rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .sightings-months span {
+    position: absolute;
+    padding-left: 0.375rem;
+  }
+  .sightings-row {
+    align-items: center;
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .sightings-note {
+    grid-column: 2 / -1;
+    margin-top: 0.5rem;
+  }
+  .sightings-track {
+    position: relative;
+    height: 3rem;
+  }
+  .sightings-track > i {
+    position: absolute;
+    inset-block: -0.5rem;
+    width: 1px;
+    background: var(--color-line);
+  }
+  .sightings-track > b {
+    position: absolute;
+    top: 50%;
+    height: 4px;
+    margin-top: -2px;
+    background: var(--color-akami);
+  }
+  .sighting-hit {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 2.75rem;
+    transform: translate(-50%, -50%);
+  }
+  .sighting-dot {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid var(--color-akami);
+    border-radius: 50%;
+    background: var(--color-akami);
+    box-shadow: 0 0 0 2px var(--color-otoro);
+  }
+  .sighting-dot[data-missing="true"] {
+    border-color: var(--color-muted);
+    background: var(--color-otoro);
+  }
+  .sighting-tip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% - 0.25rem);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--color-soy);
+    color: var(--color-blush);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sighting-tip strong {
+    display: block;
+    color: var(--color-shari);
+    font-weight: 600;
+  }
+  .sighting-hit[data-side="left"] .sighting-tip {
+    right: 0;
+  }
+  .sighting-hit[data-side="right"] .sighting-tip {
+    left: 0;
+  }
+  .sighting-hit:hover .sighting-tip {
+    visibility: visible;
+  }
+  @media (max-width: 40rem) {
+    .sightings-months,
+    .sightings-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .sightings-months > div {
+      grid-column: 1 / -1;
+    }
+    /* Room for half a dot at either end, so the text can keep to the margin. */
+    .sightings-months > div,
+    .sightings-track {
+      margin-inline: 0.5rem;
+    }
+    .sightings-row > :nth-child(3) {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .sightings-track,
+    .sightings-note {
+      grid-column: 1 / -1;
+    }
+    .sightings-track > i {
+      inset-block: 0.375rem;
+    }
+  }
+
+  /* A serving tray that takes a photo. */
+  .tray {
+    display: flex;
+    min-height: clamp(18rem, 34vw, 30rem);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border: 0.625rem solid var(--color-soy);
+    border-radius: 0.75rem;
+    background: var(--color-shari);
+    transition: background-color 200ms;
+  }
+  .tray[data-over="true"] {
+    background: var(--color-chutoro);
+  }
+  .tray:has(:focus-visible) {
+    outline: 3px solid var(--color-glaze);
+    outline-offset: 3px;
+  }
+
+  /* While a menu is read, a knife edge passes over it. */
+  .scan::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--color-akami);
+    animation: scan 1.8s var(--ease-slice) infinite alternate;
+  }
+  /* Only the words themselves react, because the boxes of sloping lines overlap. */
+  .photo-mark {
+    position: absolute;
+    overflow: visible;
+    /* Clear of the feet of small print. */
+    translate: 0 2px;
+    pointer-events: none;
+  }
+  .photo-mark polygon {
+    fill: rgb(155 18 48 / 0);
+    pointer-events: fill;
+    transition: fill 160ms;
+  }
+  .photo-mark line {
+    stroke: var(--color-akami);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+  /* Keeps the line visible on a dark menu. */
+  .photo-mark .halo {
+    stroke: var(--color-shari);
+    stroke-width: 4px;
+  }
+  .photo-mark[data-keep="true"] line,
+  .photo-mark[data-active="true"] line,
+  .photo-mark:hover line {
+    opacity: 1;
+  }
+  .photo-mark[data-active="true"] polygon,
+  .photo-mark:hover polygon {
+    fill: rgb(155 18 48 / 0.18);
+  }
+
+  /* The wall of wooden plates: a rail, a hook and a plate per match. */
+  .plate-rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-top: 0.375rem solid #b98d62;
+  }
+  .plate-slot {
+    position: relative;
+    padding: 1.75rem 1.5rem 0 0;
+    border-top: 0.375rem solid #b98d62;
+  }
+  .plate-hook,
+  .plate-slot::before {
+    content: "";
+    width: 2px;
+    height: 2.75rem;
+    margin-left: 1.5rem;
+    background: var(--hook, var(--color-chutoro));
+  }
+  .plate-slot::before {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+  }
+  .plate {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    height: 100%;
+    min-height: 24rem;
+    padding: 3rem 1.25rem 1.25rem;
+    background: #f0d3a8;
+    color: var(--color-soy);
+    transform-origin: 1.5rem 0;
+    animation: hang 620ms var(--ease-settle);
+  }
+  .plate::before {
+    content: "";
+    position: absolute;
+    top: 0.625rem;
+    left: calc(1.5rem - 5px);
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-soy);
+  }
+  .plate[data-read="true"] {
+    background: #b98d62;
+  }
+  .plate-name {
+    writing-mode: vertical-rl;
+    max-height: 19rem;
+    font-size: 2.5rem;
+    text-wrap: wrap;
+  }
+  /* The one plate next to the alert form: a sign first, details second. */
+  .plate[data-sign] {
+    min-height: 33rem;
+    padding: 3.5rem 1.5rem 1.5rem;
+  }
+  .plate[data-sign] .plate-name {
+    max-height: 28rem;
+    font-size: 6.5rem;
+    text-wrap: balance;
+  }
+  .plate[data-sign="long"] .plate-name {
+    font-size: 3.5rem;
+  }
+  .plate-count {
+    display: grid;
+    place-items: center;
+    min-width: 1.375rem;
+    height: 1.625rem;
+    padding-inline: 0.3rem;
+    background: #f0d3a8;
+    color: var(--color-soy);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* A gap in a sentence, filled in with a native select. */
+  .blank {
+    appearance: none;
+    max-width: 100%;
+    padding: 0 1.1em 0 0.15em;
+    border-bottom: 2px solid var(--color-akami);
+    border-radius: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%239b1230' stroke-width='1.6'/%3E%3C/svg%3E")
+      right 0.2em center / 0.5em no-repeat;
+    color: var(--color-akami);
+    font-weight: 500;
+    line-height: 1.25;
+    field-sizing: content;
+    transition: background-color 160ms;
+  }
+  .blank:hover {
+    background-color: var(--color-blush);
+  }
+  .blank option {
+    color: var(--color-soy);
+    font-size: 1rem;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .range {
+    --ink: var(--color-akami);
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(to right, var(--ink) var(--at, 100%), var(--color-chutoro) var(--at, 100%));
+  }
+  .range::-moz-range-track {
+    height: 2px;
+    background: linear-gradient(to right, var(--ink) var(--at, 100%), var(--color-chutoro) var(--at, 100%));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.75rem;
+    height: 1rem;
+    margin-top: -7px;
+    border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+    border-bottom: 6px solid var(--color-shari);
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .range::-moz-range-thumb {
+    width: 1.75rem;
+    height: 0.625rem;
+    border: 0;
+    border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+    border-bottom: 6px solid var(--color-shari);
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  /* Every menu line is a grain of rice above the slider, piled where it belongs. */
+  .grains {
+    position: relative;
+    display: block;
+    height: 2rem;
+    margin: 0.5rem 0.875rem -0.75rem;
+  }
+  .grains > i {
+    position: absolute;
+    width: 0.625rem;
+    height: 0.3125rem;
+    margin-left: -0.3125rem;
+    border-radius: 50% / 60% 60% 40% 40%;
+    background: var(--color-akami);
+    transition: background-color 160ms;
+  }
+  .grains > i[data-ayce="true"] {
+    background: var(--color-glaze);
+  }
+  .grains > i[data-out="true"] {
+    background: var(--color-chutoro);
+  }
+
+  /* Right-hand drawer, a native modal dialog. */
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(30rem, 100vw);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-akami-deep);
+    color: var(--color-blush);
+    transform: translateX(100%);
+    transition:
+      transform 460ms var(--ease-slice),
+      overlay 460ms allow-discrete,
+      display 460ms allow-discrete;
+  }
+  .drawer[open] {
+    transform: none;
+  }
+  .drawer::backdrop {
+    background: #2b0a12;
+    opacity: 0;
+    transition:
+      opacity 320ms,
+      overlay 460ms allow-discrete,
+      display 460ms allow-discrete;
+  }
+  .drawer[open]::backdrop {
+    opacity: 0.5;
+  }
+  @starting-style {
+    .drawer[open] {
+      transform: translateX(100%);
+    }
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* First visit only: slices of tuna, lean to fatty, lift off the page. */
+  .intro {
+    display: none;
+  }
+  .first-visit .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    pointer-events: none;
+    animation: intro-gone 0s 760ms forwards;
+  }
+  .intro i {
+    flex: 1;
+    margin-inline: -1px;
+    transform-origin: top;
+    animation: slice-off 420ms var(--ease-slice) calc(var(--n) * 45ms + 40ms) both;
+  }
+}
+
+.maki-spin {
+  animation: turn 16s linear infinite;
+}
+.place {
+  animation: place 360ms var(--ease-settle);
+}
+
+/* Headings are uncovered as if a knife passed over them. */
+.js [data-reveal] > div {
+  clip-path: inset(-10% 100% -10% -2%);
+  transition: clip-path 800ms var(--ease-slice);
+}
+.js [data-reveal="shown"] > div {
+  clip-path: inset(-10% -2% -10% -2%);
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes scan {
+  from {
+    top: 0;
+  }
+  to {
+    top: calc(100% - 3px);
+  }
+}
+@keyframes hang {
+  from {
+    transform: rotate(-5deg);
+  }
+  45% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes place {
+  from {
+    transform: translateY(-1.25rem) rotate(-1.5deg);
+    opacity: 0;
+  }
+}
+@keyframes slice-off {
+  to {
+    transform: translateY(-101%) skewY(-3deg);
+  }
+}
+@keyframes intro-gone {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] > div {
+    clip-path: none;
+  }
+}

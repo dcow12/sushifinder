@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, typecheck, test, build]
+    name: ${{ matrix.task }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.task }}
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+  api:
+    runs-on: ubuntu-24.04
+    name: api
+    defaults:
+      run:
+        working-directory: api
+    env:
+      TEST_POSTGRES_URL: postgresql://sushi:sushi@127.0.0.1:5432/sushi_test
+      TEST_REDIS_URL: redis://127.0.0.1:6379/0
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/pyproject.toml
+      - uses: actions/cache@v4
+        with:
+          path: api/.models
+          key: gte-small-${{ hashFiles('api/sushifinder/fetch_model.py') }}
+      - name: Start PostgreSQL with PostGIS and pgvector, and Redis
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-16 postgresql-16-postgis-3 postgresql-16-pgvector redis-server
+          sudo systemctl start postgresql redis-server
+          sudo -u postgres psql -c "CREATE ROLE sushi SUPERUSER LOGIN PASSWORD 'sushi'"
+          sudo -u postgres createdb -O sushi sushi_test
+      - run: pip install -e ".[dev,postgres,worker,vision]"
+      - run: python -m sushifinder.fetch_model
+      - run: ruff check . && ruff format --check .
+      - name: The committed API description is current
+        run: python -m sushifinder.export_schema | diff openapi.json -
+      - run: pytest -n auto -m "not postgres and not redis"
+      - name: pytest on PostgreSQL and Redis
+        run: |
+          pytest -n auto -m postgres
+          pytest -m redis

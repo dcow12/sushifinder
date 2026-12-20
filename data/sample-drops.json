@@ -1,0 +1,11 @@
+{
+  "about": "Invented deliveries that can be added to the sample menus one at a time, to show alerts working.",
+  "drops": [
+    { "id": "b-nodoguro-nigiri", "restaurantId": "b", "cut": "nodoguro", "name": "Nodoguro Nigiri", "style": "nigiri", "price": 12.5, "pieces": 1, "menuText": "This week only: Nodoguro (blackthroat seaperch) ........ 12.50 ea", "seasonal": true },
+    { "id": "g-kinmedai-nigiri", "restaurantId": "g", "cut": "kinmedai", "name": "Kinmedai Nigiri", "style": "nigiri", "price": 17, "pieces": 2, "menuText": "Winter special: Kinmedai, skin torched, two pieces | 17", "seasonal": true },
+    { "id": "e-otoro-nigiri", "restaurantId": "e", "cut": "otoro", "name": "Bluefin Otoro Nigiri", "style": "nigiri", "price": 8, "pieces": 1, "menuText": "Weekend otoro  8 / piece  (à la carte only)", "seasonal": false },
+    { "id": "c-hokkaido-uni-nigiri", "restaurantId": "c", "cut": "hokkaido-uni", "name": "Hokkaido Uni Gunkan", "style": "nigiri", "price": 32, "pieces": 2, "menuText": "Hokkaido uni, limited (2)  32.00", "seasonal": true },
+    { "id": "d-a5-wagyu-nigiri", "restaurantId": "d", "cut": "a5-wagyu", "name": "A5 Wagyu Nigiri", "style": "nigiri", "price": 22, "pieces": 2, "menuText": "japanese a5 nigiri (2) 22", "seasonal": false },
+    { "id": "i-hamachi-belly-sashimi", "restaurantId": "i", "cut": "hamachi-belly", "name": "Winter Yellowtail Belly Sashimi", "style": "sashimi", "price": 24, "pieces": 6, "menuText": "kan-buri toro sashimi, winter, 6 slices - 24", "seasonal": true }
+  ]
+}
