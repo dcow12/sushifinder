@@ -15,6 +15,7 @@ from .jobs import JobRunner, open_runner
 from .ontology import Ontology
 from .reader import MenuReader
 from .reader.fetch import PageFetcher
+from .reader.vision import VisionReader
 from .search import SearchService
 from .semantic import SemanticIndex
 from .store import Store, open_store
@@ -32,6 +33,7 @@ class Services:
     jobs: JobRunner
     reader: MenuReader
     fetcher: PageFetcher
+    vision: VisionReader | None
     settings: Settings
 
     def close(self) -> None:
@@ -62,6 +64,7 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
         jobs=open_runner(settings.redis_url),
         reader=MenuReader(ontology),
         fetcher=PageFetcher(),
+        vision=VisionReader(key.get_secret_value()) if (key := settings.vision_key) else None,
         settings=settings,
     )
 

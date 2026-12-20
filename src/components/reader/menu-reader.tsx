@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
+import type { components } from "@/lib/api-schema";
 import { plural } from "@/lib/format";
 import { refreshInbox } from "@/lib/inbox";
 import { waitForJob } from "@/lib/jobs";
+import { useApi } from "@/lib/use-api";
 import { visitorApi } from "@/lib/visitor";
 import { MyMenus } from "./my-menus";
 import { Review } from "./review";
@@ -41,6 +43,8 @@ export function MenuReader() {
   const [stage, setStage] = useState<Stage>({ step: "choose" });
   const [problem, setProblem] = useState<string | null>(null);
   const [menus, setMenus] = useState<ImportSummary[]>([]);
+
+  const sentToClaude = useApi<components["schemas"]["Health"]>("/health").data?.photoReader === "claude";
 
   const loadMenus = () =>
     visitorApi<ImportSummary[]>("/imports").then(setMenus, () => setMenus([]));
@@ -97,7 +101,7 @@ export function MenuReader() {
           <p role="alert" className="mt-8 max-w-2xl border-l-4 border-akami pl-4 text-lg font-medium empty:hidden">
             {problem}
           </p>
-          <SourcePicker onPick={read} />
+          <SourcePicker sentToClaude={sentToClaude} onPick={read} />
         </>
       )}
 
@@ -114,7 +118,9 @@ export function MenuReader() {
             </p>
             <p className="mt-4 max-w-md text-lg font-light">
               {stage.photo
-                ? "Finding the text, then sorting it into dishes. The photo stays on the SushiFinder server."
+                ? sentToClaude
+                  ? "Claude is copying out the text, then it is sorted into dishes."
+                  : "Finding the text, then sorting it into dishes. The photo stays on the SushiFinder server."
                 : "Checking that the site allows it, then sorting the text into dishes."}
             </p>
           </div>

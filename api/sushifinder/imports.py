@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 import re
+from collections.abc import Callable
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
@@ -12,11 +14,14 @@ from .jobs import JobFailed, job
 from .reader import Draft, SourceLine
 from .reader.fetch import FetchRefused
 from .reader.page import read_page
+from .reader.vision import VisionReader, VisionUnavailable
 from .schemas import MenuItem, Origin, Restaurant, Source
 from .store.base import StoredImport
 
 if TYPE_CHECKING:
     from .services import Services
+
+log = logging.getLogger(__name__)
 
 
 @job("read_menu")
@@ -44,7 +49,7 @@ def _lines(services: Services, found: StoredImport) -> tuple[str | None, list[So
     if found.kind == "photo":
         from .reader.photo import read_photo
 
-        return None, read_photo(content or b"")
+        return None, photo_lines(content or b"", services.vision, read_photo)
     if found.kind == "text":
         text = (content or b"").decode("utf-8", errors="replace")
         return None, [SourceLine(line[:300]) for line in text.splitlines() if line.strip()]
@@ -57,6 +62,17 @@ def _lines(services: Services, found: StoredImport) -> tuple[str | None, list[So
     if page.content_type.startswith("text/plain"):
         return None, [SourceLine(line[:300]) for line in page.text.splitlines() if line.strip()]
     return read_page(page.text)
+
+
+def photo_lines(
+    jpeg: bytes, vision: VisionReader | None, read_locally: Callable[[bytes], list[SourceLine]]
+) -> list[SourceLine]:
+    if vision:
+        try:
+            return vision.read(jpeg)
+        except VisionUnavailable as error:
+            log.warning("The vision model was no help (%s), reading the photo here.", error)
+    return read_locally(jpeg)
 
 
 def place(origin: Origin, miles: float) -> tuple[float, float]:

@@ -584,6 +584,11 @@ export interface components {
             jobs: string;
             /** Model */
             model: string | null;
+            /**
+             * Photoreader
+             * @enum {string}
+             */
+            photoReader: "local" | "claude";
         };
         /** ImportDetail */
         ImportDetail: {

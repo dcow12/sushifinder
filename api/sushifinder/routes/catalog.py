@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
@@ -18,6 +18,8 @@ class Health(Model):
     jobs: str
     #: The embedding model in use, or null when search by meaning is off.
     model: str | None
+    #: Who reads menu photos. "claude" means they are sent to Anthropic.
+    photo_reader: Literal["local", "claude"]
 
 
 @router.get("/health")
@@ -27,6 +29,7 @@ def health(services: ServicesDep) -> Health:
         database=services.store.name,
         jobs=services.jobs.name,
         model=services.model_name,
+        photo_reader="claude" if services.vision else "local",
     )
 
 

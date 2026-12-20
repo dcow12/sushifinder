@@ -1806,6 +1806,14 @@
               }
             ],
             "title": "Model"
+          },
+          "photoReader": {
+            "type": "string",
+            "enum": [
+              "local",
+              "claude"
+            ],
+            "title": "Photoreader"
           }
         },
         "type": "object",
@@ -1813,7 +1821,8 @@
           "status",
           "database",
           "jobs",
-          "model"
+          "model",
+          "photoReader"
         ],
         "title": "Health"
       },

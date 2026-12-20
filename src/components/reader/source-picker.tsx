@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Nigiri } from "@/components/art/nigiri";
 
 export type Source =
   | { kind: "photo"; file: File }
@@ -14,7 +15,14 @@ const SAMPLES = [
   ["page", "A web page"],
 ] as const;
 
-export function SourcePicker({ onPick }: { onPick: (source: Source) => void }) {
+export function SourcePicker({
+  sentToClaude,
+  onPick,
+}: {
+  /** Photos leave the server to be read, which has to be said before one is chosen. */
+  sentToClaude: boolean;
+  onPick: (source: Source) => void;
+}) {
   const [over, setOver] = useState(false);
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
@@ -50,8 +58,16 @@ export function SourcePicker({ onPick }: { onPick: (source: Source) => void }) {
           <span className="display text-[clamp(2.75rem,6vw,5.5rem)] transition-colors group-hover:text-akami">
             {over ? "Let go" : "Choose a photo"}
           </span>
-          <span className="max-w-xs text-lg font-light">
-            Or drop one here. Straight on and well lit works best. JPEG, PNG or WebP, up to 10 MB.
+          <span className="flex items-end justify-between gap-6 max-sm:flex-col-reverse max-sm:items-start">
+            <span className="max-w-xs text-lg font-light">
+              Or drop one here. Straight on and well lit works best. JPEG, PNG or WebP, up to 10 MB.
+              {sentToClaude && " Photos are sent to Claude, a service by Anthropic, to be read."}
+            </span>
+            <span className="flex w-full max-w-72 gap-1 sm:w-1/2" aria-hidden="true">
+              <Nigiri neta="akami" className="min-w-0 flex-1" />
+              <Nigiri neta="salmon" className="min-w-0 flex-1" />
+              <Nigiri neta="ikura" className="min-w-0 flex-1" />
+            </span>
           </span>
         </label>
 

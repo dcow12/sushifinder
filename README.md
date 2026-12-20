@@ -18,13 +18,14 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | AYCE or à la carte | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. | `src/lib/ayce.ts` |
 | AYCE optimizer | Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
+| Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
 | Alerts and inbox | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
 **How the price filter treats AYCE:** "under $10" caps the price of one à la carte piece and never hides AYCE packages, which have no price per piece. Packages have their own cap. In a sentence, a dollar amount next to "AYCE" or "unlimited" is read as the package price.
 
 ## Planned
 
-A menu reader for photos and links, taste-based picks, a rare sushi tracker and a live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
+Taste-based picks, a rare sushi tracker and a live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
 
 ## Quick start
 
@@ -68,12 +69,24 @@ The default setup needs no accounts and no servers. Each default stands in for a
 | --- | --- | --- |
 | SQLite, R*Tree distance search, vector scan in NumPy | PostgreSQL, PostGIS, pgvector (`SUSHI_DATABASE_URL`) | The same test suite runs on PostgreSQL in CI |
 | Jobs on threads in the service | Celery with Redis (`SUSHI_REDIS_URL`) | One end-to-end alert test with a real worker in CI |
+| RapidOCR for menu photos | A vision model (`SUSHI_VISION_KEY`) | Against a local stand-in only |
+| Plain page fetch | Playwright for pages built by scripts | Not built |
 | gte-small as a quantized ONNX file | Sentence Transformers with the same model | Not used. ONNX Runtime avoids installing PyTorch |
 | Runs on your machine | Vercel and Railway | Not deployed |
 
 Supabase is PostgreSQL with these extensions, but this project has not been run on it.
 
-There are no accounts. Alerts belong to a random id kept in the browser, which is a convenience and not a security boundary.
+### How the menu reader works
+
+A photo is turned upright, shrunk and stripped of its metadata, then read by RapidOCR on your machine. The text is straightened, split into columns and matched to the craving map. Anything doubtful is marked: a name that could be two cuts, a market price, a missing piece count. A line that is not on the map is left unticked.
+
+A link is fetched once by the service, and only if it is safe and welcome. Addresses that lead to a private or local network are refused, also after a redirect. `robots.txt` is obeyed. A page may take 15 seconds and 2 MB. Scripts are not run, so a menu built by JavaScript comes back empty and the page says so. All of this is tested against local pages written for the purpose. It has not been tried on real restaurant sites.
+
+Imported menus are visible only to the browser that brought them in.
+
+**Optional: Claude reads the photos.** Install `api[vision]` and set `SUSHI_VISION_KEY` to an Anthropic API key. Photos are then sent to Anthropic, the page says so before one is chosen, and a failed call falls back to the local reader. The request and every failure are tested against a local stand-in. It has never been run against the real service, because this project has no key.
+
+There are no accounts. Alerts and imported menus belong to a random id kept in the browser, which is a convenience and not a security boundary.
 
 ## Project structure
 
@@ -84,19 +97,21 @@ data/
   query-cases.json     Expected readings of example queries, run by both test suites
   semantic-cases.json  Descriptions with the cuts they should find
   sample-drops.json    Invented deliveries for trying out alerts
+  sample-sources/      A printed menu, a chalkboard and a web page made for the menu reader
 api/
   sushifinder/         Query reader, search by meaning, alerts, jobs, routes
+  sushifinder/reader/  Menu photos, pages and text into lines to review
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
 src/
-  app/                 Routes: home, search, ayce, ayce/optimizer, alerts, roadmap
+  app/                 Routes: home, search, ayce, ayce/optimizer, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```
 
 ## Data and verification policy
 
-- Menus will only be collected from publicly accessible pages, within each site's robots.txt and terms.
+- Nothing is crawled. A page is read once, when someone gives its link, and only if the site's robots.txt allows it.
 - A price is stored together with the menu line it was read from.
 - Each line shows when it was last verified. After 45 days it is flagged as old.
 - Anything read by a machine is reviewed by a person before it is saved.

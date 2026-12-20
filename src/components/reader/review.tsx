@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { nameSource } from "@/components/citation";
 import { ApiError } from "@/lib/api";
 import { plural } from "@/lib/format";
 import { visitorApi } from "@/lib/visitor";
@@ -58,7 +59,7 @@ export function Review({
   return (
     <form onSubmit={save}>
       <p className="quiet mt-6 max-w-[46ch] text-[clamp(1.375rem,2.4vw,2rem)]!" role="status">
-        {plural(rows.length, "line")} read from {detail.kind === "page" && detail.url ? detail.label : detail.label.toLowerCase()}.{" "}
+        {plural(rows.length, "line")} read from {nameSource(detail)}.{" "}
         {doubtful.length > 0
           ? `${plural(doubtful.length, "line")} marked in red ${doubtful.length === 1 ? "needs" : "need"} a look.`
           : "Check them against the menu."}
