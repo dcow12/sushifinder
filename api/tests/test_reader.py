@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import io
 import json
 
+import numpy as np
 import pytest
+from PIL import Image, ImageDraw, ImageFont
 
 from sushifinder.config import REPO_DIR
 from sushifinder.ontology import Ontology
 from sushifinder.reader import Draft, MenuReader, SourceLine
+from sushifinder.reader.leaders import erase_leaders
 from sushifinder.reader.page import read_page
 from sushifinder.reader.photo import UnreadableImage, prepare, read_photo
 
@@ -69,6 +73,57 @@ def test_the_home_page_shows_what_the_reader_reads(reader: MenuReader) -> None:
         assert {field: found[field] for field in expected} == expected
 
 
+DISHES = {
+    "Bluefin Otoro": ("otoro", 22),
+    "Salmon Belly": ("salmon-belly", 9.5),
+    "Hamachi": ("hamachi", 8),
+    "Hotate": ("hotate", 8.5),
+    "Hokkaido Uni": ("hokkaido-uni", 24),
+    "Unagi": ("unagi", 8),
+    "Kinmedai": ("kinmedai", 14),
+    "Tamago": ("tamago", 5),
+}
+
+
+def dotted_menu(width: int = 1200, turn: int = 0) -> bytes:
+    """A menu with dotted lines between names and prices, drawn for the test."""
+    page = Image.new("RGB", (1200, 1000), "white")
+    draw, font = ImageDraw.Draw(page), ImageFont.load_default(44)
+    draw.text((90, 60), "NIGIRI (2 pc)", font=font, fill="black")
+    for row, (name, (_, price)) in enumerate(DISHES.items()):
+        y, amount = 180 + row * 92, f"{price:.2f}"
+        draw.text((90, y), name, font=font, fill="black")
+        draw.text((1110, y), amount, font=font, fill="black", anchor="ra")
+        start = 104 + draw.textlength(name, font=font)
+        stop = 1096 - draw.textlength(amount, font=font)
+        for x in range(int(start), int(stop), 15):
+            draw.text((x, y), ".", font=font, fill="black")
+    page = page.resize((width, width * 1000 // 1200), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    page.rotate(turn, expand=True).save(out, "JPEG", quality=85)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize(("width", "turn"), [(1200, 0), (600, 0), (1200, 180), (1200, 90)])
+def test_dotted_lines_small_photos_and_turned_photos(
+    reader: MenuReader, width: int, turn: int
+) -> None:
+    draft = reader.read(read_photo(prepare(dotted_menu(width, turn))))
+    assert rows(draft) == [(cut, "nigiri", price, 2) for cut, price in DISHES.values()]
+
+
+def test_boxes_lie_on_the_photo_as_it_was_sent(reader: MenuReader) -> None:
+    upright = reader.read(read_photo(prepare(dotted_menu()))).items[0].box
+    flipped = reader.read(read_photo(prepare(dotted_menu(turn=180)))).items[0].box
+    assert upright and flipped
+    assert flipped[1] + flipped[3] == pytest.approx(1 - upright[1], abs=0.02)
+
+
+def test_erasing_dotted_lines_leaves_other_photos_alone() -> None:
+    photo = np.asarray(Image.open(SOURCES / "menu-photo.jpg").convert("RGB"))[:, :, ::-1].copy()
+    assert np.array_equal(erase_leaders(photo), photo)
+
+
 def test_chalkboard(reader: MenuReader) -> None:
     draft = reader.read(read_photo(prepare((SOURCES / "menu-board.jpg").read_bytes())))
     assert rows(draft) == [
@@ -126,6 +181,7 @@ def test_structured_data(reader: MenuReader) -> None:
         ("Toro sashimi 5 slices 32", ("otoro", "sashimi", 32, 5)),
         ("Negitoro temaki 8,50 each", ("negitoro", "handroll", 8.5, 1)),
         ("Kinmedal nigiri 1pc $11", ("kinmedai", "nigiri", 11, 1)),
+        ("lka nigiri 1pc 3.50", ("ika", "nigiri", 3.5, 1)),
         ("King Salmon 2 for 9", ("salmon", "nigiri", 9, 2)),
         ("Botan ebi (sweet shrimp) x2 ... 14.00", ("amaebi", "nigiri", 14, 2)),
     ],
