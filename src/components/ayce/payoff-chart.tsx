@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { getCut } from "@/lib/catalog";
-import { formatPrice, formatPriceShort } from "@/lib/format";
+import { formatPrice, formatPriceShort, midSentence } from "@/lib/format";
 import type { PackagePlan } from "@/lib/optimizer";
 
 /**
@@ -31,7 +31,7 @@ export function PayoffChart({ plan }: { plan: PackagePlan }) {
           {gap >= 0 ? `${formatPrice(gap)} more than you paid` : `${formatPrice(-gap)} less than you paid`}
         </p>
         <p className="mt-1 text-muted">
-          Piece {eaten} is {getCut(cutAt[eaten - 1]).label.toLowerCase()}
+          Piece {eaten} is {midSentence(getCut(cutAt[eaten - 1]).label)}
           {eaten === breakEvenAt && ", and it pays off the package"}
         </p>
       </figcaption>

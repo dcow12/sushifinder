@@ -6,7 +6,7 @@ import { Nigiri } from "@/components/art/nigiri";
 import { Citation } from "@/components/citation";
 import { comparePlan, piecePrices, type Plan, type TierComparison } from "@/lib/ayce";
 import { getCut } from "@/lib/catalog";
-import { formatPrice, formatPriceShort, plural } from "@/lib/format";
+import { formatPrice, formatPriceShort, midSentence, plural } from "@/lib/format";
 import { comparePlaces, describeRules, type PlaceComparison } from "@/lib/optimizer";
 import type { Restaurant } from "@/lib/types";
 import { useCatalog } from "@/lib/use-catalog";
@@ -216,7 +216,7 @@ function Elsewhere({ places, current }: { places: PlaceComparison[]; current: st
             </span>
             <span className="text-muted">
               {place.missing.length > 0
-                ? `Without ${place.missing.map((cut) => getCut(cut).label.toLowerCase()).join(", ")}`
+                ? `Without ${place.missing.map((cut) => midSentence(getCut(cut).label)).join(", ")}`
                 : "Has everything"}
             </span>
             <span className="text-right text-sm text-muted">{place.best ? place.best.tier.name : "by the piece"}</span>
