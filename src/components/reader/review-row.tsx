@@ -86,7 +86,7 @@ export function ReviewRow({
             aria-label={`Cut of ${row.name}`}
             value={row.cut}
             onChange={(event) => fill({ cut: event.target.value })}
-            className="field-quiet max-w-full"
+            className="field-quiet min-w-0 max-w-full max-sm:flex-1"
           >
             <option value="">Pick a cut</option>
             {likely.length > 1 && (
@@ -110,7 +110,7 @@ export function ReviewRow({
             aria-label={`Style of ${row.name}`}
             value={row.style}
             onChange={(event) => onChange({ style: event.target.value as Style })}
-            className="field-quiet"
+            className="field-quiet shrink-0"
           >
             {Object.entries(STYLE_LABELS).map(([style, label]) => (
               <option key={style} value={style}>
@@ -118,7 +118,7 @@ export function ReviewRow({
               </option>
             ))}
           </select>
-          {cut && cut.species !== cut.label && <span className="text-muted">{cut.species}</span>}
+          {cut && cut.species !== cut.label && <span className="text-muted max-sm:w-full max-sm:pl-1.5">{cut.species}</span>}
         </div>
 
         {(gaps.length > 0 || (row.draft?.issues.length ?? 0) > 0) && (
