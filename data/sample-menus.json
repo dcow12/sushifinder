@@ -1,0 +1,1300 @@
+{
+  "notice": "Invented sample data. No real restaurant, menu, price or date is represented.",
+  "asOf": "2026-12-18",
+  "origin": {
+    "label": "Sample location",
+    "lat": 40.0,
+    "lng": -100.0
+  },
+  "restaurants": [
+    {
+      "id": "a",
+      "name": "Sushi Restaurant A",
+      "kind": "Counter, 10 seats",
+      "lat": 40.0255,
+      "lng": -99.97206
+    },
+    {
+      "id": "b",
+      "name": "Sushi Restaurant B",
+      "kind": "Neighborhood sushi bar",
+      "lat": 39.97031,
+      "lng": -99.93294
+    },
+    {
+      "id": "c",
+      "name": "Sushi Restaurant C",
+      "kind": "All-you-can-eat and à la carte",
+      "lat": 39.92927,
+      "lng": -100.03357
+    },
+    {
+      "id": "d",
+      "name": "Sushi Restaurant D",
+      "kind": "Takeout counter",
+      "lat": 40.01013,
+      "lng": -100.02291
+    },
+    {
+      "id": "e",
+      "name": "Sushi Restaurant E",
+      "kind": "All-you-can-eat and à la carte",
+      "lat": 40.03248,
+      "lng": -99.84115
+    },
+    {
+      "id": "f",
+      "name": "Sushi Restaurant F",
+      "kind": "Omakase counter",
+      "lat": 39.98284,
+      "lng": -100.12649
+    },
+    {
+      "id": "g",
+      "name": "Sushi Restaurant G",
+      "kind": "Neighborhood sushi bar",
+      "lat": 40.1411,
+      "lng": -99.96745
+    },
+    {
+      "id": "h",
+      "name": "Sushi Restaurant H",
+      "kind": "All-you-can-eat and à la carte",
+      "lat": 39.83197,
+      "lng": -99.87372
+    },
+    {
+      "id": "i",
+      "name": "Sushi Restaurant I",
+      "kind": "Izakaya with a sushi bar",
+      "lat": 40.14534,
+      "lng": -100.10982
+    },
+    {
+      "id": "j",
+      "name": "Sushi Restaurant J",
+      "kind": "Counter, 8 seats",
+      "lat": 39.97917,
+      "lng": -99.69518
+    },
+    {
+      "id": "k",
+      "name": "Sushi Restaurant K",
+      "kind": "All-you-can-eat and à la carte",
+      "lat": 39.79023,
+      "lng": -100.22883
+    },
+    {
+      "id": "l",
+      "name": "Sushi Restaurant L",
+      "kind": "Fish market with a sushi bar",
+      "lat": 40.22738,
+      "lng": -99.64422
+    }
+  ],
+  "items": [
+    {
+      "id": "a-otoro-nigiri",
+      "restaurantId": "a",
+      "cut": "otoro",
+      "name": "Bluefin Otoro Nigiri",
+      "style": "nigiri",
+      "price": 17,
+      "pieces": 2,
+      "menuText": "OTORO  bluefin fatty belly, 2 pc  17",
+      "lastVerified": "2026-12-14"
+    },
+    {
+      "id": "a-chutoro-nigiri",
+      "restaurantId": "a",
+      "cut": "chutoro",
+      "name": "Bluefin Chutoro Nigiri",
+      "style": "nigiri",
+      "price": 14,
+      "pieces": 2,
+      "menuText": "CHUTORO  bluefin medium belly, 2 pc  14",
+      "lastVerified": "2026-12-14"
+    },
+    {
+      "id": "a-akami-nigiri",
+      "restaurantId": "a",
+      "cut": "akami",
+      "name": "Bluefin Akami Nigiri",
+      "style": "nigiri",
+      "price": 10,
+      "pieces": 2,
+      "menuText": "AKAMI  bluefin, 2 pc  10",
+      "lastVerified": "2026-12-14"
+    },
+    {
+      "id": "a-kinmedai-nigiri",
+      "restaurantId": "a",
+      "cut": "kinmedai",
+      "name": "Torched Kinmedai Nigiri",
+      "style": "nigiri",
+      "price": 18,
+      "pieces": 2,
+      "menuText": "KINMEDAI ABURI  golden eye snapper, torched, 2 pc  18  (winter)",
+      "lastVerified": "2026-12-14",
+      "seasonal": true,
+      "preparation": "torched"
+    },
+    {
+      "id": "a-ikura-nigiri",
+      "restaurantId": "a",
+      "cut": "ikura",
+      "name": "Ikura Gunkan",
+      "style": "nigiri",
+      "price": 12,
+      "pieces": 2,
+      "menuText": "IKURA  house-cured salmon roe, 2 pc  12",
+      "lastVerified": "2026-12-14",
+      "preparation": "cured"
+    },
+    {
+      "id": "a-tamago-nigiri",
+      "restaurantId": "a",
+      "cut": "tamago",
+      "name": "Tamago Nigiri",
+      "style": "nigiri",
+      "price": 5,
+      "pieces": 2,
+      "menuText": "TAMAGO  2 pc  5",
+      "lastVerified": "2026-12-14"
+    },
+    {
+      "id": "b-chutoro-nigiri",
+      "restaurantId": "b",
+      "cut": "chutoro",
+      "name": "Bluefin Chutoro Nigiri",
+      "style": "nigiri",
+      "price": 6,
+      "pieces": 1,
+      "menuText": "Chu-toro (medium fatty tuna) ........ 6.00 ea",
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "id": "b-salmon-belly-nigiri",
+      "restaurantId": "b",
+      "cut": "salmon-belly",
+      "name": "Salmon Belly Nigiri",
+      "style": "nigiri",
+      "price": 8,
+      "pieces": 2,
+      "menuText": "Sake toro (salmon belly) ........ 8.00 / 2 pc",
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "id": "b-salmon-sashimi",
+      "restaurantId": "b",
+      "cut": "salmon",
+      "name": "Salmon Sashimi",
+      "style": "sashimi",
+      "price": 15,
+      "pieces": 5,
+      "menuText": "Sake sashimi ........ 15.00 / 5 pc",
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "id": "b-hamachi-nigiri",
+      "restaurantId": "b",
+      "cut": "hamachi",
+      "name": "Yellowtail Nigiri",
+      "style": "nigiri",
+      "price": 7.5,
+      "pieces": 2,
+      "menuText": "Hamachi, jalapeño and ponzu ........ 7.50 / 2 pc",
+      "lastVerified": "2026-12-11",
+      "ingredients": [
+        "jalapeño",
+        "ponzu"
+      ]
+    },
+    {
+      "id": "b-uni-nigiri",
+      "restaurantId": "b",
+      "cut": "uni",
+      "name": "Uni Gunkan",
+      "style": "nigiri",
+      "price": 9.5,
+      "pieces": 1,
+      "menuText": "Uni (sea urchin) ........ 9.50 ea",
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "id": "b-unagi-nigiri",
+      "restaurantId": "b",
+      "cut": "unagi",
+      "name": "Unagi Nigiri",
+      "style": "nigiri",
+      "price": 7,
+      "pieces": 2,
+      "menuText": "Unagi ........ 7.00 / 2 pc",
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "id": "c-akami-nigiri",
+      "restaurantId": "c",
+      "cut": "akami",
+      "name": "Bluefin Tuna Nigiri",
+      "style": "nigiri",
+      "price": 9.5,
+      "pieces": 2,
+      "menuText": "Bluefin tuna nigiri (2)  9.50",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-otoro-nigiri",
+      "restaurantId": "c",
+      "cut": "otoro",
+      "name": "Bluefin Otoro Nigiri",
+      "style": "nigiri",
+      "price": 19,
+      "pieces": 2,
+      "menuText": "Otoro nigiri (2)  19.00  not part of AYCE",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-chutoro-nigiri",
+      "restaurantId": "c",
+      "cut": "chutoro",
+      "name": "Bluefin Chutoro Nigiri",
+      "style": "nigiri",
+      "price": 14.5,
+      "pieces": 2,
+      "menuText": "Chutoro nigiri (2)  14.50  not part of AYCE",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-salmon-nigiri",
+      "restaurantId": "c",
+      "cut": "salmon",
+      "name": "Salmon Nigiri",
+      "style": "nigiri",
+      "price": 6.5,
+      "pieces": 2,
+      "menuText": "Salmon nigiri (2)  6.50",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-hamachi-nigiri",
+      "restaurantId": "c",
+      "cut": "hamachi",
+      "name": "Yellowtail Nigiri",
+      "style": "nigiri",
+      "price": 7,
+      "pieces": 2,
+      "menuText": "Yellowtail nigiri (2)  7.00",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-uni-nigiri",
+      "restaurantId": "c",
+      "cut": "uni",
+      "name": "Uni Gunkan",
+      "style": "nigiri",
+      "price": 16,
+      "pieces": 2,
+      "menuText": "Uni (2)  16.00",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-ikura-nigiri",
+      "restaurantId": "c",
+      "cut": "ikura",
+      "name": "Ikura Gunkan",
+      "style": "nigiri",
+      "price": 9,
+      "pieces": 2,
+      "menuText": "Ikura (2)  9.00",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-hotate-nigiri",
+      "restaurantId": "c",
+      "cut": "hotate",
+      "name": "Scallop Nigiri",
+      "style": "nigiri",
+      "price": 8,
+      "pieces": 2,
+      "menuText": "Hotate nigiri (2)  8.00",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-unagi-nigiri",
+      "restaurantId": "c",
+      "cut": "unagi",
+      "name": "Unagi Nigiri",
+      "style": "nigiri",
+      "price": 7,
+      "pieces": 2,
+      "menuText": "Unagi nigiri (2)  7.00",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-ebi-nigiri",
+      "restaurantId": "c",
+      "cut": "ebi",
+      "name": "Shrimp Nigiri",
+      "style": "nigiri",
+      "price": 5.5,
+      "pieces": 2,
+      "menuText": "Ebi nigiri (2)  5.50",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "c-tamago-nigiri",
+      "restaurantId": "c",
+      "cut": "tamago",
+      "name": "Tamago Nigiri",
+      "style": "nigiri",
+      "price": 4.5,
+      "pieces": 2,
+      "menuText": "Tamago nigiri (2)  4.50",
+      "lastVerified": "2026-12-09"
+    },
+    {
+      "id": "d-negitoro-handroll",
+      "restaurantId": "d",
+      "cut": "negitoro",
+      "name": "Negitoro Hand Roll",
+      "style": "handroll",
+      "price": 9,
+      "pieces": 1,
+      "menuText": "negitoro temaki 9",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "id": "d-salmon-roll",
+      "restaurantId": "d",
+      "cut": "salmon",
+      "name": "Salmon Roll",
+      "style": "roll",
+      "price": 8.4,
+      "pieces": 6,
+      "menuText": "salmon maki (6) 8.4",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "id": "d-yellowfin-roll",
+      "restaurantId": "d",
+      "cut": "yellowfin",
+      "name": "Yellowfin Tuna Roll",
+      "style": "roll",
+      "price": 9,
+      "pieces": 6,
+      "menuText": "tuna maki, yellowfin (6) 9",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "id": "d-unagi-roll",
+      "restaurantId": "d",
+      "cut": "unagi",
+      "name": "Eel and Cucumber Roll",
+      "style": "roll",
+      "price": 12,
+      "pieces": 8,
+      "menuText": "una-kyu (8) 12",
+      "lastVerified": "2026-11-28",
+      "ingredients": [
+        "cucumber"
+      ]
+    },
+    {
+      "id": "e-akami-nigiri",
+      "restaurantId": "e",
+      "cut": "akami",
+      "name": "Bluefin Tuna Nigiri",
+      "style": "nigiri",
+      "price": 5,
+      "pieces": 1,
+      "menuText": "Maguro (bluefin)  5 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-salmon-nigiri",
+      "restaurantId": "e",
+      "cut": "salmon",
+      "name": "Salmon Nigiri",
+      "style": "nigiri",
+      "price": 3.25,
+      "pieces": 1,
+      "menuText": "Salmon  3.25 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-salmon-belly-nigiri",
+      "restaurantId": "e",
+      "cut": "salmon-belly",
+      "name": "Salmon Belly Nigiri",
+      "style": "nigiri",
+      "price": 4,
+      "pieces": 1,
+      "menuText": "Salmon belly  4 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-hamachi-nigiri",
+      "restaurantId": "e",
+      "cut": "hamachi",
+      "name": "Yellowtail Nigiri",
+      "style": "nigiri",
+      "price": 3.75,
+      "pieces": 1,
+      "menuText": "Yellowtail  3.75 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-albacore-nigiri",
+      "restaurantId": "e",
+      "cut": "albacore",
+      "name": "Seared Albacore Nigiri",
+      "style": "nigiri",
+      "price": 3.5,
+      "pieces": 1,
+      "menuText": "Seared albacore  3.50 / piece",
+      "lastVerified": "2026-12-02",
+      "preparation": "torched"
+    },
+    {
+      "id": "e-saba-nigiri",
+      "restaurantId": "e",
+      "cut": "saba",
+      "name": "Mackerel Nigiri",
+      "style": "nigiri",
+      "price": 3,
+      "pieces": 1,
+      "menuText": "Saba  3 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-tako-nigiri",
+      "restaurantId": "e",
+      "cut": "tako",
+      "name": "Octopus Nigiri",
+      "style": "nigiri",
+      "price": 3.25,
+      "pieces": 1,
+      "menuText": "Tako  3.25 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-ebi-nigiri",
+      "restaurantId": "e",
+      "cut": "ebi",
+      "name": "Shrimp Nigiri",
+      "style": "nigiri",
+      "price": 2.75,
+      "pieces": 1,
+      "menuText": "Ebi  2.75 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-uni-nigiri",
+      "restaurantId": "e",
+      "cut": "uni",
+      "name": "Uni Gunkan",
+      "style": "nigiri",
+      "price": 8.5,
+      "pieces": 1,
+      "menuText": "Uni  8.50 / piece  (à la carte only)",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "e-tamago-nigiri",
+      "restaurantId": "e",
+      "cut": "tamago",
+      "name": "Tamago Nigiri",
+      "style": "nigiri",
+      "price": 2.25,
+      "pieces": 1,
+      "menuText": "Tamago  2.25 / piece",
+      "lastVerified": "2026-12-02"
+    },
+    {
+      "id": "f-nodoguro-nigiri",
+      "restaurantId": "f",
+      "cut": "nodoguro",
+      "name": "Torched Nodoguro Nigiri",
+      "style": "nigiri",
+      "price": 14,
+      "pieces": 1,
+      "menuText": "nodoguro, binchotan-seared   14",
+      "lastVerified": "2026-12-16",
+      "seasonal": true,
+      "preparation": "torched"
+    },
+    {
+      "id": "f-hokkaido-uni-nigiri",
+      "restaurantId": "f",
+      "cut": "hokkaido-uni",
+      "name": "Hokkaido Uni Gunkan",
+      "style": "nigiri",
+      "price": 18,
+      "pieces": 1,
+      "menuText": "uni, hokkaido   18",
+      "lastVerified": "2026-12-16"
+    },
+    {
+      "id": "f-otoro-nigiri",
+      "restaurantId": "f",
+      "cut": "otoro",
+      "name": "Bluefin Otoro Nigiri",
+      "style": "nigiri",
+      "price": 13,
+      "pieces": 1,
+      "menuText": "otoro   13",
+      "lastVerified": "2026-12-16"
+    },
+    {
+      "id": "f-a5-wagyu-nigiri",
+      "restaurantId": "f",
+      "cut": "a5-wagyu",
+      "name": "A5 Wagyu Nigiri",
+      "style": "nigiri",
+      "price": 15,
+      "pieces": 1,
+      "menuText": "wagyu, japanese a5, seared   15",
+      "lastVerified": "2026-12-16",
+      "preparation": "torched"
+    },
+    {
+      "id": "f-amaebi-nigiri",
+      "restaurantId": "f",
+      "cut": "amaebi",
+      "name": "Sweet Shrimp Nigiri",
+      "style": "nigiri",
+      "price": 8,
+      "pieces": 1,
+      "menuText": "amaebi   8",
+      "lastVerified": "2026-12-16"
+    },
+    {
+      "id": "f-anago-nigiri",
+      "restaurantId": "f",
+      "cut": "anago",
+      "name": "Sea Eel Nigiri",
+      "style": "nigiri",
+      "price": 7,
+      "pieces": 1,
+      "menuText": "anago, simmered   7",
+      "lastVerified": "2026-12-16",
+      "preparation": "simmered"
+    },
+    {
+      "id": "g-akami-sashimi",
+      "restaurantId": "g",
+      "cut": "akami",
+      "name": "Bluefin Akami Sashimi",
+      "style": "sashimi",
+      "price": 21,
+      "pieces": 6,
+      "menuText": "Bluefin akami sashimi, six slices | 21",
+      "lastVerified": "2026-11-19"
+    },
+    {
+      "id": "g-hamachi-belly-nigiri",
+      "restaurantId": "g",
+      "cut": "hamachi-belly",
+      "name": "Yellowtail Belly Nigiri",
+      "style": "nigiri",
+      "price": 9,
+      "pieces": 2,
+      "menuText": "Hamachi toro, two pieces | 9",
+      "lastVerified": "2026-11-19"
+    },
+    {
+      "id": "g-hotate-nigiri",
+      "restaurantId": "g",
+      "cut": "hotate",
+      "name": "Scallop Nigiri",
+      "style": "nigiri",
+      "price": 8.5,
+      "pieces": 2,
+      "menuText": "Hotate, yuzu and sea salt, two pieces | 8.5",
+      "lastVerified": "2026-11-19",
+      "ingredients": [
+        "yuzu",
+        "sea salt"
+      ]
+    },
+    {
+      "id": "g-aji-nigiri",
+      "restaurantId": "g",
+      "cut": "aji",
+      "name": "Horse Mackerel Nigiri",
+      "style": "nigiri",
+      "price": 7,
+      "pieces": 2,
+      "menuText": "Aji with ginger, two pieces | 7",
+      "lastVerified": "2026-09-30",
+      "ingredients": [
+        "ginger"
+      ]
+    },
+    {
+      "id": "g-ika-nigiri",
+      "restaurantId": "g",
+      "cut": "ika",
+      "name": "Squid Nigiri",
+      "style": "nigiri",
+      "price": 6,
+      "pieces": 2,
+      "menuText": "Ika with shiso, two pieces | 6",
+      "lastVerified": "2026-11-19",
+      "ingredients": [
+        "shiso"
+      ]
+    },
+    {
+      "id": "h-otoro-nigiri",
+      "restaurantId": "h",
+      "cut": "otoro",
+      "name": "Bluefin Otoro Nigiri",
+      "style": "nigiri",
+      "price": 9,
+      "pieces": 1,
+      "menuText": "O-TORO  $9 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-chutoro-nigiri",
+      "restaurantId": "h",
+      "cut": "chutoro",
+      "name": "Bluefin Chutoro Nigiri",
+      "style": "nigiri",
+      "price": 7,
+      "pieces": 1,
+      "menuText": "CHU-TORO  $7 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-akami-nigiri",
+      "restaurantId": "h",
+      "cut": "akami",
+      "name": "Bluefin Akami Nigiri",
+      "style": "nigiri",
+      "price": 5,
+      "pieces": 1,
+      "menuText": "AKAMI  $5 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-salmon-nigiri",
+      "restaurantId": "h",
+      "cut": "salmon",
+      "name": "Salmon Nigiri",
+      "style": "nigiri",
+      "price": 3.5,
+      "pieces": 1,
+      "menuText": "SALMON  $3.50 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-hamachi-nigiri",
+      "restaurantId": "h",
+      "cut": "hamachi",
+      "name": "Yellowtail Nigiri",
+      "style": "nigiri",
+      "price": 4,
+      "pieces": 1,
+      "menuText": "HAMACHI  $4 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-uni-nigiri",
+      "restaurantId": "h",
+      "cut": "uni",
+      "name": "Uni Gunkan",
+      "style": "nigiri",
+      "price": 9,
+      "pieces": 1,
+      "menuText": "UNI  $9 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-ikura-nigiri",
+      "restaurantId": "h",
+      "cut": "ikura",
+      "name": "Ikura Gunkan",
+      "style": "nigiri",
+      "price": 5,
+      "pieces": 1,
+      "menuText": "IKURA  $5 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-hotate-nigiri",
+      "restaurantId": "h",
+      "cut": "hotate",
+      "name": "Scallop Nigiri",
+      "style": "nigiri",
+      "price": 4.5,
+      "pieces": 1,
+      "menuText": "HOTATE  $4.50 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-unagi-nigiri",
+      "restaurantId": "h",
+      "cut": "unagi",
+      "name": "Unagi Nigiri",
+      "style": "nigiri",
+      "price": 4,
+      "pieces": 1,
+      "menuText": "UNAGI  $4 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-a5-wagyu-nigiri",
+      "restaurantId": "h",
+      "cut": "a5-wagyu",
+      "name": "A5 Wagyu Nigiri",
+      "style": "nigiri",
+      "price": 13,
+      "pieces": 1,
+      "menuText": "A5 WAGYU (JAPAN)  $13 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "h-tamago-nigiri",
+      "restaurantId": "h",
+      "cut": "tamago",
+      "name": "Tamago Nigiri",
+      "style": "nigiri",
+      "price": 2.5,
+      "pieces": 1,
+      "menuText": "TAMAGO  $2.50 / pc",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "i-saba-nigiri",
+      "restaurantId": "i",
+      "cut": "saba",
+      "name": "Cured Mackerel Nigiri",
+      "style": "nigiri",
+      "price": 6.5,
+      "pieces": 2,
+      "menuText": "shime saba, 2 pieces - 6.5",
+      "lastVerified": "2026-12-05",
+      "preparation": "cured"
+    },
+    {
+      "id": "i-tai-nigiri",
+      "restaurantId": "i",
+      "cut": "tai",
+      "name": "Sea Bream Nigiri",
+      "style": "nigiri",
+      "price": 8,
+      "pieces": 2,
+      "menuText": "madai, kombu-cured, 2 pieces - 8",
+      "lastVerified": "2026-12-05",
+      "preparation": "cured",
+      "ingredients": [
+        "kombu"
+      ]
+    },
+    {
+      "id": "i-negitoro-roll",
+      "restaurantId": "i",
+      "cut": "negitoro",
+      "name": "Negitoro Roll",
+      "style": "roll",
+      "price": 13.5,
+      "pieces": 6,
+      "menuText": "negitoro maki, 6 pieces - 13.5",
+      "lastVerified": "2026-12-05"
+    },
+    {
+      "id": "i-tako-sashimi",
+      "restaurantId": "i",
+      "cut": "tako",
+      "name": "Octopus Sashimi",
+      "style": "sashimi",
+      "price": 12,
+      "pieces": 6,
+      "menuText": "tako sashimi, 6 slices - 12",
+      "lastVerified": "2026-12-05"
+    },
+    {
+      "id": "j-kinmedai-nigiri",
+      "restaurantId": "j",
+      "cut": "kinmedai",
+      "name": "Kinmedai Nigiri",
+      "style": "nigiri",
+      "price": 10,
+      "pieces": 1,
+      "menuText": "Kinmedai   10",
+      "lastVerified": "2026-12-17",
+      "seasonal": true
+    },
+    {
+      "id": "j-hokkaido-uni-nigiri",
+      "restaurantId": "j",
+      "cut": "hokkaido-uni",
+      "name": "Hokkaido Uni Gunkan",
+      "style": "nigiri",
+      "price": 16.5,
+      "pieces": 1,
+      "menuText": "Hokkaido bafun uni   16.5",
+      "lastVerified": "2026-12-17"
+    },
+    {
+      "id": "j-chutoro-nigiri",
+      "restaurantId": "j",
+      "cut": "chutoro",
+      "name": "Bluefin Chutoro Nigiri",
+      "style": "nigiri",
+      "price": 8.5,
+      "pieces": 1,
+      "menuText": "Chutoro   8.5",
+      "lastVerified": "2026-12-17"
+    },
+    {
+      "id": "j-kampachi-nigiri",
+      "restaurantId": "j",
+      "cut": "kampachi",
+      "name": "Amberjack Nigiri",
+      "style": "nigiri",
+      "price": 6,
+      "pieces": 1,
+      "menuText": "Kampachi, yuzu kosho   6",
+      "lastVerified": "2026-12-17",
+      "ingredients": [
+        "yuzu kosho"
+      ]
+    },
+    {
+      "id": "j-hotate-nigiri",
+      "restaurantId": "j",
+      "cut": "hotate",
+      "name": "Scallop Nigiri",
+      "style": "nigiri",
+      "price": 6,
+      "pieces": 1,
+      "menuText": "Hotate   6",
+      "lastVerified": "2026-12-17"
+    },
+    {
+      "id": "k-chutoro-nigiri",
+      "restaurantId": "k",
+      "cut": "chutoro",
+      "name": "Bluefin Chutoro Nigiri",
+      "style": "nigiri",
+      "price": 13,
+      "pieces": 2,
+      "menuText": "Chutoro 2pc 13",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "k-otoro-nigiri",
+      "restaurantId": "k",
+      "cut": "otoro",
+      "name": "Bluefin Otoro Nigiri",
+      "style": "nigiri",
+      "price": 17.5,
+      "pieces": 2,
+      "menuText": "Otoro 2pc 17.5 (not on AYCE)",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "k-akami-nigiri",
+      "restaurantId": "k",
+      "cut": "akami",
+      "name": "Bluefin Tuna Nigiri",
+      "style": "nigiri",
+      "price": 9,
+      "pieces": 2,
+      "menuText": "Bluefin 2pc 9",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "k-salmon-nigiri",
+      "restaurantId": "k",
+      "cut": "salmon",
+      "name": "Salmon Nigiri",
+      "style": "nigiri",
+      "price": 6,
+      "pieces": 2,
+      "menuText": "Salmon 2pc 6",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "k-hamachi-nigiri",
+      "restaurantId": "k",
+      "cut": "hamachi",
+      "name": "Yellowtail Nigiri",
+      "style": "nigiri",
+      "price": 6.5,
+      "pieces": 2,
+      "menuText": "Yellowtail 2pc 6.5",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "k-hotate-nigiri",
+      "restaurantId": "k",
+      "cut": "hotate",
+      "name": "Scallop Nigiri",
+      "style": "nigiri",
+      "price": 7.5,
+      "pieces": 2,
+      "menuText": "Scallop 2pc 7.5",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "k-ikura-nigiri",
+      "restaurantId": "k",
+      "cut": "ikura",
+      "name": "Ikura Gunkan",
+      "style": "nigiri",
+      "price": 8,
+      "pieces": 2,
+      "menuText": "Ikura 2pc 8",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "k-unagi-nigiri",
+      "restaurantId": "k",
+      "cut": "unagi",
+      "name": "Unagi Nigiri",
+      "style": "nigiri",
+      "price": 6.5,
+      "pieces": 2,
+      "menuText": "Unagi 2pc 6.5",
+      "lastVerified": "2026-11-24"
+    },
+    {
+      "id": "l-otoro-sashimi",
+      "restaurantId": "l",
+      "cut": "otoro",
+      "name": "Bluefin Otoro Sashimi",
+      "style": "sashimi",
+      "price": 39,
+      "pieces": 6,
+      "menuText": "OTORO SASHIMI 6 SLICES 39",
+      "lastVerified": "2026-10-21"
+    },
+    {
+      "id": "l-akami-sashimi",
+      "restaurantId": "l",
+      "cut": "akami",
+      "name": "Bluefin Akami Sashimi",
+      "style": "sashimi",
+      "price": 18,
+      "pieces": 6,
+      "menuText": "AKAMI SASHIMI 6 SLICES 18",
+      "lastVerified": "2026-10-21"
+    },
+    {
+      "id": "l-hokkaido-uni-nigiri",
+      "restaurantId": "l",
+      "cut": "hokkaido-uni",
+      "name": "Hokkaido Uni Gunkan",
+      "style": "nigiri",
+      "price": 28,
+      "pieces": 2,
+      "menuText": "HOKKAIDO UNI 2 PC 28",
+      "lastVerified": "2026-10-21"
+    },
+    {
+      "id": "l-nodoguro-nigiri",
+      "restaurantId": "l",
+      "cut": "nodoguro",
+      "name": "Nodoguro Nigiri",
+      "style": "nigiri",
+      "price": 22,
+      "pieces": 2,
+      "menuText": "NODOGURO 2 PC 22 WHEN AVAILABLE",
+      "lastVerified": "2026-10-21",
+      "seasonal": true
+    },
+    {
+      "id": "l-salmon-sashimi",
+      "restaurantId": "l",
+      "cut": "salmon",
+      "name": "Salmon Sashimi",
+      "style": "sashimi",
+      "price": 14,
+      "pieces": 6,
+      "menuText": "SALMON SASHIMI 6 SLICES 14",
+      "lastVerified": "2026-10-21"
+    }
+  ],
+  "ayceTiers": [
+    {
+      "id": "c-classic",
+      "name": "Classic AYCE",
+      "price": 38,
+      "timeLimitMinutes": 90,
+      "includes": [
+        {
+          "cut": "salmon"
+        },
+        {
+          "cut": "hamachi"
+        },
+        {
+          "cut": "unagi"
+        },
+        {
+          "cut": "ebi"
+        },
+        {
+          "cut": "tamago"
+        }
+      ],
+      "excludes": [
+        "akami",
+        "chutoro",
+        "otoro",
+        "uni",
+        "ikura",
+        "hotate"
+      ],
+      "menuText": "CLASSIC AYCE 38 pp / 90 min. Salmon, yellowtail, unagi, ebi, tamago. No bluefin, uni, ikura or scallop. Leftover pieces 1.50 each.",
+      "rules": {
+        "leftoverFee": 1.5
+      },
+      "lastVerified": "2026-12-09",
+      "restaurantId": "c",
+      "styles": [
+        "nigiri",
+        "roll"
+      ]
+    },
+    {
+      "id": "c-premium",
+      "name": "Premium AYCE",
+      "price": 65,
+      "timeLimitMinutes": 90,
+      "includes": [
+        {
+          "cut": "akami"
+        },
+        {
+          "cut": "salmon"
+        },
+        {
+          "cut": "hamachi"
+        },
+        {
+          "cut": "unagi"
+        },
+        {
+          "cut": "ebi"
+        },
+        {
+          "cut": "tamago"
+        },
+        {
+          "cut": "ikura"
+        },
+        {
+          "cut": "hotate"
+        },
+        {
+          "cut": "uni",
+          "limit": 2
+        }
+      ],
+      "excludes": [
+        "chutoro",
+        "otoro"
+      ],
+      "menuText": "PREMIUM AYCE 65 pp / 90 min. Everything in Classic plus bluefin tuna, ikura, scallop, uni (2 pc max). Chutoro and otoro are à la carte. Leftover pieces 1.50 each.",
+      "rules": {
+        "leftoverFee": 1.5
+      },
+      "lastVerified": "2026-12-09",
+      "restaurantId": "c",
+      "styles": [
+        "nigiri",
+        "roll"
+      ]
+    },
+    {
+      "id": "e-all",
+      "name": "Nigiri AYCE",
+      "price": 49,
+      "timeLimitMinutes": 100,
+      "includes": [
+        {
+          "cut": "akami",
+          "limit": 6
+        },
+        {
+          "cut": "salmon"
+        },
+        {
+          "cut": "salmon-belly"
+        },
+        {
+          "cut": "hamachi"
+        },
+        {
+          "cut": "albacore"
+        },
+        {
+          "cut": "saba"
+        },
+        {
+          "cut": "tako"
+        },
+        {
+          "cut": "ebi"
+        },
+        {
+          "cut": "tamago"
+        }
+      ],
+      "excludes": [
+        "uni"
+      ],
+      "menuText": "Nigiri all you can eat, 49 per person, 100 minutes. Bluefin limited to 6 pieces each. Uni not included.",
+      "rules": {},
+      "lastVerified": "2026-12-02",
+      "restaurantId": "e",
+      "styles": [
+        "nigiri"
+      ]
+    },
+    {
+      "id": "h-house",
+      "name": "House AYCE",
+      "price": 45,
+      "timeLimitMinutes": 90,
+      "includes": [
+        {
+          "cut": "salmon"
+        },
+        {
+          "cut": "hamachi"
+        },
+        {
+          "cut": "unagi"
+        },
+        {
+          "cut": "tamago"
+        },
+        {
+          "cut": "hotate"
+        }
+      ],
+      "excludes": [
+        "akami",
+        "chutoro",
+        "otoro",
+        "uni",
+        "ikura",
+        "a5-wagyu"
+      ],
+      "menuText": "HOUSE AYCE $45. Salmon, hamachi, unagi, hotate, tamago. 90 min. Whole table only.",
+      "rules": {
+        "wholeTable": true
+      },
+      "lastVerified": "2026-12-12",
+      "restaurantId": "h",
+      "styles": [
+        "nigiri",
+        "roll"
+      ]
+    },
+    {
+      "id": "h-reserve",
+      "name": "Reserve AYCE",
+      "price": 88,
+      "timeLimitMinutes": 120,
+      "includes": [
+        {
+          "cut": "otoro",
+          "limit": 2
+        },
+        {
+          "cut": "chutoro",
+          "limit": 4
+        },
+        {
+          "cut": "akami"
+        },
+        {
+          "cut": "salmon"
+        },
+        {
+          "cut": "hamachi"
+        },
+        {
+          "cut": "unagi"
+        },
+        {
+          "cut": "tamago"
+        },
+        {
+          "cut": "hotate"
+        },
+        {
+          "cut": "ikura"
+        },
+        {
+          "cut": "uni",
+          "limit": 2
+        }
+      ],
+      "excludes": [
+        "a5-wagyu"
+      ],
+      "menuText": "RESERVE AYCE $88. House menu plus akami, ikura, chu-toro (4 pc), o-toro (2 pc), uni (2 pc). Wagyu extra. 120 min. Whole table only.",
+      "rules": {
+        "wholeTable": true
+      },
+      "lastVerified": "2026-12-12",
+      "restaurantId": "h",
+      "styles": [
+        "nigiri",
+        "roll"
+      ]
+    },
+    {
+      "id": "k-weekend",
+      "name": "Weekend AYCE",
+      "price": 68,
+      "timeLimitMinutes": 90,
+      "includes": [
+        {
+          "cut": "akami"
+        },
+        {
+          "cut": "chutoro",
+          "limit": 3
+        },
+        {
+          "cut": "salmon"
+        },
+        {
+          "cut": "hamachi"
+        },
+        {
+          "cut": "hotate"
+        },
+        {
+          "cut": "ikura"
+        },
+        {
+          "cut": "unagi"
+        }
+      ],
+      "excludes": [
+        "otoro"
+      ],
+      "menuText": "Sat + Sun AYCE 68 pp, 90 min. Bluefin, chutoro (3 pc each), salmon, yellowtail, scallop, ikura, unagi. No otoro.",
+      "rules": {
+        "days": "weekend"
+      },
+      "lastVerified": "2026-11-24",
+      "restaurantId": "k",
+      "styles": [
+        "nigiri",
+        "roll"
+      ]
+    }
+  ]
+}
