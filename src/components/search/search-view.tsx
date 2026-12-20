@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import type { ApiSearchResponse } from "@/lib/api";
-import { describeFilters, listCuts, summarizeResults, type FilterKey } from "@/lib/describe";
+import { describeFilters, listCuts, netaFor, summarizeResults, type FilterKey } from "@/lib/describe";
 import { DEFAULT_FILTERS, search } from "@/lib/search";
 import { readSearchState, writeSearchParams } from "@/lib/search-params";
 import type { Filters, Sort } from "@/lib/types";
@@ -125,7 +125,7 @@ export function SearchView() {
       </div>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
-        <FilterPanel filters={filters} onChange={update} />
+        <FilterPanel filters={filters} neta={netaFor(parsed)} onChange={update} />
 
         <section aria-label="Results">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-soy pb-4">

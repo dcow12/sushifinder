@@ -42,7 +42,7 @@ const bez = (path: Bezier[]) => path.map(([, b, c, d]) => `C${at(b)} ${at(c)} ${
 const reversed = (path: Bezier[]): Bezier[] =>
   [...path].reverse().map(([a, b, c, d]) => [d, c, b, a]);
 
-const SLAB = `M${at(FRONT[0][0])}${bez(FRONT)}Q612 262 ${at(BACK[1][3])}${bez(reversed(BACK))}Q38 276 ${at(FRONT[0][0])}Z`;
+export const SLAB = `M${at(FRONT[0][0])}${bez(FRONT)}Q612 262 ${at(BACK[1][3])}${bez(reversed(BACK))}Q38 276 ${at(FRONT[0][0])}Z`;
 const LIP_DROP = 17;
 const LIP = (() => {
   const down = FRONT.map((seg) => seg.map(([x, y]) => [x, y + LIP_DROP]) as Bezier);
@@ -175,7 +175,7 @@ interface SlabSpec {
 
 const FAT = "#fff1ec";
 
-const SLABS: Partial<Record<Neta, SlabSpec>> = {
+export const SLABS: Partial<Record<Neta, SlabSpec>> = {
   otoro: {
     base: "#f2a5a1", lip: "#dd7f80",
     marks: [
@@ -284,7 +284,7 @@ const SLABS: Partial<Record<Neta, SlabSpec>> = {
   },
 };
 
-function Slab({ spec, clip }: { spec: SlabSpec; clip: string }) {
+export function Slab({ spec, clip }: { spec: SlabSpec; clip: string }) {
   const belt = [0.44, 0.56].map((t) => [onSlab(t, 1.02), onSlab(t, -0.02)]);
   return (
     <g>
@@ -325,6 +325,7 @@ const LOBES = [
   [234, 196, -14], [296, 186, -5], [358, 186, 7], [408, 200, 16],
 ] as const;
 
+/** Soft toppings need something around them: nori here, a small dish when served alone. */
 function Gunkan({ neta }: { neta: Neta }) {
   return (
     <g>
@@ -332,6 +333,14 @@ function Gunkan({ neta }: { neta: Neta }) {
       <path d="M146 206C150 232 226 250 320 250S490 232 494 206V188H146Z" fill="#2a3a3c" />
       <path d="M180 246V338M232 254V350M410 254V350M462 244V338" stroke="#2a3a3c" strokeWidth="3" />
       <ellipse cx="320" cy="188" rx="174" ry="48" fill="#fffaf6" />
+      <Topping neta={neta} />
+    </g>
+  );
+}
+
+export function Topping({ neta }: { neta: Neta }) {
+  return (
+    <g>
       {neta === "ikura" &&
         BEADS.map((b, i) => (
           <g key={i}>
@@ -376,7 +385,7 @@ const NEGI = (() => {
   });
 })();
 
-const ON_GUNKAN = new Set<Neta>(["uni", "ikura", "negitoro"]);
+export const ON_GUNKAN = new Set<Neta>(["uni", "ikura", "negitoro"]);
 
 interface NigiriProps {
   neta: Neta;

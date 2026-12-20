@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useRef } from "react";
-import { Nigiri } from "@/components/art/nigiri";
+import { Sushi } from "@/components/art/sushi";
 import { getCut } from "@/lib/catalog";
 import { formatAgo, formatPrice } from "@/lib/format";
 import { markRead, refreshInbox, useInbox, type InboxEntry } from "@/lib/inbox";
@@ -65,7 +65,7 @@ function Plate({ entry, onTurn }: { entry: InboxEntry; onTurn: () => void }) {
       <article className="plate" data-read={entry.read}>
         <h3 className="display plate-name">{result.title}</h3>
         <div className="flex min-w-0 flex-col">
-          <Nigiri neta={getCut(result.cut.id).neta} simple className="w-24" />
+          <Sushi neta={getCut(result.cut.id).neta} style={result.item.style} className="w-24" />
           <p className="display tabular mt-4 text-4xl">{formatPrice(result.perPiece)}</p>
           <p className="text-sm">a piece</p>
           <p className="mt-4 leading-snug">
