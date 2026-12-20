@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 
 import pytest
 
@@ -311,3 +312,11 @@ def test_fish_the_map_does_not_know_are_named(reader: MenuReader) -> None:
     plain, premium = tiers(reader, menu)
     assert ([i.cut for i in plain.includes], plain.also) == (["salmon"], ["Smelt roe", "Escolar"])
     assert premium.also == ["Smelt roe", "Escolar", "Spanish mackerel"]
+
+
+@pytest.mark.parametrize("piece", ["max 2 ", "(", "uni ( ", "everything in A ", "$5 a ", "a b "])
+def test_odd_text_does_not_keep_the_reader_busy(reader: MenuReader, piece: str) -> None:
+    line = (piece * 300)[:300]
+    started = time.perf_counter()
+    reader.read(SourceLine(text) for text in ["AYCE 30", *[line] * 130])
+    assert time.perf_counter() - started < 3
