@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sushi } from "@/components/art/sushi";
-import { ApiError } from "@/lib/api";
+import { ApiError, type ApiSearchResponse } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
+import { getCut } from "@/lib/catalog";
 import { describeFilters, listCuts, netaFor } from "@/lib/describe";
 import { formatPrice, plural } from "@/lib/format";
 import { parseQuery } from "@/lib/parse-query";
 import { search as searchMenus } from "@/lib/search";
-import { readSearchState } from "@/lib/search-params";
+import { readSearchState, writeSearchParams } from "@/lib/search-params";
+import type { Filters } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 import { visitorApi } from "@/lib/visitor";
 import { Deliveries } from "./deliveries";
 import { PreviewPlate } from "./preview-plate";
@@ -59,17 +62,24 @@ export function AlertsView() {
   const { parsed, filters } = stateFor(query, params);
   const packages = filters.mode === "ayce";
   const written = query.trim() !== "";
-  // What the sample menus already have, so nobody waits for something they could eat today.
-  const today = searchMenus(parsed, { ...filters, mode: "alacarte" }).results.filter(
-    (r) => r.kind === "piece" && r.match !== "related" && (!seasonalOnly || r.item.seasonal),
-  );
-  const cheapest = Math.min(...today.map((r) => (r.kind === "piece" ? r.perPiece : Infinity)));
   const byMeaning = parsed.cuts.length === 0 && parsed.unknown.length > 0;
-  const status = byMeaning
-    ? null
-    : today.length
-      ? `${plural(today.length, "menu line")} today, ${today.length > 1 ? "from" : "at"} ${formatPrice(cheapest)} a piece`
-      : "On no menu today";
+  // What menus already have, so nobody waits for something they could eat today. The map
+  // answers at once, then the service, which also knows imported menus and meaning.
+  const single: Filters = { ...filters, mode: "alacarte" };
+  const remote = useApi<ApiSearchResponse>(
+    written && !packages ? `/search?${writeSearchParams(query, single)}` : null,
+    180,
+  );
+  const known = !remote.loading && remote.data ? remote.data.results : searchMenus(parsed, single).results;
+  const lines = known.flatMap((r) =>
+    r.kind === "piece" && r.match !== "related" && (!seasonalOnly || r.item.seasonal) ? [r] : [],
+  );
+  const status =
+    byMeaning && remote.loading
+      ? "Looking by meaning"
+      : lines.length
+        ? `${plural(lines.length, "line")} on menus already, ${lines.length > 1 ? "from" : "at"} ${formatPrice(Math.min(...lines.map((r) => r.perPiece)))} a piece`
+        : "Not on any menu yet";
   const plateName = parsed.cuts.length === 1 ? listCuts(parsed.cuts, 1) : (parsed.terms[0]?.label ?? query.trim());
   const notes = [
     ...describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => c.label),
@@ -137,7 +147,7 @@ export function AlertsView() {
                       ? "Not a name on the craving map, so it is matched by meaning"
                       : "Watches every cut"}
                   {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${c.label.toLowerCase()}`)}
-                  {status && !packages && `. ${status}`}
+                  {!packages && `. ${status}`}
                 </p>
               ) : (
                 EXAMPLES.map((example) => (
@@ -177,10 +187,10 @@ export function AlertsView() {
         </div>
         <PreviewPlate
           name={written ? plateName : null}
-          neta={parsed.cuts.length ? netaFor(parsed) : null}
+          neta={parsed.cuts.length ? netaFor(parsed) : lines.length ? getCut(lines[0].cut.id).neta : null}
           style={filters.style ?? "nigiri"}
           notes={notes}
-          status={status ?? "Matched by meaning once it is saved"}
+          status={status}
         />
       </div>
 

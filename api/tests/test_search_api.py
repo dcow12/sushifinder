@@ -101,6 +101,19 @@ def test_aburi_means_torched(client: TestClient) -> None:
     assert "akami" not in cuts
 
 
+def test_not_cured_goes_by_the_menu_line(client: TestClient) -> None:
+    # Mackerel is cured unless a menu says otherwise, so only its cousins are left.
+    body = get(client, q="mackerel but not cured")
+    assert body["meaning"]["understood"] == ["not cured"]
+    assert "saba" not in {r["cut"]["id"] for r in body["results"]}
+    # Sea bream is usually raw, and one menu cures it.
+    every = {r["id"] for r in get(client, q="sea bream")["results"] if r["match"] == "direct"}
+    kept = {
+        r["id"] for r in get(client, q="sea bream, not cured")["results"] if r["match"] == "direct"
+    }
+    assert every - kept == {"i-tai-nigiri"}
+
+
 def test_ayce_with_unknown_words_lists_packages(client: TestClient) -> None:
     results = get(client, q="ayce with no time limit")["results"]
     assert len(results) == 6
