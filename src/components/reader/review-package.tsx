@@ -90,7 +90,7 @@ export function ReviewPackage({
           <p className={`mt-2 ${row.keep ? "font-medium text-akami" : "text-muted"}`}>{problems.join(". ")}</p>
         )}
 
-        <ul className="mt-3 grid gap-x-8 xl:grid-cols-2">
+        <ul className="mt-3 grid gap-x-8 md:max-lg:grid-cols-2 xl:grid-cols-2">
           {row.cuts.map(({ cut, allowance }) => {
             const { label, neta } = getCut(cut);
             return (

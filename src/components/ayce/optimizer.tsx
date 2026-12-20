@@ -208,7 +208,7 @@ function PackageRow({
             <span className="display sweep block w-fit text-row [--to:var(--color-glaze)]">
               {tier.name}
             </span>
-            <span className="mt-2 block text-lg font-light">
+            <span className="mt-2 block text-lg font-light wrap-anywhere">
               {restaurant.name}, <span className="whitespace-nowrap">{restaurant.distanceMi} mi</span>.{" "}
               {payoffText(plan)}
             </span>
