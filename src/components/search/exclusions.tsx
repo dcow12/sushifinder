@@ -14,7 +14,8 @@ export function Exclusions({ exclusions }: { exclusions: Exclusion[] }) {
         {exclusions.map(({ tier, restaurant, cuts }) => (
           <li key={tier.id} className="flex flex-wrap justify-between gap-x-6 border-t border-line py-3">
             <span>
-              {tier.name}, {formatPriceShort(tier.price)} at {restaurant.name}
+              {tier.name}, {formatPriceShort(tier.price)} at{" "}
+              <span className="whitespace-nowrap">{restaurant.name}</span>
             </span>
             <span className="text-muted">No {listCuts(cuts.map((c) => c.id)).toLowerCase()}</span>
           </li>

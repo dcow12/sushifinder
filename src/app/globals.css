@@ -81,7 +81,8 @@
     width: 100%;
     max-width: 88rem;
     margin-inline: auto;
-    padding-inline: clamp(1rem, 4.4vw, 4rem);
+    --gutter: clamp(1rem, 4.4vw, 4rem);
+    padding-inline: var(--gutter);
   }
 
   .display {
@@ -187,6 +188,9 @@
     background-clip: text;
     color: transparent;
     transition: background-position 520ms var(--ease-slice);
+    /* The color only reaches as far as the box, which would cut off an accent. */
+    padding-top: 0.16em;
+    margin-top: -0.16em;
   }
   .sweep-row:focus-visible .sweep {
     background-position: 0 0;
