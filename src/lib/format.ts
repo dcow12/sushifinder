@@ -52,3 +52,10 @@ export function plural(count: number, one: string, many = `${one}s`): string {
 
 /** Mid-sentence case that leaves AYCE alone. */
 export const lowerFirst = (text: string) => (text.startsWith("AYCE") ? text : text[0].toLowerCase() + text.slice(1));
+
+const CAPITAL = /\b(?!A5\b|AYCE\b|Hokkaido\b|Japanese\b|Spanish\b)[A-Z]/g;
+
+/** "Sea urchin" as it reads inside a sentence. Names such as "Hokkaido" keep their capital. */
+export function midSentence(label: string): string {
+  return label.replace(CAPITAL, (letter) => letter.toLowerCase());
+}

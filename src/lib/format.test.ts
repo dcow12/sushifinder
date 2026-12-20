@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, formatAgo, formatDate, formatMonths, formatPriceShort, isStale } from "./format";
+import { daysBetween, formatAgo, formatDate, formatMonths, formatPriceShort, isStale, midSentence } from "./format";
 
 describe("format", () => {
   it("formats dates without a timezone shift", () => expect(formatDate("2026-12-01")).toBe("Dec 1, 2026"));
@@ -27,4 +27,12 @@ describe("formatAgo", () => {
     ["2026-12-20T08:30:00Z", "3 h ago"],
     ["2026-12-18T08:30:00Z", "Dec 18, 2026"],
   ])("%s reads as %s", (iso, text) => expect(formatAgo(iso, now)).toBe(text));
+});
+
+describe("midSentence", () => {
+  it("lowers a label but keeps proper names", () => {
+    expect(midSentence("Sea urchin, Otoro")).toBe("sea urchin, otoro");
+    expect(midSentence("Japanese A5 wagyu")).toBe("Japanese A5 wagyu");
+    expect(midSentence("Hokkaido uni and Spanish mackerel")).toBe("Hokkaido uni and Spanish mackerel");
+  });
 });

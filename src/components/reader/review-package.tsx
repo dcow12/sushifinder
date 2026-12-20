@@ -1,6 +1,7 @@
 "use client";
 
 import { Nigiri } from "@/components/art/nigiri";
+import { midSentence } from "@/lib/format";
 import { getCut } from "@/lib/catalog";
 import { describeRules } from "@/lib/optimizer";
 import { CUTS_BY_LABEL, missingInPackage, type PackageRow } from "./types";
@@ -23,7 +24,7 @@ export function ReviewPackage({
   const problems = [...row.draft.issues, ...(gaps.length ? [`Needs ${gaps.join(" and ")}`] : [])];
   const notes = [
     ...describeRules(row.draft),
-    ...(row.draft.also.length ? [`Also named, but not on the craving map: ${row.draft.also.join(", ").toLowerCase()}`] : []),
+    ...(row.draft.also.length ? [`Also named, but not on the craving map: ${midSentence(row.draft.also.join(", "))}`] : []),
   ];
 
   /** Filling in the last gap also puts the package back in. */

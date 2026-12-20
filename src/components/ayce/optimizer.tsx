@@ -5,7 +5,7 @@ import { Nigiri } from "@/components/art/nigiri";
 import { Blank } from "@/components/blank";
 import { Citation } from "@/components/citation";
 import { getCut } from "@/lib/catalog";
-import { formatPrice, formatPriceShort } from "@/lib/format";
+import { formatPrice, formatPriceShort, midSentence } from "@/lib/format";
 import { describeRules, optimize, type Appetite, type PackagePlan } from "@/lib/optimizer";
 import { useCatalog } from "@/lib/use-catalog";
 import { PayoffChart } from "./payoff-chart";
@@ -95,7 +95,7 @@ export function Optimizer() {
           <option value="">nothing special</option>
           {offered.map((cut) => (
             <option key={cut} value={cut} disabled={appetite.leaveOut.includes(cut)}>
-              {getCut(cut).label.toLowerCase()}
+              {midSentence(getCut(cut).label)}
             </option>
           ))}
         </Blank>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { midSentence } from "@/lib/format";
 import type { ApiSearchResponse } from "@/lib/api";
 import { describeFilters, listCuts, netaFor, summarizeResults, type FilterKey } from "@/lib/describe";
 import { facetsOf } from "@/lib/facets";
@@ -170,7 +171,7 @@ export function SearchView() {
               {parsed.terms[0]?.note && <p className="mt-1 text-muted">{parsed.terms[0].note}.</p>}
               {parsed.absent.length > 0 && results.length > 0 && (
                 <p className="mt-1 text-muted">
-                  No sample menu lists {parsed.absent.join(" or ").toLowerCase()}. These are the closest.
+                  No sample menu lists {midSentence(parsed.absent.join(" or "))}. These are the closest.
                 </p>
               )}
               {parsed.excluded.length > 0 && (
@@ -275,7 +276,7 @@ function Empty({
   hasFilters: boolean;
   onReset: () => void;
 }) {
-  const name = absent.join(" or ").toLowerCase();
+  const name = midSentence(absent.join(" or "));
   return (
     <div className="py-16">
       <p className="display text-5xl md:text-7xl">{unknown.length || absent.length ? "Not on the menu" : "Nothing fits"}</p>

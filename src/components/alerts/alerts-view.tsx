@@ -8,7 +8,7 @@ import { ApiError, type ApiSearchResponse } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { getCut } from "@/lib/catalog";
 import { describeFilters, listCuts, netaFor } from "@/lib/describe";
-import { formatPrice, plural } from "@/lib/format";
+import { formatPrice, midSentence, plural } from "@/lib/format";
 import { parseQuery } from "@/lib/parse-query";
 import { search as searchMenus } from "@/lib/search";
 import { readSearchState, writeSearchParams } from "@/lib/search-params";
@@ -156,7 +156,7 @@ export function AlertsView() {
                         : parsed.unknown.length
                           ? "Not a name on the craving map, so it is matched by meaning"
                           : "Watches every cut"}
-                      {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${c.label.toLowerCase()}`)}
+                      {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${midSentence(c.label)}`)}
                       {!packages && `. ${status}`}
                     </>
                   )}

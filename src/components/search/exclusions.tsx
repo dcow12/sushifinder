@@ -1,5 +1,5 @@
 import { listCuts } from "@/lib/describe";
-import { formatPriceShort } from "@/lib/format";
+import { formatPriceShort, midSentence } from "@/lib/format";
 import type { Exclusion } from "@/lib/search";
 
 /** Packages that were checked and leave the craving out. */
@@ -17,7 +17,7 @@ export function Exclusions({ exclusions }: { exclusions: Exclusion[] }) {
               {tier.name}, {formatPriceShort(tier.price)} at{" "}
               <span className="whitespace-nowrap">{restaurant.name}</span>
             </span>
-            <span className="text-muted">No {listCuts(cuts.map((c) => c.id)).toLowerCase()}</span>
+            <span className="text-muted">No {midSentence(listCuts(cuts.map((c) => c.id)))}</span>
           </li>
         ))}
       </ul>
