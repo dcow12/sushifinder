@@ -116,7 +116,8 @@ class SearchService:
 
     def _meaning(self, parsed: ParsedQuery) -> MeaningMatch | None:
         # Names the map knows need no guessing. Anything left over does.
-        if self._semantic is None or not parsed.unknown:
+        # Words in a script the model cannot read leave nothing to look up.
+        if self._semantic is None or not parsed.unknown or not parsed.positive:
             return None
         try:
             return self._semantic.match(parsed.positive)

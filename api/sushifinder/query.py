@@ -166,9 +166,19 @@ class QueryReader:
             for n in ontology.absent
             for a in n.aliases
         ]
+        self._japanese = ontology.japanese
         self._terms = sorted(terms, key=lambda t: -len(t.text))
         names = {t.text for t in terms if re.fullmatch(r"[a-z]{5,}", t.text)} - NOT_TYPOS
         self._spellings = sorted(names | {"toro", "tuna", "nigiri", "sashimi", "temaki", "gunkan"})
+
+    def _romanize(self, query: str) -> tuple[str, list[str]]:
+        """Write Japanese names in Latin letters, and list the words that stay unreadable."""
+        text = unicodedata.normalize("NFKC", query)
+        for name, reading in self._japanese.items():
+            text = text.replace(name, f" {reading} ")
+        left = [w for w in re.findall(r"[^\W\d_]+", text) if not normalize(w)]
+        # One or two hiragana are grammar, like the "no" in "toro no nigiri".
+        return text, [w for w in left if not re.fullmatch(r"[\u3041-\u309f]{1,2}|以下|以内", w)]
 
     def _spelling_of(self, word: str) -> str | None:
         """The name a mistyped word stands for: same first letter and one slip, two if long."""
@@ -184,7 +194,8 @@ class QueryReader:
         return best
 
     def parse(self, query: str) -> ParsedQuery:
-        words = normalize(read_numbers(query)).split(" ")
+        latin, unreadable = self._romanize(query)
+        words = normalize(read_numbers(latin)).split(" ")
         text = f" {' '.join(self._spelling_of(word) or word for word in words)} "
         whole = text
         filters: dict[str, Any] = {}
@@ -272,6 +283,7 @@ class QueryReader:
                 for word in re.split(r"[\s|]+", text)
                 if word and word not in FILLER and not re.fullmatch(r"[$\d.]+", word)
             ]
+            + unreadable
         )
         return ParsedQuery(
             terms=found,

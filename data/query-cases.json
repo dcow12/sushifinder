@@ -34,6 +34,14 @@
     {"query": "torro under $7", "cuts": ["chutoro", "otoro"], "filters": {"maxPiecePrice": 7}, "unknown": []},
     {"query": "kinmadai or hamachii", "cuts": ["hamachi", "kinmedai"], "filters": {}, "unknown": []},
     {"query": "hair salon", "cuts": [], "filters": {}, "unknown": ["hair", "salon"]},
-    {"query": "omakase", "cuts": [], "related": [], "filters": {}, "unknown": []}
+    {"query": "omakase", "cuts": [], "related": [], "filters": {}, "unknown": []},
+    {"query": "大トロ", "cuts": ["otoro"], "filters": {}, "unknown": []},
+    {"query": "中トロの握り $8 以下", "cuts": ["chutoro"], "filters": {"maxPiecePrice": 8, "style": "nigiri"}, "unknown": []},
+    {"query": "北海道産ウニ", "cuts": ["hokkaido-uni"], "filters": {}, "unknown": []},
+    {"query": "食べ放題 サーモン", "cuts": ["salmon"], "filters": {"mode": "ayce"}, "unknown": []},
+    {"query": "ＯＴＯＲＯ or ﾄﾛ", "cuts": ["chutoro", "otoro"], "filters": {}, "unknown": []},
+    {"query": "寿司 🍣", "cuts": [], "filters": {}, "unknown": []},
+    {"query": "こんにちは", "cuts": [], "filters": {}, "unknown": ["こんにちは"]},
+    {"query": "jalapeño", "cuts": [], "filters": {}, "unknown": ["jalapeno"]}
   ]
 }

@@ -10,7 +10,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 | Feature | What it does | Where |
 | --- | --- | --- |
-| Craving search | A hand-written map links names, cuts and species, so "fatty tuna", "toro" and "otoro" find each other. "No shellfish" leaves cuts out, and a slip like "ottoro" is still read as otoro. | `src/lib/parse-query.ts`, `data/ontology.json` |
+| Craving search | A hand-written map links names, cuts and species, so "fatty tuna", "toro" and "otoro" find each other. "No shellfish" leaves cuts out, a slip like "ottoro" is still read as otoro, and 大トロ finds it too. | `src/lib/parse-query.ts`, `data/ontology.json` |
 | Sentence queries | Distances, prices, ranges ("$4-6"), styles and AYCE words become visible filters you can remove. | `src/lib/parse-query.ts` |
 | Filters that show what is there | Each slider carries one rice grain per menu line, so you see what a limit would cost you. Every option has its count. | `src/lib/facets.ts`, `src/components/search/grains.tsx` |
 | Search by meaning | Words the map does not know ("creamy but not briny") are matched by a local embedding model against a description of each cut. Off-topic queries find nothing. | `api/sushifinder/semantic.py`, `facets.py` |
