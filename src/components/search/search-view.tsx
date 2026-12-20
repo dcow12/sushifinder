@@ -157,7 +157,7 @@ export function SearchView() {
 
         <section aria-label="Results">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-soy pb-4">
-            <div aria-live="polite" className="max-w-2xl">
+            <div aria-live="polite" className="max-w-2xl wrap-anywhere">
               <p className="text-xl font-light">
                 {results.length ? summarizeResults(results) || "Only close matches" : waiting && needsMeaning ? "Looking by meaning" : "No matches"}
                 {answered.length > 0 && <> for {listCuts(answered, 4)}</>}
@@ -279,7 +279,7 @@ function Empty({
   return (
     <div className="py-16">
       <p className="display text-5xl md:text-7xl">{unknown.length || absent.length ? "Not on the menu" : "Nothing fits"}</p>
-      <p className="mt-5 max-w-lg text-lg font-light">
+      <p className="mt-5 max-w-lg wrap-anywhere text-lg font-light">
         {unknown.length
           ? `Nothing on these menus is close to “${unknown.join(" ")}”. Try a fish, a cut, or how it should taste, like “creamy but not briny”.`
           : absent.length

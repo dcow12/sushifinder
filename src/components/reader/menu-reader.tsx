@@ -149,7 +149,7 @@ export function MenuReader() {
 
       {stage.step === "saved" && (
         <div className="mt-12 max-w-3xl" role="status">
-          <p className="text-lead font-light leading-tight">
+          <p className="text-lead font-light leading-tight wrap-anywhere">
             {countOf(stage.saved.lines, stage.saved.packages)} from {stage.saved.restaurant.name}{" "}
             {stage.saved.lines + stage.saved.packages === 1 ? "is" : "are"} in your search now, next to the sample menus.
           </p>

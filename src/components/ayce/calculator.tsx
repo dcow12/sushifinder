@@ -66,7 +66,7 @@ export function Calculator() {
                     onChange={() => setPicked(r.id)}
                     className="sr-only"
                   />
-                  <span>
+                  <span className="wrap-anywhere">
                     {r.name.replace("Sushi ", "")}
                     <span className="block text-sm font-normal opacity-75">{r.distanceMi} mi</span>
                   </span>
@@ -207,7 +207,7 @@ function Elsewhere({ places, current }: { places: PlaceComparison[]; current: st
             key={place.restaurant.id}
             className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 border-t border-line py-4"
           >
-            <span className="text-xl font-light">
+            <span className="text-xl font-light wrap-anywhere">
               {place.restaurant.name}, <span className="whitespace-nowrap">{place.restaurant.distanceMi} mi</span>
               {place.restaurant.id === current && <span className="text-muted"> (the one above)</span>}
             </span>
@@ -297,7 +297,7 @@ function TierNotes({ comparison: c, restaurant }: { comparison: TierComparison; 
   const uncovered = c.lines.filter((l) => l.extra > 0);
   return (
     <section className="border-t border-line py-6">
-      <h2 className="text-xl font-light text-glaze">{c.tier.name}</h2>
+      <h2 className="text-xl font-light text-glaze wrap-anywhere">{c.tier.name}</h2>
       <p className="mt-2">{breakEvenText(c)}</p>
       {uncovered.length > 0 && (
         <ul className="mt-2 text-muted">
