@@ -74,8 +74,14 @@ export function AlertsView() {
   const lines = known.flatMap((r) =>
     r.kind === "piece" && r.match !== "related" && (!seasonalOnly || r.item.seasonal) ? [r] : [],
   );
-  const status =
-    byMeaning && remote.loading
+  // Crab, for one, is on no cut of the map, so waiting for it would be waiting forever.
+  const hopeless =
+    written &&
+    !packages &&
+    (remote.loading || !remote.data ? parsed.cuts.length === 0 && parsed.absent.length > 0 : !remote.data.answerable);
+  const status = hopeless
+    ? "Nothing to wait for"
+    : byMeaning && remote.loading
       ? "Looking by meaning"
       : lines.length
         ? `${plural(lines.length, "line")} on menus already, ${lines.length > 1 ? "from" : "at"} ${formatPrice(Math.min(...lines.map((r) => r.perPiece)))} a piece`
@@ -141,13 +147,19 @@ export function AlertsView() {
             <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2">
               {written ? (
                 <p className="mr-2" aria-live="polite">
-                  {parsed.cuts.length
-                    ? `Watches for ${listCuts(parsed.cuts, 5)}`
-                    : parsed.unknown.length
-                      ? "Not a name on the craving map, so it is matched by meaning"
-                      : "Watches every cut"}
-                  {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${c.label.toLowerCase()}`)}
-                  {!packages && `. ${status}`}
+                  {hopeless ? (
+                    "No cut on the craving map fits that, so an alert would never match. Try a fish, a cut or a taste."
+                  ) : (
+                    <>
+                      {parsed.cuts.length
+                        ? `Watches for ${listCuts(parsed.cuts, 5)}`
+                        : parsed.unknown.length
+                          ? "Not a name on the craving map, so it is matched by meaning"
+                          : "Watches every cut"}
+                      {describeFilters({ ...filters, mode: "any", maxAycePrice: null }).map((c) => `, ${c.label.toLowerCase()}`)}
+                      {!packages && `. ${status}`}
+                    </>
+                  )}
                 </p>
               ) : (
                 EXAMPLES.map((example) => (
@@ -163,7 +175,7 @@ export function AlertsView() {
               )}
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <button ref={submit} type="submit" className="btn" disabled={packages || offline} aria-disabled={saving}>
+              <button ref={submit} type="submit" className="btn" disabled={packages || offline || hopeless} aria-disabled={saving}>
                 Save alert
               </button>
               <label className="flex min-h-11 items-center gap-3">

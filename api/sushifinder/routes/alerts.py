@@ -101,8 +101,10 @@ def create_alert(services: ServicesDep, visitor: VisitorDep, body: AlertIn) -> A
     reading = services.search.search(body.query, body.params, visitor=visitor)
     if reading.filters.mode == "ayce":
         raise HTTPException(422, "Alerts watch single dishes, not AYCE packages.")
-    if not reading.results and reading.meaning.off_topic:
-        raise HTTPException(422, "That does not read like sushi, so it would never match.")
+    if not reading.answerable:
+        raise HTTPException(
+            422, "No cut on the craving map fits that, so this alert would never match."
+        )
     stored = services.store.add_alert(visitor, body.query, body.params, body.seasonal_only)
     return _alert(services, stored, [i.id for i in services.store.items()])
 

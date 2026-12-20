@@ -907,6 +907,8 @@ export interface components {
             /** Absent */
             absent: string[];
             meaning: components["schemas"]["Meaning"];
+            /** Answerable */
+            answerable: boolean;
         };
         /** Season */
         Season: {

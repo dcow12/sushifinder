@@ -13,6 +13,8 @@ export type Meaning = Schemas["Meaning"];
 export interface ApiSearchResponse extends SearchResponse {
   unknown: string[];
   meaning: Required<Meaning>;
+  /** Whether any menu line, now or later, could be what was asked for. */
+  answerable: boolean;
 }
 
 export class ApiError extends Error {

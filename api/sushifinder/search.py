@@ -64,6 +64,7 @@ class SearchService:
             excluded=parsed.excluded,
             absent=parsed.absent,
             meaning=meaning,
+            answerable=browsing or any(match != "related" for match in matches.values()),
         )
         if not matches and not browsing:
             return response
@@ -107,7 +108,13 @@ class SearchService:
                     )
                 )
         if filters.mode != "alacarte" and only_items is None:
-            self._add_packages(response, filters, nearby, matches, reasons, browsing)
+            # Packages list cuts without saying how they are made, so the usual way counts.
+            usual = {
+                cut: match
+                for cut, match in matches.items()
+                if not found or found.facets.allows(self._ontology.by_id[cut])
+            }
+            self._add_packages(response, filters, nearby, usual, reasons, browsing)
 
         closeness = {cut: n for n, cut in enumerate(found.cuts)} if found and found.ranked else {}
         response.results.sort(key=cmp_to_key(_comparator(filters, closeness)))
@@ -130,9 +137,12 @@ class SearchService:
     ) -> tuple[dict[str, Match], dict[str, str]]:
         matches: dict[str, Match] = {}
         reasons: dict[str, str] = {}
-        allows = found.facets.allows if found and found.facets.active else (lambda cut: True)
+        active = found is not None and found.facets.active
+        allows = found.facets.allows if active else (lambda cut: True)
+        # A menu can make a fish its own way, so single lines are checked one by one later.
+        could_allow = found.facets.could_allow if active else (lambda cut: True)
         for cut in parsed.cuts:
-            if allows(self._ontology.by_id[cut]):
+            if could_allow(self._ontology.by_id[cut]):
                 matches[cut] = "direct"
         if found and not found.off_topic and not parsed.terms:
             for cut in found.cuts:
