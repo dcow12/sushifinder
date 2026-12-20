@@ -90,7 +90,7 @@ There is no trained model, because there are no users to learn from. Each trait 
 
 ### How the menu reader works
 
-A photo is turned upright, shrunk and stripped of its metadata, then read by RapidOCR on your machine. The text is straightened, split into columns and matched to the craving map. Anything doubtful is marked: a name that could be two cuts, a market price, a missing piece count. A line that is not on the map is left unticked.
+A photo is turned upright, shrunk and stripped of its metadata, cleared of the dotted lines between names and prices, then read by RapidOCR on your machine. A photo taken sideways or upside down is turned until it reads well. The text is straightened, split into columns and matched to the craving map. Anything doubtful is marked: a name that could be two cuts, a market price, a missing piece count. A line that is not on the map is left unticked.
 
 A link is fetched once by the service, and only if it is safe and welcome. Addresses that lead to a private or local network are refused, also after a redirect. `robots.txt` is obeyed. A page may take 15 seconds and 2 MB. Scripts are not run, so a menu built by JavaScript comes back empty and the page says so. All of this is tested against local pages written for the purpose. It has not been tried on real restaurant sites.
 

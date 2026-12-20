@@ -416,6 +416,11 @@ class MenuReader:
     def _closest(self, plain: str) -> tuple[str, str] | None:
         """A known name that differs by a letter or two, for recognition errors."""
         words = [w for w in plain.split() if not w.isdigit()]
+        for word in words:
+            # A capital I is often read as l, which short names cannot survive: "lka".
+            name = word.translate(str.maketrans("l1", "ii"))
+            if name != word and self._names.get(name, ([], None))[0]:
+                return word, name
         for size in (2, 1):
             for start in range(len(words) - size + 1):
                 read = " ".join(words[start : start + size])

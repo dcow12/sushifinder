@@ -13,11 +13,14 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from .draft import SourceLine
+from .draft import Box, SourceLine
+from .leaders import erase_leaders
 
 MAX_SIDE = 2200
 MAX_PIXELS = 50_000_000
 FORMATS = ("JPEG", "PNG", "WEBP")
+#: A page read with less certainty than this may be lying on its side.
+UPRIGHT_SCORE = 0.8
 TOO_MANY_PIXELS = "This image has too many pixels. Use one under 50 megapixels."
 
 
@@ -72,10 +75,10 @@ def _engine() -> Any:
     return RapidOCR(params={"Global.log_level": "error"})
 
 
-def recognize(jpeg: bytes) -> tuple[list[Word], tuple[int, int]]:
-    image = np.asarray(Image.open(io.BytesIO(jpeg)).convert("RGB"))[:, :, ::-1]
+def recognize(image: np.ndarray) -> tuple[list[Word], tuple[int, int]]:
     with _lock:  # The engine keeps state between its steps.
-        result = _engine()(image)
+        # Its guess at upside-down lines is wrong for small type, so it stays off.
+        result = _engine()(image, use_cls=False)
     height, width = image.shape[:2]
     if result.boxes is None or not len(result):
         return [], (width, height)
@@ -178,6 +181,38 @@ def to_lines(words: list[Word], size: tuple[int, int]) -> list[SourceLine]:
     return lines
 
 
+def certainty(words: list[Word]) -> float:
+    """How well a page reads this way up, from 0 to 1."""
+    long = [w.outline for w in words if len(w.text) >= 4]
+    standing = [right - left < bottom - top for left, top, right, bottom in long]
+    if sum(standing) > len(long) / 2:
+        return 0.0  # Single strips were turned to read them, but the page lies on its side.
+    letters = sum(len(w.text) for w in words)
+    return sum(w.score * len(w.text) for w in words) / letters if letters else 0.0
+
+
+def turn_back(box: Box, quarters: int) -> Box:
+    """Where a box lies in the picture before it was turned counterclockwise."""
+    left, top, width, height = box
+    for _ in range(quarters):
+        left, top, width, height = 1 - top - height, left, height, width
+    return (round(left, 4), round(top, 4), width, height)
+
+
 def read_photo(jpeg: bytes) -> list[SourceLine]:
-    words, size = recognize(jpeg)
-    return to_lines(words, size) if words else []
+    image = np.asarray(Image.open(io.BytesIO(jpeg)).convert("RGB"))[:, :, ::-1]
+    best: tuple[float, int, list[Word], tuple[int, int]] = (0.0, 0, [], (1, 1))
+    for quarters in (0, 2, 1, 3):
+        words, size = recognize(erase_leaders(np.rot90(image, quarters).copy()))
+        score = certainty(words)
+        if score > best[0]:
+            best = (score, quarters, words, size)
+        if score >= UPRIGHT_SCORE:
+            break
+    _, quarters, words, size = best
+    if not words:
+        return []
+    return [
+        line._replace(box=turn_back(line.box, quarters)) if line.box else line
+        for line in to_lines(words, size)
+    ]
