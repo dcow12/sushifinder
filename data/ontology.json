@@ -39,7 +39,8 @@
       "related": [
         "chutoro",
         "negitoro"
-      ]
+      ],
+      "look": "Pale pink, heavily marbled with white fat"
     },
     {
       "id": "chutoro",
@@ -79,7 +80,8 @@
       "related": [
         "otoro",
         "akami"
-      ]
+      ],
+      "look": "Rosy pink with fine marbling"
     },
     {
       "id": "akami",
@@ -110,7 +112,8 @@
       "related": [
         "chutoro",
         "yellowfin"
-      ]
+      ],
+      "look": "Deep ruby red, no visible fat"
     },
     {
       "id": "negitoro",
@@ -142,7 +145,8 @@
       "related": [
         "chutoro",
         "otoro"
-      ]
+      ],
+      "look": "Soft pink mince flecked with green onion"
     },
     {
       "id": "yellowfin",
@@ -170,7 +174,8 @@
       "note": "A leaner, milder tuna than bluefin",
       "related": [
         "akami"
-      ]
+      ],
+      "look": "Bright red, little fat"
     },
     {
       "id": "albacore",
@@ -199,7 +204,8 @@
       "note": "Pale tuna, often seared at the edge",
       "related": [
         "yellowfin"
-      ]
+      ],
+      "look": "Pale beige-pink with a seared brown edge"
     },
     {
       "id": "salmon",
@@ -228,7 +234,8 @@
       "note": "The everyday favorite",
       "related": [
         "salmon-belly"
-      ]
+      ],
+      "look": "Bright orange with thin white lines, the usual first sushi for beginners"
     },
     {
       "id": "salmon-belly",
@@ -259,7 +266,8 @@
       "note": "The striped, fattier underside of the fish",
       "related": [
         "salmon"
-      ]
+      ],
+      "look": "Light orange with wide white stripes"
     },
     {
       "id": "hamachi",
@@ -298,7 +306,8 @@
       "related": [
         "hamachi-belly",
         "kampachi"
-      ]
+      ],
+      "look": "Pale pink with a red stripe"
     },
     {
       "id": "hamachi-belly",
@@ -336,7 +345,8 @@
       },
       "related": [
         "hamachi"
-      ]
+      ],
+      "look": "Creamy pink, visibly fatty"
     },
     {
       "id": "kampachi",
@@ -373,7 +383,8 @@
       },
       "related": [
         "hamachi"
-      ]
+      ],
+      "look": "Pearly white with a pink tint, crunchy when fresh"
     },
     {
       "id": "uni",
@@ -401,7 +412,8 @@
       "note": "Custard-soft and briny",
       "related": [
         "hokkaido-uni"
-      ]
+      ],
+      "look": "Golden yellow, soft lobes from a spiky sea creature"
     },
     {
       "id": "hokkaido-uni",
@@ -440,7 +452,8 @@
       "rare": true,
       "related": [
         "uni"
-      ]
+      ],
+      "look": "Vivid orange-gold lobes from a spiky sea creature, a luxury"
     },
     {
       "id": "ikura",
@@ -475,7 +488,8 @@
         ],
         "note": "Fresh roe arrives in autumn"
       },
-      "related": []
+      "related": [],
+      "look": "Shiny orange balls that burst, like little pearls"
     },
     {
       "id": "hotate",
@@ -510,7 +524,8 @@
         ],
         "note": "Sweetest in the cold months"
       },
-      "related": []
+      "related": [],
+      "look": "Ivory white and plump"
     },
     {
       "id": "amaebi",
@@ -540,7 +555,8 @@
       "note": "Served raw, sticky and sweet",
       "related": [
         "ebi"
-      ]
+      ],
+      "look": "Translucent pink prawn, sticky"
     },
     {
       "id": "ebi",
@@ -568,7 +584,8 @@
       "note": "Butterflied and poached",
       "related": [
         "amaebi"
-      ]
+      ],
+      "look": "White prawn with orange stripes, fully cooked"
     },
     {
       "id": "unagi",
@@ -598,7 +615,8 @@
       "note": "Grilled and lacquered with sweet soy",
       "related": [
         "anago"
-      ]
+      ],
+      "look": "Dark brown and glossy with barbecue-style sauce, fully cooked"
     },
     {
       "id": "anago",
@@ -637,7 +655,8 @@
       },
       "related": [
         "unagi"
-      ]
+      ],
+      "look": "Soft brown fillet brushed with sauce, fully cooked"
     },
     {
       "id": "saba",
@@ -673,7 +692,8 @@
       },
       "related": [
         "aji"
-      ]
+      ],
+      "look": "Silver-blue striped skin, oily"
     },
     {
       "id": "aji",
@@ -711,7 +731,8 @@
       },
       "related": [
         "saba"
-      ]
+      ],
+      "look": "Silver skin, topped with ginger and green onion"
     },
     {
       "id": "tai",
@@ -748,7 +769,8 @@
       },
       "related": [
         "kinmedai"
-      ]
+      ],
+      "look": "Translucent white with a pink edge"
     },
     {
       "id": "kinmedai",
@@ -790,7 +812,8 @@
       "related": [
         "nodoguro",
         "tai"
-      ]
+      ],
+      "look": "Bright red skin, crisped by a torch, a deep-water winter luxury"
     },
     {
       "id": "nodoguro",
@@ -831,7 +854,8 @@
       "rare": true,
       "related": [
         "kinmedai"
-      ]
+      ],
+      "look": "Pink-red skin, crisped by a torch, a deep-water luxury"
     },
     {
       "id": "a5-wagyu",
@@ -863,7 +887,8 @@
       ],
       "note": "Top-grade Japanese beef, seared for a moment",
       "rare": true,
-      "related": []
+      "related": [],
+      "look": "Densely marbled red beef, seared like steak"
     },
     {
       "id": "tamago",
@@ -892,7 +917,8 @@
         "sugar"
       ],
       "note": "Layered sweet omelet",
-      "related": []
+      "related": [],
+      "look": "Bright yellow block, fully cooked, vegetarian"
     },
     {
       "id": "tako",
@@ -920,7 +946,8 @@
       "note": "Poached and sliced thin",
       "related": [
         "ika"
-      ]
+      ],
+      "look": "White slices of tentacle with a purple edge, fully cooked"
     },
     {
       "id": "ika",
@@ -949,7 +976,8 @@
       "note": "Scored so it softens as you chew",
       "related": [
         "tako"
-      ]
+      ],
+      "look": "Milky white, scored in fine lines"
     }
   ],
   "groups": [

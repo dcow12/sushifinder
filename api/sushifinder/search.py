@@ -1,0 +1,192 @@
+"""Craving search: names first, then meaning, then close cousins."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Mapping
+from functools import cmp_to_key
+
+from .ontology import Ontology
+from .query import ParsedQuery, QueryReader
+from .schemas import (
+    AyceResult,
+    Cut,
+    Exclusion,
+    Filters,
+    Match,
+    Meaning,
+    PieceResult,
+    ResultBase,
+    SearchResponse,
+)
+from .semantic import MeaningMatch, SemanticIndex
+from .store import Store
+
+log = logging.getLogger(__name__)
+
+RANK: dict[Match, int] = {"direct": 0, "browse": 0, "meaning": 1, "related": 2}
+
+
+class SearchService:
+    def __init__(self, store: Store, ontology: Ontology, semantic: SemanticIndex | None) -> None:
+        self._store = store
+        self._ontology = ontology
+        self._reader = QueryReader(ontology)
+        self._semantic = semantic
+
+    def search(
+        self, query: str, overrides: Mapping[str, str | None] | None = None
+    ) -> SearchResponse:
+        parsed, filters = self._reader.read(query, overrides or {})
+        found = self._meaning(query, parsed)
+        matches, reasons = self._rank_cuts(parsed, found)
+        browsing = not parsed.cuts and not parsed.unknown
+        meaning = Meaning(
+            used=found is not None,
+            cuts=found.cuts if found else [],
+            understood=found.facets.labels() if found else [],
+            off_topic=found.off_topic if found else False,
+        )
+        response = SearchResponse(
+            query=query,
+            filters=filters,
+            results=[],
+            exclusions=[],
+            unknown=parsed.unknown,
+            meaning=meaning,
+        )
+        if not matches and not browsing:
+            return response
+
+        origin = self._store.origin()
+        nearby = {
+            r.id: r
+            for r in self._store.restaurants_near(origin.lat, origin.lng, filters.max_distance)
+        }
+        wanted = None if browsing else list(matches)
+        match_of = (lambda cut: "browse") if browsing else (lambda cut: matches[cut])
+
+        if filters.mode != "ayce":
+            for item in self._store.items(
+                cuts=wanted,
+                restaurant_ids=list(nearby),
+                style=filters.style,
+                max_piece_price=filters.max_piece_price,
+            ):
+                if item.cut not in self._ontology.by_id:
+                    continue
+                response.results.append(
+                    PieceResult(
+                        id=item.id,
+                        restaurant=nearby[item.restaurant_id],
+                        cut=self._ontology.by_id[item.cut],
+                        title=item.name,
+                        match=match_of(item.cut),
+                        reason=reasons.get(item.cut),
+                        menu_text=item.menu_text,
+                        last_verified=item.last_verified,
+                        item=item,
+                        per_piece=round(item.per_piece, 4),
+                    )
+                )
+        if filters.mode != "alacarte":
+            self._add_packages(response, filters, nearby, matches, reasons, browsing)
+
+        response.results.sort(key=cmp_to_key(_comparator(filters)))
+        response.exclusions.sort(key=lambda e: (e.restaurant.distance_mi, e.tier.price))
+        return response
+
+    def _meaning(self, query: str, parsed: ParsedQuery) -> MeaningMatch | None:
+        # Names the map knows need no guessing. Anything left over does.
+        if self._semantic is None or not parsed.unknown:
+            return None
+        try:
+            return self._semantic.match(query)
+        except Exception:
+            log.exception("semantic search failed, falling back to the craving map")
+            return None
+
+    def _rank_cuts(
+        self, parsed: ParsedQuery, found: MeaningMatch | None
+    ) -> tuple[dict[str, Match], dict[str, str]]:
+        matches: dict[str, Match] = {}
+        reasons: dict[str, str] = {}
+        allows = found.facets.allows if found and found.facets.active else (lambda cut: True)
+        for cut in parsed.cuts:
+            if allows(self._ontology.by_id[cut]):
+                matches[cut] = "direct"
+        if found and not found.off_topic and not parsed.cuts:
+            for cut in found.cuts:
+                matches.setdefault(cut, "meaning")
+                reasons[cut] = found.reasons[cut]
+        for cut in parsed.related:
+            if allows(self._ontology.by_id[cut]):
+                matches.setdefault(cut, "related")
+        return matches, reasons
+
+    def _add_packages(self, response, filters, nearby, matches, reasons, browsing) -> None:
+        wanted_cuts = {c for c, m in matches.items() if m != "related"}
+        for tier in self._store.tiers(list(nearby)):
+            if filters.style and filters.style not in tier.styles:
+                continue
+            if filters.max_ayce_price is not None and tier.price > filters.max_ayce_price:
+                continue
+            wanted = [i for i in tier.includes if browsing or i.cut in matches]
+            answers = [i for i in wanted if browsing or i.cut in wanted_cuts]
+            inclusions = sorted(answers or wanted, key=lambda i: i.limit is not None)
+            restaurant = nearby[tier.restaurant_id]
+            if inclusions:
+                cuts = [self._ontology.by_id[i.cut] for i in inclusions]
+                response.results.append(
+                    AyceResult(
+                        id=tier.id,
+                        restaurant=restaurant,
+                        cut=cuts[0],
+                        title=tier.name if browsing else f"{_name_for(cuts)} AYCE",
+                        match="browse" if browsing else matches[cuts[0].id],
+                        reason=reasons.get(cuts[0].id),
+                        menu_text=tier.menu_text,
+                        last_verified=tier.last_verified,
+                        tier=tier,
+                        inclusions=inclusions,
+                    )
+                )
+            missing = [c for c in tier.excludes if matches.get(c) in ("direct", "meaning")]
+            if missing:
+                response.exclusions.append(
+                    Exclusion(
+                        tier=tier,
+                        restaurant=restaurant,
+                        cuts=[self._ontology.by_id[c] for c in missing],
+                    )
+                )
+
+
+def _name_for(cuts: list[Cut]) -> str:
+    if len(cuts) == 1:
+        return cuts[0].label
+    species = {c.species for c in cuts}
+    return cuts[0].species if len(species) == 1 else " and ".join(c.label for c in cuts[:2])
+
+
+def _comparator(filters: Filters):
+    def price(r: ResultBase) -> tuple[int, float]:
+        # A flat price cannot be ranked against one piece, so packages follow.
+        return (0, r.per_piece) if isinstance(r, PieceResult) else (1, r.tier.price)
+
+    def key(r: ResultBase) -> tuple:
+        distance, rank = r.restaurant.distance_mi, RANK[r.match]
+        return {
+            "match": (rank, price(r), distance, r.id),
+            "price": (price(r), distance, rank, r.id),
+            "distance": (distance, rank, price(r), r.id),
+            "verified": (rank, price(r), r.id),
+        }[filters.sort]
+
+    def compare(a: ResultBase, b: ResultBase) -> int:
+        if filters.sort == "verified" and a.last_verified != b.last_verified:
+            return -1 if a.last_verified > b.last_verified else 1
+        ka, kb = key(a), key(b)
+        return (ka > kb) - (ka < kb)
+
+    return compare

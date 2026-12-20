@@ -28,6 +28,8 @@ export interface Cut {
   preparation: string;
   ingredients: string[];
   note: string;
+  /** What it looks like on the plate. */
+  look: string;
   season?: Season;
   rare?: boolean;
   related: CutId[];
