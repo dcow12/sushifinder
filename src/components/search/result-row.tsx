@@ -1,19 +1,28 @@
 import Link from "next/link";
 import { Sushi } from "@/components/art/sushi";
 import { Citation } from "@/components/citation";
-import { ayceTiers, getCut } from "@/lib/catalog";
+import { getCut } from "@/lib/catalog";
 import { formatPrice, formatPriceShort, plural } from "@/lib/format";
 import type { SearchResult } from "@/lib/search";
 import type { AyceTier, TierInclusion } from "@/lib/types";
-
-const AYCE_RESTAURANTS = new Set(ayceTiers.map((t) => t.restaurantId));
 
 const describeInclusion = ({ cut, limit }: TierInclusion) =>
   `${getCut(cut).label} ${limit ? `up to ${limit}` : "unlimited"}`;
 
 const describeTime = ({ timeLimitMinutes }: AyceTier) => (timeLimitMinutes ? `, ${timeLimitMinutes} minutes` : "");
 
-export function ResultRow({ result, rank, heading }: { result: SearchResult; rank: number; heading?: string }) {
+export function ResultRow({
+  result,
+  rank,
+  heading,
+  hasPackages,
+}: {
+  result: SearchResult;
+  rank: number;
+  heading?: string;
+  /** The restaurant also sells a package to compare with. */
+  hasPackages: boolean;
+}) {
   const { restaurant, cut } = result;
   const ayce = result.kind === "ayce";
 
@@ -73,7 +82,7 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
           <blockquote className="border-l-2 border-chutoro pl-3 text-soy">{result.menuText}</blockquote>
           <p className="mt-2 text-sm">
             <Citation restaurant={restaurant} lastVerified={result.lastVerified} />
-            {(ayce || AYCE_RESTAURANTS.has(restaurant.id)) && (
+            {hasPackages && (
               <>
                 {". "}
                 <Link href={`/ayce?at=${restaurant.id}`} className="link font-medium text-soy">
