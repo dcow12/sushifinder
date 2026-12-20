@@ -131,4 +131,4 @@ src/
 
 ## Credits
 
-Artwork is drawn in code for this project. Typefaces are [Truculenta](https://fonts.google.com/specimen/Truculenta) and [Albert Sans](https://fonts.google.com/specimen/Albert+Sans), both under the SIL Open Font License and self-hosted at build time. Search by meaning uses [gte-small](https://huggingface.co/thenlper/gte-small) (MIT), downloaded on setup and not part of this repository.
+Artwork is drawn in code for this project. Typefaces are [Truculenta](https://fonts.google.com/specimen/Truculenta) and [Albert Sans](https://fonts.google.com/specimen/Albert+Sans), both under the SIL Open Font License and self-hosted. Truculenta is cut down to the one width and weight the site uses, with its license in `src/app/fonts`. Search by meaning uses [gte-small](https://huggingface.co/thenlper/gte-small) (MIT), downloaded on setup and not part of this repository.

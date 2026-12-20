@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Albert_Sans, Truculenta } from "next/font/google";
+import { Albert_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Intro } from "@/components/intro";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const truculenta = Truculenta({
-  subsets: ["latin"],
-  axes: ["opsz", "wdth"],
+/**
+ * Truculenta cut down to the one width (75%) and weight (900) used here, which
+ * takes it from 190 KB to 36 KB. See fonts/OFL.txt for its license.
+ */
+const truculenta = localFont({
+  src: "./fonts/truculenta-display.woff2",
+  weight: "900",
   variable: "--font-truculenta",
   display: "swap",
 });
