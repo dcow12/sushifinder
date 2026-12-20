@@ -42,6 +42,9 @@ CHILD = re.compile(
 
 #: A word that says what the number before it counts.
 UNIT = rf"(?:{PIECE}|min(?:ute)?s?|hours?|hrs?)\b"
+#: Patterns that skip over text do so for a limited stretch. A page full of brackets would
+#: otherwise be searched to its end from every one of them.
+BRACKET = re.compile(r"\([^)]{0,80}\)")
 MINUTES = re.compile(r"\b(\d{2,3})\s*-?\s*(?:minutes?|mins?)\b", re.I)
 HOURS = re.compile(
     r"\b(\d(?:\.\d)?|one|two|three)\s*-?\s*(?:hours?|hrs?)\b(?:\s*(?:and\s+)?(\d{1,2})\s*min\w*)?",
@@ -49,7 +52,7 @@ HOURS = re.compile(
 )
 NOT_EATEN = r"(?:left ?overs?|unfinished|uneaten|unconsumed|wasted)"
 LEFTOVER = re.compile(
-    rf"\b{NOT_EATEN}\b[^.\n;]*?{AMOUNT}|\$\s?(\d{{1,2}}(?:\.\d{{1,2}})?)[^.\n;]*?\b{NOT_EATEN}\b",
+    rf"\b{NOT_EATEN}\b[^.\n;]{{0,80}}?{AMOUNT}|\$\s?(\d{{1,2}}(?:\.\d{{1,2}})?)[^.\n;]{{0,80}}?\b{NOT_EATEN}\b",
     re.I,
 )
 WHOLE_TABLE = re.compile(
@@ -88,11 +91,12 @@ MOST = rf"\b(?:max(?:imum)?|limit(?:ed)?(?: to| of)?|up to)\s*(?:of\s+)?{COUNT}\
 LIMIT = re.compile(rf"{MOST}|\b{COUNT}\s*{PIECE}", re.I)
 #: A count that is a limit. "Salmon sashimi 5 pcs" in a list of dishes is a serving.
 SURE_LIMIT = re.compile(
-    rf"{MOST}|\([^)]*\b\d{{1,2}}\s*{PIECE}|\b{COUNT}\s*{PIECE}\s*(?:max|each|of|per person)", re.I
+    rf"{MOST}|\([^)]{{0,80}}\b\d{{1,2}}\s*{PIECE}|\b{COUNT}\s*{PIECE}\s*(?:max|each|of|per person)",
+    re.I,
 )
 #: "One order each of otoro and uni", "limit 2: otoro, uni" and "otoro, uni 2 pc each".
 FOR_ALL = re.compile(
-    rf"^\W*{MOST}[^,:]*:|"
+    rf"^\W*{MOST}[^,:]{{0,60}}:|"
     rf"^\W*(?:max\w*\s*)?{COUNT}\s*(?:{PIECE})?\s*(?:each|of each)\b|"
     rf"\b{COUNT}\s*(?:{PIECE})?\s*each\W*$",
     re.I,
@@ -301,7 +305,7 @@ class PackageReader:
         content = _Content()
         for clause in re.split(r"[\n;•|]|\.(?!\d)", NO_LIMIT.sub(" ", text)):
             # These apply to the whole clause: "Chutoro and otoro are à la carte".
-            if COSTS_EXTRA.search(re.sub(r"\([^)]*\)", " ", clause)):
+            if COSTS_EXTRA.search(BRACKET.sub(" ", clause)):
                 self._leave_out(content, clause)
                 continue
             split = WITHOUT.search(clause)
@@ -329,7 +333,7 @@ class PackageReader:
         for_all = FOR_ALL.search(text)
         parts = _parts(text)
         for part in parts:
-            if any(COSTS_EXTRA.search(b) for b in re.findall(r"\([^)]*\)", part)):
+            if any(COSTS_EXTRA.search(b) for b in BRACKET.findall(part)):
                 self._leave_out(content, part)
                 continue
             limit = for_all or LIMIT.search(part)
@@ -400,7 +404,7 @@ class PackageReader:
 
 def rejoin(line: str, following: str) -> tuple[str, str]:
     """Move half a bracket or a count down to its other half: "uni (2" and "pc)"."""
-    half = re.search(r"(?:\([^()]*|(?<![\d.,$])\d{1,3})$", line)
+    half = re.search(r"(?:\([^()]{0,80}|(?<![\d.,$])\d{1,3})$", line)
     if not half or not (")" in following if half[0][0] == "(" else re.match(UNIT, following, re.I)):
         return line, following
     return line[: half.start()].rstrip(), f"{half[0]} {following}"
@@ -410,13 +414,12 @@ def _join(lines: list[str]) -> str:
     """Put a sentence back together that goes on in the next line."""
     text = ""
     for line in lines:
-        goes_on = re.search(r"(?:[,&+(/]|\b(?:and|or|no|with|plus|except|of))\s*$", text, re.I)
+        end = text.rsplit("\n", 1)[-1][-120:]
+        goes_on = re.search(r"(?:[,&+(/]|\b(?:and|or|no|with|plus|except|of))\s*$", end, re.I)
         goes_on = goes_on or line.startswith("(")
-        goes_on = goes_on or re.search(rf"{MOST}[^\n,:]*:$", text, re.I)  # "Limit 2 each:"
+        goes_on = goes_on or re.search(rf"{MOST}[^,:]{{0,60}}:$", end, re.I)  # "Limit 2 each:"
         goes_on = goes_on or (
-            line[:1].islower()
-            and not text.endswith((".", ":"))
-            and not _prices(text.rsplit("\n", 1)[-1])
+            line[:1].islower() and not text.endswith((".", ":")) and not _prices(end)
         )
         text += f"{' ' if goes_on else chr(10)}{line}" if text else line
     return text
@@ -425,7 +428,7 @@ def _join(lines: list[str]) -> str:
 def _parts(text: str) -> list[str]:
     """The entries of a list. Commas inside brackets do not count."""
     return re.split(
-        r",(?![^()]*\))|/|&|\s[-–—·]\s|\b(?:and|or|plus)\b|\+(?!\s*\$?\d)|"
+        r",(?![^()]{0,80}\))|/|&|\s[-–—·]\s|\b(?:and|or|plus)\b|\+(?!\s*\$?\d)|"
         r"\s{2,}(?!max|limit|up to)(?=[A-Za-z])",  # Names side by side, with gaps between.
         text,
         flags=re.I,
