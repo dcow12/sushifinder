@@ -22,7 +22,7 @@ WORDS: dict[str, tuple[str, str]] = {
     for (kind, value), words in {
         ("flavor", "briny"): "briny salty fishy ocean oceany",
         ("flavor", "sweet"): "sweet sugary",
-        ("flavor", "smoky"): "smoky smokey torched charred",
+        ("flavor", "smoky"): "smoky smokey charred",
         ("flavor", "tangy"): "tangy sour vinegary vinegar acidic",
         ("flavor", "rich"): "rich heavy",
         ("flavor", "mild"): "mild bland subtle",
@@ -37,6 +37,7 @@ WORDS: dict[str, tuple[str, str]] = {
         ("fat", "high"): "fatty greasy oily",
         ("preparation", "raw"): "raw uncooked",
         ("preparation", "cooked"): "cooked",
+        ("preparation", "torched"): "torched aburi seared flamed",
     }.items()
     for word in words.split()
 }
@@ -92,6 +93,8 @@ def _has(cut: Cut, kind: str, value: str) -> bool:
         return cut.family in SEAFOOD_FREE
     if value == "cooked":
         return cut.preparation in COOKED
+    if value == "torched":
+        return cut.preparation == "torched"
     return cut.preparation not in COOKED
 
 
@@ -117,5 +120,7 @@ def read_facets(query: str) -> Facets:
     for word in re.findall(r"[a-z]+", text):
         if word in WORDS and WORDS[word] not in facets.wanted + facets.mentioned:
             facets.mentioned.append(WORDS[word])
+    # The embedding model does not know the Japanese word.
+    text = re.sub(r"\baburi\b", "torched", text)
     facets.remainder = re.sub(r"\s+", " ", text).strip(" ,.")
     return facets

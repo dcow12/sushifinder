@@ -51,7 +51,7 @@ export interface SearchResponse {
   exclusions: Exclusion[];
 }
 
-type Craving = Pick<ParsedQuery, "cuts" | "related" | "excluded" | "unknown">;
+type Craving = Pick<ParsedQuery, "cuts" | "related" | "excluded" | "absent" | "unknown" | "filters">;
 
 const MATCH_RANK = { direct: 0, browse: 0, meaning: 1, related: 2 };
 
@@ -59,10 +59,11 @@ export function search(craving: Craving, filters: Filters): SearchResponse {
   const direct = new Set(craving.cuts);
   const related = new Set(craving.related);
   const excluded = new Set(craving.excluded);
-  const browsing = direct.size === 0 && related.size === 0;
+  const browsing = direct.size === 0 && related.size === 0 && craving.absent.length === 0;
 
   // Asked for something the map does not know: say so instead of listing everything.
-  if (browsing && craving.unknown.length > 0) return { results: [], exclusions: [] };
+  // "AYCE with no time limit" still asks for packages, so those are listed.
+  if (browsing && craving.unknown.length > 0 && craving.filters.mode !== "ayce") return { results: [], exclusions: [] };
 
   const matchOf = (cutId: string): SearchResult["match"] | null => {
     if (excluded.has(cutId)) return null;
@@ -151,15 +152,17 @@ function comparator(sort: Filters["sort"]) {
     a.kind !== b.kind ? (a.kind === "piece" ? -1 : 1) : priceOf(a) - priceOf(b);
   const byDistance = (a: SearchResult, b: SearchResult) =>
     a.restaurant.distanceMi - b.restaurant.distanceMi;
+  // However the list is sorted, a close but different cut never comes before the one asked for.
+  const byKinship = (a: SearchResult, b: SearchResult) => Number(a.match === "related") - Number(b.match === "related");
   const byMatch = (a: SearchResult, b: SearchResult) => MATCH_RANK[a.match] - MATCH_RANK[b.match];
   const byVerified = (a: SearchResult, b: SearchResult) =>
     b.lastVerified.localeCompare(a.lastVerified);
 
   const order = {
     match: [byMatch, byPrice, byDistance],
-    price: [byPrice, byDistance, byMatch],
-    distance: [byDistance, byMatch, byPrice],
-    verified: [byVerified, byMatch, byPrice],
+    price: [byKinship, byPrice, byDistance, byMatch],
+    distance: [byKinship, byDistance, byMatch, byPrice],
+    verified: [byKinship, byVerified, byMatch, byPrice],
   }[sort];
 
   return (a: SearchResult, b: SearchResult) => {

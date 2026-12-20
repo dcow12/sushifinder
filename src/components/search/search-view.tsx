@@ -156,11 +156,15 @@ export function SearchView() {
                 {results.length ? summarizeResults(results) || "Only close matches" : waiting && needsMeaning ? "Looking by meaning" : "No matches"}
                 {answered.length > 0 && <> for {listCuts(answered, 4)}</>}
               </p>
-              {parsed.terms[0] && <p className="mt-1 text-muted">{parsed.terms[0].note}.</p>}
-              {parsed.absent.length > 0 && (
+              {parsed.corrected.length > 0 && (
                 <p className="mt-1 text-muted">
-                  No sample menu lists {parsed.absent.join(" or ").toLowerCase()}.
-                  {results.length > 0 && " These are the closest."}
+                  Read {parsed.corrected.map(({ typed, name }) => `“${typed}” as ${name}`).join(" and ")}
+                </p>
+              )}
+              {parsed.terms[0]?.note && <p className="mt-1 text-muted">{parsed.terms[0].note}.</p>}
+              {parsed.absent.length > 0 && results.length > 0 && (
+                <p className="mt-1 text-muted">
+                  No sample menu lists {parsed.absent.join(" or ").toLowerCase()}. These are the closest.
                 </p>
               )}
               {parsed.excluded.length > 0 && (
@@ -169,13 +173,13 @@ export function SearchView() {
                   allergies.
                 </p>
               )}
-              {meaning && results.length > 0 && parsed.terms.length === 0 && (
+              {meaning && meaning.cuts.length > 0 && results.length > 0 && parsed.terms.length === 0 && (
                 <p className="mt-1 text-muted">Matched by meaning, not by name. Closest: {listCuts(meaning.cuts, 5)}.</p>
               )}
               {meaning && meaning.understood.length > 0 && (
                 <p className="mt-1 text-muted">Also read as: {meaning.understood.join(", ")}</p>
               )}
-              {!meaning?.understood.length && parsed.unknown.length > 0 && parsed.cuts.length > 0 && (
+              {!meaning?.understood.length && parsed.unknown.length > 0 && results.length > 0 && results[0].match !== "meaning" && !(waiting && needsMeaning) && (
                 <p className="mt-1 text-muted">Ignored, not on the craving map: {parsed.unknown.join(", ")}</p>
               )}
               {remote.offline && (
@@ -205,6 +209,7 @@ export function SearchView() {
           ) : results.length === 0 ? (
             <Empty
               unknown={parsed.cuts.length ? [] : parsed.unknown}
+              absent={parsed.cuts.length ? [] : parsed.absent}
               hasFilters={chips.length > 0}
               onReset={() => swap(() => go(query, DEFAULT_FILTERS))}
             />
@@ -215,7 +220,7 @@ export function SearchView() {
                   key={result.id}
                   result={result}
                   rank={index + 1}
-                  heading={filters.sort === "match" && index === firstRelated ? "Close, but a different cut" : undefined}
+                  heading={index === firstRelated ? "Close, but a different cut" : undefined}
                 />
               ))}
             </ol>
@@ -252,14 +257,27 @@ function setByHand(current: Filters, fromSentence: Partial<Filters>): Partial<Fi
   );
 }
 
-function Empty({ unknown, hasFilters, onReset }: { unknown: string[]; hasFilters: boolean; onReset: () => void }) {
+function Empty({
+  unknown,
+  absent,
+  hasFilters,
+  onReset,
+}: {
+  unknown: string[];
+  absent: string[];
+  hasFilters: boolean;
+  onReset: () => void;
+}) {
+  const name = absent.join(" or ").toLowerCase();
   return (
     <div className="py-16">
-      <p className="display text-5xl md:text-7xl">{unknown.length ? "Not on the menu" : "Nothing fits"}</p>
+      <p className="display text-5xl md:text-7xl">{unknown.length || absent.length ? "Not on the menu" : "Nothing fits"}</p>
       <p className="mt-5 max-w-lg text-lg font-light">
         {unknown.length
           ? `Nothing on these menus is close to “${unknown.join(" ")}”. Try a fish, a cut, or how it should taste, like “creamy but not briny”.`
-          : "No sample menu line meets all of these filters. Remove one, or clear them and start from the craving."}
+          : absent.length
+            ? `These sample menus list single dishes and AYCE packages, and none of them lists ${name}${hasFilters ? " with these filters" : ""}. Try a fish, a cut, or how it should taste.`
+            : "No sample menu line meets all of these filters. Remove one, or clear them and start from the craving."}
       </p>
       {hasFilters && (
         <button type="button" className="btn mt-8" onClick={onReset}>

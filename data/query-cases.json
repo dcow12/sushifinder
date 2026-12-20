@@ -19,6 +19,21 @@
     {"query": "I don't like eel under $5", "cuts": [], "excluded": ["unagi"], "filters": {"maxPiecePrice": 5}, "unknown": []},
     {"query": "crab nigiri", "cuts": [], "related": ["amaebi", "ebi"], "filters": {"style": "nigiri"}, "unknown": []},
     {"query": "spicy tuna roll", "cuts": [], "related": ["akami", "negitoro"], "filters": {"style": "roll"}, "unknown": []},
-    {"query": "salmon not raw", "cuts": ["salmon"], "filters": {}, "unknown": ["not", "raw"]}
+    {"query": "salmon not raw", "cuts": ["salmon"], "filters": {}, "unknown": ["not", "raw"]},
+    {"query": "ikura $4-6", "cuts": ["ikura"], "filters": {"maxPiecePrice": 6}, "unknown": []},
+    {"query": "uni between $8 and $12", "cuts": ["uni"], "filters": {"maxPiecePrice": 12}, "unknown": []},
+    {"query": "otoro within 5 to 10 miles", "cuts": ["otoro"], "filters": {"maxDistance": 10}, "unknown": []},
+    {"query": "ayce $40 to $60", "cuts": [], "filters": {"maxAycePrice": 60, "mode": "ayce"}, "unknown": []},
+    {"query": "eel within five miles", "cuts": ["unagi"], "filters": {"maxDistance": 5}, "unknown": []},
+    {"query": "buffet under seventy-five dollars", "cuts": [], "filters": {"maxAycePrice": 75, "mode": "ayce"}, "unknown": []},
+    {"query": "20 pieces for $40", "cuts": [], "filters": {"maxPiecePrice": 2}, "unknown": []},
+    {"query": "uni, 2 for $16", "cuts": ["uni"], "filters": {"maxPiecePrice": 8}, "unknown": []},
+    {"query": "ayce for 2 for $60", "cuts": [], "filters": {"maxAycePrice": 60, "mode": "ayce"}, "unknown": []},
+    {"query": "ottoro", "cuts": ["otoro"], "filters": {}, "unknown": []},
+    {"query": "salmn belly nigri", "cuts": ["salmon-belly"], "filters": {"style": "nigiri"}, "unknown": []},
+    {"query": "torro under $7", "cuts": ["chutoro", "otoro"], "filters": {"maxPiecePrice": 7}, "unknown": []},
+    {"query": "kinmadai or hamachii", "cuts": ["hamachi", "kinmedai"], "filters": {}, "unknown": []},
+    {"query": "hair salon", "cuts": [], "filters": {}, "unknown": ["hair", "salon"]},
+    {"query": "omakase", "cuts": [], "related": [], "filters": {}, "unknown": []}
   ]
 }

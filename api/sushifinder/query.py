@@ -9,6 +9,7 @@ import re
 import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from math import floor
 from typing import Any
 
 from .ontology import Ontology
@@ -20,9 +21,15 @@ CAP = r"(?:under|below|less than|up to|at most|max(?:imum)?|within|no more than|
 AYCE_WORDS = re.compile(r"\b(?:ayce|all you can eat|unlimited|bottomless|endless|buffet)\b")
 ALACARTE_WORDS = re.compile(r"\b(?:a la carte|by the piece|per piece)\b")
 DISTANCE = re.compile(
-    rf"\b(?:{CAP}\s+)?{NUMBER}\s*(?:mi|mile|miles)\b(?:\s+(?:away|radius|or less))?"
+    rf"\b(?:{CAP}\s+)?(?:\d+(?:\.\d+)?\s+to\s+)?{NUMBER}\s*(?:mi|mile|miles)\b"
+    r"(?:\s+(?:away|radius|or less))?"
 )
+#: "2 for $17" is a price for two, so one piece is half of it.
+ORDER = re.compile(rf"\b{NUMBER}\s+(?:(?:pieces?|pcs?)\s+)?for\s+(?:{CAP}\s+)?\$\s*{NUMBER}")
 PRICES = [
+    re.compile(
+        rf"(?:\b{CAP}\s+)?\$\s*\d+(?:\.\d+)?\s+to\s+{NUMBER}(?:\s*(?:dollars|bucks|usd)\b)?"
+    ),
     re.compile(rf"\b(?:for\s+)?{CAP}\s+\$\s*{NUMBER}"),
     re.compile(rf"\$\s*{NUMBER}(?:\s+(?:or less|max|and under))?"),
     re.compile(rf"\b(?:for\s+)?(?:{CAP}\s+)?{NUMBER}\s*(?:dollars|bucks|usd)\b"),
@@ -54,6 +61,21 @@ FILLER = frozenset(
     the there thing to want we what where which who with would person pp each""".split()
 )
 
+ONES = (
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen"
+).split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+SPELLED = re.compile(
+    rf"\b(?:({'|'.join(TENS)})(?:[\s-]+({'|'.join(ONES[:9])}))?|({'|'.join(ONES)}))"
+    r"(?=\s+(?:mi|miles?|dollars|bucks)\b)"
+)
+#: Words close to a name but meant as themselves, and names that sit too close
+#: to ordinary words to be guessed at.
+NOT_TYPOS = frozenset(
+    "flute founder founders madam saloon salon shake snapped squad swallows torso venerable".split()
+)
+
 
 @dataclass(frozen=True)
 class Term:
@@ -79,10 +101,40 @@ class ParsedQuery:
     positive: str = ""
 
 
+def _spelled(match: re.Match[str]) -> str:
+    tens, unit, small = match.groups()
+    if small:
+        return str(ONES.index(small) + 1)
+    return str((TENS.index(tens) + 2) * 10 + (ONES.index(unit) + 1 if unit else 0))
+
+
+def edit_distance(a: str, b: str) -> int:
+    """Letters added, dropped, changed or swapped to get from one word to the other."""
+    rows = [list(range(len(b) + 1))]
+    for i in range(1, len(a) + 1):
+        row = [i]
+        for j in range(1, len(b) + 1):
+            change = int(a[i - 1] != b[j - 1])
+            best = min(rows[i - 1][j] + 1, row[j - 1] + 1, rows[i - 1][j - 1] + change)
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                best = min(best, rows[i - 2][j - 2] + 1)
+            row.append(best)
+        rows.append(row)
+    return rows[-1][-1]
+
+
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFD", text.lower())
     text = "".join(ch for ch in text if not "\u0300" <= ch <= "\u036f")
     text = text.replace("all-you-can-eat", "all you can eat")
+    text = SPELLED.sub(_spelled, text)
+    # "$4-6" and "between $4 and $6" both become "$4 to 6".
+    text = re.sub(
+        r"\bbetween\s+(\$?\s*\d+(?:\.\d+)?)\s+and\s+\$?\s*(?=\d)", r"\1 to ", text, flags=re.ASCII
+    )
+    text = re.sub(
+        r"(\d)\s*(?:[-\u2013\u2014]|\bto\b)\s*\$?\s*(?=\d)", r"\1 to ", text, flags=re.ASCII
+    )
     text = re.sub(r"[^a-z0-9$.\s-]", " ", text)
     text = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", text)
     return re.sub(r"\s+", " ", text.replace("-", " ")).strip()
@@ -109,9 +161,25 @@ class QueryReader:
             for a in n.aliases
         ]
         self._terms = sorted(terms, key=lambda t: -len(t.text))
+        names = {t.text for t in terms if re.fullmatch(r"[a-z]{5,}", t.text)} - NOT_TYPOS
+        self._spellings = sorted(names | {"toro", "tuna", "nigiri", "sashimi", "temaki", "gunkan"})
+
+    def _spelling_of(self, word: str) -> str | None:
+        """The name a mistyped word stands for: same first letter and one slip, two if long."""
+        if len(word) < 5 or word in FILLER or word in NOT_TYPOS or word in self._spellings:
+            return None
+        best, distance = None, 2 if len(word) >= 8 else 1
+        for name in self._spellings:
+            if name[0] != word[0] or abs(len(name) - len(word)) > distance:
+                continue
+            d = edit_distance(word, name)
+            if d < distance or (d == distance and best is None):
+                best, distance = name, d
+        return best
 
     def parse(self, query: str) -> ParsedQuery:
-        text = f" {normalize(query)} "
+        words = normalize(query).split(" ")
+        text = f" {' '.join(self._spelling_of(word) or word for word in words)} "
         whole = text
         filters: dict[str, Any] = {}
 
@@ -132,7 +200,12 @@ class QueryReader:
         elif take(ALACARTE_WORDS):
             filters["mode"] = "alacarte"
 
+        order = None if is_ayce else take(ORDER)
+        if order and float(order[1]) > 0:
+            filters["max_piece_price"] = floor(float(order[2]) / float(order[1]) * 100 + 0.5) / 100
         for pattern in PRICES:
+            if order:
+                break
             if price := take(pattern):
                 filters["max_ayce_price" if is_ayce else "max_piece_price"] = float(price[1])
                 break

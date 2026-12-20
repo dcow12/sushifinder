@@ -45,7 +45,10 @@ class SearchService:
         parsed, filters = self._reader.read(query, overrides or {})
         found = self._meaning(parsed)
         matches, reasons = self._rank_cuts(parsed, found)
-        browsing = not parsed.terms and not parsed.unknown
+        # "AYCE with no time limit" still asks for packages, so those are listed.
+        ruled = found is not None and found.facets.active
+        packages = parsed.filters.get("mode") == "ayce" and not matches and not ruled
+        browsing = not parsed.terms and (not parsed.unknown or packages)
         meaning = Meaning(
             used=found is not None,
             cuts=found.cuts if found else [],
@@ -102,7 +105,8 @@ class SearchService:
         if filters.mode != "alacarte" and only_items is None:
             self._add_packages(response, filters, nearby, matches, reasons, browsing)
 
-        response.results.sort(key=cmp_to_key(_comparator(filters)))
+        closeness = {cut: n for n, cut in enumerate(found.cuts)} if found and found.ranked else {}
+        response.results.sort(key=cmp_to_key(_comparator(filters, closeness)))
         response.exclusions.sort(key=lambda e: (e.restaurant.distance_mi, e.tier.price))
         return response
 
@@ -186,21 +190,29 @@ def _name_for(cuts: list[Cut]) -> str:
     return cuts[0].species if len(species) == 1 else " and ".join(c.label for c in cuts[:2])
 
 
-def _comparator(filters: Filters):
+def _comparator(filters: Filters, closeness: Mapping[str, int]):
+    """Order results. Closeness ranks cuts that were found by meaning, best first."""
+
     def price(r: ResultBase) -> tuple[int, float]:
         # A flat price cannot be ranked against one piece, so packages follow.
         return (0, r.per_piece) if isinstance(r, PieceResult) else (1, r.tier.price)
 
     def key(r: ResultBase) -> tuple:
         distance, rank = r.restaurant.distance_mi, RANK[r.match]
+        kind, amount = price(r)
+        near = closeness.get(r.cut.id, 0) if r.match == "meaning" else 0
         return {
-            "match": (rank, price(r), distance, r.id),
-            "price": (price(r), distance, rank, r.id),
-            "distance": (distance, rank, price(r), r.id),
-            "verified": (rank, price(r), r.id),
+            "match": (rank, kind, near, amount, distance, r.id),
+            "price": (kind, amount, distance, rank, r.id),
+            "distance": (distance, rank, kind, amount, r.id),
+            "verified": (rank, kind, amount, r.id),
         }[filters.sort]
 
     def compare(a: ResultBase, b: ResultBase) -> int:
+        # However the list is sorted, a close but different cut never comes
+        # before the one that was asked for.
+        if (a.match == "related") != (b.match == "related"):
+            return 1 if a.match == "related" else -1
         if filters.sort == "verified" and a.last_verified != b.last_verified:
             return -1 if a.last_verified > b.last_verified else 1
         ka, kb = key(a), key(b)

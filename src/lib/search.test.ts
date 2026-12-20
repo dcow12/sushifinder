@@ -83,8 +83,27 @@ describe("search", () => {
     expect(run("").results.length).toBeGreaterThan(80);
   });
 
+  it("keeps close cousins below the cut that was asked for in every order", () => {
+    for (const sort of ["match", "price", "distance", "verified"] as const) {
+      const { results } = run("otoro", { sort });
+      const kinds = results.map((r) => r.match === "related");
+      expect(kinds[0], sort).toBe(false);
+      expect(kinds, sort).toEqual([...kinds].sort((a, b) => Number(a) - Number(b)));
+    }
+  });
+
+  it("lists packages for an AYCE sentence with words it does not know", () => {
+    const { results } = run("ayce with no time limit");
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((r) => r.kind === "ayce")).toBe(true);
+  });
+
+  it("does not answer with everything when a known name is on no menu", () => {
+    expect(run("omakase").results).toEqual([]);
+  });
+
   it("sorts by price with packages after pieces", () => {
-    const { results } = run("bluefin", { sort: "price" });
+    const results = run("bluefin", { sort: "price" }).results.filter((r) => r.match !== "related");
     const firstAyce = results.findIndex((r) => r.kind === "ayce");
     expect(results.slice(firstAyce).every((r) => r.kind === "ayce")).toBe(true);
     const prices = results.slice(0, firstAyce).map((r) => (r.kind === "piece" ? r.perPiece : 0));
