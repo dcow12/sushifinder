@@ -88,6 +88,18 @@ describe("optimize", () => {
     expect(plans.length + ruledOut.length).toBe(6);
   });
 
+  it("does not put a worth on a package without prices by the piece", () => {
+    const only = { restaurants, items: items.filter((i) => i.restaurantId !== "h"), ayceTiers: [tier("h-reserve")] };
+    const { plans, ruledOut } = optimize(only, HUNGRY);
+    expect(plans).toEqual([]);
+    expect(ruledOut[0].reason).toBe("No prices by the piece to weigh it against");
+  });
+
+  it("gives no pace when the menu gives no time limit", () => {
+    const open = { ...catalog, ayceTiers: [{ ...tier("h-reserve"), timeLimitMinutes: null }] };
+    expect(optimize(open, HUNGRY).plans[0].minutesPerPiece).toBeNull();
+  });
+
   it("counts a small appetite as a loss", () => {
     expect(optimize(catalog, { ...HUNGRY, pieces: 6 }).plans.every((p) => p.gain < 0)).toBe(true);
   });

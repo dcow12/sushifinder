@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
-import { plural } from "@/lib/format";
 import { refreshInbox } from "@/lib/inbox";
 import { waitForJob } from "@/lib/jobs";
 import { useApi } from "@/lib/use-api";
@@ -13,7 +12,7 @@ import { MyMenus } from "./my-menus";
 import { Review } from "./review";
 import { SourcePicker, type Source } from "./source-picker";
 import { SourceImage } from "./source-image";
-import type { ImportDetail, ImportSummary, Saved, Started } from "./types";
+import { countOf, type ImportDetail, type ImportSummary, type Saved, type Started } from "./types";
 
 type Stage =
   | { step: "choose" }
@@ -151,8 +150,8 @@ export function MenuReader() {
       {stage.step === "saved" && (
         <div className="mt-12 max-w-3xl" role="status">
           <p className="text-lead font-light leading-tight">
-            {plural(stage.saved.lines, "line")} from {stage.saved.restaurant.name}{" "}
-            {stage.saved.lines === 1 ? "is" : "are"} in your search now, next to the sample menus.
+            {countOf(stage.saved.lines, stage.saved.packages)} from {stage.saved.restaurant.name}{" "}
+            {stage.saved.lines + stage.saved.packages === 1 ? "is" : "are"} in your search now, next to the sample menus.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/search" className="btn">

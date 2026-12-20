@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Response, UploadFile
-from pydantic import Field, StringConstraints
+from pydantic import Field, StringConstraints, model_validator
 
 from .. import imports
 from ..reader import Draft
@@ -49,6 +49,7 @@ class ImportSummary(Model):
     #: Set once the menu was reviewed and saved.
     restaurant: Restaurant | None
     lines: int
+    packages: int
 
 
 class ImportDetail(ImportSummary):
@@ -70,15 +71,38 @@ class ReviewedItem(Model):
     seasonal: bool = False
 
 
+class ReviewedInclusion(Model):
+    cut: str
+    limit: int | None = Field(default=None, ge=1, le=50)
+
+
+class ReviewedTier(Model):
+    #: The package in the draft. Its menu text and house rules come from there.
+    draft_id: str
+    name: Text
+    price: float = Field(gt=0, le=1000)
+    minutes: int | None = Field(default=None, ge=1, le=600)
+    includes: list[ReviewedInclusion] = Field(min_length=1, max_length=60)
+    excludes: list[str] = Field(default_factory=list, max_length=60)
+
+
 class SaveIn(Model):
     name: Text
     distance_mi: float = Field(ge=0, le=100)
-    items: list[ReviewedItem] = Field(min_length=1, max_length=150)
+    items: list[ReviewedItem] = Field(default_factory=list, max_length=150)
+    tiers: list[ReviewedTier] = Field(default_factory=list, max_length=12)
+
+    @model_validator(mode="after")
+    def _something(self) -> SaveIn:
+        if not self.items and not self.tiers:
+            raise ValueError("Keep at least one line or package.")
+        return self
 
 
 class Saved(Model):
     restaurant: Restaurant
     lines: int
+    packages: int
     #: The check of saved alerts against the new lines.
     job_id: str | None
 
@@ -120,6 +144,7 @@ def _detail(services: Services, found: StoredImport) -> ImportDetail:
         created_at=found.created_at,
         restaurant=saved,
         lines=len(services.store.items(restaurant_ids=[saved.id])) if saved else 0,
+        packages=len(services.store.tiers([saved.id])) if saved else 0,
         draft=Draft.model_validate(found.draft) if found.draft else None,
     )
 
@@ -194,12 +219,17 @@ def save_import(services: ServicesDep, visitor: VisitorDep, import_id: str, body
     found = _mine(services, visitor, import_id)
     if found.draft is None:
         raise HTTPException(409, "This menu has not been read yet.")
-    unknown = {i.cut for i in body.items} - set(services.ontology.by_id)
+    covered = {c for t in body.tiers for c in [*(i.cut for i in t.includes), *t.excludes]}
+    unknown = ({i.cut for i in body.items} | covered) - set(services.ontology.by_id)
     if unknown:
         raise HTTPException(422, "Every line needs a cut from the craving map.")
     items = imports.reviewed_items(found, [i.model_dump() for i in body.items])
-    restaurant, job_id = imports.save(services, found, body.name, body.distance_mi, items)
-    return Saved(restaurant=restaurant, lines=len(items), job_id=job_id)
+    try:
+        tiers = imports.reviewed_tiers(found, [t.model_dump() for t in body.tiers])
+    except KeyError as error:
+        raise HTTPException(422, "This package is not on the menu that was read.") from error
+    restaurant, job_id = imports.save(services, found, body.name, body.distance_mi, items, tiers)
+    return Saved(restaurant=restaurant, lines=len(items), packages=len(tiers), job_id=job_id)
 
 
 @router.delete("/{import_id}", status_code=204)

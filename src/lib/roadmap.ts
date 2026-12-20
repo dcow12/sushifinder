@@ -17,13 +17,12 @@ export const WORKING: WorkingItem[] = [
   { title: "Search by meaning", href: "/search?q=buttery%2C+not+fishy", text: "A small language model on the server answers descriptions like “buttery, not fishy”." },
   { title: "Taste profile", href: "/taste", text: "Love or pass on a few plates and get picks by fattiness, texture, flavor, preparation and ingredients. Each pick says why." },
   { title: "Rare finds", href: "/rare", text: "Follows Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu from menu to menu, with season, price and every check." },
-  { title: "Menu reader", href: "/menu-reader", text: "Reads a menu photo, link or pasted text into cuts, prices and preparation. You check it, then it is saved." },
+  { title: "Menu reader", href: "/menu-reader", text: "Reads a menu photo, link or pasted text into cuts, prices and AYCE packages. You check it, then it is saved." },
   { title: "Availability alerts", href: "/alerts", text: "A saved craving is checked against every new menu line. Matches appear on the site." },
 ];
 
 export const PLANNED: RoadmapItem[] = [
   { title: "Scheduled checks of public menus", text: "Re-reading pages within each site's access rules, so dates stay fresh without anyone pressing a button." },
   { title: "Menus built by scripts", text: "Pages that only show their menu after JavaScript runs. The reader says so today and stops." },
-  { title: "AYCE packages from a photo", text: "The reader spots a package on a menu and shows it, but does not break it into cuts yet." },
   { title: "Accounts", text: "Alerts, taste and imported menus live in one browser until there is something to sign in to." },
 ];

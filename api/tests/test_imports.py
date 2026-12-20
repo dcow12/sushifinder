@@ -33,6 +33,71 @@ def reviewed(draft: dict) -> list[dict]:
     return [{"draftId": i["id"]} | {f: i[f] for f in fields} for i in draft["items"] if i["keep"]]
 
 
+PACKAGES = """NIGIRI
+Salmon 2 pc 7
+Otoro 1 pc 13
+CLASSIC AYCE 38 pp, 90 min. Salmon, yellowtail, eel. No toro.
+PREMIUM AYCE 65 pp. Everything in Classic plus otoro (2 pc). Leftover pieces 1.50 each."""
+
+
+def confirmed(tier: dict) -> dict:
+    fields = ("name", "price", "minutes", "includes", "excludes")
+    return {"draftId": tier["id"]} | {f: tier[f] for f in fields}
+
+
+def test_packages_on_a_menu_you_bring(client: TestClient) -> None:
+    found = read(client, "text", json={"text": PACKAGES})
+    classic, premium = found["draft"]["tiers"]
+    place = {"name": "My AYCE", "distanceMi": 1, "items": reviewed(found["draft"])}
+    save = f"/api/imports/{found['id']}/save"
+    tiers = [confirmed(classic), confirmed(premium) | {"price": 60, "menuText": "made up"}]
+    saved = client.post(save, json=place | {"tiers": tiers}, headers=ME).json()
+    assert (saved["lines"], saved["packages"]) == (2, 2)
+
+    def mine(headers: dict) -> dict[str, dict]:
+        catalog = client.get("/api/catalog", headers=headers).json()["ayceTiers"]
+        return {t["name"]: t for t in catalog if t["restaurantId"] == saved["restaurant"]["id"]}
+
+    assert mine(SOMEONE_ELSE) == mine({}) == {}
+    tier = mine(ME)["Premium AYCE"]
+    assert (tier["price"], tier["timeLimitMinutes"]) == (60, None)
+    assert tier["menuText"].startswith("PREMIUM AYCE 65 pp")
+    assert tier["rules"]["leftoverFee"] == 1.5
+    assert {"cut": "otoro", "limit": 2} in tier["includes"]
+
+    def search(headers: dict) -> list[str]:
+        params = {"q": "otoro", "mode": "ayce", "mi": "any"}
+        results = client.get("/api/search", params=params, headers=headers).json()["results"]
+        return [r["tier"]["name"] for r in results if r["restaurant"]["name"] == "My AYCE"]
+
+    assert (search(ME), search(SOMEONE_ELSE)) == (["Premium AYCE"], [])
+
+    # Saving again replaces the packages, and a menu can also be nothing but a package.
+    again = place | {"items": [], "tiers": [confirmed(premium) | {"price": 70}]}
+    assert client.post(save, json=again, headers=ME).json()["packages"] == 1
+    assert [(n, t["price"]) for n, t in mine(ME).items()] == [("Premium AYCE", 70)]
+    listed = client.get("/api/imports", headers=ME).json()[0]
+    assert (listed["lines"], listed["packages"]) == (0, 1)
+    assert client.delete(f"/api/imports/{found['id']}", headers=ME).status_code == 204
+    assert mine(ME) == {}
+
+
+def test_a_package_has_to_come_from_the_menu(client: TestClient) -> None:
+    found = read(client, "text", json={"text": PACKAGES})
+    tier = confirmed(found["draft"]["tiers"][0])
+
+    def status(**change: object) -> int:
+        body = {"name": "X", "distanceMi": 1, "items": [], "tiers": [tier | change]}
+        return client.post(f"/api/imports/{found['id']}/save", json=body, headers=ME).status_code
+
+    assert status() == 200
+    assert status(draftId="p9") == 422
+    assert status(includes=[{"cut": "pizza"}]) == 422
+    assert status(includes=[]) == 422
+    assert status(price=0) == 422
+    assert status(excludes=["pizza"]) == 422
+
+
 def test_a_sideways_photo_is_shown_upright(client: TestClient) -> None:
     board, sideways = Image.open(PHOTO), io.BytesIO()
     board.rotate(90, expand=True).save(sideways, "JPEG")

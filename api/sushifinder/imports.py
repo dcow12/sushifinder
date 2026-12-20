@@ -15,7 +15,7 @@ from .reader import Draft, SourceLine
 from .reader.fetch import FetchRefused
 from .reader.page import read_page
 from .reader.vision import VisionReader, VisionUnavailable
-from .schemas import MenuItem, Origin, Restaurant, Source
+from .schemas import AyceTier, MenuItem, Origin, Restaurant, Source, TierInclusion
 from .store.base import StoredImport
 
 if TYPE_CHECKING:
@@ -47,7 +47,7 @@ def _read(services: Services, found: StoredImport) -> dict[str, int]:
         )
     draft = services.reader.read(lines)
     draft.title = draft.title or title
-    if not draft.items:
+    if not draft.items and not draft.tiers:
         raise JobFailed("There is text here, but nothing that reads like a dish with a price.")
     services.store.save_draft(found.id, draft.model_dump_json(by_alias=True))
     return {"items": len(draft.items)}
@@ -93,7 +93,12 @@ def place(origin: Origin, miles: float) -> tuple[float, float]:
 
 
 def save(
-    services: Services, found: StoredImport, name: str, miles: float, items: list[MenuItem]
+    services: Services,
+    found: StoredImport,
+    name: str,
+    miles: float,
+    items: list[MenuItem],
+    tiers: list[AyceTier],
 ) -> tuple[Restaurant, str | None]:
     """Put a reviewed menu in the catalog of the visitor who brought it."""
     store = services.store
@@ -110,6 +115,8 @@ def save(
         source=Source(kind=found.kind, label=found.label, url=found.url),
     )
     store.add_restaurant(restaurant, owner=found.visitor)
+    for tier in tiers:
+        store.add_tier(tier)
     store.link_import(found.id, restaurant.id)
     _, job_id = announce(services, items)
     return restaurant, job_id
@@ -134,6 +141,32 @@ def reviewed_items(found: StoredImport, rows: list[dict[str, Any]]) -> list[Menu
         )
         for index, row in enumerate(rows)
     ]
+
+
+def reviewed_tiers(found: StoredImport, rows: list[dict[str, Any]]) -> list[AyceTier]:
+    """The confirmed packages. Their menu text and house rules come from the stored draft."""
+    read = {tier.id: tier for tier in Draft.model_validate(found.draft or {}).tiers}
+    today = date.today().isoformat()
+    tiers = []
+    for index, row in enumerate(rows):
+        source = read[row["draft_id"]]
+        included = {i["cut"]: i["limit"] for i in row["includes"]}
+        tiers.append(
+            AyceTier(
+                id=f"i-{found.id}-p{index}",
+                restaurant_id=f"i-{found.id}",
+                name=row["name"],
+                price=row["price"],
+                time_limit_minutes=row["minutes"],
+                includes=[TierInclusion(cut=c, limit=n) for c, n in included.items()],
+                excludes=[c for c in dict.fromkeys(row["excludes"]) if c not in included],
+                rules=source.rules,
+                styles=source.styles,
+                menu_text=source.source,
+                last_verified=today,
+            )
+        )
+    return tiers
 
 
 def label_for_upload(filename: str | None) -> str:

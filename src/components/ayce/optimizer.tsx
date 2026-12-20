@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
 import { Blank } from "@/components/blank";
+import { Citation } from "@/components/citation";
 import { getCut } from "@/lib/catalog";
-import { formatDate, formatPrice, formatPriceShort } from "@/lib/format";
+import { formatPrice, formatPriceShort } from "@/lib/format";
 import { describeRules, optimize, type Appetite, type PackagePlan } from "@/lib/optimizer";
 import { useCatalog } from "@/lib/use-catalog";
 import { PayoffChart } from "./payoff-chart";
@@ -226,9 +227,11 @@ function PackageRow({
 }
 
 function PlanDetail({ plan, appetite }: { plan: PackagePlan; appetite: Appetite }) {
-  const { tier, plate, running, unpriced, minutesPerPiece } = plan;
+  const { tier, restaurant, plate, running, unpriced, minutesPerPiece } = plan;
   const notes = [
-    `${tier.timeLimitMinutes} minutes, so a piece every ${Math.round(minutesPerPiece * 10) / 10} minutes`,
+    ...(minutesPerPiece
+      ? [`${tier.timeLimitMinutes} minutes, so a piece every ${Math.round(minutesPerPiece * 10) / 10} minutes`]
+      : []),
     ...describeRules(tier),
     ...(running.length < appetite.pieces
       ? [`Stops at ${running.length} pieces, because nothing else fits ${appetite.maxPerCut} of a kind`]
@@ -277,7 +280,9 @@ function PlanDetail({ plan, appetite }: { plan: PackagePlan; appetite: Appetite 
           ))}
         </ul>
         <blockquote className="mt-6 border-l-2 border-glaze pl-3 text-base">{tier.menuText}</blockquote>
-        <p className="mt-2 text-sm text-muted">Sample menu, last verified {formatDate(tier.lastVerified)}</p>
+        <p className="mt-2 text-sm text-muted">
+          <Citation restaurant={restaurant} lastVerified={tier.lastVerified} />
+        </p>
       </div>
     </div>
   );

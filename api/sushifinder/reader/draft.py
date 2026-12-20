@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from pydantic import Field
 
-from ..schemas import Model, Style
+from ..schemas import Model, Style, TierInclusion, TierRules
 
 #: left, top, width and height of the area around a line, as shares of the image.
 Box = tuple[float, float, float, float]
@@ -46,11 +46,49 @@ class DraftItem(Model):
     keep: bool = True
 
 
+class DraftTier(Model):
+    """An all-you-can-eat package as the menu describes it."""
+
+    id: str
+    source: str
+    box: Box | None = None
+    drop: float = 0.0
+    name: str
+    price: float | None
+    #: Null when the menu gives no time limit.
+    minutes: int | None
+    includes: list[TierInclusion] = Field(default_factory=list)
+    #: Cuts the menu says are extra or left out.
+    excludes: list[str] = Field(default_factory=list)
+    styles: list[Style]
+    rules: TierRules = Field(default_factory=TierRules)
+    issues: list[str] = Field(default_factory=list)
+    keep: bool = True
+
+
 class Draft(Model):
     #: A guess at the name of the place. Often wrong, always editable.
     title: str | None = None
     items: list[DraftItem] = Field(default_factory=list)
     #: Text that was read but is not a dish.
     skipped: list[str] = Field(default_factory=list)
-    #: All-you-can-eat packages that were noticed. They are not imported.
-    packages: list[str] = Field(default_factory=list)
+    tiers: list[DraftTier] = Field(default_factory=list)
+
+
+def extend(item: DraftItem | DraftTier, line: SourceLine) -> None:
+    """Let the mark on the photo cover one more line, along the slope of the text."""
+    if item.box is None or line.box is None:
+        item.box, item.drop = (item.box, item.drop) if item.box else (line.box, line.drop)
+        return
+    areas = [(item.box, item.drop), (line.box, line.drop)]
+    widest, drop = max(areas, key=lambda area: area[0][2])
+    slope = drop / widest[2] if widest[2] else 0.0
+    left = min(box[0] for box, _ in areas)
+    right = max(box[0] + box[2] for box, _ in areas)
+    # Where the upper and lower edges would cross the left side of the photo.
+    upper = min(box[1] + max(0.0, -d) - slope * box[0] for box, d in areas)
+    lower = max(box[1] + box[3] - max(0.0, d) - slope * box[0] for box, d in areas)
+    top = upper + min(slope * left, slope * right)
+    bottom = lower + max(slope * left, slope * right)
+    item.box = (left, top, right - left, bottom - top)
+    item.drop = slope * (right - left)

@@ -1,13 +1,31 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { nameSource } from "@/components/citation";
 import { ApiError } from "@/lib/api";
 import { plural } from "@/lib/format";
 import { visitorApi } from "@/lib/visitor";
+import { ReviewPackage } from "./review-package";
 import { ReviewRow } from "./review-row";
 import { SourceImage } from "./source-image";
-import { emptyRow, missing, toPayload, toRow, type DraftItem, type ImportDetail, type Row, type Saved } from "./types";
+import {
+  countOf,
+  emptyRow,
+  missing,
+  missingInPackage,
+  toPackagePayload,
+  toPackageRow,
+  toPayload,
+  toRow,
+  toSpot,
+  type DraftItem,
+  type DraftTier,
+  type ImportDetail,
+  type PackageRow,
+  type Row,
+  type Saved,
+  type Spot,
+} from "./types";
 
 export function Review({
   detail,
@@ -20,6 +38,7 @@ export function Review({
 }) {
   const draft = detail.draft!;
   const [rows, setRows] = useState<Row[]>(() => (draft.items as DraftItem[]).map(toRow));
+  const [packages, setPackages] = useState<PackageRow[]>(() => ((draft.tiers ?? []) as DraftTier[]).map(toPackageRow));
   const [active, setActive] = useState<string | null>(null);
   const [name, setName] = useState(draft.title ?? "");
   const [miles, setMiles] = useState("2");
@@ -28,11 +47,19 @@ export function Review({
   const add = useRef<HTMLButtonElement>(null);
 
   const kept = rows.filter((r) => r.keep);
-  const unfinished = kept.filter((r) => missing(r).length > 0);
-  const doubtful = kept.filter((r) => r.draft?.issues.length);
+  const keptPackages = packages.filter((p) => p.keep);
+  const unfinished = [...kept.filter((r) => missing(r).length > 0), ...keptPackages.filter((p) => missingInPackage(p).length > 0)];
+  const doubtful = [...kept, ...keptPackages].filter((r) => r.draft?.issues.length);
+  const spots = useMemo(
+    () => [...rows.flatMap((r) => (r.draft ? [toSpot({ ...r, draft: r.draft })] : [])), ...packages.map(toSpot)],
+    [rows, packages],
+  );
 
   const change = (key: string, patch: Partial<Row>) =>
     setRows((current) => current.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  const changePackage = (key: string, patch: Partial<PackageRow>) =>
+    setPackages((current) => current.map((p) => (p.key === key ? { ...p, ...patch } : p)));
 
   function show(key: string) {
     setActive(key);
@@ -50,7 +77,7 @@ export function Review({
     setSaving(true);
     setProblem(null);
     try {
-      const body = { name, distanceMi: Number(miles), items: kept.map(toPayload) };
+      const body = { name, distanceMi: Number(miles), items: kept.map(toPayload), tiers: keptPackages.map(toPackagePayload) };
       onSaved(await visitorApi<Saved>(`/imports/${detail.id}/save`, "POST", body));
     } catch (error) {
       setProblem(error instanceof ApiError ? error.message : "Something went wrong. Try again.");
@@ -61,18 +88,18 @@ export function Review({
   return (
     <form onSubmit={save}>
       <p className="quiet mt-6 max-w-[46ch] text-lead!" role="status">
-        {plural(rows.length, "line")} read from {nameSource(detail)}.{" "}
+        {countOf(rows.length, packages.length)} read from {nameSource(detail)}.{" "}
         {doubtful.length > 0
-          ? `${plural(doubtful.length, "line")} marked in red ${doubtful.length === 1 ? "needs" : "need"} a look.`
-          : "Check them against the menu."}
+          ? `${doubtful.length} marked in red ${doubtful.length === 1 ? "needs" : "need"} a look.`
+          : `Check ${rows.length + packages.length === 1 ? "it" : "them"} against the menu.`}
       </p>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
         <div className="lg:sticky lg:top-24 lg:self-start">
           {detail.kind === "photo" ? (
-            <SourceImage id={detail.id} rows={rows} active={active} onPick={show} />
+            <SourceImage id={detail.id} spots={spots} active={active} onPick={show} />
           ) : (
-            <SourceText rows={rows} active={active} onPick={show} />
+            <SourceText spots={spots} active={active} onPick={show} />
           )}
         </div>
 
@@ -105,15 +132,23 @@ export function Review({
             Add a line by hand
           </button>
 
-          {(draft.packages?.length ?? 0) > 0 && (
-            <div className="mt-8">
-              <p className="text-glaze">An AYCE package is on this menu. Packages are not imported yet.</p>
-              {draft.packages?.map((line) => (
-                <blockquote key={line} className="mt-2 border-l-2 border-glaze pl-3 text-base">
-                  {line}
-                </blockquote>
-              ))}
-            </div>
+          {packages.length > 0 && (
+            <section className="mt-12" aria-labelledby="packages">
+              <h2 id="packages" className="text-xl font-light text-glaze">
+                All you can eat
+              </h2>
+              <ul className="mt-3 border-t border-glaze">
+                {packages.map((row) => (
+                  <ReviewPackage
+                    key={row.key}
+                    row={row}
+                    active={row.key === active}
+                    onActive={() => setActive(row.key)}
+                    onChange={(patch) => changePackage(row.key, patch)}
+                  />
+                ))}
+              </ul>
+            </section>
           )}
           {(draft.skipped?.length ?? 0) > 0 && (
             <details className="mt-8">
@@ -162,8 +197,8 @@ export function Review({
               {problem}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="submit" className="btn" disabled={kept.length === 0} aria-disabled={saving}>
-                Save {plural(kept.length, "line")}
+              <button type="submit" className="btn" disabled={kept.length + keptPackages.length === 0} aria-disabled={saving}>
+                Save {countOf(kept.length, keptPackages.length)}
               </button>
               <button type="button" className="chip min-h-13" onClick={onCancel}>
                 Throw away
@@ -176,26 +211,22 @@ export function Review({
   );
 }
 
-function SourceText({ rows, active, onPick }: { rows: Row[]; active: string | null; onPick: (key: string) => void }) {
+function SourceText({ spots, active, onPick }: { spots: Spot[]; active: string | null; onPick: (key: string) => void }) {
   return (
     <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto bg-shari p-5 sm:p-8">
       <p className="text-muted">The text as it was read</p>
       <ul className="mt-4 grid gap-1">
-        {rows.flatMap((row) =>
-          row.draft ? (
-            <li key={row.key}>
-              <button
-                type="button"
-                onClick={() => onPick(row.key)}
-                className={`w-full px-2 py-1 text-left transition-colors ${row.key === active ? "bg-otoro" : "hover:bg-blush"}`}
-              >
-                {row.draft.source}
-              </button>
-            </li>
-          ) : (
-            []
-          ),
-        )}
+        {spots.map(({ key, source }) => (
+          <li key={key}>
+            <button
+              type="button"
+              onClick={() => onPick(key)}
+              className={`w-full px-2 py-1 text-left transition-colors ${key === active ? "bg-otoro" : "hover:bg-blush"}`}
+            >
+              {source}
+            </button>
+          </li>
+        ))}
       </ul>
     </div>
   );

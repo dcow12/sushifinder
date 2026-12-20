@@ -122,7 +122,8 @@ class AyceTier(Model):
     restaurant_id: str
     name: str
     price: float
-    time_limit_minutes: int
+    #: Null when the menu gives no time limit.
+    time_limit_minutes: int | None
     includes: list[TierInclusion]
     excludes: list[str]
     rules: TierRules

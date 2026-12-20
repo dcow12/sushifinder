@@ -21,7 +21,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
 | Taste profile | Love or pass on a few plates, or ask for traits by hand. Unrated cuts are ranked by fattiness, texture, flavor, preparation and ingredients, and every pick names the plates it rests on. Kept in the browser. | `src/lib/taste.ts`, `src/components/taste` |
 | Rare finds | Follows Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu from menu to menu: where each is, where it was, every check on a time axis, and the months it is in season. New and imported menu lines count as checks. | `api/sushifinder/routes/rare.py`, `src/components/rare` |
-| Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
+| Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients, and AYCE packages into what is unlimited, capped or left out. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
 | Alerts and inbox | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
 **How the price filter treats AYCE:** "under $10" caps the price of one à la carte piece and never hides AYCE packages, which have no price per piece. Packages have their own cap. In a sentence, a dollar amount next to "AYCE" or "unlimited" is read as the package price.
@@ -30,7 +30,6 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 - Scheduled checks of public menus, within each site's access rules
 - Menus built by scripts, which need a real browser to read
-- AYCE packages split into cuts when they come from a photo
 - Accounts, so alerts and taste follow you to another browser
 
 The site lists the same at `/roadmap`, from `src/lib/roadmap.ts`.
