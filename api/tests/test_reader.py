@@ -205,6 +205,43 @@ def test_columns_with_and_without_cents(reader: MenuReader) -> None:
     assert [i.price for i in draft.items] == [3.5, 9, 4, 11]
 
 
+def test_table_header(reader: MenuReader) -> None:
+    draft = read(reader, "Item  Nigiri (2pcs)  Sashimi (5pcs)\nHamachi  7.50  15.00")
+    assert rows(draft) == [("hamachi", "nigiri", 7.5, 2), ("hamachi", "sashimi", 15, 5)]
+
+
+def test_several_fish_for_one_price(reader: MenuReader) -> None:
+    draft = read(reader, "Ebi, salmon, yellowtail - $4 each\nSake / salmon 2 pc 7")
+    assert rows(draft) == [
+        ("ebi", "nigiri", 4, 1),
+        ("salmon", "nigiri", 4, 1),
+        ("hamachi", "nigiri", 4, 1),
+        ("salmon", "nigiri", 7, 2),
+    ]
+
+
+def test_name_description_and_price_on_three_lines(reader: MenuReader) -> None:
+    draft = read(
+        reader,
+        "NIGIRI 2 pc\nSalmon\nFresh from Norway, lightly cured\n6\nToro\nMarket price\nHotate\n"
+        "Seared with miso butter\n7.5",
+    )
+    assert rows(draft) == [("salmon", "nigiri", 6, 2), ("hotate", "nigiri", 7.5, 2)]
+    assert [i.preparation for i in draft.items] == ["cured", None, "torched"]
+    assert "Market price" in draft.items[1].issues
+    assert draft.skipped == []
+
+
+def test_fish_under_other_headings_are_not_kept(reader: MenuReader) -> None:
+    draft = read(
+        reader,
+        "COLD APPETIZERS\nTuna tataki 14\nNIGIRI\nEbi 1 pc 5\nLunch 11:30-2:30  Dinner 5-10",
+    )
+    assert rows(draft) == [("ebi", "nigiri", 5, 1)]
+    assert "Listed under another kind of food" in draft.items[0].issues
+    assert draft.skipped == ["Lunch 11:30-2:30  Dinner 5-10"]
+
+
 @pytest.mark.parametrize("line", ["Otoro 1pc 12 / 2pc 22", "Otoro $12 (1 pc) / $22 (2 pc)"])
 def test_two_sizes_of_one_dish(reader: MenuReader, line: str) -> None:
     draft = read(reader, line)

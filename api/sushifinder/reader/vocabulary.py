@@ -80,6 +80,9 @@ NOISE = re.compile(
     r"\b\d+ \w+(?: \w+)? (?:street|st|avenue|ave|road|rd|blvd|boulevard|lane|drive)\b|@"
 )
 
+#: Opening hours, such as "11:30-2:30".
+CLOCK = re.compile(r"\b\d{1,2}:\d{2}\b")
+
 #: Upgrades to another dish, such as "Add quail egg +2".
 EXTRA = re.compile(r"^(?:add|extra|substitute|upgrade)\b")
 
