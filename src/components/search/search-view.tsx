@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { ApiSearchResponse } from "@/lib/api";
 import { describeFilters, listCuts, netaFor, summarizeResults, type FilterKey } from "@/lib/describe";
 import { facetsOf } from "@/lib/facets";
@@ -52,10 +53,16 @@ export function SearchView() {
   const [shown, setShown] = useState(PAGE);
   const [panelOpen, setPanelOpen] = useState(false);
   const chipRow = useRef<HTMLDivElement>(null);
-  /** Each chip turns into another one when pressed, so focus stays with the row. */
+  const list = useRef<HTMLOListElement>(null);
+  /** These buttons go away when pressed, so focus stays with the row of filters. */
   const swap = (change: () => void) => {
     chipRow.current?.focus({ preventScroll: true });
     change();
+  };
+  /** Reading goes on at the first new line, not back at the top of the page. */
+  const showMore = () => {
+    flushSync(() => setShown(shown + PAGE));
+    (list.current?.children[shown] as HTMLElement | undefined)?.focus({ preventScroll: true });
   };
   if (query !== lastQuery) {
     // The address changed, either from typing or from outside (a link, the back button).
@@ -199,10 +206,10 @@ export function SearchView() {
             <Empty
               unknown={parsed.cuts.length ? [] : parsed.unknown}
               hasFilters={chips.length > 0}
-              onReset={() => go(query, DEFAULT_FILTERS)}
+              onReset={() => swap(() => go(query, DEFAULT_FILTERS))}
             />
           ) : (
-            <ol>
+            <ol ref={list}>
               {visible.map((result, index) => (
                 <ResultRow
                   key={result.id}
@@ -222,7 +229,7 @@ export function SearchView() {
             </p>
           )}
           {results.length > shown && (
-            <button type="button" className="btn mt-8" onClick={() => setShown(shown + PAGE)}>
+            <button type="button" className="btn mt-8" onClick={showMore}>
               Show {Math.min(PAGE, results.length - shown)} more
             </button>
           )}

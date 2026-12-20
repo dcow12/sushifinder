@@ -169,7 +169,11 @@ export function MenuReader() {
         <MyMenus
           menus={menus}
           onOpen={(id) => void open(id).catch((error) => setProblem(messageOf(error)))}
-          onRemove={(id) => void remove(id)}
+          onRemove={(id) => {
+            // With the last menu the whole list goes, and its heading with it.
+            if (menus.length === 1) area.current?.focus({ preventScroll: true });
+            void remove(id);
+          }}
         />
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { nameSource } from "@/components/citation";
 import { ApiError } from "@/lib/api";
 import { plural } from "@/lib/format";
@@ -25,6 +25,7 @@ export function Review({
   const [miles, setMiles] = useState("2");
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const add = useRef<HTMLButtonElement>(null);
 
   const kept = rows.filter((r) => r.keep);
   const unfinished = kept.filter((r) => missing(r).length > 0);
@@ -84,11 +85,15 @@ export function Review({
                 active={row.key === active}
                 onActive={() => setActive(row.key)}
                 onChange={(patch) => change(row.key, patch)}
-                onRemove={() => setRows((current) => current.filter((r) => r.key !== row.key))}
+                onRemove={() => {
+                  add.current?.focus({ preventScroll: true });
+                  setRows((current) => current.filter((r) => r.key !== row.key));
+                }}
               />
             ))}
           </ol>
           <button
+            ref={add}
             type="button"
             className="chip mt-5 min-h-11"
             onClick={() => {

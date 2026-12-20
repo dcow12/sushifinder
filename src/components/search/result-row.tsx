@@ -16,7 +16,7 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
   const ayce = result.kind === "ayce";
 
   return (
-    <li>
+    <li tabIndex={-1} className="outline-none">
       {heading && <p className="border-b border-line pb-3 pt-14 text-lg font-light">{heading}</p>}
       <div className="sweep-row grid grid-cols-[3.5rem_1fr_auto] gap-x-3 gap-y-4 border-b border-line py-7 sm:grid-cols-[2.25rem_7.5rem_1fr_auto] sm:gap-x-6">
         <span className="display tabular hidden pt-1 text-2xl text-muted sm:block" aria-hidden="true">
