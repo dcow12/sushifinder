@@ -27,11 +27,11 @@ export function CravingsList() {
         <li key={row.name} className="border-b border-line">
           <Link
             href={`/search?q=${encodeURIComponent(`${row.name} nigiri`)}`}
-            className="sweep-row group grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 py-4 md:grid-cols-[4.5rem_1fr_9rem_15rem] md:gap-x-6 md:py-3"
+            className="sweep-row group grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 py-4 md:grid-cols-[3.5rem_1fr_auto] md:gap-x-6 md:py-3 lg:grid-cols-[4.5rem_1fr_9rem_15rem]"
           >
             <span className="display tabular self-start pt-1 text-2xl text-muted md:pt-3 md:text-3xl">{index + 1}</span>
             <span className="display sweep w-fit py-1 text-[clamp(2.6rem,8.6vw,7.25rem)]">{row.name}</span>
-            <span className="hidden transition-[transform,opacity] duration-300 ease-settle md:block md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-visible:translate-y-0 md:group-focus-visible:opacity-100">
+            <span className="hidden translate-y-3 opacity-0 transition-[transform,opacity] duration-300 ease-settle group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 lg:block">
               <Nigiri neta={row.neta} simple />
             </span>
             <span className="text-right">

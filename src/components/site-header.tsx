@@ -18,8 +18,8 @@ export function SiteHeader() {
           </Link>
           <div className="flex items-center gap-3 md:gap-8">
             <InboxSync />
-            <AlertsLink onlyUnread className="min-h-11 min-w-11 md:hidden" />
-            <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+            <AlertsLink onlyUnread className="min-h-11 min-w-11 lg:hidden" />
+            <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
               {NAV.filter((item) => item.primary).map((item) => (
                 <Link key={item.href} href={item.href} className="font-medium transition-colors hover:text-akami">
                   {item.label}
