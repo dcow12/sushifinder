@@ -73,7 +73,7 @@ export function Deliveries({
 
   return (
     <section aria-labelledby="deliveries" className="self-start bg-shari p-5 sm:p-8">
-      <h2 id="deliveries" className="display text-[clamp(2rem,3.4vw,3.25rem)]">
+      <h2 id="deliveries" className="display text-card">
         Try it with a delivery
       </h2>
       <p className="mt-4 text-lg font-light">

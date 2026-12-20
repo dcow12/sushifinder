@@ -55,7 +55,7 @@ export function SourcePicker({
               event.target.value = "";
             }}
           />
-          <span className="display text-[clamp(2.75rem,6vw,5.5rem)] transition-colors group-hover:text-akami">
+          <span className="display text-section transition-colors group-hover:text-akami">
             {over ? "Let go" : "Choose a photo"}
           </span>
           <span className="flex items-end justify-between gap-6 max-sm:flex-col-reverse max-sm:items-start">

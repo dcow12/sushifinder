@@ -24,7 +24,7 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
         </span>
         <Nigiri neta={cut.neta} simple className="w-full max-sm:mt-1" />
         <div className="min-w-0">
-          <h2 className={`display sweep w-fit text-[clamp(1.9rem,3.6vw,3.25rem)] ${ayce ? "[--to:var(--color-glaze)]" : ""}`}>
+          <h2 className={`display sweep w-fit text-row ${ayce ? "[--to:var(--color-glaze)]" : ""}`}>
             {result.title}
           </h2>
           <p className="mt-2 text-lg font-light">
@@ -35,12 +35,12 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
         <div className="text-right">
           {ayce ? (
             <>
-              <p className="display tabular text-[clamp(2.25rem,4vw,3.5rem)] text-glaze">{formatPriceShort(result.tier.price)}</p>
+              <p className="display tabular text-row text-glaze">{formatPriceShort(result.tier.price)}</p>
               <p className="mt-1.5 text-sm text-glaze">AYCE per person</p>
             </>
           ) : (
             <>
-              <p className="display tabular text-[clamp(2.25rem,4vw,3.5rem)] text-akami">{formatPrice(result.perPiece)}</p>
+              <p className="display tabular text-row text-akami">{formatPrice(result.perPiece)}</p>
               <p className="mt-1.5 text-sm text-muted">
                 {result.item.pieces > 1
                   ? `a piece, ${formatPriceShort(result.item.price)} for ${result.item.pieces}`

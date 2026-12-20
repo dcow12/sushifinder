@@ -17,14 +17,14 @@ export function AyceTeaser() {
   return (
     <section className="on-dark bg-glaze text-blush">
       <div className="wrap py-24 md:py-36">
-        <h2 className="display max-w-[12ch] text-[clamp(3.5rem,11vw,10.5rem)]">Is all you can eat worth it?</h2>
+        <h2 className="display max-w-[12ch] text-page">Is all you can eat worth it?</h2>
         <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-[1fr_1fr_1.1fr] md:items-end">
           <p>
-            <span className="display tabular block text-[clamp(4rem,8vw,7rem)]">{formatPrice(alaCarteTotal)}</span>
+            <span className="display tabular block text-section">{formatPrice(alaCarteTotal)}</span>
             <span className="mt-3 block text-lg font-light text-glaze-pale">{pieces} pieces, ordered one by one</span>
           </p>
           <p>
-            <span className="display tabular block text-[clamp(4rem,8vw,7rem)]">{formatPrice(premium.ayceTotal)}</span>
+            <span className="display tabular block text-section">{formatPrice(premium.ayceTotal)}</span>
             <span className="mt-3 block text-lg font-light text-glaze-pale">
               The same {pieces} with {premium.tier.name}, {formatPriceShort(premium.tier.price)}
             </span>

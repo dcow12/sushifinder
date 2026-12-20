@@ -12,7 +12,7 @@ import { DEFAULT_FILTERS, search } from "@/lib/search";
 import { useApi } from "@/lib/use-api";
 
 const EXAMPLE = "Bluefin fatty tuna";
-const SUGGESTIONS = ["Creamy but not briny", "Uni under $10", "Unlimited bluefin within 20 miles for under $70"];
+const SUGGESTIONS = ["Creamy but not briny", "Uni under $10", "Unlimited bluefin within 20 miles"];
 
 export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
   const router = useRouter();
@@ -40,7 +40,7 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
   return (
     <section className="relative flex min-h-[calc(100svh-6.25rem)] flex-col overflow-hidden">
       <div className="wrap relative flex flex-1 flex-col pt-6 md:pt-8">
-        <h1 className="display relative z-10 text-[clamp(3.9rem,min(13.4vw,23svh),13rem)]">
+        <h1 className="display relative z-10 text-[clamp(4.6rem,min(13.4vw,23svh),13rem)]">
           Find exactly
           <br />
           what you&rsquo;re
@@ -77,7 +77,7 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
               Search
             </button>
           </form>
-          <p className="mt-4 min-h-[3.25rem] text-[1.0625rem] leading-relaxed" aria-live="polite">
+          <p className="mt-4 min-h-[3.25rem] text-pretty text-base leading-relaxed" aria-live="polite">
             {outcome ? (
               <>
                 Reads as {reading.join(", ") || "everything on the menu"}.{" "}

@@ -64,7 +64,7 @@ export function HowItWorks({ steps }: { steps: Step[] }) {
               aria-hidden="true"
               className="absolute inset-y-[16%] left-0 hidden w-1 origin-top scale-y-0 bg-akami transition-transform duration-500 ease-slice group-data-[active=true]:scale-y-100 lg:block"
             />
-            <h3 className="display text-[clamp(2.9rem,6.2vw,5.75rem)] transition-colors duration-300 lg:group-data-[active=true]:text-akami">
+            <h3 className="display text-section transition-colors duration-300 lg:group-data-[active=true]:text-akami">
               {step.title}
             </h3>
             <p className="mt-4 max-w-md text-lg font-light transition-opacity duration-300 lg:opacity-75 lg:group-data-[active=true]:opacity-100">

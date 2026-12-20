@@ -104,7 +104,7 @@ export function AlertsView() {
             setQuery(event.target.value);
             setProblem(null);
           }}
-          className="display w-full border-b-2 border-soy bg-transparent py-2 text-[clamp(2.25rem,6vw,5rem)] leading-none outline-none placeholder:text-chutoro focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)]"
+          className="display w-full border-b-2 border-soy bg-transparent py-2 text-section leading-none outline-none placeholder:text-example focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)]"
         />
         <div className="mt-4 flex min-h-10 flex-wrap items-center gap-2">
           {query.trim() ? (
@@ -187,7 +187,7 @@ function SavedAlert({ alert, onRemove }: { alert: Alert; onRemove: () => void })
     <li className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 border-b border-line py-5 sm:gap-x-6">
       <Nigiri neta={netaFor(parseQuery(alert.query))} simple />
       <div className="min-w-0">
-        <h3 className="display text-[clamp(1.6rem,2.8vw,2.5rem)] break-words">{alert.query}</h3>
+        <h3 className="display text-card break-words">{alert.query}</h3>
         <p className="mt-2 text-muted">
           {notes.length > 0 && `${notes.join(", ")}. `}
           {alert.matchingNow > 0 ? (

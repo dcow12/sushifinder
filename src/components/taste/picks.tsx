@@ -23,7 +23,7 @@ export function Picks({ taste, limits, onLimits }: { taste: Taste; limits: Limit
 
   return (
     <section className="mt-16 md:mt-24" aria-labelledby="picks">
-      <h2 id="picks" ref={heading} tabIndex={-1} className="display text-[clamp(2.75rem,7vw,6rem)] outline-none">
+      <h2 id="picks" ref={heading} tabIndex={-1} className="display text-section outline-none">
         Try these next
       </h2>
       <p className="mt-5 text-xl font-light leading-loose">
@@ -88,8 +88,8 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
     <li className="sweep-row grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b border-line py-8 sm:grid-cols-[9rem_1fr_auto] sm:gap-x-8">
       <Nigiri neta={cut.neta} simple className="w-full" />
       <div className="min-w-0">
-        <h3 className="display sweep w-fit text-[clamp(2rem,4.6vw,4.25rem)]">{cut.label}</h3>
-        <p className="mt-3 text-[clamp(1.125rem,1.7vw,1.5rem)] font-light leading-snug">{main}</p>
+        <h3 className="display sweep w-fit text-row">{cut.label}</h3>
+        <p className="mt-3 text-xl font-light leading-snug">{main}</p>
         {rest.length > 0 && <p className="mt-1.5">{rest.join(". ")}</p>}
         {against.length > 0 && <p className="mt-1.5 text-muted">But: {against.map(lowerFirst).join(", and ")}</p>}
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -102,7 +102,7 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
         </div>
       </div>
       <div className="text-balance text-muted max-sm:col-start-2 sm:w-64 sm:text-right">
-        <p className="display tabular text-[clamp(2.25rem,4vw,3.5rem)] text-akami">{formatPrice(perPiece)}</p>
+        <p className="display tabular text-row text-akami">{formatPrice(perPiece)}</p>
         <p className="mt-1.5 text-sm">
           {item.pieces > 1 ? `a piece, ${formatPriceShort(item.price)} for ${item.pieces}` : "a piece"}
         </p>

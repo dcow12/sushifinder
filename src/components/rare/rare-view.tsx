@@ -26,7 +26,7 @@ export function RareView() {
 
   return (
     <>
-      <p className="quiet mt-6 max-w-[38ch] text-[clamp(1.375rem,2.4vw,2rem)]!">
+      <p className="quiet mt-6 max-w-[38ch] text-lead!">
         {inSeason.length
           ? `${capitalize(listWords(inSeason))} ${inSeason.length === 1 ? "is" : "are"} in season. `
           : "None of these is in season. "}
@@ -64,7 +64,7 @@ function RareSection({ entry, axis, month, today }: { entry: RareCut; axis: Axis
       className="sweep-row grid gap-x-16 gap-y-10 border-t border-soy py-12 md:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <div>
-        <h2 id={`rare-${cut.id}`} className="display sweep w-fit text-[clamp(3rem,6.6vw,6.5rem)]">
+        <h2 id={`rare-${cut.id}`} className="display sweep w-fit text-section">
           {cut.label}
         </h2>
         <Nigiri neta={cut.neta} className="mt-4 w-full max-w-sm" />

@@ -204,7 +204,7 @@ function PackageRow({
             {rank}
           </span>
           <span className="min-w-0">
-            <span className="display sweep block w-fit text-[clamp(2rem,4.6vw,4.25rem)] [--to:var(--color-glaze)]">
+            <span className="display sweep block w-fit text-row [--to:var(--color-glaze)]">
               {tier.name}
             </span>
             <span className="mt-2 block text-lg font-light">
@@ -213,7 +213,7 @@ function PackageRow({
             </span>
           </span>
           <span className="text-right">
-            <span className="display tabular block text-[clamp(2rem,4.6vw,4.25rem)]">{signed(plan.gain)}</span>
+            <span className="display tabular block text-row">{signed(plan.gain)}</span>
             <span className="mt-1.5 block text-sm text-muted">against {formatPriceShort(tier.price)}</span>
           </span>
         </button>
@@ -276,7 +276,7 @@ function PlanDetail({ plan, appetite }: { plan: PackagePlan; appetite: Appetite 
             <li key={note}>{note}</li>
           ))}
         </ul>
-        <blockquote className="mt-6 border-l-2 border-glaze pl-3 text-[0.9375rem]">{tier.menuText}</blockquote>
+        <blockquote className="mt-6 border-l-2 border-glaze pl-3 text-base">{tier.menuText}</blockquote>
         <p className="mt-2 text-sm text-muted">Sample menu, last verified {formatDate(tier.lastVerified)}</p>
       </div>
     </div>

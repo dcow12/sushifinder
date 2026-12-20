@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function MenuReaderPage() {
   return (
     <div className="wrap pb-28 pt-10 md:pt-16">
-      <h1 className="display text-[clamp(3.5rem,11.5vw,11rem)]">Show me the menu</h1>
+      <h1 className="display text-page">Show me the menu</h1>
       <MenuReader />
     </div>
   );

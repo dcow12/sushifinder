@@ -59,7 +59,7 @@ export function Sightings({ places, axis, today }: { places: Place[]; axis: Axis
                   <p className="display text-3xl text-muted">Gone</p>
                 )}
               </div>
-              <p className="sightings-note text-[0.9375rem] text-muted">
+              <p className="sightings-note text-base text-muted">
                 {onMenu ? (
                   <>
                     Checked <time dateTime={lastChecked}>{ago(lastChecked, today)}</time>: “{menuText}”
@@ -72,7 +72,7 @@ export function Sightings({ places, axis, today }: { places: Place[]; axis: Axis
                   </>
                 )}
               </p>
-              <details className="sightings-note text-[0.9375rem]">
+              <details className="sightings-note text-base">
                 <summary className="link w-fit">
                   {plural(checks.length, "check")}
                   <span className="sr-only"> at {restaurant.name}</span>

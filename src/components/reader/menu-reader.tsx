@@ -106,7 +106,7 @@ export function MenuReader() {
     <div ref={area} tabIndex={-1} className="outline-none">
       {stage.step === "choose" && (
         <>
-          <p className="quiet mt-6 max-w-[40ch] text-[clamp(1.375rem,2.4vw,2rem)]!">
+          <p className="quiet mt-6 max-w-[40ch] text-lead!">
             A photo, a link or pasted text. It picks out the fish, the price and how it is made, and you check every
             line before it counts.
           </p>
@@ -125,7 +125,7 @@ export function MenuReader() {
             <div className="scan relative h-72 bg-shari" aria-hidden="true" />
           )}
           <div role="status">
-            <p className="display text-[clamp(2.5rem,5vw,4.5rem)]">
+            <p className="display text-section">
               {stage.photo ? "Reading the photo" : "Reading the page"}
             </p>
             <p className="mt-4 max-w-md text-lg font-light">
@@ -150,7 +150,7 @@ export function MenuReader() {
 
       {stage.step === "saved" && (
         <div className="mt-12 max-w-3xl" role="status">
-          <p className="text-[clamp(1.5rem,3vw,2.5rem)] font-light leading-tight">
+          <p className="text-lead font-light leading-tight">
             {plural(stage.saved.lines, "line")} from {stage.saved.restaurant.name}{" "}
             {stage.saved.lines === 1 ? "is" : "are"} in your search now, next to the sample menus.
           </p>

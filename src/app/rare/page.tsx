@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function RarePage() {
   return (
     <div className="wrap pb-28 pt-10 md:pt-16">
-      <h1 className="display max-w-[11ch] text-[clamp(3.5rem,11.5vw,11rem)]">Catch it while it lasts</h1>
+      <h1 className="display max-w-[11ch] text-page">Catch it while it lasts</h1>
       <RareView />
     </div>
   );
