@@ -88,6 +88,10 @@ class SearchService:
             ):
                 if only_items is not None and item.id not in only_items:
                     continue
+                if found and not found.facets.allows_line(
+                    self._ontology.by_id[item.cut], item.preparation
+                ):
+                    continue
                 response.results.append(
                     PieceResult(
                         id=item.id,

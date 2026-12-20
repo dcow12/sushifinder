@@ -38,6 +38,8 @@ WORDS: dict[str, tuple[str, str]] = {
         ("preparation", "raw"): "raw uncooked",
         ("preparation", "cooked"): "cooked",
         ("preparation", "torched"): "torched aburi seared flamed",
+        ("preparation", "cured"): "cured pickled",
+        ("preparation", "grilled"): "grilled broiled",
     }.items()
     for word in words.split()
 }
@@ -68,6 +70,12 @@ class Facets:
             _has(cut, *a) for a in self.avoided
         )
 
+    def allows_line(self, cut: Cut, preparation: str | None) -> bool:
+        """Whether a menu line fits, going by how that menu says it is made."""
+        return self.allows(
+            cut.model_copy(update={"preparation": preparation}) if preparation else cut
+        )
+
     def liked(self, cut: Cut) -> int:
         """How many of the mentioned attributes a cut has."""
         return sum(_has(cut, *m) for m in self.mentioned)
@@ -93,9 +101,9 @@ def _has(cut: Cut, kind: str, value: str) -> bool:
         return cut.family in SEAFOOD_FREE
     if value == "cooked":
         return cut.preparation in COOKED
-    if value == "torched":
-        return cut.preparation == "torched"
-    return cut.preparation not in COOKED
+    if value == "raw":
+        return cut.preparation not in COOKED
+    return cut.preparation == value
 
 
 def read_facets(query: str) -> Facets:
