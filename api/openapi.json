@@ -2725,6 +2725,10 @@
           },
           "meaning": {
             "$ref": "#/components/schemas/Meaning"
+          },
+          "answerable": {
+            "type": "boolean",
+            "title": "Answerable"
           }
         },
         "type": "object",
@@ -2736,7 +2740,8 @@
           "unknown",
           "excluded",
           "absent",
-          "meaning"
+          "meaning",
+          "answerable"
         ],
         "title": "SearchResponse"
       },

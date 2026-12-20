@@ -15,6 +15,8 @@ from .schemas import Cut
 
 COOKED = {"grilled", "poached", "simmered"}
 SEAFOOD_FREE = {"egg"}
+#: Ways a menu line can say its fish is made, besides plain.
+PREPARATIONS = ("raw", "cured", "torched", "grilled", "simmered", "poached")
 
 #: Everyday words for the attributes used in the craving map.
 WORDS: dict[str, tuple[str, str]] = {
@@ -69,6 +71,10 @@ class Facets:
         return all(_has(cut, *w) for w in self.wanted) and not any(
             _has(cut, *a) for a in self.avoided
         )
+
+    def could_allow(self, cut: Cut) -> bool:
+        """Whether some menu could make this cut in a way that fits."""
+        return self.allows(cut) or any(self.allows_line(cut, p) for p in PREPARATIONS)
 
     def allows_line(self, cut: Cut, preparation: str | None) -> bool:
         """Whether a menu line fits, going by how that menu says it is made."""

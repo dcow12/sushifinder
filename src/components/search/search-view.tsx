@@ -46,6 +46,8 @@ export function SearchView() {
   const open = useMemo(() => search(parsed, DEFAULT_FILTERS).results, [parsed]);
   const remoteOpen = useApi<ApiSearchResponse>(`/search?${writeSearchParams(query, DEFAULT_FILTERS)}`, 180);
   const facets = facetsOf(!remoteOpen.loading && remoteOpen.data ? remoteOpen.data.results : open, filters);
+  // An alert only helps when some menu line could answer this one day.
+  const answerable = !waiting && remote.data ? remote.data.answerable : parsed.cuts.length > 0;
   const meaning = !waiting && remote.data?.meaning.used ? remote.data.meaning : null;
 
   const [draft, setDraft] = useState(query);
@@ -225,7 +227,7 @@ export function SearchView() {
               ))}
             </ol>
           )}
-          {query && filters.mode !== "ayce" && !(waiting && needsMeaning) && (
+          {query && answerable && filters.mode !== "ayce" && !(waiting && needsMeaning) && (
             <p className="mt-8 text-lg font-light">
               Not what you hoped for?{" "}
               <Link href={`/alerts?${writeSearchParams(query, filters)}`} className="link font-medium">

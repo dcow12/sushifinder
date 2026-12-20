@@ -194,6 +194,8 @@ class SearchResponse(Model):
     excluded: list[str]
     absent: list[str]
     meaning: Meaning
+    #: Whether any menu line, now or later, could be what was asked for.
+    answerable: bool
 
 
 class Origin(Model):
