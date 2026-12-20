@@ -113,7 +113,7 @@ export function Calculator() {
                       value={count}
                       onFocus={(event) => event.target.select()}
                       onChange={(event) => set(cut, Number(event.target.value.replace(/\D/g, "")) || 0)}
-                      className="display tabular h-11 w-12 bg-transparent text-center text-3xl"
+                      className="display tabular h-11 w-12 scroll-mb-24 bg-transparent text-center text-3xl"
                     />
                     <StepButton
                       label={`One more ${label}`}
@@ -132,10 +132,22 @@ export function Calculator() {
               Not on the menu here, so left out: {missing.map((cut) => getCut(cut).label).join(", ")}
             </p>
           )}
+          {ordered.length > 0 && (
+            // On a phone the comparison is below the whole list, so the answer follows along.
+            <a
+              href="#comparison"
+              className="sticky bottom-0 -mx-[var(--gutter)] mt-6 flex items-baseline justify-between gap-4 bg-soy px-[var(--gutter)] pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 text-shari lg:hidden"
+            >
+              <span className="display text-2xl">{result.best ? `${result.best.tier.name} wins` : "Order by the piece"}</span>
+              <span className="tabular whitespace-nowrap">
+                {formatPrice(result.best?.ayceTotal ?? result.alaCarteTotal)} for {plural(ordered.length, "piece")}
+              </span>
+            </a>
+          )}
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <section className="bg-shari p-5 sm:p-8" aria-label="Comparison">
+          <section id="comparison" className="scroll-mt-20 bg-shari p-5 sm:p-8" aria-label="Comparison">
             {prices.length === 0 ? (
               <>
                 <p className="display text-6xl">No prices by the piece</p>
@@ -231,7 +243,7 @@ function StepButton({
     <button
       type="button"
       aria-label={label}
-      className="grid size-11 place-items-center rounded-md border border-soy text-2xl leading-none transition-colors hover:bg-soy hover:text-shari aria-disabled:pointer-events-none aria-disabled:opacity-25"
+      className="grid size-11 scroll-mb-24 place-items-center rounded-md border border-soy text-2xl leading-none transition-colors hover:bg-soy hover:text-shari aria-disabled:pointer-events-none aria-disabled:opacity-25"
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
     >
