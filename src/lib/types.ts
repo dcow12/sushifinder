@@ -86,6 +86,9 @@ export interface MenuItem {
   menuText: string;
   lastVerified: string;
   seasonal?: boolean;
+  /** Only when the menu says so. The cut has its usual preparation. */
+  preparation?: string | null;
+  ingredients?: string[];
 }
 
 export interface TierInclusion {

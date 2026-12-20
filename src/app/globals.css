@@ -250,6 +250,90 @@
     background: var(--color-shari);
   }
 
+  .chip-dark,
+  .belt .chip {
+    border-color: var(--color-chutoro);
+    color: var(--color-blush);
+  }
+  .chip-dark:hover,
+  .belt .chip:hover {
+    background: var(--color-akami-deep);
+  }
+  .belt .chip[data-on="true"] {
+    border-color: var(--color-shari);
+    background: var(--color-shari);
+    color: var(--color-soy);
+  }
+
+  /* Wanted is solid, ruled out is struck through, and shading comes from the ratings. */
+  .trait[data-state="up"] {
+    background: var(--color-chutoro);
+  }
+  .trait[data-state="down"] {
+    border-style: dashed;
+    color: var(--color-muted);
+  }
+  .trait[data-state="want"] {
+    background: var(--color-soy);
+    color: var(--color-shari);
+  }
+  .trait[data-state="never"] {
+    border-color: var(--color-akami);
+    color: var(--color-akami);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  /* The belt of a kaiten restaurant: crescent links that travel with the plates. */
+  .belt {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 2.25rem max(1rem, (100vw - 88rem) / 2 + clamp(1rem, 4.4vw, 4rem) - 1rem) 1.75rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='240'%3E%3Cpath d='M0 1c44 70 44 168 0 238M96 1c44 70 44 168 0 238M-96 1c44 70 44 168 0 238' fill='none' stroke='%235a2a35' stroke-width='2'/%3E%3C/svg%3E")
+      0 1.75rem repeat-x local;
+    scrollbar-color: var(--color-chutoro) transparent;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: clamp(1rem, 4.4vw, 4rem);
+  }
+  .belt-slot {
+    flex: none;
+    width: clamp(13.5rem, 19vw, 16.5rem);
+    padding-inline: 0.75rem;
+    scroll-snap-align: start;
+    text-align: center;
+  }
+  .belt-plate {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 12.5rem;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border: 0.875rem solid var(--rim);
+    border-radius: 50%;
+    background: var(--color-shari);
+    transition: opacity 260ms;
+  }
+  .belt-plate::before {
+    content: "";
+    position: absolute;
+    inset: 0.625rem;
+    border: 1px solid var(--color-chutoro);
+    border-radius: 50%;
+  }
+  .belt-slot[data-verdict="no"] .belt-plate {
+    opacity: 0.35;
+  }
+  .belt-slot[data-verdict="love"] .belt-plate::after {
+    content: "";
+    position: absolute;
+    inset: -1.25rem;
+    border: 3px solid var(--color-shari);
+    border-radius: 50%;
+  }
+
   /* A serving tray that takes a photo. */
   .tray {
     display: flex;

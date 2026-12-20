@@ -18,6 +18,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | AYCE or à la carte | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. | `src/lib/ayce.ts` |
 | AYCE optimizer | Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
+| Taste profile | Love or pass on a few plates, or ask for traits by hand. Unrated cuts are ranked by fattiness, texture, flavor, preparation and ingredients, and every pick names the plates it rests on. Kept in the browser. | `src/lib/taste.ts`, `src/components/taste` |
 | Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
 | Alerts and inbox | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
@@ -25,7 +26,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ## Planned
 
-Taste-based picks, a rare sushi tracker and a live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
+A rare sushi tracker and a live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
 
 ## Quick start
 
@@ -76,6 +77,10 @@ The default setup needs no accounts and no servers. Each default stands in for a
 
 Supabase is PostgreSQL with these extensions, but this project has not been run on it.
 
+### How the taste profile works
+
+There is no trained model, because there are no users to learn from. Each trait a rated cut has moves a leaning between -1 and 1, where a trait asked for by hand counts as 1 and one ruled out removes the cut. A piece scores 3 parts fattiness, 3 texture, 3 flavor, 1.5 preparation, 1.5 kind of fish and 1 for what it is served with. Those weights are a judgement, not a measurement. A pick needs at least one trait in common with something you love, or it is not shown.
+
 ### How the menu reader works
 
 A photo is turned upright, shrunk and stripped of its metadata, then read by RapidOCR on your machine. The text is straightened, split into columns and matched to the craving map. Anything doubtful is marked: a name that could be two cuts, a market price, a missing piece count. A line that is not on the map is left unticked.
@@ -104,7 +109,7 @@ api/
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
 src/
-  app/                 Routes: home, search, ayce, ayce/optimizer, menu-reader, alerts, roadmap
+  app/                 Routes: home, search, ayce, ayce/optimizer, taste, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```
