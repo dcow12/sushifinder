@@ -1020,7 +1020,10 @@
         "ikura",
         "hotate"
       ],
-      "menuText": "CLASSIC AYCE 38 pp / 90 min. Salmon, yellowtail, unagi, ebi, tamago. No bluefin, uni, ikura or scallop.",
+      "menuText": "CLASSIC AYCE 38 pp / 90 min. Salmon, yellowtail, unagi, ebi, tamago. No bluefin, uni, ikura or scallop. Leftover pieces 1.50 each.",
+      "rules": {
+        "leftoverFee": 1.5
+      },
       "lastVerified": "2026-12-09",
       "restaurantId": "c",
       "styles": [
@@ -1067,7 +1070,10 @@
         "chutoro",
         "otoro"
       ],
-      "menuText": "PREMIUM AYCE 65 pp / 90 min. Everything in Classic plus bluefin tuna, ikura, scallop, uni (2 pc max). Chutoro and otoro are à la carte.",
+      "menuText": "PREMIUM AYCE 65 pp / 90 min. Everything in Classic plus bluefin tuna, ikura, scallop, uni (2 pc max). Chutoro and otoro are à la carte. Leftover pieces 1.50 each.",
+      "rules": {
+        "leftoverFee": 1.5
+      },
       "lastVerified": "2026-12-09",
       "restaurantId": "c",
       "styles": [
@@ -1114,6 +1120,7 @@
         "uni"
       ],
       "menuText": "Nigiri all you can eat, 49 per person, 100 minutes. Bluefin limited to 6 pieces each. Uni not included.",
+      "rules": {},
       "lastVerified": "2026-12-02",
       "restaurantId": "e",
       "styles": [
@@ -1150,7 +1157,10 @@
         "ikura",
         "a5-wagyu"
       ],
-      "menuText": "HOUSE AYCE $45. Salmon, hamachi, unagi, hotate, tamago. 90 min.",
+      "menuText": "HOUSE AYCE $45. Salmon, hamachi, unagi, hotate, tamago. 90 min. Whole table only.",
+      "rules": {
+        "wholeTable": true
+      },
       "lastVerified": "2026-12-12",
       "restaurantId": "h",
       "styles": [
@@ -1201,7 +1211,10 @@
       "excludes": [
         "a5-wagyu"
       ],
-      "menuText": "RESERVE AYCE $88. House menu plus akami, ikura, chu-toro (4 pc), o-toro (2 pc), uni (2 pc). Wagyu extra. 120 min.",
+      "menuText": "RESERVE AYCE $88. House menu plus akami, ikura, chu-toro (4 pc), o-toro (2 pc), uni (2 pc). Wagyu extra. 120 min. Whole table only.",
+      "rules": {
+        "wholeTable": true
+      },
       "lastVerified": "2026-12-12",
       "restaurantId": "h",
       "styles": [
@@ -1242,6 +1255,9 @@
         "otoro"
       ],
       "menuText": "Sat + Sun AYCE 68 pp, 90 min. Bluefin, chutoro (3 pc each), salmon, yellowtail, scallop, ikura, unagi. No otoro.",
+      "rules": {
+        "days": "weekend"
+      },
       "lastVerified": "2026-11-24",
       "restaurantId": "k",
       "styles": [

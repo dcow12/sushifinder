@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS ayce_tiers (
     time_limit_minutes integer NOT NULL,
     includes           jsonb NOT NULL,
     excludes           jsonb NOT NULL,
+    rules              jsonb NOT NULL,
     styles             jsonb NOT NULL,
     menu_text          text NOT NULL,
     last_verified      date NOT NULL

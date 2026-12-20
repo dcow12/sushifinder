@@ -7,6 +7,7 @@ export const WORKING: RoadmapItem[] = [
   { title: "Craving search", text: "A hand-written map links names, cuts and species. Sentences are read into filters you can see and remove." },
   { title: "Price per piece", text: "Every order is divided down to one piece before it is compared." },
   { title: "AYCE or à la carte", text: "Compares an order with each package, counting caps and excluded cuts." },
+  { title: "AYCE optimizer", text: "Finds the plate worth the most inside each package's limits, and the piece that pays it off." },
   { title: "Menu citations", text: "Each result shows the menu line behind it and the date it was checked." },
   { title: "Search by meaning", text: "A small language model on the server answers descriptions like “buttery, not fishy”." },
   { title: "Availability alerts", text: "A saved craving is checked against every new menu line. Matches appear on the site." },

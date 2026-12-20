@@ -16,6 +16,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Price per piece | Orders are divided down to one piece before they are compared. | `src/lib/search.ts` |
 | AYCE coverage | Shows whether a package includes the cut, its piece limit, and which packages leave it out. | `src/lib/search.ts` |
 | AYCE or à la carte | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. | `src/lib/ayce.ts` |
+| AYCE optimizer | Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
 | Alerts and inbox | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
@@ -88,7 +89,7 @@ api/
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
 src/
-  app/                 Routes: home, search, ayce, alerts, roadmap
+  app/                 Routes: home, search, ayce, ayce/optimizer, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```

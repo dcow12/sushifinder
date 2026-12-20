@@ -175,6 +175,7 @@ class Store(ABC):
                     time_limit_minutes=r["time_limit_minutes"],
                     includes=_json(r["includes"]),
                     excludes=_json(r["excludes"]),
+                    rules=_json(r["rules"]),
                     styles=_json(r["styles"]),
                     menu_text=r["menu_text"],
                     last_verified=_text(r["last_verified"]),
@@ -237,8 +238,8 @@ class Store(ABC):
         with self.transaction() as db:
             db.run(
                 "INSERT INTO ayce_tiers (id, restaurant_id, name, price, time_limit_minutes, "
-                "includes, excludes, styles, menu_text, last_verified) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
+                "includes, excludes, rules, styles, menu_text, last_verified) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
                 [
                     t.id,
                     t.restaurant_id,
@@ -247,6 +248,7 @@ class Store(ABC):
                     t.time_limit_minutes,
                     json.dumps([i.model_dump(exclude_none=True) for i in t.includes]),
                     json.dumps(t.excludes),
+                    json.dumps(t.rules.model_dump(exclude_none=True, by_alias=True)),
                     json.dumps(t.styles),
                     t.menu_text,
                     t.last_verified,
