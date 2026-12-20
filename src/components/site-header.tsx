@@ -7,9 +7,9 @@ import { MenuDrawer } from "./menu-drawer";
 export function SiteHeader() {
   return (
     <>
-      <p className="on-dark bg-soy px-4 py-2 text-center text-sm text-blush">
+      <aside aria-label="About this demo" className="on-dark bg-soy px-4 py-2 text-center text-sm text-blush">
         Demo with sample data. Every restaurant, price and date is invented.
-      </p>
+      </aside>
       <header className="sticky top-0 z-40 bg-otoro">
         <div className="wrap flex h-16 items-center justify-between gap-6">
           <Link href="/" className="display flex items-center gap-2.5 text-[1.75rem]" aria-label="SushiFinder home">

@@ -67,7 +67,7 @@ export function HowItWorks({ steps }: { steps: Step[] }) {
             <h3 className="display text-[clamp(2.9rem,6.2vw,5.75rem)] transition-colors duration-300 lg:group-data-[active=true]:text-akami">
               {step.title}
             </h3>
-            <p className="mt-4 max-w-md text-lg font-light transition-opacity duration-300 lg:opacity-60 lg:group-data-[active=true]:opacity-100">
+            <p className="mt-4 max-w-md text-lg font-light transition-opacity duration-300 lg:opacity-75 lg:group-data-[active=true]:opacity-100">
               {step.text}
             </p>
             <div className="mt-8 lg:hidden">{step.demo}</div>

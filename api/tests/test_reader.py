@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from sushifinder.config import REPO_DIR
@@ -55,6 +57,16 @@ def test_printed_menu_photographed_at_an_angle(reader: MenuReader) -> None:
     assert by_name["Nodoguro"].preparation is None
     assert by_name["Bluefin Toro"].options == ["otoro", "chutoro"]
     assert all(i.box and 0 <= i.box[0] < 1 for i in draft.items)
+
+
+def test_the_home_page_shows_what_the_reader_reads(reader: MenuReader) -> None:
+    shown = json.loads((SOURCES / "menu-photo.json").read_text(encoding="utf-8"))
+    draft = reader.read(read_photo(prepare((SOURCES / "menu-photo.jpg").read_bytes())))
+    assert draft.title == shown["title"]
+    for item, expected in zip(draft.items, shown["items"], strict=True):
+        found = item.model_dump(by_alias=True)
+        assert found["box"] == pytest.approx(expected.pop("box"), abs=0.02)
+        assert {field: found[field] for field in expected} == expected
 
 
 def test_chalkboard(reader: MenuReader) -> None:

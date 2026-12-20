@@ -16,7 +16,7 @@ export function RareView() {
   const today = useToday();
   const month = Number(today.slice(5, 7));
   const catalog = useCatalog();
-  const { data, offline } = useApi<RareCut[]>("/rare");
+  const { data } = useApi<RareCut[]>("/rare");
   const rare = inOrder(data ?? fromCatalog(catalog), month);
   const axis = timeAxis(rare, today);
 
@@ -41,7 +41,6 @@ export function RareView() {
           <span className="sighting-dot static! transform-none!" data-missing="true" aria-hidden="true" /> Checked, not
           there
         </span>
-        {offline && <span>Earlier checks need the SushiFinder service, which is not running.</span>}
       </p>
       <div className="mt-12 md:mt-16">
         {rare.map((entry) => (

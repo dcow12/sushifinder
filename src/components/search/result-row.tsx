@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Nigiri } from "@/components/art/nigiri";
 import { Citation } from "@/components/citation";
-import { AS_OF, ayceTiers, getCut } from "@/lib/catalog";
-import { formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
+import { ayceTiers, getCut } from "@/lib/catalog";
+import { formatPrice, formatPriceShort, plural } from "@/lib/format";
 import type { SearchResult } from "@/lib/search";
 import type { TierInclusion } from "@/lib/types";
 
@@ -14,16 +14,11 @@ const describeInclusion = ({ cut, limit }: TierInclusion) =>
 export function ResultRow({ result, rank, heading }: { result: SearchResult; rank: number; heading?: string }) {
   const { restaurant, cut } = result;
   const ayce = result.kind === "ayce";
-  const stale = isStale(result.lastVerified, AS_OF);
 
   return (
-    <>
-      {heading && (
-        <li className="list-none border-b border-line pb-3 pt-14 text-lg font-light" role="presentation">
-          {heading}
-        </li>
-      )}
-      <li className="sweep-row grid grid-cols-[3.5rem_1fr_auto] gap-x-3 gap-y-4 border-b border-line py-7 sm:grid-cols-[2.25rem_7.5rem_1fr_auto] sm:gap-x-6">
+    <li>
+      {heading && <p className="border-b border-line pb-3 pt-14 text-lg font-light">{heading}</p>}
+      <div className="sweep-row grid grid-cols-[3.5rem_1fr_auto] gap-x-3 gap-y-4 border-b border-line py-7 sm:grid-cols-[2.25rem_7.5rem_1fr_auto] sm:gap-x-6">
         <span className="display tabular hidden pt-1 text-2xl text-muted sm:block" aria-hidden="true">
           {rank}
         </span>
@@ -66,7 +61,6 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
           <blockquote className="border-l-2 border-chutoro pl-3 text-soy">{result.menuText}</blockquote>
           <p className="mt-2 text-sm">
             <Citation restaurant={restaurant} lastVerified={result.lastVerified} />
-            {stale && <span className="font-medium text-akami">. Over 45 days ago, check before you go</span>}
             {AYCE_RESTAURANTS.has(restaurant.id) && (
               <>
                 {". "}
@@ -77,7 +71,7 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
             )}
           </p>
         </div>
-      </li>
-    </>
+      </div>
+    </li>
   );
 }

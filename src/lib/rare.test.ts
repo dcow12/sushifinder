@@ -21,10 +21,16 @@ describe("seasonIn", () => {
 describe("fromCatalog", () => {
   const rare = fromCatalog({ restaurants, items, ayceTiers });
 
-  it("lists the four rare cuts with their latest menu line", () => {
+  it("says what the service says, see api/tests/test_rare.py", () => {
     expect(rare.map((r) => r.cut).sort()).toEqual(["a5-wagyu", "hokkaido-uni", "kinmedai", "nodoguro"]);
-    const [latest] = rare.find((r) => r.cut === "nodoguro")!.places;
-    expect(latest).toMatchObject({ onMenu: true, lastSeen: "2026-12-16", perPiece: 14 });
+    const { places } = rare.find((r) => r.cut === "nodoguro")!;
+    expect(places.map((p) => [p.restaurant.id, p.onMenu, p.lastSeen, p.perPiece])).toEqual([
+      ["f", true, "2026-12-16", 14],
+      ["l", true, "2026-10-21", 11],
+      ["j", false, "2026-11-05", 13],
+    ]);
+    expect(places[2].checks.map((c) => c.onMenu)).toEqual([true, true, false, false, false]);
+    expect(places[2].lastChecked).toBe("2026-12-17");
   });
 
   it("puts what is in season first", () => {

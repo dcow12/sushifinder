@@ -17,5 +17,8 @@ export const WORKING: RoadmapItem[] = [
 ];
 
 export const PLANNED: RoadmapItem[] = [
-  { title: "A live menu pipeline", text: "Public menus collected within each site's access rules, stored and re-verified." },
+  { title: "Scheduled checks of public menus", text: "Re-reading pages within each site's access rules, so dates stay fresh without anyone pressing a button." },
+  { title: "Menus built by scripts", text: "Pages that only show their menu after JavaScript runs. The reader says so today and stops." },
+  { title: "AYCE packages from a photo", text: "The reader spots a package on a menu and shows it, but does not break it into cuts yet." },
+  { title: "Accounts", text: "Alerts, taste and imported menus live in one browser until there is something to sign in to." },
 ];

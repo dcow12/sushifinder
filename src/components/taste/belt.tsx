@@ -55,7 +55,7 @@ export function Belt({ taste }: { taste: Taste }) {
                   className="chip min-h-11"
                   aria-pressed={verdict === "love"}
                   data-on={verdict === "love"}
-                  aria-label={`I love ${cut.label}`}
+                  aria-label={`Love it: ${cut.label}`}
                   onClick={() => rate(cut.id, "love")}
                 >
                   Love it
@@ -65,7 +65,7 @@ export function Belt({ taste }: { taste: Taste }) {
                   className="chip min-h-11"
                   aria-pressed={verdict === "no"}
                   data-on={verdict === "no"}
-                  aria-label={`I pass on ${cut.label}`}
+                  aria-label={`Pass: ${cut.label}`}
                   onClick={() => rate(cut.id, "no")}
                 >
                   Pass
