@@ -6,7 +6,7 @@ import type { Exclusion } from "@/lib/search";
 export function Exclusions({ exclusions }: { exclusions: Exclusion[] }) {
   if (!exclusions.length) return null;
   return (
-    <section className="mt-14 border border-glaze p-6" aria-labelledby="ruled-out">
+    <section className="mt-14 border border-glaze p-[min(1.5rem,6.5vw)]" aria-labelledby="ruled-out">
       <h2 id="ruled-out" className="text-xl font-light text-glaze">
         AYCE packages that leave it out
       </h2>

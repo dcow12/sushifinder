@@ -195,7 +195,7 @@ export function SearchView() {
                 </p>
               )}
             </div>
-            <label className="flex items-center gap-2 text-muted">
+            <label className="flex max-w-full flex-wrap items-center gap-2 text-muted">
               Sort
               <select
                 value={filters.sort}
