@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import io
-import math
 import re
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from threading import Lock
 from typing import Any
 
+import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -19,8 +20,14 @@ from .leaders import erase_leaders
 MAX_SIDE = 2200
 MAX_PIXELS = 50_000_000
 FORMATS = ("JPEG", "PNG", "WEBP")
-#: A page read with less certainty than this may be lying on its side.
-UPRIGHT_SCORE = 0.8
+#: How many of the longest strips of text decide which way up a photo is.
+STRIPS = 8
+#: How much better those strips must read upside down before the page is turned.
+CLEARLY_BETTER = 0.1
+#: The most that the slope of a line may change from the middle of a photo to its edge.
+CHANGE_MOST = 0.1
+#: At least this many of the longest lines decide the slope of a page.
+LONG_LINES = 8
 TOO_MANY_PIXELS = "This image has too many pixels. Use one under 50 megapixels."
 
 
@@ -75,28 +82,112 @@ def _engine() -> Any:
     return RapidOCR(params={"Global.log_level": "error"})
 
 
-def recognize(image: np.ndarray) -> tuple[list[Word], tuple[int, int]]:
-    with _lock:  # The engine keeps state between its steps.
+def _run(image: np.ndarray, *, find: bool = True, read: bool = True) -> Any:
+    with _lock:  # The engine keeps its settings between calls, so each call gives all three.
         # Its guess at upside-down lines is wrong for small type, so it stays off.
-        result = _engine()(image, use_cls=False)
+        return _engine()(image, use_det=find, use_cls=False, use_rec=read)
+
+
+def recognize(image: np.ndarray) -> tuple[list[Word], tuple[int, int]]:
+    result = _run(image)
     height, width = image.shape[:2]
     if result.boxes is None or not len(result):
         return [], (width, height)
     boxes = np.asarray(result.boxes, dtype=float)
-    return straighten(boxes, list(result.txts), list(result.scores)), (width, height)
+    level = level_heights(image, boxes)
+    words = to_words(boxes, level, list(result.txts), list(result.scores))
+    return words, (width, height)
 
 
-def straighten(boxes: np.ndarray, texts: list[str], scores: list[float]) -> list[Word]:
-    """Turn the text level, using the slope of the widest boxes."""
-    edges = boxes[:, 1] - boxes[:, 0]
-    widths = np.hypot(edges[:, 0], edges[:, 1])
-    wide = widths >= np.quantile(widths, 0.5)
-    angle = float(np.median(np.arctan2(edges[wide, 1], edges[wide, 0])))
-    cos, sin = math.cos(-angle), math.sin(-angle)
+def level_heights(image: np.ndarray, boxes: np.ndarray) -> np.ndarray:
+    """How high the corners of the boxes would be if the page lay flat and square.
+
+    Lines that are parallel on paper all point at one spot in a photo. So one slope in the
+    middle of the page, and how it changes further down, describe every line.
+    """
+    middle = np.array([image.shape[1] / 2, image.shape[0] / 2])
+    boxes = boxes - middle
+    edges = (boxes[:, 1] - boxes[:, 0] + boxes[:, 2] - boxes[:, 3]) / 2
+    flat = edges[:, 0] > np.abs(edges[:, 1])
+    if not flat.any():
+        return boxes[:, :, 1]
+    boxes_x, boxes_y = boxes.mean(axis=1).T
+
+    # The boxes come from a coarse grid, where a slight slope is lost, so the letters decide: at
+    # the right slope a line has its ink on the fewest rows. A tall first letter makes a short
+    # word look slanted, so only the longest lines have a say.
+    rank = np.flatnonzero(flat)[np.argsort(-edges[flat, 0])]
+    long = rank[: max(LONG_LINES, len(rank) // 4)]
+    tries = np.median(edges[long, 1] / edges[long, 0]) + np.linspace(-0.1, 0.1, 81)
+    gray = cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), (3, 3), 0)
+    votes = np.array([_sharpness(gray, boxes[at] + middle, tries) for at in long])
+    x, y, lines = boxes_x[long], boxes_y[long], np.arange(len(long))
+
+    def sharp(slope: np.ndarray, change: np.ndarray) -> np.ndarray:
+        at = (slope + change * y) / np.maximum(1 + change * x, 0.2)
+        spot = ((at - tries[0]) / (tries[1] - tries[0])).clip(0, len(tries) - 1.001)
+        left, share = spot.astype(int), spot % 1
+        return votes[lines, left] * (1 - share) + votes[lines, left + 1] * share
+
+    start = (float(np.median(tries)), 0.0)
+    reach = (0.1, CHANGE_MOST / middle[1])
+    slope, change = _best(sharp, start, reach)
+
+    # Then the last pixels: a name and its price stand at one height.
+    height = float(np.median(np.linalg.norm(boxes[:, 3] - boxes[:, 0], axis=1)))
+    level = (boxes_y - slope * boxes_x) / np.maximum(1 + change * boxes_x, 0.2)
+    ends, starts = boxes[:, :, 0].max(axis=1), boxes[:, :, 0].min(axis=1)
+    one, other = np.nonzero(
+        (ends[:, None] < starts) & (np.abs(level[:, None] - level) < 0.8 * height)
+    )
+    if len(one) >= 3:
+
+        def lined_up(slope: np.ndarray, change: np.ndarray) -> np.ndarray:
+            level = (boxes_y - slope * boxes_x) / np.maximum(1 + change * boxes_x, 0.2)
+            return np.exp(-(((level[..., one] - level[..., other]) / (0.15 * height)) ** 2))
+
+        reach = (0.3 * height / middle[0], 0.3 * height / middle[0] / middle[1])
+        slope, change = _best(lined_up, (slope, change), reach)
+    across = boxes[:, :, 0]
+    return (boxes[:, :, 1] - slope * across) / np.maximum(1 + change * across, 0.2)
+
+
+def _best(
+    score: Callable[[np.ndarray, np.ndarray], np.ndarray],
+    start: tuple[float, float],
+    reach: tuple[float, float],
+) -> tuple[float, float]:
+    """The slope and change with the highest score: everywhere first, then closer by."""
+    (slope, change), (wide, deep) = start, reach
+    for _ in range(3):
+        slopes = slope + np.linspace(-wide, wide, 41)
+        changes = change + np.linspace(-deep, deep, 33)
+        found = score(slopes[:, None, None], changes[None, :, None]).sum(axis=2)
+        # Of equal answers, take the middle one.
+        best = np.argwhere(found >= found.max() - 1e-9).mean(axis=0).round().astype(int)
+        slope, change = float(slopes[best[0]]), float(changes[best[1]])
+        wide, deep = wide / 8, deep / 8
+    return slope, change
+
+
+def _sharpness(gray: np.ndarray, box: np.ndarray, tries: np.ndarray) -> np.ndarray:
+    """How well the letters of one line share their edges at each slope, times its length."""
+    (x0, y0), (x1, y1) = box.min(axis=0).clip(0).astype(int), box.max(axis=0).astype(int) + 1
+    part = gray[y0:y1, x0:x1].astype(float)
+    contrast = np.abs(part - np.median(part))  # Paper fills more of a box than ink does.
+    down, across = np.nonzero(contrast > np.quantile(contrast, 0.98) / 2)
+    rows = np.rint(down - tries[:, None] * (across - part.shape[1] / 2)).astype(int)
+    rows -= rows.min()
+    sharp = np.array([float((np.bincount(row) ** 2.0).sum()) for row in rows])
+    return (sharp / sharp.mean() - 1) * part.shape[1]
+
+
+def to_words(
+    boxes: np.ndarray, level: np.ndarray, texts: list[str], scores: list[float]
+) -> list[Word]:
     words = []
-    for box, text, score in zip(boxes, texts, scores, strict=True):
-        x = box[:, 0] * cos - box[:, 1] * sin
-        y = box[:, 0] * sin + box[:, 1] * cos
+    for box, y, text, score in zip(boxes, level, texts, scores, strict=True):
+        x = box[:, 0]
         words.append(
             Word(
                 text=text.strip(),
@@ -114,6 +205,16 @@ def straighten(boxes: np.ndarray, texts: list[str], scores: list[float]) -> list
             )
         )
     return [w for w in words if w.text]
+
+
+def find_columns(words: list[Word]) -> list[list[Word]]:
+    """The columns of a menu. In a photo taken at an angle, the gap between them leans."""
+    for lean in (0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2):
+        upright = [replace(w, x0=w.x0 - lean * w.y, x1=w.x1 - lean * w.y) for w in words]
+        columns = split_columns(upright)
+        if len(columns) > 1:
+            return columns
+    return [words]
 
 
 def split_columns(words: list[Word], depth: int = 0) -> list[list[Word]]:
@@ -152,7 +253,7 @@ def _named(words: list[Word]) -> float:
 
 def to_lines(words: list[Word], size: tuple[int, int]) -> list[SourceLine]:
     lines = []
-    for column in split_columns(words):
+    for column in find_columns(words):
         rows: list[list[Word]] = []
         for word in sorted(column, key=lambda w: w.y):
             row = next(
@@ -181,14 +282,27 @@ def to_lines(words: list[Word], size: tuple[int, int]) -> list[SourceLine]:
     return lines
 
 
-def certainty(words: list[Word]) -> float:
-    """How well a page reads this way up, from 0 to 1."""
-    long = [w.outline for w in words if len(w.text) >= 4]
-    standing = [right - left < bottom - top for left, top, right, bottom in long]
-    if sum(standing) > len(long) / 2:
-        return 0.0  # Single strips were turned to read them, but the page lies on its side.
-    letters = sum(len(w.text) for w in words)
-    return sum(w.score * len(w.text) for w in words) / letters if letters else 0.0
+def quarters_to_upright(image: np.ndarray) -> int:
+    """How many quarter turns counterclockwise put the text the right way up."""
+    boxes = _run(image, read=False).boxes
+    if boxes is None or not len(boxes):
+        return 0
+    corners = np.asarray(boxes, dtype=float)
+    low, high = corners.min(axis=1).clip(0).astype(int), corners.max(axis=1).astype(int) + 1
+    width, height = (high - low).T
+    quarters = int(np.sum(height > width) > len(boxes) / 2)
+    as_is, flipped = 0.0, 0.0
+    for at in np.argsort(-np.maximum(width, height))[:STRIPS]:
+        strip = image[low[at, 1] : high[at, 1], low[at, 0] : high[at, 0]]
+        as_is += _legibility(np.rot90(strip, quarters))
+        flipped += _legibility(np.rot90(strip, quarters + 2))
+    margin = 0 if quarters else CLEARLY_BETTER * min(STRIPS, len(boxes))
+    return quarters + 2 if flipped > as_is + margin else quarters
+
+
+def _legibility(strip: np.ndarray) -> float:
+    scores = _run(np.ascontiguousarray(strip), find=False).scores
+    return float(scores[0]) if scores else 0.0
 
 
 def turn_back(box: Box, quarters: int) -> Box:
@@ -201,15 +315,8 @@ def turn_back(box: Box, quarters: int) -> Box:
 
 def read_photo(jpeg: bytes) -> list[SourceLine]:
     image = np.asarray(Image.open(io.BytesIO(jpeg)).convert("RGB"))[:, :, ::-1]
-    best: tuple[float, int, list[Word], tuple[int, int]] = (0.0, 0, [], (1, 1))
-    for quarters in (0, 2, 1, 3):
-        words, size = recognize(erase_leaders(np.rot90(image, quarters).copy()))
-        score = certainty(words)
-        if score > best[0]:
-            best = (score, quarters, words, size)
-        if score >= UPRIGHT_SCORE:
-            break
-    _, quarters, words, size = best
+    quarters = quarters_to_upright(image)
+    words, size = recognize(erase_leaders(np.rot90(image, quarters).copy()))
     if not words:
         return []
     return [

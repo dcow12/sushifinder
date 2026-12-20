@@ -107,9 +107,12 @@ class _Dish:
 
 def _tidy(text: str) -> str:
     text = text.replace("，", ",").replace("．", ".").replace("＄", "$").replace("／", "/")
+    text = text.replace("Λ", "A")
     # Text recognition often reads a dollar sign as S.
     text = re.sub(r"(?<!\w)[Ss§](?=\d{1,3}\.\d{2}\b)", "$", text)
-    text = re.sub(r"[.·•…_‥-]{3,}|(?:\s[.·•]){2,}|…", "   ", text)
+    text = re.sub(r"[.·•…_‥-]{3,}|(?:\s[.·•_-]){2,}|…", "   ", text)
+    # What is left of a dotted line can stick to the price: "Chutoro   .7.50".
+    text = re.sub(r"(?<=\s)[.·•_‥-]+\s*(?=\$?\d{1,3}(?:\.\d{1,2})?$)", " ", text.rstrip())
     return text.strip()
 
 
@@ -148,9 +151,16 @@ def _take_pieces(text: str) -> tuple[str, int | None]:
 
 def _prices(text: str, columns: int = 0) -> list[_Price]:
     found = []
+    side_by_side = False
     for match in PRICE.finditer(text):
         value = float(match[2].replace(",", "."))
         marked = bool(match[1]) or bool(re.search(r"[.,]\d", match[2]))
+        # "King Salmon   13   Squid   16" is two dishes side by side, each with its price.
+        if re.search(r"[A-Za-z]{2}.*\s{3}$", text[: match.start()]):
+            if re.match(r"\s{3,}[A-Za-z]{3}", text[match.end() :]):
+                marked = side_by_side = True
+            elif side_by_side and not text[match.end() :].strip():
+                marked = True
         rest = text[match.end() :].strip(" .|/-–—,)")
         # A bare number only counts when nothing but another dish or price follows it.
         followed_by_word = bool(re.match(r"[a-z]", rest))
@@ -425,6 +435,10 @@ class MenuReader:
             read, name = close
             found = [(0, name)]
             issues.append(f"“{read}” was read as {name}")
+        elif found and (close := self._misread(plain, found[0][1])):
+            read, name = close
+            found[0] = (found[0][0], name)
+            issues.append(f"“{read}” was read as {name}")
         if not found:
             return _Dish(None, [], ["Not a fish on the craving map"], False)
 
@@ -443,6 +457,22 @@ class MenuReader:
         if len(options) > 1:
             issues.append("Could be more than one cut")
         return _Dish(options[0], options, issues, True)
+
+    def _misread(self, plain: str, name: str) -> tuple[str, str] | None:
+        """A longer name with one letter wrong: "iorse mackerel" is not plain mackerel."""
+        words, short = plain.split(), name.split()
+        for longer in self._fuzzy:
+            parts = longer.split()
+            if len(parts) != len(short) + 1 or short not in (parts[1:], parts[:-1]):
+                continue
+            for at in range(len(words) - len(parts) + 1):
+                read = words[at : at + len(parts)]
+                if short not in (read[1:], read[:-1]) or read == parts:
+                    continue
+                wrong, right = (read[0], parts[0]) if read[1:] == short else (read[-1], parts[-1])
+                if len(right) >= 5 and difflib.SequenceMatcher(None, wrong, right).ratio() >= 0.8:
+                    return " ".join(read), longer
+        return None
 
     def _closest(self, plain: str) -> tuple[str, str] | None:
         """A known name that differs by a letter or two, for recognition errors."""
