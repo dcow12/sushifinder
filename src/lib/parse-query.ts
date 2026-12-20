@@ -1,4 +1,4 @@
-import { absentNames, cuts, groups } from "./catalog";
+import { absentNames, cuts, groups, japaneseNames } from "./catalog";
 import type { CutId, Filters, Sort, Style } from "./types";
 
 /**
@@ -179,9 +179,19 @@ function spellingOf(word: string): string | null {
   return best;
 }
 
+/** Writes Japanese names in Latin letters, and lists the words that stay unreadable. */
+function romanize(input: string): { latin: string; unreadable: string[] } {
+  let latin = input.normalize("NFKC");
+  for (const [name, reading] of japaneseNames) latin = latin.replaceAll(name, ` ${reading} `);
+  const left = (latin.match(/\p{L}+/gu) ?? []).filter((word) => !normalize(word));
+  // One or two hiragana are grammar, like the "no" in "toro no nigiri".
+  return { latin, unreadable: left.filter((word) => !/^(?:[\u3041-\u309f]{1,2}|以下|以内)$/.test(word)) };
+}
+
 export function parseQuery(input: string): ParsedQuery {
+  const { latin, unreadable } = romanize(input);
   const corrected: ParsedQuery["corrected"] = [];
-  const words = normalize(readNumbers(input)).split(" ").map((word) => {
+  const words = normalize(readNumbers(latin)).split(" ").map((word) => {
     const name = spellingOf(word);
     if (name) corrected.push({ typed: word, name });
     return name ?? word;
@@ -288,9 +298,10 @@ export function parseQuery(input: string): ParsedQuery {
   const related = unique(terms.flatMap((t) => t.related)).filter((id) => !direct.includes(id) && !out.has(id));
   const absent = terms.filter((t) => t.cuts.length === 0).map((t) => t.label);
 
-  const unknown = unique(
-    text.split(/[\s|]+/).filter((word) => word && !FILLER.has(word) && !/^[$\d.]+$/.test(word)),
-  );
+  const unknown = unique([
+    ...text.split(/[\s|]+/).filter((word) => word && !FILLER.has(word) && !/^[$\d.]+$/.test(word)),
+    ...unreadable,
+  ]);
 
   return { terms, cuts: direct, related, excluded: unique(excluded), absent, filters, unknown, corrected };
 }

@@ -6,6 +6,8 @@ import type { AbsentName, AyceTier, Cut, CutGroup, CutId, MenuItem, Restaurant }
 export const cuts = ontologyJson.cuts as Cut[];
 export const groups = ontologyJson.groups as CutGroup[];
 export const absentNames: AbsentName[] = ontologyJson.absent;
+/** Names in Japanese script and how they are read, longest first. */
+export const japaneseNames: [string, string][] = Object.entries(ontologyJson.japanese);
 
 export const AS_OF = menusJson.asOf;
 export const origin = menusJson.origin;
