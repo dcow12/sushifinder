@@ -221,7 +221,7 @@ function SourceText({ spots, active, onPick }: { spots: Spot[]; active: string |
             <button
               type="button"
               onClick={() => onPick(key)}
-              className={`w-full px-2 py-1 text-left transition-colors ${key === active ? "bg-otoro" : "hover:bg-blush"}`}
+              className={`w-full px-2 py-1 text-left wrap-anywhere transition-colors ${key === active ? "bg-otoro" : "hover:bg-blush"}`}
             >
               {source}
             </button>

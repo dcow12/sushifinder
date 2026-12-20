@@ -35,10 +35,10 @@ export function ResultRow({
         </span>
         <Sushi neta={cut.neta} style={ayce ? "nigiri" : result.item.style} className="w-full max-sm:mt-1" />
         <div className="min-w-0">
-          <h2 className={`display sweep w-fit text-row ${ayce ? "[--to:var(--color-glaze)]" : ""}`}>
+          <h2 className={`display sweep w-fit max-w-full text-row wrap-anywhere ${ayce ? "[--to:var(--color-glaze)]" : ""}`}>
             {result.title}
           </h2>
-          <p className="mt-2 font-light sm:text-lg">
+          <p className="mt-2 font-light wrap-anywhere sm:text-lg">
             {restaurant.name}
             <span className="max-[374px]:sr-only">, </span>
             <span className="whitespace-nowrap max-[374px]:block">{restaurant.distanceMi} mi</span>
@@ -79,7 +79,7 @@ export function ResultRow({
                 : `${result.tier.name}${describeTime(result.tier)}. ${result.inclusions.map(describeInclusion).join(", ")}`}
             </p>
           )}
-          <blockquote className="border-l-2 border-chutoro pl-3 text-soy">{result.menuText}</blockquote>
+          <blockquote className="border-l-2 border-chutoro pl-3 text-soy wrap-anywhere">{result.menuText}</blockquote>
           <p className="mt-2 text-sm">
             <Citation restaurant={restaurant} lastVerified={result.lastVerified} />
             {hasPackages && (

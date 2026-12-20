@@ -21,7 +21,7 @@ export function MyMenus({
           return (
             <li key={menu.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line py-5">
               <div className="min-w-0 flex-1 basis-60">
-                <h3 className="text-2xl font-light">{name}</h3>
+                <h3 className="text-2xl font-light wrap-anywhere">{name}</h3>
                 <p className="mt-1 text-muted">
                   {menu.restaurant
                     ? `${countOf(menu.lines, menu.packages)}, ${menu.restaurant.distanceMi} mi, read ${formatAgo(menu.createdAt, new Date())}`
