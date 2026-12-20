@@ -27,8 +27,10 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
           <h2 className={`display sweep w-fit text-row ${ayce ? "[--to:var(--color-glaze)]" : ""}`}>
             {result.title}
           </h2>
-          <p className="mt-2 text-lg font-light">
-            {restaurant.name}, <span className="whitespace-nowrap">{restaurant.distanceMi} mi</span>
+          <p className="mt-2 font-light sm:text-lg">
+            {restaurant.name}
+            <span className="max-[374px]:sr-only">, </span>
+            <span className="whitespace-nowrap max-[374px]:block">{restaurant.distanceMi} mi</span>
           </p>
           {result.match === "meaning" && result.reason && <p className="mt-1 text-muted">{result.reason}</p>}
         </div>
@@ -36,7 +38,9 @@ export function ResultRow({ result, rank, heading }: { result: SearchResult; ran
           {ayce ? (
             <>
               <p className="display tabular text-row text-glaze">{formatPriceShort(result.tier.price)}</p>
-              <p className="mt-1.5 text-sm text-glaze">AYCE per person</p>
+              <p className="mt-1.5 text-sm text-glaze">
+                <span className="max-sm:sr-only">AYCE </span>per person
+              </p>
             </>
           ) : (
             <>
