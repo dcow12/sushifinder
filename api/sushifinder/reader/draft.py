@@ -60,6 +60,8 @@ class DraftTier(Model):
     includes: list[TierInclusion] = Field(default_factory=list)
     #: Cuts the menu says are extra or left out.
     excludes: list[str] = Field(default_factory=list)
+    #: Included too, but not on the craving map: "Escolar".
+    also: list[str] = Field(default_factory=list)
     styles: list[Style]
     rules: TierRules = Field(default_factory=TierRules)
     issues: list[str] = Field(default_factory=list)

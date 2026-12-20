@@ -208,3 +208,106 @@ def test_a_number_cut_off_from_its_unit_is_not_a_price(reader: MenuReader) -> No
     assert len(found) == 2
     (lunch,) = tiers(reader, "Lunch AYCE $26\nSalmon, shrimp. 60\nminutes.")
     assert ([i.cut for i in lunch.includes], lunch.minutes) == (["salmon", "ebi"], 60)
+
+
+def test_packages_above_the_words_all_you_can_eat(reader: MenuReader) -> None:
+    menu = """Tier 1 - $32.95
+Salmon, albacore
+Tier 2 - $42.95
+Tier 1 + scallop, ikura
+Tier 3 - $59.95
+Tier 2 + uni (1 order)
+All you can eat. 100 min. Everyone at the table must order the same tier."""
+    one, two, three = tiers(reader, menu)
+    assert [(t.name, t.price, t.minutes) for t in (one, two, three)] == [
+        ("Tier 1 AYCE", 32.95, 100),
+        ("Tier 2 AYCE", 42.95, 100),
+        ("Tier 3 AYCE", 59.95, 100),
+    ]
+    assert {i.cut: i.limit for i in three.includes} == {
+        "salmon": None,
+        "albacore": None,
+        "hotate": None,
+        "ikura": None,
+        "uni": 1,
+    }
+    assert one.rules.whole_table and two.rules.whole_table
+
+
+def test_a_lunch_special_is_not_a_package(reader: MenuReader) -> None:
+    menu = "Lunch special 12.95\nSalmon teriyaki, rice\nDinner bento 18\nSalmon, shrimp"
+    assert tiers(reader, menu + "\nAsk about all you can eat") == []
+
+
+def test_prices_in_one_line_and_a_list_for_each_name(reader: MenuReader) -> None:
+    menu = """SILVER 38  GOLD 52
+All-you-can-eat nigiri, 90 min
+Silver: salmon, albacore
+Gold: adds scallop, otoro (2 pc)"""
+    silver, gold = tiers(reader, menu)
+    assert [(t.name, t.price, t.minutes) for t in (silver, gold)] == [
+        ("Silver AYCE", 38, 90),
+        ("Gold AYCE", 52, 90),
+    ]
+    assert [i.cut for i in silver.includes] == ["salmon", "albacore"]
+    assert [(i.cut, i.limit) for i in gold.includes][2:] == [("hotate", None), ("otoro", 2)]
+
+
+def test_days_as_packages(reader: MenuReader) -> None:
+    menu = """ALL YOU CAN EAT
+Lunch Mon-Fri 11:30am-3:00pm  $18.95
+Fri-Sun & Holidays  $31.95
+Salmon, shrimp
+Limit one order per person: uni, scallop"""
+    lunch, weekend = tiers(reader, menu)
+    assert (lunch.name, lunch.price, lunch.rules.days) == ("Lunch AYCE", 18.95, "weekday")
+    assert (weekend.name, weekend.price) == ("Fri-Sun & Holidays AYCE", 31.95)
+    assert weekend.rules.days == "weekend"
+    assert {i.cut: i.limit for i in lunch.includes} == {
+        "salmon": None,
+        "ebi": None,
+        "uni": 1,
+        "hotate": 1,
+    }
+
+
+def test_a_fee_for_food_waste_is_not_a_price_per_piece(reader: MenuReader) -> None:
+    (tier,) = tiers(reader, "AYCE Sushi and Hot Food 33.5\nSalmon, squid\nFood waste $10")
+    assert (tier.name, tier.rules.leftover_fee) == ("Hot Food AYCE", None)
+
+
+def test_one_line_with_a_price_for_each_part_of_the_week(reader: MenuReader) -> None:
+    menu = "AYCE\nMon-Thu 26.99 Fri-Sun 29.99\nSalmon  Scallop  White Tuna"
+    found = tiers(reader, menu)
+    assert [(t.name, t.price, t.rules.days) for t in found] == [
+        ("Mon-Thu AYCE", 26.99, "weekday"),
+        ("Fri-Sun AYCE", 29.99, "weekend"),
+    ]
+    assert all([i.cut for i in t.includes] == ["salmon", "hotate", "albacore"] for t in found)
+
+
+def test_packages_named_by_a_letter(reader: MenuReader) -> None:
+    a, b, c = tiers(
+        reader,
+        "OPTION A: AYCE (28) - salmon, hamachi\n"
+        "OPTION B: AYCE (38) - everything in A, plus scallop\n"
+        "OPTION C: AYCE (58) - everything in B, plus otoro and uni, 2 pieces each",
+    )
+    assert [t.name for t in (a, b, c)] == ["Option A AYCE", "Option B AYCE", "Option C AYCE"]
+    assert [i.cut for i in b.includes] == ["salmon", "hamachi", "hotate"]
+    assert {i.cut: i.limit for i in c.includes if i.limit} == {"otoro": 2, "uni": 2}
+    assert len(c.includes) == 5
+
+
+def test_a_price_alone_under_the_list(reader: MenuReader) -> None:
+    (tier,) = tiers(reader, "All You Can Eat Menu\nSalmon\nYellowtail\n$42.00")
+    assert (tier.price, len(tier.includes)) == (42, 2)
+    (plus,) = tiers(reader, "Sushi AYCE Premium\n120min | $68++\nOtoro, Ikura")
+    assert (plus.price, plus.minutes) == (68, 120)
+
+
+def test_fish_the_map_does_not_know_are_named(reader: MenuReader) -> None:
+    menu = "AYCE 30: salmon, smelt roe, escolar\nPremium AYCE 45: adds uni, sawara"
+    plain, premium = tiers(reader, menu)
+    assert ([i.cut for i in plain.includes], plain.also) == (["salmon"], ["Smelt roe", "Escolar"])
+    assert premium.also == ["Smelt roe", "Escolar", "Spanish mackerel"]

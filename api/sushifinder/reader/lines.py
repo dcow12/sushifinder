@@ -20,10 +20,12 @@ from .draft import Draft, DraftItem, SourceLine, extend
 from .packages import (
     AYCE_WORDS,
     BUILDS_ON,
+    TIERS,
     Block,
     PackageReader,
     has_price,
     is_about_package,
+    is_only_tier,
     names_tier,
     rejoin,
     starts_tier,
@@ -42,6 +44,8 @@ from .vocabulary import (
 )
 
 MAX_ITEMS = 150
+#: How many lines further down "all you can eat" still explains a package name.
+NEAR = 12
 LOW_SCORE = 0.86
 
 STYLE_WORDS: list[tuple[re.Pattern[str], Style]] = [
@@ -192,7 +196,7 @@ class MenuReader:
             for alias in cut.aliases:
                 names[normalize(alias)] = ([cut.id], None)
         self._names = dict(sorted(names.items(), key=lambda n: -len(n[0])))
-        self._packages = PackageReader(self._find, lambda name: self._names[name][0])
+        self._packages = PackageReader(self._find, self._names)
         self._fuzzy = [n for n, (cuts, _) in names.items() if len(n) >= 5 and cuts]
 
     def read(self, lines: Iterable[SourceLine]) -> Draft:
@@ -201,13 +205,16 @@ class MenuReader:
         blocks: list[Block] = []
         cleaned = [line._replace(text=_tidy(line.text)) for line in lines]
         cleaned = [line for line in cleaned if line.text]
+        mentions = [i for i, line in enumerate(cleaned) if AYCE_WORDS.search(line.text)]
         for index, line in enumerate(cleaned):
             following = cleaned[index + 1] if index + 1 < len(cleaned) else None
+            # "Regular menu 26" can stand above the words "all you can eat".
+            announced = any(index < i <= index + NEAR for i in mentions)
             if section.package and following:
                 text, rest = rejoin(line.text, following.text)
                 line, following = line._replace(text=text), following._replace(text=rest)
                 cleaned[index + 1] = following
-            if not self._package_line(blocks, section, line):
+            if not self._package_line(blocks, section, line, announced):
                 self._line(draft, section, line, following, first=index == 0)
             if len(draft.items) >= MAX_ITEMS:
                 break
@@ -218,17 +225,26 @@ class MenuReader:
         draft.skipped += nothing
         return draft
 
-    def _package_line(self, blocks: list[Block], section: _Section, line: SourceLine) -> bool:
+    def _package_line(
+        self, blocks: list[Block], section: _Section, line: SourceLine, announced: bool
+    ) -> bool:
         """Collect the lines that describe all-you-can-eat packages. False for any other line."""
         text, plain = line.text, normalize(line.text)
-        prices = _prices(_take_pieces(text)[0])
+        prices = _prices(TIERS.sub(" ", _take_pieces(text)[0]))  # The 1 in "Tier 1" is none.
         current = section.package
         if current and text.startswith("("):
             current.lines.append(line)
             return True
+        if current and has_price(text) and not re.search(r"[A-Za-z]", text):
+            unpriced = not any(has_price(line.text) for line in current.lines)
+            if unpriced:  # The price stands alone under the list.
+                current.lines.append(line)
+                return True
         opens = AYCE_WORDS.search(plain) and (has_price(text) or len(plain.split()) < 12)
         if current and not has_price(text):  # "Unlimited nigiri" goes on about the same one.
             opens = opens and names_tier(text) and not BUILDS_ON.search(AYCE_WORDS.sub(" ", text))
+        if not current and announced and is_only_tier(text):
+            opens = True
         if not opens and not current:
             return False
         if opens or (current and starts_tier(text)):

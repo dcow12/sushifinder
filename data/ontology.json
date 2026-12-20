@@ -1270,11 +1270,33 @@
       "label": "Flying fish roe",
       "aliases": [
         "tobiko",
-        "masago",
         "flying fish roe"
       ],
       "related": [
         "ikura"
+      ]
+    },
+    {
+      "id": "smelt-roe",
+      "label": "Smelt roe",
+      "aliases": [
+        "masago",
+        "smelt roe",
+        "capelin roe"
+      ],
+      "related": [
+        "ikura"
+      ]
+    },
+    {
+      "id": "spanish-mackerel",
+      "label": "Spanish mackerel",
+      "aliases": [
+        "spanish mackerel",
+        "sawara"
+      ],
+      "related": [
+        "saba"
       ]
     },
     {

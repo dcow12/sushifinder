@@ -11,6 +11,7 @@ const draft: DraftTier = {
   minutes: null,
   includes: [{ cut: "salmon", limit: null }, { cut: "otoro", limit: 4 }],
   excludes: ["uni"],
+  also: [],
   styles: ["nigiri"],
   rules: {},
   issues: [],

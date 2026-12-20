@@ -590,6 +590,8 @@ export interface components {
             includes?: components["schemas"]["TierInclusion"][];
             /** Excludes */
             excludes?: string[];
+            /** Also */
+            also?: string[];
             /** Styles */
             styles: ("nigiri" | "sashimi" | "roll" | "handroll")[];
             rules?: components["schemas"]["TierRules"];
