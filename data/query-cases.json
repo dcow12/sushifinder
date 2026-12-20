@@ -42,6 +42,8 @@
     {"query": "ＯＴＯＲＯ or ﾄﾛ", "cuts": ["chutoro", "otoro"], "filters": {}, "unknown": []},
     {"query": "寿司 🍣", "cuts": [], "filters": {}, "unknown": []},
     {"query": "こんにちは", "cuts": [], "filters": {}, "unknown": ["こんにちは"]},
+    {"query": "tekka maki", "cuts": ["akami"], "filters": {"style": "roll"}, "unknown": []},
+    {"query": "cucumber roll", "cuts": [], "related": [], "filters": {"style": "roll"}, "unknown": []},
     {"query": "jalapeño", "cuts": [], "filters": {}, "unknown": ["jalapeno"]}
   ]
 }

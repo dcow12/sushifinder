@@ -19,6 +19,7 @@ from ..schemas import Style
 from .draft import Box, Draft, DraftItem, SourceLine
 from .vocabulary import (
     AYCE,
+    CLOCK,
     EXTRA,
     FOREIGN_MONEY,
     NOISE,
@@ -43,7 +44,7 @@ HEADING_WORDS = re.compile(
     r"\b(?:nigiri|gunkan|sashimi|sushi|hand ?rolls?|temaki|rolls?|maki|makimono|hosomaki|bar|menu|"
     r"and|our|the|classic|signature|specials?|chef s|today s|seasonal|winter|spring|summer|autumn|"
     r"a la carte|by the piece|per order|order|orders|selection|from|fish|raw|pieces?|pcs?|slices?|"
-    r"each|of|per|in|season|market|weekly|daily|limited|\d+)\b"
+    r"each|of|per|in|items?|dish|names?|prices?|season|market|weekly|daily|limited|\d+(?:pcs?)?)\b"
 )
 
 NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "a pair of": 2}
@@ -211,7 +212,8 @@ class MenuReader:
             draft.packages.append(line.text)
             section.package = True
             return
-        if NOISE.search(plain) or "@" in line.text or EXTRA.search(plain):
+        noise = NOISE.search(plain) or CLOCK.search(line.text) or EXTRA.search(plain)
+        if noise or "@" in line.text:
             draft.skipped.append(line.text)
             return
 
@@ -221,7 +223,12 @@ class MenuReader:
             if first and not self._find(plain):
                 draft.title = _strip_name(line.text)
                 return
-            if draft.items and self._is_description(line.text, plain, following):
+            waiting = bool(draft.items) and draft.items[-1].price is None
+            if waiting and MARKET_PRICE.search(line.text) and not self._find(plain):
+                last = draft.items[-1]
+                last.issues = [i for i in last.issues if i != "No price found"] + ["Market price"]
+                return
+            if draft.items and self._is_description(line.text, plain, following, waiting):
                 self._describe(draft.items[-1], line)
                 return
             if self._find(plain) and not NOT_SUSHI.search(plain) and section.sushi:
@@ -296,6 +303,11 @@ class MenuReader:
             section.pieces = _take_pieces(text)[1]
             if len(styles) > 1:
                 parts = re.split(r"[/|&]|\band\b|\s{3,}", text, flags=re.I)
+                if sum(self._style(normalize(p)) is not None for p in parts) < len(styles):
+                    # A table header without marks between its columns.
+                    parts = re.split(
+                        r"(?i)\s+(?=(?:nigiri|sashimi|rolls?|maki|hand ?rolls?)\b)", text
+                    )
                 for part in parts:
                     style = self._style(normalize(part))
                     if style:
@@ -306,7 +318,11 @@ class MenuReader:
     def _style(plain: str) -> Style | None:
         return next((style for pattern, style in STYLE_WORDS if pattern.search(plain)), None)
 
-    def _is_description(self, text: str, plain: str, following: SourceLine | None) -> bool:
+    def _is_description(
+        self, text: str, plain: str, following: SourceLine | None, waiting: bool
+    ) -> bool:
+        if waiting and not self._find(plain) and len(plain.split()) > 2:
+            return True  # The dish above has no price yet, so this still belongs to it.
         if following and not re.search(r"[A-Za-z]{2}", following.text) and _prices(following.text):
             return False
         if text[:1].islower() or text[:1] in "(*" or re.match(r"(?i)(?:with|served)\b", text):
@@ -332,6 +348,10 @@ class MenuReader:
         pieces: int | None,
         issue: str | None,
     ) -> None:
+        if prices and (several := self._one_price_for_all(name)):
+            for part in several:
+                self._add(draft, section, line, part, prices, pieces, issue)
+            return
         plain = normalize(name)
         dish = self._dish(plain, section)
         columns = section.columns if len(prices) > 1 else []
@@ -342,6 +362,8 @@ class MenuReader:
             elif index > 0:
                 continue
             issues = [*dish.issues]
+            if not section.sushi:
+                issues.append("Listed under another kind of food")
             if price is None:
                 issues.append(issue or "No price found")
             if line.score < LOW_SCORE:
@@ -367,9 +389,18 @@ class MenuReader:
                     ingredients=read_ingredients(plain),
                     seasonal=section.seasonal or bool(SEASONAL.search(normalize(line.text))),
                     issues=issues,
-                    keep=dish.known and not foreign,
+                    keep=dish.known and section.sushi and not foreign,
                 )
             )
+
+    def _one_price_for_all(self, name: str) -> list[str]:
+        """The fish in "Tuna, salmon, yellowtail $4 each", when they really are different ones."""
+        parts = [p for p in re.split(r",|/|\band\b|&", name) if re.search(r"[A-Za-z]{2}", p)]
+        if "," not in name or len(parts) < 2 or any(len(p.split()) > 3 for p in parts):
+            return []
+        cuts = [{c for _, n in self._find(normalize(p)) for c in self._names[n][0]} for p in parts]
+        apart = all(not a & b for i, a in enumerate(cuts) for b in cuts[i + 1 :])
+        return parts if all(cuts) and apart else []
 
     def _find(self, plain: str) -> list[tuple[int, str]]:
         """Every known name in the text with its position, longest first and not overlapping."""

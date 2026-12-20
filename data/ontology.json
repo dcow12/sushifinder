@@ -93,7 +93,8 @@
         "akami",
         "lean tuna",
         "lean bluefin",
-        "red tuna"
+        "red tuna",
+        "tekka"
       ],
       "fat": 1,
       "texture": [
@@ -1401,11 +1402,27 @@
       "id": "avocado",
       "label": "Avocado",
       "aliases": [
-        "avocado",
+        "avocado"
+      ],
+      "related": []
+    },
+    {
+      "id": "cucumber",
+      "label": "Cucumber",
+      "aliases": [
         "cucumber",
-        "kappa",
+        "kappa"
+      ],
+      "related": []
+    },
+    {
+      "id": "vegetables",
+      "label": "Vegetables",
+      "aliases": [
         "vegetable",
-        "veggie"
+        "vegetables",
+        "veggie",
+        "veggies"
       ],
       "related": [
         "tamago"
