@@ -10,34 +10,69 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 | Feature | What it does | Where |
 | --- | --- | --- |
-| Craving search | A hand-written map links names, cuts and species, so "fatty tuna", "toro" and "otoro" find each other. Matching is deterministic, not machine learning. | `src/lib/parse-query.ts`, `data/ontology.json` |
+| Craving search | A hand-written map links names, cuts and species, so "fatty tuna", "toro" and "otoro" find each other. "No shellfish" leaves cuts out. | `src/lib/parse-query.ts`, `data/ontology.json` |
 | Sentence queries | Distances, prices, styles and AYCE words become visible filters you can remove. | `src/lib/parse-query.ts` |
+| Search by meaning | Words the map does not know ("creamy but not briny") are matched by a local embedding model against a description of each cut. Off-topic queries find nothing. | `api/sushifinder/semantic.py`, `facets.py` |
 | Price per piece | Orders are divided down to one piece before they are compared. | `src/lib/search.ts` |
 | AYCE coverage | Shows whether a package includes the cut, its piece limit, and which packages leave it out. | `src/lib/search.ts` |
 | AYCE or à la carte | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. | `src/lib/ayce.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
+| Alerts and inbox | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
 **How the price filter treats AYCE:** "under $10" caps the price of one à la carte piece and never hides AYCE packages, which have no price per piece. Packages have their own cap. In a sentence, a dollar amount next to "AYCE" or "unlimited" is read as the package price.
 
 ## Planned
 
-Semantic search with embeddings, a FastAPI backend, a menu reader for photos and links, availability alerts, taste-based picks and a rare sushi tracker. The [roadmap page](src/lib/roadmap.ts) lists the current state.
+A menu reader for photos and links, taste-based picks, a rare sushi tracker and a live menu pipeline. The [roadmap page](src/lib/roadmap.ts) lists the current state.
 
 ## Quick start
 
-Requires Node 22 or newer.
+Requires Node 22 or newer and Python 3.11 or newer.
 
 ```bash
+# The service: search by meaning, alerts, storage
+python3 -m venv api/.venv
+api/.venv/bin/pip install -e "api[dev]"
+api/.venv/bin/python -m sushifinder.fetch_model   # 34 MB, checked against a pinned hash
+npm run api                                       # http://localhost:8000/docs
+
+# The site, in a second terminal
 npm install
-npm run dev        # http://localhost:3000
+npm run dev                                       # http://localhost:3000
 ```
+
+The site also runs without the service. It then searches names only and says so. Set `API_URL` if the service is not on port 8000.
 
 | Command | Checks |
 | --- | --- |
-| `npm run lint` | ESLint |
+| `npm run lint` | ESLint, and that the generated API types are current |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests |
 | `npm run build` | Production build |
+| `npm run api:types` | Regenerates `src/lib/api-schema.ts` after an API change |
+| `cd api && .venv/bin/pytest` | Service tests on SQLite. Set `TEST_POSTGRES_URL` and `TEST_REDIS_URL` to include those paths |
+
+## Architecture
+
+```
+Next.js site  ──/api──▶  FastAPI service  ──▶  SQLite, or PostgreSQL with PostGIS and pgvector
+                              │
+                              ├── gte-small embeddings on ONNX Runtime (no GPU, no API key)
+                              └── background jobs: threads, or Celery with Redis
+```
+
+The default setup needs no accounts and no servers. Each default stands in for a production piece, behind one interface:
+
+| Local default | Production piece | How the production path is tested |
+| --- | --- | --- |
+| SQLite, R*Tree distance search, vector scan in NumPy | PostgreSQL, PostGIS, pgvector (`SUSHI_DATABASE_URL`) | The same test suite runs on PostgreSQL in CI |
+| Jobs on threads in the service | Celery with Redis (`SUSHI_REDIS_URL`) | One end-to-end alert test with a real worker in CI |
+| gte-small as a quantized ONNX file | Sentence Transformers with the same model | Not used. ONNX Runtime avoids installing PyTorch |
+| Runs on your machine | Vercel and Railway | Not deployed |
+
+Supabase is PostgreSQL with these extensions, but this project has not been run on it.
+
+There are no accounts. Alerts belong to a random id kept in the browser, which is a convenience and not a security boundary.
 
 ## Project structure
 
@@ -45,9 +80,15 @@ npm run dev        # http://localhost:3000
 data/
   ontology.json        Cuts, aliases, groups, season and taste attributes
   sample-menus.json    Invented restaurants, menu lines and AYCE packages
-  query-cases.json     Expected readings of example queries
+  query-cases.json     Expected readings of example queries, run by both test suites
+  semantic-cases.json  Descriptions with the cuts they should find
+  sample-drops.json    Invented deliveries for trying out alerts
+api/
+  sushifinder/         Query reader, search by meaning, alerts, jobs, routes
+  sushifinder/store/   One storage interface for SQLite and PostgreSQL
+  tests/
 src/
-  app/                 Routes: home, search, ayce, roadmap
+  app/                 Routes: home, search, ayce, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```
@@ -61,4 +102,4 @@ src/
 
 ## Credits
 
-Artwork is drawn in code for this project. Typefaces are [Truculenta](https://fonts.google.com/specimen/Truculenta) and [Albert Sans](https://fonts.google.com/specimen/Albert+Sans), both under the SIL Open Font License and self-hosted at build time.
+Artwork is drawn in code for this project. Typefaces are [Truculenta](https://fonts.google.com/specimen/Truculenta) and [Albert Sans](https://fonts.google.com/specimen/Albert+Sans), both under the SIL Open Font License and self-hosted at build time. Search by meaning uses [gte-small](https://huggingface.co/thenlper/gte-small) (MIT), downloaded on setup and not part of this repository.
