@@ -516,22 +516,39 @@
     background: var(--color-akami);
     animation: scan 1.8s var(--ease-slice) infinite alternate;
   }
-  .photo-box {
+  /* Only the words themselves react, because the boxes of sloping lines overlap. */
+  .photo-mark {
     position: absolute;
-    /* The line goes under the box. Inside it, it would cut through small print. */
-    box-sizing: content-box;
-    border-bottom: 1.5px solid transparent;
-    transition:
-      background-color 160ms,
-      border-color 160ms;
+    overflow: visible;
+    /* Clear of the feet of small print. */
+    translate: 0 2px;
+    pointer-events: none;
   }
-  .photo-box[data-keep="true"] {
-    border-color: var(--color-akami);
+  .photo-mark polygon {
+    fill: rgb(155 18 48 / 0);
+    pointer-events: fill;
+    transition: fill 160ms;
   }
-  .photo-box:hover,
-  .photo-box[data-active="true"] {
-    border-color: var(--color-akami);
-    background: rgb(155 18 48 / 0.18);
+  .photo-mark line {
+    stroke: var(--color-akami);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+  /* Keeps the line visible on a dark menu. */
+  .photo-mark .halo {
+    stroke: var(--color-shari);
+    stroke-width: 4px;
+  }
+  .photo-mark[data-keep="true"] line,
+  .photo-mark[data-active="true"] line,
+  .photo-mark:hover line {
+    opacity: 1;
+  }
+  .photo-mark[data-active="true"] polygon,
+  .photo-mark:hover polygon {
+    fill: rgb(155 18 48 / 0.18);
   }
 
   /* The wall of wooden plates: a rail, a hook and a plate per match. */

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { PhotoMark } from "@/components/photo-mark";
 import { Reveal } from "@/components/reveal";
 import { useState } from "react";
 import { getCut } from "@/lib/catalog";
@@ -25,14 +26,8 @@ export function ReaderTeaser() {
           placeholder="blur"
           className="w-full"
         />
-        {LINES.map(({ name, box: [left, top, width, height] }) => (
-          <span
-            key={name}
-            className="photo-box"
-            data-keep="true"
-            data-active={name === active}
-            style={{ left: `${left * 100}%`, top: `${top * 100}%`, width: `${width * 100}%`, height: `${height * 100}%` }}
-          />
+        {LINES.map((line) => (
+          <PhotoMark key={line.name} mark={line} active={line.name === active} />
         ))}
       </div>
       <div>

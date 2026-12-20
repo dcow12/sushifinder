@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from ..ontology import Ontology
 from ..query import normalize
 from ..schemas import Style
-from .draft import Box, Draft, DraftItem, SourceLine
+from .draft import Draft, DraftItem, SourceLine
 from .vocabulary import (
     AYCE,
     CLOCK,
@@ -128,12 +128,23 @@ def _strip_name(text: str) -> str:
     return text[:1].upper() + text[1:80]
 
 
-def _union(a: Box | None, b: Box | None) -> Box | None:
-    if a is None or b is None:
-        return a or b
-    left, top = min(a[0], b[0]), min(a[1], b[1])
-    right, bottom = max(a[0] + a[2], b[0] + b[2]), max(a[1] + a[3], b[1] + b[3])
-    return (left, top, right - left, bottom - top)
+def _extend(item: DraftItem, line: SourceLine) -> None:
+    """Let the mark on the photo cover one more line, along the slope of the text."""
+    if item.box is None or line.box is None:
+        item.box, item.drop = (item.box, item.drop) if item.box else (line.box, line.drop)
+        return
+    areas = [(item.box, item.drop), (line.box, line.drop)]
+    widest, drop = max(areas, key=lambda area: area[0][2])
+    slope = drop / widest[2] if widest[2] else 0.0
+    left = min(box[0] for box, _ in areas)
+    right = max(box[0] + box[2] for box, _ in areas)
+    # Where the upper and lower edges would cross the left side of the photo.
+    upper = min(box[1] + max(0.0, -d) - slope * box[0] for box, d in areas)
+    lower = max(box[1] + box[3] - max(0.0, d) - slope * box[0] for box, d in areas)
+    top = upper + min(slope * left, slope * right)
+    bottom = lower + max(slope * left, slope * right)
+    item.box = (left, top, right - left, bottom - top)
+    item.drop = slope * (right - left)
 
 
 def _take_pieces(text: str) -> tuple[str, int | None]:
@@ -264,7 +275,7 @@ class MenuReader:
             item = draft.items[-1]
             item.price = prices[0].value
             item.source = f"{item.source}  {line.text}"
-            item.box = _union(item.box, line.box)
+            _extend(item, line)
             if pieces and item.pieces == 0:
                 item.pieces = pieces
             item.issues = [i for i in item.issues if i != "No price found"]
@@ -343,7 +354,7 @@ class MenuReader:
     def _describe(self, item: DraftItem, line: SourceLine) -> None:
         plain = normalize(line.text)
         item.source = f"{item.source} / {line.text}"
-        item.box = _union(item.box, line.box)
+        _extend(item, line)
         item.preparation = item.preparation or read_preparation(plain)
         item.ingredients += [i for i in read_ingredients(plain) if i not in item.ingredients]
         item.seasonal = item.seasonal or bool(SEASONAL.search(plain))
@@ -389,6 +400,7 @@ class MenuReader:
                     id="",
                     source=line.text,
                     box=line.box,
+                    drop=line.drop,
                     name=label,
                     cut=dish.cut,
                     options=dish.options,

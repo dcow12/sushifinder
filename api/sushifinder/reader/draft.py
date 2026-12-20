@@ -8,7 +8,7 @@ from pydantic import Field
 
 from ..schemas import Model, Style
 
-#: left, top, width and height as shares of the image.
+#: left, top, width and height of the area around a line, as shares of the image.
 Box = tuple[float, float, float, float]
 
 
@@ -17,6 +17,8 @@ class SourceLine(NamedTuple):
     #: How sure the text recognition was, from 0 to 1.
     score: float = 1.0
     box: Box | None = None
+    #: How much lower the right end is than the left one, as a share of the image's height.
+    drop: float = 0.0
 
 
 class DraftItem(Model):
@@ -24,6 +26,8 @@ class DraftItem(Model):
     #: The menu text this was read from, word for word.
     source: str
     box: Box | None = None
+    #: How much lower the right end of the line is, in a photo taken at an angle.
+    drop: float = 0.0
     name: str
     #: A cut from the craving map, or null when the fish was not recognized.
     cut: str | None

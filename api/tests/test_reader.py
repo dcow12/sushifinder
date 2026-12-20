@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+from itertools import pairwise
 
 import numpy as np
 import pytest
@@ -14,7 +15,7 @@ from sushifinder.ontology import Ontology
 from sushifinder.reader import Draft, MenuReader, SourceLine
 from sushifinder.reader.leaders import erase_leaders
 from sushifinder.reader.page import read_page
-from sushifinder.reader.photo import UnreadableImage, prepare, read_photo
+from sushifinder.reader.photo import UnreadableImage, prepare, read_photo, turn_upright
 
 SOURCES = REPO_DIR / "data" / "sample-sources"
 
@@ -70,6 +71,7 @@ def test_the_home_page_shows_what_the_reader_reads(reader: MenuReader) -> None:
     for item, expected in zip(draft.items, shown["items"], strict=True):
         found = item.model_dump(by_alias=True)
         assert found["box"] == pytest.approx(expected.pop("box"), abs=0.02)
+        assert found["drop"] == pytest.approx(expected.pop("drop"), abs=0.004)
         assert {field: found[field] for field in expected} == expected
 
 
@@ -113,7 +115,7 @@ def dotted_menu(
 def test_dotted_lines_small_photos_and_turned_photos(
     reader: MenuReader, width: int, turn: int
 ) -> None:
-    draft = reader.read(read_photo(prepare(dotted_menu(width, turn))))
+    draft = reader.read(read_photo(turn_upright(prepare(dotted_menu(width, turn)))))
     assert rows(draft) == [(cut, "nigiri", price, 2) for cut, price in DISHES.values()]
 
 
@@ -123,11 +125,26 @@ def test_dashed_lines_and_a_page_at_an_angle(reader: MenuReader) -> None:
         assert rows(reader.read(read_photo(prepare(photo)))) == expected
 
 
-def test_boxes_lie_on_the_photo_as_it_was_sent(reader: MenuReader) -> None:
-    upright = reader.read(read_photo(prepare(dotted_menu()))).items[0].box
-    flipped = reader.read(read_photo(prepare(dotted_menu(turn=180)))).items[0].box
-    assert upright and flipped
-    assert flipped[1] + flipped[3] == pytest.approx(1 - upright[1], abs=0.02)
+def test_marks_follow_the_slope_of_the_text(reader: MenuReader) -> None:
+    items = reader.read(read_photo(prepare(dotted_menu(angled=True)))).items
+    assert all(-0.04 < item.drop < -0.01 for item in items)  # It climbs to the right.
+    for item, below in pairwise(items):
+        # Under the first letters of one dish, and above those of the next.
+        assert item.box[1] + item.box[3] < below.box[1] + abs(below.drop) + 0.01
+    assert all(abs(item.drop) < 0.004 for item in reader.read(read_photo(dotted_menu())).items)
+
+
+def test_a_mark_grows_with_a_description(reader: MenuReader) -> None:
+    dish = SourceLine("Hotate 2 pc   7.50", 1, (0.1, 0.2, 0.8, 0.12), 0.08)
+    note = SourceLine("seared with miso butter", 1, (0.1, 0.26, 0.4, 0.07), 0.04)
+    item = reader.read([dish, note]).items[0]
+    assert (item.box, item.drop) == (pytest.approx((0.1, 0.2, 0.8, 0.17)), pytest.approx(0.08))
+
+
+def test_a_photo_is_turned_only_when_it_has_to(reader: MenuReader) -> None:
+    upright = prepare(dotted_menu())
+    assert turn_upright(upright) == upright
+    assert turn_upright(b := prepare(dotted_menu(turn=270))) != b
 
 
 def test_erasing_dotted_lines_leaves_other_photos_alone() -> None:

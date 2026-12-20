@@ -183,7 +183,8 @@ def get_image(services: ServicesDep, visitor: VisitorDep, import_id: str) -> Res
     content = services.store.import_content(import_id) if found.kind == "photo" else None
     if not content:
         raise HTTPException(404, "This import has no photo.")
-    headers = {"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"}
+    # Not kept by the browser, because reading a photo can turn it upright.
+    headers = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
     return Response(content, media_type="image/jpeg", headers=headers)
 
 

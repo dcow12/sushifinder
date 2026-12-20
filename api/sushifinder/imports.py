@@ -56,9 +56,12 @@ def _read(services: Services, found: StoredImport) -> dict[str, int]:
 def _lines(services: Services, found: StoredImport) -> tuple[str | None, list[SourceLine]]:
     content = services.store.import_content(found.id)
     if found.kind == "photo":
-        from .reader.photo import read_photo
+        from .reader.photo import read_photo, turn_upright
 
-        return None, photo_lines(content or b"", services.vision, read_photo)
+        upright = turn_upright(content or b"")
+        if upright != content:  # The person checks the lines against this photo.
+            services.store.save_content(found.id, upright)
+        return None, photo_lines(upright, services.vision, read_photo)
     if found.kind == "text":
         text = (content or b"").decode("utf-8", errors="replace")
         return None, [SourceLine(line[:300]) for line in text.splitlines() if line.strip()]
