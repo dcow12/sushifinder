@@ -34,6 +34,26 @@
         "summary": "Catalog",
         "description": "Everything in the database, with distances from the sample location.",
         "operationId": "catalog_api_catalog_get",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -41,6 +61,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -169,6 +199,24 @@
               ],
               "title": "Sort"
             }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
           }
         ],
         "responses": {
@@ -474,6 +522,481 @@
         }
       }
     },
+    "/api/imports/photo": {
+      "post": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Read Photo",
+        "description": "Upload a JPEG, PNG or WebP photo of a menu. It is read on this server.",
+        "operationId": "read_photo_api_imports_photo_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_photo_api_imports_photo_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Started"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/page": {
+      "post": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Read Page",
+        "description": "Read one public web page. Obeys robots.txt and refuses internal addresses.",
+        "operationId": "read_page_api_imports_page_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Started"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/text": {
+      "post": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Read Text",
+        "operationId": "read_text_api_imports_text_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Started"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/sample": {
+      "post": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Read Sample",
+        "description": "Menus made for trying this out. They go through the same reader.",
+        "operationId": "read_sample_api_imports_sample_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Started"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports": {
+      "get": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "List Imports",
+        "operationId": "list_imports_api_imports_get",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportSummary"
+                  },
+                  "title": "Response List Imports Api Imports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{import_id}": {
+      "get": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Get Import",
+        "operationId": "get_import_api_imports__import_id__get",
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Import Id"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Delete Import",
+        "description": "Remove the import, its photo and the menu saved from it.",
+        "operationId": "delete_import_api_imports__import_id__delete",
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Import Id"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{import_id}/image": {
+      "get": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Get Image",
+        "operationId": "get_image_api_imports__import_id__image_get",
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Import Id"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{import_id}/save": {
+      "post": {
+        "tags": [
+          "menu reader"
+        ],
+        "summary": "Save Import",
+        "description": "Save the reviewed lines. Saving again replaces the earlier version.",
+        "operationId": "save_import_api_imports__import_id__save_post",
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Import Id"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/jobs/{job_id}": {
       "get": {
         "tags": [
@@ -740,6 +1263,21 @@
         ],
         "title": "AyceTier"
       },
+      "Body_read_photo_api_imports_photo_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_read_photo_api_imports_photo_post"
+      },
       "Catalog": {
         "properties": {
           "asOf": {
@@ -867,8 +1405,7 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Related",
-            "default": []
+            "title": "Related"
           }
         },
         "type": "object",
@@ -888,6 +1425,176 @@
           "look"
         ],
         "title": "Cut"
+      },
+      "Draft": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DraftItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped"
+          },
+          "packages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Packages"
+          }
+        },
+        "type": "object",
+        "title": "Draft"
+      },
+      "DraftItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "box": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Box"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "nigiri",
+              "sashimi",
+              "roll",
+              "handroll"
+            ],
+            "title": "Style"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          },
+          "preparation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ingredients"
+          },
+          "seasonal": {
+            "type": "boolean",
+            "title": "Seasonal",
+            "default": false
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "keep": {
+            "type": "boolean",
+            "title": "Keep",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "name",
+          "cut",
+          "style",
+          "price",
+          "pieces"
+        ],
+        "title": "DraftItem"
       },
       "Drop": {
         "properties": {
@@ -1110,6 +1817,139 @@
         ],
         "title": "Health"
       },
+      "ImportDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "page",
+              "text"
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "restaurant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Restaurant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Draft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "url",
+          "createdAt",
+          "restaurant",
+          "lines",
+          "draft"
+        ],
+        "title": "ImportDetail"
+      },
+      "ImportSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "page",
+              "text"
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "restaurant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Restaurant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "url",
+          "createdAt",
+          "restaurant",
+          "lines"
+        ],
+        "title": "ImportSummary"
+      },
       "Inbox": {
         "properties": {
           "unread": {
@@ -1290,6 +2130,24 @@
             "type": "boolean",
             "title": "Seasonal",
             "default": false
+          },
+          "preparation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ingredients"
           }
         },
         "type": "object",
@@ -1328,6 +2186,21 @@
           "lng"
         ],
         "title": "Origin"
+      },
+      "PageIn": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 4,
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "PageIn"
       },
       "PieceResult": {
         "properties": {
@@ -1448,6 +2321,16 @@
             "type": "number",
             "title": "Distancemi",
             "default": 0.0
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1459,6 +2342,167 @@
           "lng"
         ],
         "title": "Restaurant"
+      },
+      "ReviewedItem": {
+        "properties": {
+          "draftId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draftid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "nigiri",
+              "sashimi",
+              "roll",
+              "handroll"
+            ],
+            "title": "Style"
+          },
+          "price": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Price"
+          },
+          "pieces": {
+            "type": "integer",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Pieces"
+          },
+          "preparation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Ingredients"
+          },
+          "seasonal": {
+            "type": "boolean",
+            "title": "Seasonal",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "cut",
+          "style",
+          "price",
+          "pieces"
+        ],
+        "title": "ReviewedItem"
+      },
+      "SampleIn": {
+        "properties": {
+          "sample": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "board",
+              "page"
+            ],
+            "title": "Sample"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample"
+        ],
+        "title": "SampleIn"
+      },
+      "SaveIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "distanceMi": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Distancemi"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewedItem"
+            },
+            "type": "array",
+            "maxItems": 150,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "distanceMi",
+          "items"
+        ],
+        "title": "SaveIn"
+      },
+      "Saved": {
+        "properties": {
+          "restaurant": {
+            "$ref": "#/components/schemas/Restaurant"
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines"
+          },
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jobid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "restaurant",
+          "lines",
+          "jobId"
+        ],
+        "title": "Saved"
       },
       "SearchResponse": {
         "properties": {
@@ -1555,6 +2599,74 @@
           "note"
         ],
         "title": "Season"
+      },
+      "Source": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "page",
+              "text"
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "label"
+        ],
+        "title": "Source",
+        "description": "Where an imported menu came from."
+      },
+      "Started": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "jobId": {
+            "type": "string",
+            "title": "Jobid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "jobId"
+        ],
+        "title": "Started"
+      },
+      "TextIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 40000,
+            "minLength": 3,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TextIn"
       },
       "TierInclusion": {
         "properties": {

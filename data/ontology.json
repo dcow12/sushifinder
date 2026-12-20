@@ -425,7 +425,8 @@
         "hokkaido uni",
         "hokkaido sea urchin",
         "bafun uni",
-        "japanese uni"
+        "japanese uni",
+        "uni hokkaido"
       ],
       "fat": 4,
       "texture": [
@@ -1327,6 +1328,34 @@
       "related": [
         "hotate",
         "ika"
+      ]
+    },
+    {
+      "id": "shima-aji",
+      "label": "Striped jack",
+      "aliases": [
+        "shima aji",
+        "shimaaji",
+        "striped jack",
+        "white trevally"
+      ],
+      "related": [
+        "kampachi",
+        "hamachi"
+      ]
+    },
+    {
+      "id": "escolar",
+      "label": "Escolar",
+      "aliases": [
+        "escolar",
+        "super white tuna",
+        "super white",
+        "walu"
+      ],
+      "related": [
+        "albacore",
+        "otoro"
       ]
     },
     {

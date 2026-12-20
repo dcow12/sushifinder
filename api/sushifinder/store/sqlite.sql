@@ -8,7 +8,10 @@ CREATE TABLE IF NOT EXISTS restaurants (
     name   TEXT NOT NULL,
     kind   TEXT NOT NULL,
     lat    REAL NOT NULL,
-    lng    REAL NOT NULL
+    lng    REAL NOT NULL,
+    -- The visitor who imported it. Empty for the bundled samples.
+    owner  TEXT,
+    source TEXT
 );
 
 -- Bounding boxes for distance search. Rows follow restaurants.rowid.
@@ -16,7 +19,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS restaurant_boxes USING rtree(id, south, north
 
 CREATE TABLE IF NOT EXISTS menu_items (
     id            TEXT PRIMARY KEY,
-    restaurant_id TEXT NOT NULL REFERENCES restaurants(id),
+    restaurant_id TEXT NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
     cut           TEXT NOT NULL,
     name          TEXT NOT NULL,
     style         TEXT NOT NULL,
@@ -25,7 +28,9 @@ CREATE TABLE IF NOT EXISTS menu_items (
     menu_text     TEXT NOT NULL,
     last_verified TEXT NOT NULL,
     first_seen    TEXT NOT NULL,
-    seasonal      INTEGER NOT NULL DEFAULT 0
+    seasonal      INTEGER NOT NULL DEFAULT 0,
+    preparation   TEXT,
+    ingredients   TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS menu_items_cut ON menu_items (cut);
 
@@ -62,6 +67,20 @@ CREATE TABLE IF NOT EXISTS alert_matches (
     read_at    TEXT,
     UNIQUE (alert_id, item_id)
 );
+
+-- Menus a visitor brought in, with the photo or text they came from.
+CREATE TABLE IF NOT EXISTS imports (
+    id            TEXT PRIMARY KEY,
+    visitor       TEXT NOT NULL,
+    kind          TEXT NOT NULL,
+    label         TEXT NOT NULL,
+    url           TEXT,
+    content       BLOB,
+    draft         TEXT,
+    restaurant_id TEXT REFERENCES restaurants(id) ON DELETE SET NULL,
+    created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS imports_visitor ON imports (visitor);
 
 CREATE TABLE IF NOT EXISTS jobs (
     id          TEXT PRIMARY KEY,

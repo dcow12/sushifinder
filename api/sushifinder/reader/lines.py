@@ -1,0 +1,402 @@
+"""Reads dishes out of lines of menu text.
+
+Menus are messy but follow habits: a heading sets the style and piece count, a
+price ends a dish, and a description sits under its dish. The rules below follow
+those habits, and everything uncertain becomes an issue for the person who
+reviews the draft.
+"""
+
+from __future__ import annotations
+
+import difflib
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+
+from ..ontology import Ontology
+from ..query import normalize
+from ..schemas import Style
+from .draft import Box, Draft, DraftItem, SourceLine
+from .vocabulary import (
+    AYCE,
+    NOISE,
+    NOT_SUSHI,
+    OTHER_SECTIONS,
+    SEASONAL,
+    read_ingredients,
+    read_preparation,
+)
+
+MAX_ITEMS = 150
+LOW_SCORE = 0.86
+
+STYLE_WORDS: list[tuple[re.Pattern[str], Style]] = [
+    (re.compile(r"\b(?:hand ?rolls?|temaki)\b"), "handroll"),
+    (re.compile(r"\b(?:rolls?|maki|makimono|hosomaki|futomaki)\b"), "roll"),
+    (re.compile(r"\bsashimi\b"), "sashimi"),
+    (re.compile(r"\b(?:nigiri|gunkan|sushi by the piece|by the piece|a la carte)\b"), "nigiri"),
+]
+HEADING_WORDS = re.compile(
+    r"\b(?:nigiri|gunkan|sashimi|sushi|hand ?rolls?|temaki|rolls?|maki|makimono|hosomaki|bar|menu|"
+    r"and|our|the|classic|signature|specials?|chef s|today s|seasonal|winter|spring|summer|autumn|"
+    r"a la carte|by the piece|per order|order|orders|selection|from|fish|raw|pieces?|pcs?|slices?|"
+    r"each|of|per|in|season|market|weekly|daily|limited|\d+)\b"
+)
+
+NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "a pair of": 2}
+COUNT_WORD = r"(?:pcs?|pc\.|pieces?|pz|slices?|kan|cuts?)"
+PIECES = [
+    re.compile(rf"\(?\s*(?<![\d.$])(\d{{1,2}})\s*-?\s*{COUNT_WORD}(?![a-z])\.?\s*\)?", re.I),
+    re.compile(r"\(\s*x?\s*(\d{1,2})\s*x?\s*\)"),
+    re.compile(r"(?<![\w.$])x\s?(\d{1,2})\b", re.I),
+    re.compile(rf"\b({'|'.join(NUMBERS)})\s+{COUNT_WORD}\b", re.I),
+]
+EACH = re.compile(r"(?:/\s*|\bper\s+|\ba\s+|\b)(?:each|ea|piece|pc)\b\.?", re.I)
+PRICE = re.compile(
+    r"(?<![\w.,/:-])(\$\s?)?(\d{1,3}(?:[.,]\d{1,2})?)(?![\w:%]|[.,]\d|\s*(?:min|%|oz))"
+)
+MARKET_PRICE = re.compile(r"\b(?:m\.?p\.?|market price|ask)\s*$", re.I)
+PRICE_RANGE = (1.0, 400.0)
+
+
+@dataclass
+class _Price:
+    value: float
+    start: int
+    end: int
+    marked: bool
+
+
+@dataclass
+class _Section:
+    style: Style | None = None
+    pieces: int | None = None
+    seasonal: bool = False
+    #: False inside drinks, desserts and the like.
+    sushi: bool = True
+    #: One (style, pieces) per price column, when the heading names several.
+    columns: list[tuple[Style, int | None]] = field(default_factory=list)
+
+
+@dataclass
+class _Dish:
+    cut: str | None
+    options: list[str]
+    issues: list[str]
+    known: bool
+
+
+def _tidy(text: str) -> str:
+    text = text.replace("，", ",").replace("．", ".").replace("＄", "$").replace("／", "/")
+    # Text recognition often reads a dollar sign as S.
+    text = re.sub(r"(?<!\w)[Ss§](?=\d{1,3}\.\d{2}\b)", "$", text)
+    text = re.sub(r"[.·•…_‥-]{3,}|(?:\s[.·•]){2,}|…", "   ", text)
+    return text.strip()
+
+
+def _strip_name(text: str) -> str:
+    text = re.sub(r"\(\s*\)", " ", text)
+    text = re.sub(r"\s+", " ", text).strip(" ,;:|/-–—*•·.")
+    if text.count("(") != text.count(")"):
+        text = text.replace("(", " ").replace(")", " ").strip()
+    if len(text) > 3 and text == text.upper():
+        text = text.title().replace("'S", "'s")
+    return text[:1].upper() + text[1:80]
+
+
+def _union(a: Box | None, b: Box | None) -> Box | None:
+    if a is None or b is None:
+        return a or b
+    left, top = min(a[0], b[0]), min(a[1], b[1])
+    right, bottom = max(a[0] + a[2], b[0] + b[2]), max(a[1] + a[3], b[1] + b[3])
+    return (left, top, right - left, bottom - top)
+
+
+def _take_pieces(text: str) -> tuple[str, int | None]:
+    """Cut the piece count out of a line, so it is not mistaken for a price."""
+    for pattern in PIECES:
+        if match := pattern.search(text):
+            raw = match[1].lower()
+            count = NUMBERS.get(raw) or int(raw)
+            if 1 <= count <= 24:
+                return text[: match.start()] + "  " + text[match.end() :], count
+    if match := EACH.search(text):
+        return text[: match.start()] + "  " + text[match.end() :], 1
+    return text, None
+
+
+def _prices(text: str) -> list[_Price]:
+    found = []
+    for match in PRICE.finditer(text):
+        value = float(match[2].replace(",", "."))
+        marked = bool(match[1]) or bool(re.search(r"[.,]\d", match[2]))
+        rest = text[match.end() :].strip(" .|/-–—,)")
+        # A bare number only counts when nothing but another dish or price follows it.
+        followed_by_word = bool(re.match(r"[a-z]", rest))
+        if PRICE_RANGE[0] <= value <= PRICE_RANGE[1] and (marked or not followed_by_word):
+            found.append(_Price(value, match.start(), match.end(), marked))
+    if any(p.marked for p in found):
+        # "Table 4 ... $12": once real prices are written out, bare numbers are something else.
+        bare_last = [p for p in found if p.marked or p is found[-1]]
+        found = [p for p in bare_last if p.marked] or bare_last
+    return found
+
+
+class MenuReader:
+    def __init__(self, ontology: Ontology) -> None:
+        names: dict[str, tuple[list[str], str | None]] = {}
+        for absent in ontology.absent:
+            for alias in absent.aliases:
+                names[normalize(alias)] = ([], absent.label)
+        for group in ontology.groups:
+            for alias in group.aliases:
+                names[normalize(alias)] = (group.cuts, None)
+        for cut in ontology.cuts:
+            names[normalize(cut.label)] = ([cut.id], None)
+            for alias in cut.aliases:
+                names[normalize(alias)] = ([cut.id], None)
+        self._names = dict(sorted(names.items(), key=lambda n: -len(n[0])))
+        self._fuzzy = [n for n, (cuts, _) in names.items() if len(n) >= 5 and cuts]
+
+    def read(self, lines: Iterable[SourceLine]) -> Draft:
+        draft = Draft()
+        section = _Section()
+        cleaned = [line._replace(text=_tidy(line.text)) for line in lines]
+        cleaned = [line for line in cleaned if line.text]
+        for index, line in enumerate(cleaned):
+            following = cleaned[index + 1] if index + 1 < len(cleaned) else None
+            self._line(draft, section, line, following, first=index == 0)
+            if len(draft.items) >= MAX_ITEMS:
+                break
+        for index, item in enumerate(draft.items):
+            item.id = str(index)
+            _finish(item)
+        return draft
+
+    def _line(
+        self,
+        draft: Draft,
+        section: _Section,
+        line: SourceLine,
+        following: SourceLine | None,
+        first: bool,
+    ) -> None:
+        plain = normalize(line.text)
+        without_count, pieces = _take_pieces(line.text)
+        prices = _prices(without_count)
+
+        if AYCE.search(plain) and (prices or len(plain.split()) < 12):
+            draft.packages.append(line.text)
+            return
+        if NOISE.search(plain) or "@" in line.text:
+            draft.skipped.append(line.text)
+            return
+
+        if not prices:
+            if self._heading(section, line.text, plain):
+                return
+            if first and not self._find(plain):
+                draft.title = _strip_name(line.text)
+                return
+            if draft.items and self._is_description(line.text, plain, following):
+                self._describe(draft.items[-1], line)
+                return
+            if self._find(plain) and not NOT_SUSHI.search(plain) and section.sushi:
+                issue = "Market price" if MARKET_PRICE.search(line.text) else None
+                name = MARKET_PRICE.sub("", without_count)
+                self._add(draft, section, line, name, [], pieces, issue)
+                return
+            draft.skipped.append(line.text)
+            return
+
+        # A price alone on its line belongs to the dish above it.
+        letters = re.sub(r"[^a-z]", "", normalize(PRICE.sub(" ", without_count)))
+        if len(letters) < 3 and draft.items and draft.items[-1].price is None:
+            item = draft.items[-1]
+            item.price = prices[0].value
+            item.source = f"{item.source}  {line.text}"
+            item.box = _union(item.box, line.box)
+            if pieces and item.pieces == 0:
+                item.pieces = pieces
+            item.issues = [i for i in item.issues if i != "No price found"]
+            return
+
+        # Each price closes one dish. Two prices in a row are two columns of the same dish.
+        start = 0
+        groups: list[tuple[str, list[_Price]]] = []
+        for price in prices:
+            name = without_count[start : price.start]
+            if re.search(r"[A-Za-z]{2}", name) or not groups:
+                groups.append((name, [price]))
+            else:
+                groups[-1][1].append(price)
+            start = price.end
+        tail = without_count[start:]
+        if re.search(r"[A-Za-z]{3}", tail):
+            groups[-1] = (f"{groups[-1][0]} {tail}", groups[-1][1])
+        for name, values in groups:
+            if not section.sushi and not self._find(normalize(name)):
+                draft.skipped.append(line.text)
+                continue
+            self._add(draft, section, line, name, values, pieces, None)
+
+    def _heading(self, section: _Section, text: str, plain: str) -> bool:
+        """A line with nothing but section words changes what the next lines mean."""
+        if self._find(plain):
+            return False
+        words = re.sub(r"[^a-z0-9 ]", " ", plain)
+        styles = [(m.start(), s) for p, s in STYLE_WORDS for m in p.finditer(words)]
+        # "Hand rolls" also contains "rolls".
+        styles = sorted({start: s for start, s in sorted(styles, reverse=True)}.items())
+        if any(s == "handroll" for _, s in styles):
+            styles = [(at, s) for at, s in styles if s != "roll"] if "hand" in words else styles
+        if OTHER_SECTIONS.search(words) and len(words.split()) <= 4:
+            section.sushi, section.style, section.columns = False, None, []
+            return True
+        left_over = HEADING_WORDS.sub(" ", words).split()
+        if len(left_over) > 1 or not (styles or SEASONAL.search(words)):
+            return False
+        section.sushi = True
+        section.seasonal = bool(SEASONAL.search(words))
+        section.columns = []
+        if styles:
+            section.style = styles[0][1]
+            section.pieces = _take_pieces(text)[1]
+            if len(styles) > 1:
+                parts = re.split(r"[/|&]|\band\b|\s{3,}", text, flags=re.I)
+                for part in parts:
+                    style = self._style(normalize(part))
+                    if style:
+                        section.columns.append((style, _take_pieces(part)[1]))
+        return True
+
+    @staticmethod
+    def _style(plain: str) -> Style | None:
+        return next((style for pattern, style in STYLE_WORDS if pattern.search(plain)), None)
+
+    def _is_description(self, text: str, plain: str, following: SourceLine | None) -> bool:
+        if following and not re.search(r"[A-Za-z]{2}", following.text) and _prices(following.text):
+            return False
+        if text[:1].islower() or text[:1] in "(*" or re.match(r"(?i)(?:with|served)\b", text):
+            return True
+        describes = read_ingredients(plain) or read_preparation(plain)
+        return bool(describes) and ("," in text or not self._find(plain))
+
+    def _describe(self, item: DraftItem, line: SourceLine) -> None:
+        plain = normalize(line.text)
+        item.source = f"{item.source} / {line.text}"
+        item.box = _union(item.box, line.box)
+        item.preparation = item.preparation or read_preparation(plain)
+        item.ingredients += [i for i in read_ingredients(plain) if i not in item.ingredients]
+        item.seasonal = item.seasonal or bool(SEASONAL.search(plain))
+
+    def _add(
+        self,
+        draft: Draft,
+        section: _Section,
+        line: SourceLine,
+        name: str,
+        prices: list[_Price],
+        pieces: int | None,
+        issue: str | None,
+    ) -> None:
+        plain = normalize(name)
+        dish = self._dish(plain, section)
+        columns = section.columns if len(prices) > 1 else []
+        for index, price in enumerate(prices or [None]):
+            style, default_pieces = self._style(plain) or section.style or "nigiri", section.pieces
+            if index < len(columns):
+                style, default_pieces = columns[index]
+            elif index > 0:
+                continue
+            issues = [*dish.issues]
+            if price is None:
+                issues.append(issue or "No price found")
+            if line.score < LOW_SCORE:
+                issues.append("This line was hard to read")
+            label = _strip_name(name) or _strip_name(line.text)
+            if columns and not self._style(plain):
+                label = f"{label} {style}"
+            draft.items.append(
+                DraftItem(
+                    id="",
+                    source=line.text,
+                    box=line.box,
+                    name=label,
+                    cut=dish.cut,
+                    options=dish.options,
+                    style=style,
+                    price=price.value if price else None,
+                    pieces=pieces or default_pieces or 0,
+                    preparation=read_preparation(plain),
+                    ingredients=read_ingredients(plain),
+                    seasonal=section.seasonal or bool(SEASONAL.search(normalize(line.text))),
+                    issues=issues,
+                    keep=dish.known,
+                )
+            )
+
+    def _find(self, plain: str) -> list[tuple[int, str]]:
+        """Every known name in the text with its position, longest first and not overlapping."""
+        text, found = f" {plain} ", []
+        for name in self._names:
+            at = text.find(f" {name} ")
+            if at != -1:
+                text = f"{text[: at + 1]}{'|' * len(name)}{text[at + 1 + len(name) :]}"
+                found.append((at, name))
+        return sorted(found)
+
+    def _dish(self, plain: str, section: _Section) -> _Dish:
+        if NOT_SUSHI.search(plain):
+            return _Dish(None, [], ["Looks like a dish, not a piece of sushi"], False)
+        found = self._find(plain)
+        issues: list[str] = []
+        if not found and re.search(r"\b(?:sake|syake)\b", plain):
+            if section.style in ("nigiri", "sashimi") and section.sushi:
+                return _Dish("salmon", ["salmon"], ["Sake can also be rice wine"], True)
+            return _Dish(None, ["salmon"], ["Could be salmon or rice wine"], False)
+        if not found and (close := self._closest(plain)):
+            read, name = close
+            found = [(0, name)]
+            issues.append(f"“{read}” was read as {name}")
+        if not found:
+            return _Dish(None, [], ["Not a fish on the craving map"], False)
+
+        cuts, missing = self._names[found[0][1]]
+        if missing and len(found) > 1:
+            cuts, missing = self._names[found[1][1]]
+        if missing:
+            return _Dish(None, [], [f"{missing} is not on the craving map"], False)
+        # "Bluefin" narrows a group like "toro" instead of naming another fish.
+        specific = [c for _, n in found if (c := self._names[n][0])]
+        cuts = min(specific, key=len)
+        overlap = [c for c in cuts if all(c in other for other in specific)]
+        if not overlap and len({c for group in specific for c in group}) > 1:
+            issues.append("Names more than one fish")
+        options = overlap or cuts
+        if len(options) > 1:
+            issues.append("Could be more than one cut")
+        return _Dish(options[0], options, issues, True)
+
+    def _closest(self, plain: str) -> tuple[str, str] | None:
+        """A known name that differs by a letter or two, for recognition errors."""
+        words = [w for w in plain.split() if not w.isdigit()]
+        for size in (2, 1):
+            for start in range(len(words) - size + 1):
+                read = " ".join(words[start : start + size])
+                if len(read) < 5:
+                    continue
+                swapped = read.translate(str.maketrans("0158", "olsb"))
+                for attempt in {swapped, read}:
+                    if match := difflib.get_close_matches(attempt, self._fuzzy, 1, 0.84):
+                        return read, match[0]
+        return None
+
+
+def _finish(item: DraftItem) -> None:
+    if item.pieces == 0:
+        item.pieces = 1
+        if item.keep:
+            item.issues.append("The menu does not say how many pieces")
+    if item.price is None:
+        item.keep = False

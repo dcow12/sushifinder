@@ -1,30 +1,17 @@
 from __future__ import annotations
 
-import re
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import Field, field_validator
 
 from ..alerts import announce, find_matches, load_drops
 from ..schemas import Model, PieceResult, Restaurant
 from ..services import ServicesDep
 from ..store.base import StoredAlert
+from .visitor import VisitorDep
 
 router = APIRouter(tags=["alerts"])
 
 MAX_ALERTS = 30
-
-
-def visitor_id(
-    x_visitor: Annotated[str, Header(description="Random id kept by the browser")],
-) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9-]{16,64}", x_visitor):
-        raise HTTPException(400, "The visitor id is not valid.")
-    return x_visitor
-
-
-VisitorDep = Annotated[str, Depends(visitor_id)]
 
 
 class AlertIn(Model):
@@ -111,7 +98,7 @@ def create_alert(services: ServicesDep, visitor: VisitorDep, body: AlertIn) -> A
         for a in existing
     ):
         raise HTTPException(409, "You already have this alert.")
-    reading = services.search.search(body.query, body.params)
+    reading = services.search.search(body.query, body.params, visitor=visitor)
     if reading.filters.mode == "ayce":
         raise HTTPException(422, "Alerts watch single dishes, not AYCE packages.")
     if not reading.results and reading.meaning.off_topic:
@@ -130,7 +117,9 @@ def delete_alert(services: ServicesDep, visitor: VisitorDep, alert_id: str) -> N
 def inbox(services: ServicesDep, visitor: VisitorDep) -> Inbox:
     queries = {a.id: a.query for a in services.store.alerts(visitor)}
     matches = services.store.inbox(visitor)
-    lines = services.search.search("", only_items={m.item_id for m in matches}).results
+    lines = services.search.search(
+        "", only_items={m.item_id for m in matches}, visitor=visitor
+    ).results
     by_id = {r.id: r for r in lines if isinstance(r, PieceResult)}
     entries: dict[str, InboxEntry] = {}
     for m in matches:

@@ -54,6 +54,13 @@ export interface AbsentName {
   related: CutId[];
 }
 
+/** Where an imported menu came from. */
+export interface MenuSource {
+  kind: "photo" | "page" | "text";
+  label: string;
+  url?: string | null;
+}
+
 export interface Restaurant {
   id: string;
   name: string;
@@ -62,6 +69,8 @@ export interface Restaurant {
   lng: number;
   /** Derived from the sample origin, rounded to a tenth of a mile. */
   distanceMi: number;
+  /** Missing for the bundled samples. */
+  source?: MenuSource | null;
 }
 
 export interface MenuItem {

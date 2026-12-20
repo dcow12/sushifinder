@@ -1,0 +1,113 @@
+"""Brings a menu in: read it in the background, review it, then save it."""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from typing import TYPE_CHECKING, Any
+
+from .alerts import announce
+from .geo import MILES_PER_DEGREE
+from .jobs import JobFailed, job
+from .reader import Draft, SourceLine
+from .reader.fetch import FetchRefused
+from .reader.page import read_page
+from .schemas import MenuItem, Origin, Restaurant, Source
+from .store.base import StoredImport
+
+if TYPE_CHECKING:
+    from .services import Services
+
+
+@job("read_menu")
+def read_menu(services: Services, payload: dict[str, Any]) -> dict[str, int]:
+    found = services.store.find_import(payload["import_id"])
+    if not found:
+        raise JobFailed("This import was removed.")
+    title, lines = _lines(services, found)
+    if not lines:
+        raise JobFailed(
+            "No text was found in this photo. Try a sharper one, taken straight on."
+            if found.kind == "photo"
+            else "No text was found on this page. It may be built by scripts, which are not run."
+        )
+    draft = services.reader.read(lines)
+    draft.title = draft.title or title
+    if not draft.items:
+        raise JobFailed("There is text here, but nothing that reads like a dish with a price.")
+    services.store.save_draft(found.id, draft.model_dump_json(by_alias=True))
+    return {"items": len(draft.items)}
+
+
+def _lines(services: Services, found: StoredImport) -> tuple[str | None, list[SourceLine]]:
+    content = services.store.import_content(found.id)
+    if found.kind == "photo":
+        from .reader.photo import read_photo
+
+        return None, read_photo(content or b"")
+    if found.kind == "text":
+        text = (content or b"").decode("utf-8", errors="replace")
+        return None, [SourceLine(line[:300]) for line in text.splitlines() if line.strip()]
+    if content is not None:
+        return read_page(content.decode("utf-8", errors="replace"))
+    try:
+        page = services.fetcher.fetch(found.url or "")
+    except FetchRefused as error:
+        raise JobFailed(str(error)) from error
+    if page.content_type.startswith("text/plain"):
+        return None, [SourceLine(line[:300]) for line in page.text.splitlines() if line.strip()]
+    return read_page(page.text)
+
+
+def place(origin: Origin, miles: float) -> tuple[float, float]:
+    """A point that many miles away. The direction is not known, so it is due north."""
+    return origin.lat + miles / MILES_PER_DEGREE, origin.lng
+
+
+def save(
+    services: Services, found: StoredImport, name: str, miles: float, items: list[MenuItem]
+) -> tuple[Restaurant, str | None]:
+    """Put a reviewed menu in the catalog of the visitor who brought it."""
+    store = services.store
+    if found.restaurant_id:
+        store.remove_restaurant(found.restaurant_id)
+    lat, lng = place(store.origin(), miles)
+    restaurant = Restaurant(
+        id=f"i-{found.id}",
+        name=name,
+        kind="Imported menu",
+        lat=lat,
+        lng=lng,
+        distance_mi=round(miles, 1),
+        source=Source(kind=found.kind, label=found.label, url=found.url),
+    )
+    store.add_restaurant(restaurant, owner=found.visitor)
+    store.link_import(found.id, restaurant.id)
+    _, job_id = announce(services, items)
+    return restaurant, job_id
+
+
+def reviewed_items(found: StoredImport, rows: list[dict[str, Any]]) -> list[MenuItem]:
+    """Combine what the person confirmed with the text it was read from.
+
+    The source text comes from the stored draft, never from the browser, so a
+    citation always shows what the menu said.
+    """
+    draft = Draft.model_validate(found.draft or {})
+    sources = {item.id: item.source for item in draft.items}
+    today = date.today().isoformat()
+    return [
+        MenuItem(
+            id=f"i-{found.id}-{index}",
+            restaurant_id=f"i-{found.id}",
+            menu_text=sources.get(row.pop("draft_id") or "", "Added by hand during review"),
+            last_verified=today,
+            **row,
+        )
+        for index, row in enumerate(rows)
+    ]
+
+
+def label_for_upload(filename: str | None) -> str:
+    name = re.sub(r"[^\w .()-]", "", (filename or "").replace("\\", "/").split("/")[-1]).strip()
+    return name[:60] or "Menu photo"

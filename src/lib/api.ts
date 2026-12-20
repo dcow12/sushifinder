@@ -42,5 +42,6 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     const detail = typeof body?.detail === "string" ? body.detail : "The request could not be completed.";
     throw new ApiError(detail, response.status);
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  if (response.status === 204) return undefined as T;
+  return response.headers.get("content-type")?.startsWith("image/") ? (response.blob() as T) : response.json();
 }

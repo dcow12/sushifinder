@@ -9,7 +9,7 @@ from fastapi import FastAPI
 
 from .config import Settings, get_settings
 from .embeddings import Embedder
-from .routes import alerts, catalog, jobs
+from .routes import alerts, catalog, imports, jobs
 from .services import build_services
 
 
@@ -21,7 +21,7 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
         app.state.services.close()
 
     app = FastAPI(title="SushiFinder API", version="0.1.0", lifespan=lifespan)
-    for module in (catalog, alerts, jobs):
+    for module in (catalog, alerts, imports, jobs):
         app.include_router(module.router, prefix="/api")
     return app
 
