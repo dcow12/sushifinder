@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
 import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
@@ -33,6 +33,13 @@ export function AlertsView() {
   const [params, setParams] = useState<Params>(() => carried(search));
   const [seasonalOnly, setSeasonalOnly] = useState(false);
   const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const submit = useRef<HTMLButtonElement>(null);
+  /** For buttons that go away when pressed: carry on at the next thing to do. */
+  const next = (change: () => void) => {
+    submit.current?.focus({ preventScroll: true });
+    change();
+  };
   const [offline, setOffline] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -52,11 +59,13 @@ export function AlertsView() {
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (saving) return;
     setSaving(true);
     setProblem(null);
     try {
       const alert = await visitorApi<Alert>("/alerts", "POST", { query, params, seasonalOnly });
       setAlerts([alert, ...(alerts ?? [])]);
+      heading.current?.focus({ preventScroll: true });
       setQuery("");
       setParams({});
       setSeasonalOnly(false);
@@ -70,6 +79,8 @@ export function AlertsView() {
   async function remove(alert: Alert) {
     try {
       await visitorApi(`/alerts/${alert.id}`, "DELETE");
+      // The row is about to go, and focus should not go with it.
+      heading.current?.focus({ preventScroll: true });
       setAlerts((current) => current?.filter((a) => a.id !== alert.id) ?? null);
     } catch (error) {
       setProblem(messageOf(error));
@@ -107,19 +118,19 @@ export function AlertsView() {
             </p>
           ) : (
             EXAMPLES.map((example) => (
-              <button key={example} type="button" className="chip" onClick={() => setQuery(example)}>
+              <button key={example} type="button" className="chip" onClick={() => next(() => setQuery(example))}>
                 {example}
               </button>
             ))
           )}
           {Object.keys(params).length > 0 && (
-            <button type="button" className="chip" onClick={() => setParams({})}>
+            <button type="button" className="chip" onClick={() => next(() => setParams({}))}>
               Drop the filters from search
             </button>
           )}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <button type="submit" className="btn" disabled={saving || packages || offline}>
+          <button ref={submit} type="submit" className="btn" disabled={packages || offline} aria-disabled={saving}>
             Save alert
           </button>
           <label className="flex min-h-11 items-center gap-3">
@@ -143,7 +154,7 @@ export function AlertsView() {
 
       <div className="mt-16 grid gap-16 md:mt-24 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
         <section aria-label="Saved alerts">
-          <h2 className="border-b border-soy pb-4 text-xl font-light">
+          <h2 ref={heading} tabIndex={-1} className="border-b border-soy pb-4 text-xl font-light outline-none">
             {alerts?.length ? `Watching for ${plural(alerts.length, "craving")}` : "No alerts yet"}
           </h2>
           {alerts?.length === 0 && (

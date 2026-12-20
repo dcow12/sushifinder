@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, useRef } from "react";
 import { Nigiri } from "@/components/art/nigiri";
 import { getCut } from "@/lib/catalog";
 import { formatAgo, formatPrice } from "@/lib/format";
@@ -14,16 +14,22 @@ import { markRead, refreshInbox, useInbox, type InboxEntry } from "@/lib/inbox";
 export function PlateWall() {
   const { inbox } = useInbox();
   const entries = inbox?.entries ?? [];
+  const heading = useRef<HTMLHeadingElement>(null);
+  const turnOver = (ids?: string[]) => {
+    // The button goes once its plate is turned, and focus should not go with it.
+    heading.current?.focus({ preventScroll: true });
+    void markRead(ids).catch(refreshInbox);
+  };
 
   return (
     <section id="inbox" aria-labelledby="inbox-title" className="on-dark bg-soy pb-24 pt-16 text-blush md:pb-32 md:pt-24">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="inbox-title" className="display text-[clamp(2.75rem,7vw,6rem)]">
+          <h2 id="inbox-title" ref={heading} tabIndex={-1} className="display outline-none text-[clamp(2.75rem,7vw,6rem)]">
             {inbox?.unread ? `${inbox.unread} new on the wall` : entries.length ? "Nothing new" : "An empty wall"}
           </h2>
           {Boolean(inbox?.unread) && (
-            <button type="button" className="btn btn-pale" onClick={() => void markRead().catch(refreshInbox)}>
+            <button type="button" className="btn btn-pale" onClick={() => turnOver()}>
               Turn all over
             </button>
           )}
@@ -43,7 +49,7 @@ export function PlateWall() {
         ) : (
           <ol className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(17.5rem,100%),1fr))] gap-y-12">
             {entries.map((entry) => (
-              <Plate key={entry.id} entry={entry} />
+              <Plate key={entry.id} entry={entry} onTurn={() => turnOver([entry.id])} />
             ))}
           </ol>
         )}
@@ -52,7 +58,7 @@ export function PlateWall() {
   );
 }
 
-function Plate({ entry }: { entry: InboxEntry }) {
+function Plate({ entry, onTurn }: { entry: InboxEntry; onTurn: () => void }) {
   const { result } = entry;
   return (
     <li className="plate-slot">
@@ -83,7 +89,7 @@ function Plate({ entry }: { entry: InboxEntry }) {
               <button
                 type="button"
                 className="chip hover:bg-soy hover:text-shari"
-                onClick={() => void markRead([entry.id]).catch(refreshInbox)}
+                onClick={onTurn}
               >
                 Turn over<span className="sr-only">, mark {result.title} as read</span>
               </button>

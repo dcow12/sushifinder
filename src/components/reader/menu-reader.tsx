@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { plural } from "@/lib/format";
@@ -54,6 +54,14 @@ export function MenuReader() {
     visitorApi<ImportSummary[]>("/imports").then(setMenus, () => setMenus([]));
   useEffect(() => void loadMenus(), []);
 
+  // Each step replaces the one before it, along with the button that was pressed.
+  const area = useRef<HTMLDivElement>(null);
+  const shown = useRef(stage.step);
+  useEffect(() => {
+    if (shown.current !== stage.step) area.current?.focus({ preventScroll: true });
+    shown.current = stage.step;
+  }, [stage.step]);
+
   async function read(source: Source) {
     setProblem(null);
     const photo = source.kind === "photo" || (source.kind === "sample" && source.sample !== "page");
@@ -95,7 +103,7 @@ export function MenuReader() {
   }
 
   return (
-    <>
+    <div ref={area} tabIndex={-1} className="outline-none">
       {stage.step === "choose" && (
         <>
           <p className="quiet mt-6 max-w-[40ch] text-[clamp(1.375rem,2.4vw,2rem)]!">
@@ -164,6 +172,6 @@ export function MenuReader() {
           onRemove={(id) => void remove(id)}
         />
       )}
-    </>
+    </div>
   );
 }

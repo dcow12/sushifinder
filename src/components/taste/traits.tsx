@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { cuts } from "@/lib/catalog";
 import { FAMILY_LABELS, leanOn, ratedAs, word, type Taste, type Trait, type TraitKind } from "@/lib/taste";
 import { useCatalog } from "@/lib/use-catalog";
@@ -20,6 +21,7 @@ export function Traits({ taste }: { taste: Taste }) {
   const loved = ratedAs(taste, "love").map((id) => cuts.find((c) => c.id === id)!.fat);
   const guess = loved.length ? Math.round(loved.reduce((a, b) => a + b, 0) / loved.length) : 3;
   const fat = taste.fat ?? guess;
+  const slider = useRef<HTMLInputElement>(null);
 
   return (
     <section className="mt-24 md:mt-32" aria-labelledby="traits">
@@ -35,6 +37,7 @@ export function Traits({ taste }: { taste: Taste }) {
         <Row label="Fattiness">
           <div className="max-w-md">
             <input
+              ref={slider}
               type="range"
               min={0}
               max={5}
@@ -49,7 +52,10 @@ export function Traits({ taste }: { taste: Taste }) {
             <p className="mt-1 flex min-h-7 justify-between gap-4">
               <span>{taste.fat === null ? "Going by your plates" : FATTINESS[fat]}</span>
               {taste.fat !== null && (
-                <button type="button" className="link text-muted" onClick={() => setTaste({ ...taste, fat: null })}>
+                <button type="button" className="link text-muted" onClick={() => {
+                  slider.current?.focus();
+                  setTaste({ ...taste, fat: null });
+                }}>
                   Go by my plates
                 </button>
               )}

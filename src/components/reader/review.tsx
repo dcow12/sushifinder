@@ -40,6 +40,7 @@ export function Review({
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (saving) return;
     if (unfinished.length) {
       setProblem(`${plural(unfinished.length, "line")} still ${unfinished.length === 1 ? "needs" : "need"} something.`);
       show(unfinished[0].key);
@@ -156,7 +157,7 @@ export function Review({
               {problem}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="submit" className="btn" disabled={saving || kept.length === 0}>
+              <button type="submit" className="btn" disabled={kept.length === 0} aria-disabled={saving}>
                 Save {plural(kept.length, "line")}
               </button>
               <button type="button" className="chip min-h-13" onClick={onCancel}>
