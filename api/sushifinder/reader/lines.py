@@ -183,7 +183,9 @@ def _prices(text: str, columns: int = 0) -> list[_Price]:
 
 
 class MenuReader:
-    def __init__(self, ontology: Ontology) -> None:
+    def __init__(self, ontology: Ontology, settle: bool = False) -> None:
+        """With settle, "Toro" is filed as toro of an unknown cut. Otherwise a person is asked."""
+        self._plain = {tuple(g.cuts): g.plain for g in ontology.groups if g.plain and settle}
         names: dict[str, tuple[list[str], str | None]] = {}
         for absent in ontology.absent:
             for alias in absent.aliases:
@@ -192,6 +194,8 @@ class MenuReader:
             for alias in group.aliases:
                 names[normalize(alias)] = (group.cuts, None)
         for cut in ontology.cuts:
+            if cut.unspecified and not settle:
+                continue
             names[normalize(cut.label)] = ([cut.id], None)
             for alias in cut.aliases:
                 names[normalize(alias)] = ([cut.id], None)
@@ -461,6 +465,7 @@ class MenuReader:
                     cut=dish.cut,
                     options=dish.options,
                     style=style,
+                    style_stated=bool(self._style(plain) or section.style or columns),
                     price=price.value if price else None,
                     pieces=pieces or default_pieces or 0,
                     preparation=read_preparation(plain),
@@ -522,6 +527,9 @@ class MenuReader:
         if not overlap and len({c for group in specific for c in group}) > 1:
             issues.append("Names more than one fish")
         options = overlap or cuts
+        plain_cuts = [self._plain.get(tuple(c)) for c in sorted(specific, key=len)]
+        if len(options) > 1 and (filed := next((p for p in plain_cuts if p in options), None)):
+            options = [filed]
         if len(options) > 1:
             issues.append("Could be more than one cut")
         return _Dish(options[0], options, issues, True)
@@ -564,7 +572,7 @@ class MenuReader:
 
 def _finish(item: DraftItem) -> None:
     if item.pieces == 0:
-        item.pieces = 1
+        item.pieces, item.pieces_stated = 1, False
         if item.keep:
             item.issues.append("The menu does not say how many pieces")
     if item.price is None:

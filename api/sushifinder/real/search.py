@@ -74,7 +74,9 @@ class PlaceSearchService:
 
         kind, text = self._kind(asked.kind, text)
         all_of = BOTH.search(normalize(text)) is not None
-        craving = self._search.understand(BOTH.sub(" ", text.lower()), asked.overrides)
+        craving = self._search.understand(
+            BOTH.sub(" ", text.lower()), asked.overrides, self._data.cuts_on_menus()
+        )
         filters = PlaceFilters(**craving.filters.model_dump(), kind=kind)
         point = found is not None and found.where.kind == "point"
         said_any = (asked.overrides or {}).get("mi") == "any"

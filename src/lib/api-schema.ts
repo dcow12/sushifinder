@@ -572,6 +572,11 @@ export interface components {
              * @default false
              */
             rare: boolean;
+            /**
+             * Unspecified
+             * @default false
+             */
+            unspecified: boolean;
             /** Related */
             related?: string[];
         };

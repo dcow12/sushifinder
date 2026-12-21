@@ -13,6 +13,7 @@ Status = Literal["open", "closed", "unknown"]
 
 #: Listing, ordering and social sites. A link to one of them is not the restaurant's own site.
 NOT_OWN_SITES = (
+    "visitmontgomery.com", "runinout.com", "getluckyaf.com", "kwickmenu.com",
     "yelp.com", "facebook.com", "fb.com", "instagram.com", "tiktok.com", "twitter.com", "x.com",
     "linktr.ee", "google.com", "goo.gl", "g.page", "business.site", "tripadvisor.com",
     "foursquare.com", "doordash.com", "ubereats.com", "grubhub.com", "seamless.com",

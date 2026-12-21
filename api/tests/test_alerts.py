@@ -110,7 +110,9 @@ def test_limits(client: TestClient) -> None:
 
 
 @pytest.mark.redis
-@pytest.mark.parametrize("query", ["crab", "omakase", "vegan", "こんにちは", "pepperoni pizza"])
+@pytest.mark.parametrize(
+    "query", ["california roll", "omakase", "vegan", "こんにちは", "pepperoni pizza"]
+)
 def test_alerts_that_could_never_match_are_refused(client: TestClient, query: str) -> None:
     assert client.get("/api/search", params={"q": query}).json()["answerable"] is False
     response = client.post("/api/alerts", json={"query": query}, headers=ME)
@@ -119,7 +121,7 @@ def test_alerts_that_could_never_match_are_refused(client: TestClient, query: st
 
 
 @pytest.mark.parametrize(
-    "query", ["otoro under $1", "mackerel, not cured", "no shellfish", "crab or uni"]
+    "query", ["otoro under $1", "mackerel, not cured", "no shellfish", "crab", "omakase or uni"]
 )
 def test_alerts_that_wait_for_something_are_kept(client: TestClient, query: str) -> None:
     save(client, query)

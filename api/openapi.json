@@ -1854,6 +1854,11 @@
             "title": "Rare",
             "default": false
           },
+          "unspecified": {
+            "type": "boolean",
+            "title": "Unspecified",
+            "default": false
+          },
           "related": {
             "items": {
               "type": "string"

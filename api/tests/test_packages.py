@@ -15,7 +15,7 @@ DATA_DIR = REPO_DIR / "data"
 SAMPLES = json.loads((DATA_DIR / "sample-menus.json").read_text(encoding="utf-8"))
 TEXTS = {t["id"]: t["menuText"] for t in SAMPLES["ayceTiers"]}
 CLASSIC = {"salmon": None, "hamachi": None, "unagi": None, "ebi": None, "tamago": None}
-BLUEFIN = {"akami", "chutoro", "otoro", "negitoro"}
+BLUEFIN = {"akami", "chutoro", "otoro", "negitoro", "toro-any", "bluefin-any"}
 
 
 @pytest.fixture(scope="module")
@@ -97,7 +97,7 @@ def test_tiers_under_one_heading_share_the_house_rules(reader: MenuReader) -> No
     assert covers(silver) == dict.fromkeys(("salmon", "hamachi", "ebi", "unagi", "tamago"))
     assert (gold.name, gold.price, gold.minutes) == ("Gold AYCE", 52.95, 120)
     assert covers(gold) == covers(silver) | {"hotate": None, "ikura": None, "uni": 1}
-    assert set(gold.excludes) == {"otoro", "chutoro"}
+    assert set(gold.excludes) == {"otoro", "chutoro", "toro-any"}
     assert silver.rules.leftover_fee == gold.rules.leftover_fee == 2
 
 
@@ -308,10 +308,13 @@ def test_a_price_alone_under_the_list(reader: MenuReader) -> None:
 
 
 def test_fish_the_map_does_not_know_are_named(reader: MenuReader) -> None:
-    menu = "AYCE 30: salmon, smelt roe, escolar\nPremium AYCE 45: adds uni, sawara"
+    menu = "AYCE 30: salmon, philadelphia, avocado\nPremium AYCE 45: adds uni, cucumber"
     plain, premium = tiers(reader, menu)
-    assert ([i.cut for i in plain.includes], plain.also) == (["salmon"], ["Smelt roe", "Escolar"])
-    assert premium.also == ["Smelt roe", "Escolar", "Spanish mackerel"]
+    assert ([i.cut for i in plain.includes], plain.also) == (
+        ["salmon"],
+        ["Philadelphia roll", "Avocado"],
+    )
+    assert premium.also == ["Philadelphia roll", "Avocado", "Cucumber"]
 
 
 @pytest.mark.parametrize("piece", ["max 2 ", "(", "uni ( ", "everything in A ", "$5 a ", "a b "])

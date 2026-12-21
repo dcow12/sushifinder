@@ -194,6 +194,14 @@ class Store(ABC):
             )
             return [self._item(row) for row in rows]
 
+    def cuts_on_menus(self) -> set[str]:
+        """Every cut that some menu line or package lists."""
+        with self.transaction() as db:
+            cuts = {r["cut"] for r in db.execute("SELECT DISTINCT cut FROM menu_items")}
+            for row in db.execute("SELECT includes FROM ayce_tiers"):
+                cuts |= {i["cut"] for i in _json(row["includes"])}
+        return cuts
+
     def tiers(self, restaurant_ids: list[str] | None = None) -> list[AyceTier]:
         with self.transaction() as db:
             tiers = [

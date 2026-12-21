@@ -61,7 +61,7 @@ class SearchService:
         visitor: str | None = None,
     ) -> SearchResponse:
         """Search the menus. With only_items, consider just those lines and no packages."""
-        craving = self.understand(query, overrides)
+        craving = self.understand(query, overrides, self._store.cuts_on_menus())
         parsed, filters, found = craving.parsed, craving.filters, craving.found
         matches, reasons, browsing = craving.matches, craving.reasons, craving.browsing
         meaning = Meaning(
@@ -136,10 +136,15 @@ class SearchService:
         response.exclusions.sort(key=lambda e: (e.restaurant.distance_mi, e.tier.price))
         return response
 
-    def understand(self, query: str, overrides: Mapping[str, str | None] | None = None) -> Craving:
-        """What a sentence asks for, before any menu is looked at."""
+    def understand(
+        self,
+        query: str,
+        overrides: Mapping[str, str | None] | None = None,
+        on_menus: set[str] | None = None,
+    ) -> Craving:
+        """What a sentence asks for. Search by meaning picks from the cuts on these menus."""
         parsed, filters = self._reader.read(query, overrides or {})
-        found = self._meaning(parsed)
+        found = self._meaning(parsed, on_menus)
         matches, reasons = self._rank_cuts(parsed, found)
         # "AYCE with no time limit" still asks for packages, so those are listed.
         ruled = found is not None and found.facets.active
@@ -147,13 +152,13 @@ class SearchService:
         browsing = not parsed.terms and (not parsed.unknown or packages)
         return Craving(parsed, filters, found, matches, reasons, browsing)
 
-    def _meaning(self, parsed: ParsedQuery) -> MeaningMatch | None:
+    def _meaning(self, parsed: ParsedQuery, on_menus: set[str] | None) -> MeaningMatch | None:
         # Names the map knows need no guessing. Anything left over does.
         # Words in a script the model cannot read leave nothing to look up.
         if self._semantic is None or not parsed.unknown or not parsed.positive:
             return None
         try:
-            return self._semantic.match(parsed.positive)
+            return self._semantic.match(parsed.positive, on_menus, set(parsed.excluded))
         except Exception:
             log.exception("semantic search failed, falling back to the craving map")
             return None

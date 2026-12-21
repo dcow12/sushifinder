@@ -34,6 +34,10 @@ class DraftItem(Model):
     #: Other cuts the name could mean, for the review step.
     options: list[str] = Field(default_factory=list)
     style: Style
+    #: Whether the dish or its heading names the style. Otherwise it is an assumption.
+    style_stated: bool = Field(default=True, exclude=True)
+    #: Whether the menu gives the piece count.
+    pieces_stated: bool = Field(default=True, exclude=True)
     price: float | None
     pieces: int
     #: Only what the menu says. The review step shows the usual one next to it.
