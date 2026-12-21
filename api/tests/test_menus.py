@@ -549,3 +549,37 @@ def test_approximate_portions_do_not_get_exact_piece_prices(reader: MenuReader, 
     assert result.lines[0].price == 72
     assert result.lines[0].pieces is None
     assert result.lines[0].per_piece is None
+
+
+def test_cached_menu_facts_keep_their_own_observation_date(reader: MenuReader) -> None:
+    from sushifinder.menus.crawl import Site
+    from sushifinder.menus.run import read_site
+
+    home = Page("https://sushi.example", "text/plain", b"Test Sushi Norfolk", "2026-12-21")
+    menu = Page(
+        "https://sushi.example/menu", "text/plain", b"Nigiri (2 pcs)\nSalmon $6", "2026-12-01"
+    )
+    menus, _ = read_site([place()], Site("read", pages=[home, menu]), reader, "2026-12-21")
+    assert menus[0].read_on == "2026-12-01"
+    assert menus[0].lines[0].read_on == "2026-12-01"
+    assert add_prices([], menus)[0].seen_on == "2026-12-01"
+
+
+def test_cache_dates_survive_metadata_file_timestamp_changes(tmp_path: Path) -> None:
+    import os
+
+    from sushifinder.menus.crawl import Cache
+
+    url = "https://sushi.example/menu"
+    cache = Cache(tmp_path, 36500)
+    fresh = cache.get(url, lambda _: Page(url, "text/plain", b"Nigiri\nSalmon $6"))
+    original_day = fresh.fetched_on
+    assert original_day == date.today().isoformat()
+    (about,) = tmp_path.glob("*.json")
+    os.utime(about, (1_600_000_000, 1_600_000_000))
+
+    def no_request(_: str) -> Page:
+        raise AssertionError("A cached page must not be fetched")
+
+    assert cache.get(url, no_request).fetched_on == original_day
+    assert cache.fetched_on(url) == original_day

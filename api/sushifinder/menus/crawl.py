@@ -13,7 +13,7 @@ import re
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin, urlsplit
@@ -99,7 +99,8 @@ class Cache:
         about = self._folder / f"{hashlib.sha256(url.encode()).hexdigest()[:24]}.json"
         if not about.exists():
             return None
-        return date.fromtimestamp(about.stat().st_mtime).isoformat()
+        known = json.loads(about.read_text(encoding="utf-8"))
+        return known.get("fetchedOn") or date.fromtimestamp(about.stat().st_mtime).isoformat()
 
     def get(self, url: str, fetch: Callable[[str], Page]) -> Page:
         name = hashlib.sha256(url.encode()).hexdigest()[:24]
@@ -110,15 +111,21 @@ class Cache:
             if refused and not (self._ask_again and TEMPORARY.search(refused)):
                 raise FetchRefused(refused)
             if not refused:
-                return Page(known["url"], known["type"], body.read_bytes())
+                return Page(known["url"], known["type"], body.read_bytes(), self.fetched_on(url))
         self._folder.mkdir(parents=True, exist_ok=True)
         try:
             page = fetch(url)
         except FetchRefused as error:
             about.write_text(json.dumps({"asked": url, "refused": str(error)}), encoding="utf-8")
             raise
+        page = replace(page, fetched_on=date.today().isoformat())
         body.write_bytes(page.body)
-        known = {"asked": url, "url": page.url, "type": page.content_type}
+        known = {
+            "asked": url,
+            "url": page.url,
+            "type": page.content_type,
+            "fetchedOn": page.fetched_on,
+        }
         about.write_text(json.dumps(known), encoding="utf-8")
         return page
 

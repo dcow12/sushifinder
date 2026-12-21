@@ -39,3 +39,8 @@ same-day price snapshots. Historical items may have left the latest menu.
 Serving variants and distinct source lines are counted separately: one source
 line offering nigiri or sashimi can produce two entries. Passing this check
 does not verify a restaurant, a menu, permission to collect it, or coverage.
+
+Menu entries and price observations use the fetch date of their own source page,
+not the homepage's date or the day an offline parser runs. New raw-cache metadata
+persists `fetchedOn`; legacy cache records fall back to their metadata file date.
+Copying or touching new cache metadata does not renew its observation date.

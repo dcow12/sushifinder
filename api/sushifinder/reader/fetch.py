@@ -48,6 +48,8 @@ class Page:
     url: str
     content_type: str
     body: bytes
+    #: Actual fetch day when loaded from the menu crawler cache.
+    fetched_on: str | None = None
 
     @property
     def text(self) -> str:

@@ -207,6 +207,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
     read_pages = [(page, page_lines(page)) for page in pages]
     towns = sold_at([line.text for _, lines in read_pages for line in lines])
     for page, lines in read_pages:
+        read_on = page.fetched_on or today
         result.text_lines += len(lines)
         draft = reader.read(lines)
         named = {item.cut for item in draft.items if item.cut}
@@ -225,7 +226,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
             item.name = _tidy(item.name)
             if item.style == "sashimi" and SUSHI_ONLY.search(item.source):
                 item.style = "nigiri"
-            line = _line(place.id, item, page.url, today)
+            line = _line(place.id, item, page.url, read_on)
             key = (line.cut, line.style, normalize(line.name))
             before = seen.get(key)
             # The same dish on a second page: keep the one that says more.
@@ -233,7 +234,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
                 seen[key] = line
         read = read_offers([line.text for line in lines], place.name, place.city, towns)
         for offer in read.found:
-            offers.setdefault(offer.meal, _package(place.id, offer, page.url, today))
+            offers.setdefault(offer.meal, _package(place.id, offer, page.url, read_on))
         result.doubts += [Doubt(text, "AYCE", why, page.url) for text, why in read.unsure[:2]]
     if len(offers) > 1:
         offers.pop(None, None)

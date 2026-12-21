@@ -145,7 +145,7 @@ def read_site(
                 status=status,
                 note=note,
                 urls=urls or [site.pages[0].url],
-                read_on=today,
+                read_on=max((x.read_on for x in [*found.lines, *found.packages]), default=today),
                 lines=found.lines,
                 packages=found.packages,
             )
