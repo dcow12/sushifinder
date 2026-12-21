@@ -229,6 +229,12 @@ export function SearchView() {
                   The search service is not running, so only names on the craving map work right now.
                 </p>
               )}
+              {remote.error && !remote.offline && (
+                <p className="mt-1 text-muted">
+                  The search service ran into a problem, so these come from the craving map only. Search by meaning
+                  is back when it recovers.
+                </p>
+              )}
             </div>
             <label className="flex items-center gap-2 text-muted">
               Sort
