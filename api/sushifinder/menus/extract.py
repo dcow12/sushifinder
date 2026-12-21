@@ -46,6 +46,11 @@ DISH = re.compile(
     r"bacon|carpaccio|rangoons?|legs?|tails?|one item|soft shell crab app\w*)\b"
 )
 #: Two counts in one line describe a plate: "8 pcs nigiri, 15 pcs sashimi", "Tuna (3), Salmon (2)".
+#: Names of rolls too, so these only rule out nigiri and sashimi.
+KITCHEN = re.compile(
+    r"\b(?:gyozas?|yakisoba|shioyaki|deopbap|gohan|volcano|baked|sundae|tower|necks?|jaw|veggies?|"
+    r"mushrooms?|sunomono|glazed|diner|cup|flakes|tartar|minor|rol|yaki|icon|\d+ ?oz)\b"
+)
 PLATE = re.compile(
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi)\b.*"
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi|\w+ (?:\w+ )?rolls?)\b"
@@ -225,6 +230,8 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
     if PART_OF.search(plain) or MIXED.search(normalize(item.source)):
         return "dish"
     raw = item.style in ("nigiri", "sashimi")
+    if raw and KITCHEN.search(plain):
+        return "dish"
     if raw and DASH.search(item.source) and not DASH.search(item.name) and DISH.search(item.source):
         return "dish"  # The part after the dash says it is one: "Unagi – eel over rice".
     if item.style in ("roll", "handroll") and not ROLL.search(plain):
@@ -257,6 +264,7 @@ def _one_plate(item: DraftItem) -> bool:
 
 
 def _tidy(name: str) -> str:
+    name = re.sub(r"\s*\bmenu item$|^ssm\s+", "", name, flags=re.I)
     name = re.sub(r"\s+", " ", LOOSE_ENDS.sub("", name))
     return name[:1].upper() + name[1:]
 

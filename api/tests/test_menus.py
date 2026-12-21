@@ -381,3 +381,13 @@ def test_only_a_passing_failure_is_asked_again(tmp_path: Path) -> None:
     with pytest.raises(FetchRefused):
         again.get("https://no.example", answer)
     assert asked == ["https://busy.example"]
+
+
+def test_kitchen_dishes_are_not_nigiri(reader: MenuReader) -> None:
+    menu = "Nigiri\nShrimp Gyozas $13\nKing Oyster Mushrooms $6\nSquid* Menu Item $5\nRolls\n"
+    menu += "Volcano Salmon Roll $12"
+    lines = read(reader, menu).lines
+    assert [(x.name, x.style) for x in lines] == [
+        ("Squid*", "nigiri"),
+        ("Volcano Salmon Roll", "roll"),
+    ]

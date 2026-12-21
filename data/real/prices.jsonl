@@ -158,7 +158,6 @@
 {"line":"286b75ae8334","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
 {"line":"52e01615075d","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
 {"line":"570f92ee2d1d","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
-{"line":"6d59407071be","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":12.5,"pieces":8}
 {"line":"7c97446486ea","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
 {"line":"97ae26cd83d1","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
 {"line":"98411b62eee1","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":10.75}
@@ -244,7 +243,6 @@
 {"line":"008e88a6bb63","place":"fujiyama-dunkirk","seenOn":"2026-12-21","price":6.95}
 {"line":"1905c4111e63","place":"fujiyama-dunkirk","seenOn":"2026-12-21","price":14.95}
 {"line":"28393dd20b18","place":"fujiyama-dunkirk","seenOn":"2026-12-21","price":6.95}
-{"line":"2bdac885522b","place":"fujiyama-dunkirk","seenOn":"2026-12-21","price":12.95,"pieces":6}
 {"line":"2c4ae3c9ecec","place":"fujiyama-dunkirk","seenOn":"2026-12-21","price":13.95}
 {"line":"5200c65731d9","place":"fujiyama-dunkirk","seenOn":"2026-12-21","price":9.95,"pieces":6}
 {"line":"6d185dea953c","place":"fujiyama-dunkirk","seenOn":"2026-12-21","price":8.5}
@@ -311,7 +309,6 @@
 {"line":"070b5d6dce9b","place":"hokkaido-sushi-norfolk","seenOn":"2026-12-21","price":8.95}
 {"line":"54d684652cee","place":"hokkaido-sushi-norfolk","seenOn":"2026-12-21","price":9.95}
 {"line":"8f1c1fae4bd7","place":"hokkaido-sushi-norfolk","seenOn":"2026-12-21","price":8.95}
-{"line":"95f44ac4f25b","place":"hokkaido-sushi-norfolk","seenOn":"2026-12-21","price":13.95}
 {"line":"e9d79bd9c282","place":"hokkaido-sushi-norfolk","seenOn":"2026-12-21","price":8.95}
 {"line":"02df2659b223","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":4.8,"pieces":2}
 {"line":"19cd2a7da23d","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":10.8}
@@ -336,7 +333,6 @@
 {"line":"bb417783220f","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":4.8,"pieces":2}
 {"line":"c1c7c91932f8","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":4.5,"pieces":2}
 {"line":"c26074ba37c7","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":6.0}
-{"line":"c69e819b955b","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":19.0}
 {"line":"c7fce64b7279","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":4.5,"pieces":2}
 {"line":"d44458db21e5","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":5.0}
 {"line":"dba8cbb23fbc","place":"house-of-kobe-hagerstown","seenOn":"2026-12-21","price":4.5,"pieces":2}
@@ -674,7 +670,6 @@
 {"line":"559d5ecd02f4","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":5.0}
 {"line":"58c2e8e1ac5e","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":9.0}
 {"line":"6507c4e8e081","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":6.0}
-{"line":"69ca8b8469a2","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":8.0}
 {"line":"6d28b702fc12","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":6.0}
 {"line":"74a97bcda79c","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":10.0}
 {"line":"8100db5c522d","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":9.0}
@@ -684,7 +679,6 @@
 {"line":"b2a7af63132f","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":5.0}
 {"line":"c01dff2936c8","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":9.0}
 {"line":"c145e8bcd1a7","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":11.0}
-{"line":"c3ca73bc7284","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":8.0}
 {"line":"c4256349d4a1","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":10.0}
 {"line":"c85748385bef","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":12.0,"pieces":5}
 {"line":"c949764ae656","place":"lazy-fish-frederick","seenOn":"2026-12-21","price":10.0}
@@ -909,7 +903,6 @@
 {"line":"32d2b59500bc","place":"noku-leesburg","seenOn":"2026-12-21","price":8.0}
 {"line":"330e03b0b40f","place":"noku-leesburg","seenOn":"2026-12-21","price":8.0}
 {"line":"36d6d6012c1a","place":"noku-leesburg","seenOn":"2026-12-21","price":9.0}
-{"line":"440983480877","place":"noku-leesburg","seenOn":"2026-12-21","price":20.0,"pieces":12}
 {"line":"4ac2257a39eb","place":"noku-leesburg","seenOn":"2026-12-21","price":8.0}
 {"line":"5059c130454f","place":"noku-leesburg","seenOn":"2026-12-21","price":9.0}
 {"line":"652b204a7de1","place":"noku-leesburg","seenOn":"2026-12-21","price":6.5}
@@ -936,7 +929,6 @@
 {"line":"f34cb191665b","place":"noku-leesburg","seenOn":"2026-12-21","price":6.5}
 {"line":"f88bbb6bffcb","place":"noku-leesburg","seenOn":"2026-12-21","price":11.0}
 {"line":"086ac75b7f1c","place":"noku-sushi-leesburg","seenOn":"2026-12-21","price":8.0}
-{"line":"18da4c5fd099","place":"noku-sushi-leesburg","seenOn":"2026-12-21","price":20.0,"pieces":12}
 {"line":"2bef9df686a5","place":"noku-sushi-leesburg","seenOn":"2026-12-21","price":8.0}
 {"line":"319e0e5daf95","place":"noku-sushi-leesburg","seenOn":"2026-12-21","price":8.0}
 {"line":"366346062122","place":"noku-sushi-leesburg","seenOn":"2026-12-21","price":18.0}
@@ -1326,7 +1318,6 @@
 {"line":"b551063b862a","place":"red-bowl-winchester","seenOn":"2026-12-21","price":5.95}
 {"line":"b634607d53b3","place":"red-bowl-winchester","seenOn":"2026-12-21","price":5.95}
 {"line":"c565a60259e3","place":"red-bowl-winchester","seenOn":"2026-12-21","price":5.95}
-{"line":"cbd9d7ada24b","place":"red-bowl-winchester","seenOn":"2026-12-21","price":12.95}
 {"line":"cc20f262772f","place":"red-bowl-winchester","seenOn":"2026-12-21","price":5.95}
 {"line":"d004a9cffbdd","place":"red-bowl-winchester","seenOn":"2026-12-21","price":5.95}
 {"line":"dd339e88d1ab","place":"red-bowl-winchester","seenOn":"2026-12-21","price":5.95}
@@ -1558,7 +1549,6 @@
 {"line":"557bf7422be0","place":"susheria-district-of-columbia","seenOn":"2026-12-21","price":14.0}
 {"line":"669635e117ad","place":"susheria-district-of-columbia","seenOn":"2026-12-21","price":26.0}
 {"line":"685334658178","place":"susheria-district-of-columbia","seenOn":"2026-12-21","price":12.0}
-{"line":"8c5db8e9be43","place":"susheria-district-of-columbia","seenOn":"2026-12-21","price":13.0}
 {"line":"9c9bacf36bce","place":"susheria-district-of-columbia","seenOn":"2026-12-21","price":12.0}
 {"line":"a5ae04c83d4e","place":"susheria-district-of-columbia","seenOn":"2026-12-21","price":25.0}
 {"line":"bc1e107ad67f","place":"susheria-district-of-columbia","seenOn":"2026-12-21","price":15.0}
@@ -1795,7 +1785,6 @@
 {"line":"6d1da688f27a","place":"suzaku-cafe-lynchburg","seenOn":"2026-12-21","price":7.49}
 {"line":"8dfc2fda4d36","place":"suzaku-cafe-lynchburg","seenOn":"2026-12-21","price":7.49}
 {"line":"e675e9697e63","place":"suzaku-cafe-lynchburg","seenOn":"2026-12-21","price":7.49}
-{"line":"25c42f3b6125","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":4.0,"pieces":1}
 {"line":"3beec56eeb9b","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":7.0}
 {"line":"43961e0a2148","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":11.0}
 {"line":"4f599777a952","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":9.0}
@@ -1808,7 +1797,6 @@
 {"line":"922ae20bc3d5","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":18.0,"pieces":12}
 {"line":"9b05af9e756b","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":7.0}
 {"line":"9c271ac6f71c","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":9.0}
-{"line":"cb1c2ffb286b","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":19.0}
 {"line":"f9eaee4c302f","place":"tachibana-japanese-restaurant-mclean","seenOn":"2026-12-21","price":18.0,"pieces":4}
 {"line":"01caf15ca5d5","place":"ten-charlottesville","seenOn":"2026-12-21","price":7.0}
 {"line":"132bfa62f203","place":"ten-charlottesville","seenOn":"2026-12-21","price":7.0}
@@ -2064,7 +2052,6 @@
 {"line":"138dae1e1aeb","place":"wok-and-roll-washington","seenOn":"2026-12-21","price":11.95}
 {"line":"13d5aa3c8441","place":"wok-and-roll-washington","seenOn":"2026-12-21","price":11.95,"pieces":2}
 {"line":"1448c5744fb9","place":"wok-and-roll-washington","seenOn":"2026-12-21","price":12.95}
-{"line":"2cda0dbae165","place":"wok-and-roll-washington","seenOn":"2026-12-21","price":11.95,"pieces":2}
 {"line":"3748f0d8a34c","place":"wok-and-roll-washington","seenOn":"2026-12-21","price":11.95}
 {"line":"39891189a893","place":"wok-and-roll-washington","seenOn":"2026-12-21","price":12.95}
 {"line":"885856d7f316","place":"wok-and-roll-washington","seenOn":"2026-12-21","price":11.95}
@@ -2205,7 +2192,6 @@
 {"line":"f1d91e541ca5","place":"zento-japanese-restaurant-alexandria","seenOn":"2026-12-21","price":6.75}
 {"line":"f85b81c72a28","place":"zento-japanese-restaurant-alexandria","seenOn":"2026-12-21","price":6.25,"pieces":2}
 {"line":"f8bebd8101ea","place":"zento-japanese-restaurant-alexandria","seenOn":"2026-12-21","price":8.25}
-{"line":"f963855d933d","place":"zento-japanese-restaurant-alexandria","seenOn":"2026-12-21","price":16.95}
 {"line":"01fb9b4484ab","place":"zepplin-washington","seenOn":"2026-12-21","price":15.0}
 {"line":"0484643f2855","place":"zepplin-washington","seenOn":"2026-12-21","price":13.5}
 {"line":"064dc325a901","place":"zepplin-washington","seenOn":"2026-12-21","price":14.5}
