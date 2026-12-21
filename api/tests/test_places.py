@@ -47,13 +47,13 @@ def place(id: str, spot: tuple[float, float], county: str, **given) -> Place:
 
 def line(place: str, cut: str, price: float | None, pieces: int | None = None, **given):
     base = {
+        "id": f"{place}-{cut}-{price}",
         "name": cut.title(),
         "style": "nigiri",
         "menu_text": f"{cut} {price}",
         "first_seen": DAY,
     }
     return PlaceLine(
-        id=f"{place}-{cut}-{price}",
         place=place,
         cut=cut,
         price=price,

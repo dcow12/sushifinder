@@ -54,6 +54,8 @@ class Asked:
     overrides: Mapping[str, str | None] | None = None
     kind: str | None = None
     offset: int = 0
+    #: All results with all their lines, for checking alerts.
+    everything: bool = False
 
 
 class PlaceSearchService:
@@ -106,7 +108,8 @@ class PlaceSearchService:
         def answer(limits: PlaceFilters) -> list[PlaceResult]:
             if craving.browsing:
                 return self._browse(cards, limits)
-            return self._answers(by_id, craving, limits, all_of, preparation)
+            most = None if asked.everything else 6
+            return self._answers(by_id, craving, limits, all_of, preparation, most)
 
         results = answer(filters)
         results.sort(key=_order(filters.sort))
@@ -139,7 +142,7 @@ class PlaceSearchService:
             absent=craving.parsed.absent,
             answerable=answerable,
             understood=craving.found.facets.labels() if craving.found else [],
-            results=results[asked.offset : asked.offset + PAGE],
+            results=results if asked.everything else results[asked.offset : asked.offset + PAGE],
             total=len(results),
             unread=unread[:UNREAD_PAGE],
             unread_total=len(unread),
@@ -194,6 +197,7 @@ class PlaceSearchService:
         filters: PlaceFilters,
         all_of: bool,
         preparation: str | None,
+        most: int | None = 6,
     ) -> list[PlaceResult]:
         matches = craving.matches
         lines = self._data.lines(matches) if matches else {}
@@ -234,7 +238,7 @@ class PlaceSearchService:
                     place=card,
                     match=best,
                     reason=craving.reasons.get(fit[0].cut) if fit else None,
-                    lines=fit[:6],
+                    lines=fit[:most],
                     packages=offers,
                     inferred=inferred,
                     per_piece=round(min(prices), 4) if prices else None,

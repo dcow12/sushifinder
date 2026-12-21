@@ -277,7 +277,7 @@ export function SearchView() {
           {query && answerable && filters.mode !== "ayce" && !(waiting && needsMeaning) && (
             <p className="mt-8 text-lg font-light">
               Not what you hoped for?{" "}
-              <Link href={`/alerts?${writeSearchParams(query, filters)}`} className="link font-medium">
+              <Link href={`/demo/alerts?${writeSearchParams(query, filters)}`} className="link font-medium">
                 Get an alert when a new line answers this
               </Link>
             </p>

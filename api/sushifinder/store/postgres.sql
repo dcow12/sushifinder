@@ -199,3 +199,27 @@ CREATE TABLE IF NOT EXISTS api_usage (
     cost_usd double precision NOT NULL,
     PRIMARY KEY (day, service)
 );
+
+-- Alerts on real menus.
+CREATE TABLE IF NOT EXISTS watches (
+    id         text PRIMARY KEY,
+    visitor    text NOT NULL,
+    query      text NOT NULL,
+    params     jsonb NOT NULL,
+    created_at timestamptz NOT NULL,
+    removed_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS watches_visitor ON watches (visitor);
+
+-- Dishes a watch knows. Without a reason it was there from the start and is no news.
+CREATE TABLE IF NOT EXISTS watch_lines (
+    watch    text NOT NULL REFERENCES watches(id) ON DELETE CASCADE,
+    line     text NOT NULL,
+    place    text NOT NULL,
+    price    double precision,
+    before   double precision,
+    reason   text,
+    found_at timestamptz NOT NULL,
+    read_at  timestamptz,
+    PRIMARY KEY (watch, line)
+);

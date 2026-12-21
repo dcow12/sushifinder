@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -10,6 +11,7 @@ import {
   cleared,
   KINDS,
   placeChips,
+  alertParams,
   searchPath,
   sharedParams,
   townOf,
@@ -263,6 +265,11 @@ export function PlacesView() {
           <button type="button" className="chip" onClick={copyLink}>
             Copy link
           </button>
+          {query && (
+            <Link href={`/alerts?${alertParams(params)}`} className="chip">
+              Alert me
+            </Link>
+          )}
         </div>
       </div>
 

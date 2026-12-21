@@ -11,6 +11,7 @@ export function WhereField({
   label,
   located,
   onNear,
+  named,
 }: {
   /** What the address says. */
   near: string;
@@ -18,6 +19,8 @@ export function WhereField({
   label: string | null;
   located: boolean;
   onNear: (near: string | null) => void;
+  /** Only names, without the button that shares a location. */
+  named?: boolean;
 }) {
   const id = useId();
   const [draft, setDraft] = useState(near);
@@ -36,7 +39,7 @@ export function WhereField({
 
   const commit = (value: string) => {
     if (value.trim() === near) return;
-    if (value.trim()) setSpot(null);
+    if (value.trim() && !named) setSpot(null);
     onNear(value.trim() || null);
   };
 
@@ -87,7 +90,7 @@ export function WhereField({
           ))}
         </datalist>
       </div>
-      <button
+      {!named && <button
         type="button"
         className="chip min-h-[3.25rem] shrink-0"
         data-on={located}
@@ -101,7 +104,7 @@ export function WhereField({
             <span className="sr-only">, stop using it</span>
           </>
         )}
-      </button>
+      </button>}
     </form>
   );
 }

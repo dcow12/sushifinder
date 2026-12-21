@@ -479,6 +479,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Watches */
+        get: operations["list_watches_api_watches_get"];
+        put?: never;
+        /** Add Watch */
+        post: operations["add_watch_api_watches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/{watch}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Watch */
+        delete: operations["remove_watch_api_watches__watch__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/{watch}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Watch
+         * @description Undo a removal, with everything the alert had found.
+         */
+        post: operations["restore_watch_api_watches__watch__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/finds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finds */
+        get: operations["finds_api_watches_finds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/finds/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Finds */
+        post: operations["read_finds_api_watches_finds_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contributions": {
         parameters: {
             query?: never;
@@ -1006,6 +1095,33 @@ export interface components {
              * @enum {string}
              */
             sort: "match" | "price" | "distance" | "verified";
+        };
+        /** Find */
+        Find: {
+            /** Id */
+            id: string;
+            /** Query */
+            query: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "new" | "cheaper";
+            /** Before */
+            before?: number | null;
+            /** Foundat */
+            foundAt: string;
+            /** Read */
+            read: boolean;
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+        };
+        /** Finds */
+        Finds: {
+            /** Unread */
+            unread: number;
+            /** Finds */
+            finds: components["schemas"]["Find"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2000,6 +2116,30 @@ export interface components {
             /** Lines */
             lines: number;
         };
+        /** Watch */
+        Watch: {
+            /** Id */
+            id: string;
+            /** Query */
+            query: string;
+            /** Params */
+            params: {
+                [key: string]: string;
+            };
+            /** Createdat */
+            createdAt: string;
+            /** Matchingnow */
+            matchingNow: number;
+        };
+        /** WatchIn */
+        WatchIn: {
+            /** Query */
+            query: string;
+            /** Params */
+            params?: {
+                [key: string]: string;
+            };
+        };
         /**
          * Where
          * @description The place a search is about.
@@ -2910,6 +3050,204 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlacePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_watches_api_watches_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watch"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_watch_api_watches_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_watch_api_watches__watch__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                watch: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_watch_api_watches__watch__restore_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                watch: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finds_api_watches_finds_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finds"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_finds_api_watches_finds_read_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finds"];
                 };
             };
             /** @description Validation Error */

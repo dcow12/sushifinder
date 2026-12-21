@@ -141,4 +141,14 @@ export function formatPhone(phone: string): string {
 }
 
 /** Whether the sentence asks for places around the visitor. */
+/** What an alert can keep from a search. A map view or the visitor's spot is not part of it. */
+export function alertParams(params: Reader): string {
+  const kept = new URLSearchParams();
+  for (const key of ["q", "near", "mi", "pc", "style"] as const) {
+    const value = params.get(key);
+    if (value && value !== "any") kept.set(key, value);
+  }
+  return kept.toString();
+}
+
 export const wantsNearby = (query: string) => /\b(?:near\s+(?:me|by|here)|nearest|nearby|closest|around me|close to me)\b/i.test(query);

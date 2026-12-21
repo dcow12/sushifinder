@@ -7,9 +7,13 @@ Everything in this folder is about real places in Virginia, Maryland and Washing
 | `places.jsonl` | One restaurant per line. `sources` names each record it was built from, with its license, when the source last touched it and when we last read it. `facts` says which source each fact came from. |
 | `coverage.json` | Counts by state, county and city, the counties with none, and how much the sources overlap. Definitions are in the file. |
 | `review.json` | What a person should decide: possible duplicates, doubtful names, places that may have closed. |
+| `menus.jsonl` | One entry per restaurant whose site was visited: how that went, the dishes and AYCE offers that were recognized, each with the menu's own words, its page and the day it was read. |
+| `prices.jsonl` | One row per dish and day it was read. A day without a row was not checked. |
+| `menu-review.json` | Menu lines the reader was not sure of. They are not published. |
+| `runs.json` | The last runs of the menu reader, once there is one. |
 | `centers.json` | Centers of ZIP codes and towns, from the Census Gazetteer (public domain). |
 
-Refresh it with `python -m sushifinder.discovery`, see `api/sushifinder/discovery`.
+Refresh the places with `python -m sushifinder.discovery` and the menus with `python -m sushifinder.menus`. Menus are facts read from restaurants' own sites. No photos, logos or page copies are kept here.
 
 ## Licenses
 

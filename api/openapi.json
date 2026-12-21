@@ -1630,6 +1630,294 @@
         }
       }
     },
+    "/api/watches": {
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "List Watches",
+        "operationId": "list_watches_api_watches_get",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Watch"
+                  },
+                  "title": "Response List Watches Api Watches Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Add Watch",
+        "operationId": "add_watch_api_watches_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/{watch}": {
+      "delete": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Remove Watch",
+        "operationId": "remove_watch_api_watches__watch__delete",
+        "parameters": [
+          {
+            "name": "watch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/{watch}/restore": {
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Restore Watch",
+        "description": "Undo a removal, with everything the alert had found.",
+        "operationId": "restore_watch_api_watches__watch__restore_post",
+        "parameters": [
+          {
+            "name": "watch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/finds": {
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Finds",
+        "operationId": "finds_api_watches_finds_get",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Finds"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/finds/read": {
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Read Finds",
+        "operationId": "read_finds_api_watches_finds_read_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Finds"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/contributions": {
       "post": {
         "tags": [
@@ -3252,6 +3540,83 @@
         },
         "type": "object",
         "title": "Filters"
+      },
+      "Find": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "new",
+              "cheaper"
+            ],
+            "title": "Reason"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "foundAt": {
+            "type": "string",
+            "title": "Foundat"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          },
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "query",
+          "reason",
+          "foundAt",
+          "read",
+          "place",
+          "line"
+        ],
+        "title": "Find"
+      },
+      "Finds": {
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          },
+          "finds": {
+            "items": {
+              "$ref": "#/components/schemas/Find"
+            },
+            "type": "array",
+            "title": "Finds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unread",
+          "finds"
+        ],
+        "title": "Finds"
       },
       "HTTPValidationError": {
         "properties": {
@@ -6172,6 +6537,64 @@
           "lines"
         ],
         "title": "Waiting"
+      },
+      "Watch": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "matchingNow": {
+            "type": "integer",
+            "title": "Matchingnow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "query",
+          "params",
+          "createdAt",
+          "matchingNow"
+        ],
+        "title": "Watch"
+      },
+      "WatchIn": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "WatchIn"
       },
       "Where": {
         "properties": {

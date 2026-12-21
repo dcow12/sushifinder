@@ -121,7 +121,7 @@ function RareSection({ entry, axis, month, today }: { entry: RareCut; axis: Axis
       <div>
         <Sightings places={entry.places} axis={axis} today={today} />
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href={`/alerts?q=${query}`} className="btn">
+          <Link href={`/demo/alerts?q=${query}`} className="btn">
             Tell me when it lands
           </Link>
           <Link href={`/demo/search?q=${query}`} className="btn btn-pale">

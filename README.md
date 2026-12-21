@@ -4,9 +4,26 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ![SushiFinder home page with the search field and a drawn piece of otoro nigiri](docs/home.png)
 
-> **Sample data only.** Every restaurant, menu, price and date in this repository is invented. Restaurants are named "Sushi Restaurant A" to "L" so nobody mistakes them for real ones.
+> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. The AYCE tools, taste profile, rare finds and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". A strip on every page says which one you are looking at.
 
-## What works today
+## Real restaurants
+
+| Feature | What it does | Where |
+| --- | --- | --- |
+| Restaurant list | Merges OpenStreetMap, Overture Maps and D.C. business licenses. Each fact names its source, license and last check. Counts are in `data/real/coverage.json`. | `api/sushifinder/discovery`, `data/real` |
+| Craving search | A restaurant matches only when its own menu names the fish. Sushi places whose menu nobody has read are listed apart. Understands towns, counties, areas, ZIP codes and "both X and Y". | `api/sushifinder/real`, `src/components/places` |
+| Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
+| Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
+| Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `api/sushifinder/real/order.py`, `src/components/order` |
+| Alerts | A craving, a price limit and an area. When menus are read again, new dishes and lower prices show up as finds. | `api/sushifinder/real/watch.py`, `src/components/watch` |
+| Compare | Up to four restaurants you kept, side by side, by the piece. | `src/components/compare` |
+| What's new | Rare cuts on menus now, and price changes, new dishes and new places since the first import. | `api/sushifinder/real/feed.py` |
+| Reports | Visitors can report prices, closures and mistakes. Nothing shows before a person approves it. | `api/sushifinder/real/desk.py` |
+| Admin | Coverage, menu failures, missing facts, costs and the review queues. Closed unless `SUSHI_ADMIN_SECRET` is set. | `api/sushifinder/routes/admin.py`, `src/components/admin` |
+
+Real menus were read by software and not checked by a person, and every page that shows one says so.
+
+## On sample menus
 
 | Feature | What it does | Where |
 | --- | --- | --- |
@@ -22,14 +39,15 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Taste profile | Love or pass on a few plates, or ask for traits by hand. Unrated cuts are ranked by fattiness, texture, flavor, preparation and ingredients, and every pick names the plates it rests on. Kept in the browser. | `src/lib/taste.ts`, `src/components/taste` |
 | Rare finds | Follows Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu from menu to menu: where each is, where it was, every check on a time axis, and the months it is in season. New and imported menu lines count as checks. | `api/sushifinder/routes/rare.py`, `src/components/rare` |
 | Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients, and AYCE packages into what is unlimited, capped or left out. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
-| Alerts and inbox | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
+| Sample alerts | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
 **How the price filter treats AYCE:** "under $10" caps the price of one à la carte piece and never hides AYCE packages, which have no price per piece. Packages have their own cap. In a sentence, a dollar amount next to "AYCE" or "unlimited" is read as the package price.
 
 ## Planned
 
-- Scheduled checks of public menus, within each site's access rules
-- Menus built by scripts, which need a real browser to read
+- AYCE tools and rare finds on real menus
+- Menu checks on a schedule. The commands exist, nothing runs them yet
+- Review decisions that the next import acts on
 - Accounts, so alerts and taste follow you to another browser
 
 The site lists the same at `/roadmap`, from `src/lib/roadmap.ts`.
@@ -58,6 +76,8 @@ The site also runs without the service. It then searches names only and says so.
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests |
 | `npm run build` | Production build |
+| `cd api && .venv/bin/python -m sushifinder.discovery` | Builds the restaurant list again |
+| `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--retry` only failed ones, `--render` only those that need a browser |
 | `npm run api:types` | Regenerates `src/lib/api-schema.ts` after an API change |
 | `cd api && .venv/bin/pytest` | Service tests on SQLite. Set `TEST_POSTGRES_URL` and `TEST_REDIS_URL` to include those paths |
 
@@ -77,7 +97,7 @@ The default setup needs no accounts and no servers. Each default stands in for a
 | SQLite, R*Tree distance search, vector scan in NumPy | PostgreSQL, PostGIS, pgvector (`SUSHI_DATABASE_URL`) | The same test suite runs on PostgreSQL in CI |
 | Jobs on threads in the service | Celery with Redis (`SUSHI_REDIS_URL`) | One end-to-end alert test with a real worker in CI |
 | RapidOCR for menu photos | A vision model (`SUSHI_VISION_KEY`) | Against a local stand-in only |
-| Plain page fetch | Playwright for pages built by scripts | Not built |
+| Plain page fetch, then the installed Chrome for empty pages | The same | Unit tests with a stand-in browser, and one run over 128 real sites |
 | gte-small as a quantized ONNX file | Sentence Transformers with the same model | Not used. ONNX Runtime avoids installing PyTorch |
 | Runs on your machine | Vercel and Railway | Not deployed |
 
@@ -91,7 +111,7 @@ There is no trained model, because there are no users to learn from. Each trait 
 
 A photo is turned upright, shrunk and stripped of its metadata, cleared of the dotted lines between names and prices, then read by RapidOCR on your machine. A photo taken sideways or upside down is turned until it reads well. The text is straightened, split into columns and matched to the craving map. Anything doubtful is marked: a name that could be two cuts, a market price, a missing piece count. A line that is not on the map is left unticked.
 
-A link is fetched once by the service, and only if it is safe and welcome. Addresses that lead to a private or local network are refused, also after a redirect. `robots.txt` is obeyed. A page may take 15 seconds and 2 MB. Scripts are not run, so a menu built by JavaScript comes back empty and the page says so. All of this is tested against local pages written for the purpose. It has not been tried on real restaurant sites.
+A link is fetched once by the service, and only if it is safe and welcome. Addresses that lead to a private or local network are refused, also after a redirect. `robots.txt` is obeyed. A page may take 15 seconds and 2 MB. Scripts are not run for a link you give, so a menu built by JavaScript comes back empty and the page says so. All of this is tested against local pages written for the purpose. The same fetcher reads the real menus in `data/real`.
 
 Imported menus are visible only to the browser that brought them in.
 
@@ -109,25 +129,33 @@ data/
   query-cases.json     Expected readings of example queries, run by both test suites
   semantic-cases.json  Descriptions with the cuts they should find
   sample-drops.json    Invented deliveries for trying out alerts
+  real/                Real restaurants, menus, prices and coverage, with their licenses
   sample-sources/      A printed menu, a chalkboard and a web page made for the menu reader
 api/
   sushifinder/         Query reader, search by meaning, alerts, jobs, routes
   sushifinder/reader/  Menu photos, pages and text into lines to review
+  sushifinder/discovery/ Real restaurants from open data
+  sushifinder/menus/   Real menus from restaurants' own sites
+  sushifinder/real/    Search, orders, feed and review over the real list
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
 src/
-  app/                 Routes: home, search, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
+  app/                 Routes: home, search, places, order, compare, feed, coverage, admin, demo/search, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```
 
 ## Data and verification policy
 
-- Nothing is crawled. A page is read once, when someone gives its link, and only if the site's robots.txt allows it.
+- Only restaurants' own sites are read, never review or delivery sites. robots.txt and crawl delays are obeyed, and a site whose terms rule out automated reading is left alone.
+- Real and invented restaurants never share a list.
+- Ratings are left empty, because Google and Yelp do not allow copying theirs.
 - A price is stored together with the menu line it was read from.
 - Each line shows when it was last verified. After 45 days it is flagged as old. The samples age like real menus would: they were written in December 2026, so from February 2027 every sample line carries the flag.
-- Anything read by a machine is reviewed by a person before it is saved.
+- A menu a visitor brings in is checked by that visitor before it is saved. Real menus read by software are published as "not checked by a person", and doubtful lines are held back.
 
 ## Credits
+
+Restaurants come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0), the [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) (CDLA Permissive 2.0, some records Apache 2.0 or CC0) and the [D.C. government](https://opendata.dc.gov/datasets/basic-business-licenses) (CC BY 4.0). The merged list in `data/real` is a derived database under the ODbL. Map tiles are from [OpenFreeMap](https://openfreemap.org), with data by [OpenMapTiles](https://openmaptiles.org) and OpenStreetMap, drawn by [MapLibre GL](https://maplibre.org) (BSD-3).
 
 Artwork is drawn in code for this project. Typefaces are [Truculenta](https://fonts.google.com/specimen/Truculenta) and [Albert Sans](https://fonts.google.com/specimen/Albert+Sans), both under the SIL Open Font License and self-hosted. Truculenta is cut down to the one width and weight the site uses, with its license in `src/app/fonts`. Search by meaning uses [gte-small](https://huggingface.co/thenlper/gte-small) (MIT), downloaded on setup and not part of this repository.

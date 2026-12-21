@@ -9,6 +9,10 @@ export interface WorkingItem extends RoadmapItem {
 }
 
 export const WORKING: WorkingItem[] = [
+  { title: "Real restaurants", href: "/coverage", text: "Sushi places in Virginia, Maryland and D.C. from open data, with counts by county and what is missing." },
+  { title: "Price an order", href: "/order", text: "The same order at every real restaurant whose menu prices it by the piece." },
+  { title: "Compare", href: "/compare", text: "Restaurants you kept, side by side: prices, all you can eat, hours and the age of the menu." },
+  { title: "What’s new", href: "/feed", text: "Rare cuts on real menus, and what changed since they were last read." },
   { title: "Craving search", href: "/search?q=fatty+tuna", text: "A hand-written map links names, cuts and species. Sentences are read into filters you can see and remove." },
   { title: "Price per piece", href: "/search?q=otoro&sort=price", text: "Every order is divided down to one piece before it is compared." },
   { title: "AYCE or à la carte", href: "/ayce", text: "Compares an order with each package, counting caps and excluded cuts." },
@@ -18,11 +22,12 @@ export const WORKING: WorkingItem[] = [
   { title: "Taste profile", href: "/taste", text: "Love or pass on a few plates and get picks by fattiness, texture, flavor, preparation and ingredients. Each pick says why." },
   { title: "Rare finds", href: "/rare", text: "Follows Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu from menu to menu, with season, price and every check." },
   { title: "Menu reader", href: "/menu-reader", text: "Reads a menu photo, link or pasted text into cuts, prices and AYCE packages. You check it, then it is saved." },
-  { title: "Availability alerts", href: "/alerts", text: "A saved craving is checked against every new menu line. Matches appear on the site." },
+  { title: "Availability alerts", href: "/alerts", text: "A craving, a price and an area, held against real menus each time they are read. New dishes and lower prices appear on the site." },
 ];
 
 export const PLANNED: RoadmapItem[] = [
-  { title: "Scheduled checks of public menus", text: "Re-reading pages within each site's access rules, so dates stay fresh without anyone pressing a button." },
-  { title: "Menus built by scripts", text: "Pages that only show their menu after JavaScript runs. The reader says so today and stops." },
+  { title: "AYCE tools and rare finds on real menus", text: "They run on invented menus today." },
+  { title: "Scheduled menu checks", text: "Reading menus again within each site's rules, so dates stay fresh without anyone pressing a button." },
+  { title: "Menus checked by people", text: "Real menus are read by software. Checking them needs people who know the restaurants." },
   { title: "Accounts", text: "Alerts, taste and imported menus live in one browser until there is something to sign in to." },
 ];

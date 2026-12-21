@@ -19,6 +19,7 @@ from .reader.vision import VisionReader
 from .real.desk import Desk
 from .real.search import PlaceSearchService
 from .real.store import RealData
+from .real.watch import Watches
 from .real.where import Places
 from .search import SearchService
 from .semantic import SemanticIndex
@@ -44,6 +45,7 @@ class Services:
     where: Places
     places: PlaceSearchService
     desk: Desk
+    watches: Watches
 
     def close(self) -> None:
         self.jobs.close()
@@ -66,9 +68,14 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
         semantic.refresh()
     folder = settings.data_dir / "real"
     real, where = RealData(store), Places(folder)
-    real.load(folder)
+    changed = real.load(folder)
     desk = Desk(store, folder)
     search = SearchService(store, ontology, semantic)
+    places = PlaceSearchService(real, where, search, ontology)
+    watches = Watches(store, real, places)
+    if changed:
+        # The menus were read again since the service last ran.
+        log.info("%d finds for saved alerts", watches.check())
     return Services(
         store=store,
         ontology=ontology,
@@ -88,9 +95,10 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
         else None,
         settings=settings,
         desk=desk,
+        watches=watches,
         real=real,
         where=where,
-        places=PlaceSearchService(real, where, search, ontology),
+        places=places,
     )
 
 

@@ -196,3 +196,27 @@ CREATE TABLE IF NOT EXISTS api_usage (
     cost_usd REAL NOT NULL,
     PRIMARY KEY (day, service)
 );
+
+-- Alerts on real menus.
+CREATE TABLE IF NOT EXISTS watches (
+    id         TEXT PRIMARY KEY,
+    visitor    TEXT NOT NULL,
+    query      TEXT NOT NULL,
+    params     TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    removed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS watches_visitor ON watches (visitor);
+
+-- Dishes a watch knows. Without a reason it was there from the start and is no news.
+CREATE TABLE IF NOT EXISTS watch_lines (
+    watch    TEXT NOT NULL REFERENCES watches(id) ON DELETE CASCADE,
+    line     TEXT NOT NULL,
+    place    TEXT NOT NULL,
+    price    REAL,
+    before   REAL,
+    reason   TEXT,
+    found_at TEXT NOT NULL,
+    read_at  TEXT,
+    PRIMARY KEY (watch, line)
+);
