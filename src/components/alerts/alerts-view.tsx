@@ -176,7 +176,7 @@ export function AlertsView() {
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
               <button ref={submit} type="submit" className="btn" disabled={packages || offline || hopeless} aria-disabled={saving}>
-                Save alert
+                {saving ? "Saving" : "Save alert"}
               </button>
               <label className="flex min-h-11 items-center gap-3">
                 <input
