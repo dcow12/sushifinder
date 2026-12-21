@@ -531,6 +531,16 @@
  },
  {
   "place": "sashimi-dc-washington",
+  "text": "Bluefin Tuna Akami / Lean red meat. Deep, dark ruby color, intense and focused umami. The purest expression of the Nagasaki Bluefin. An excellent entry point.  $57 / ~8 oz",
+  "name": "Bluefin Tuna Akami",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.sashimidc.com/sushi-grade-fish-washington-dc",
+  "cut": "bluefin-any",
+  "price": 57.0,
+  "pieces": null
+ },
+ {
+  "place": "sashimi-dc-washington",
   "text": "For Otoro / Jabara: 8–10mm for Otoro, 10–12mm for Jabara — the fat architecture benefits from substance",
   "name": "For Otoro / Jabara",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -758,26 +768,6 @@
   "cut": "tai",
   "price": 20.0,
   "pieces": 4
- },
- {
-  "place": "sushi-hachi-washington",
-  "text": "Spot Prawn / Wasabi Tobiko  $ 7 | 10",
-  "name": "Spot Prawn / Wasabi Tobiko",
-  "why": "Names more than one fish",
-  "url": "https://www.sushihachidc.com/menu",
-  "cut": "amaebi",
-  "price": 7.0,
-  "pieces": null
- },
- {
-  "place": "sushi-hachi-washington",
-  "text": "Spot Prawn / Wasabi Tobiko  $ 7 | 10",
-  "name": "Spot Prawn / Wasabi Tobiko",
-  "why": "Names more than one fish",
-  "url": "https://www.sushihachidc.com/menu",
-  "cut": "amaebi",
-  "price": 7.0,
-  "pieces": null
  },
  {
   "place": "sushi-para-co-washington",
@@ -1787,6 +1777,16 @@
   "url": "https://hubktv.peblla.com/sigma/tenant/thehubsakakiizakayabarkaraoke/the-hub-japanese-restaurant-bar-menu.html",
   "cut": "lobster",
   "price": 24.95,
+  "pieces": null
+ },
+ {
+  "place": "the-orient-restaurant-nottingham",
+  "text": "Shrimp / Shrimp with Vegetables  $10.75",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.theorientmd.com/luncheon-specialty-menu",
+  "cut": "ebi",
+  "price": 10.75,
   "pieces": null
  },
  {
@@ -4540,46 +4540,6 @@
   "pieces": null
  },
  {
-  "place": "shoyou-sushi-baltimore",
-  "text": "Fresh blue fin tuna  $9",
-  "name": "Fresh blue fin tuna",
-  "why": "Names more than one fish",
-  "url": "https://www.shoyousushi.com/menu",
-  "cut": "maguro",
-  "price": 9.0,
-  "pieces": 2
- },
- {
-  "place": "shoyou-sushi-baltimore",
-  "text": "Fresh blue fin tuna  $18",
-  "name": "Fresh blue fin tuna",
-  "why": "Names more than one fish",
-  "url": "https://www.shoyousushi.com/menu",
-  "cut": "maguro",
-  "price": 18.0,
-  "pieces": 4
- },
- {
-  "place": "sushibruce-ya-baltimore",
-  "text": "fresh blue fin tuna  $9",
-  "name": "Fresh blue fin tuna",
-  "why": "Names more than one fish",
-  "url": "https://www.sushibruceya.com/the-menu",
-  "cut": "maguro",
-  "price": 9.0,
-  "pieces": 2
- },
- {
-  "place": "sushibruce-ya-baltimore",
-  "text": "fresh blue fin tuna  $18",
-  "name": "Fresh blue fin tuna",
-  "why": "Names more than one fish",
-  "url": "https://www.sushibruceya.com/the-menu",
-  "cut": "maguro",
-  "price": 18.0,
-  "pieces": null
- },
- {
   "place": "asahi-arlington",
   "text": "Crab Stick Kani  $5.00",
   "name": "Crab Stick Kani",
@@ -6081,8 +6041,8 @@
  },
  {
   "place": "tachibana-japanese-restaurant-mclean",
-  "text": "* (Hamachi)  はまち丼  38 / *This item may be served undercooked.",
-  "name": "(Hamachi)",
+  "text": "Yellowtail / * (Hamachi)  はまち丼  38 / *This item may be served undercooked.",
+  "name": "Yellowtail",
   "why": "The number may not be a price",
   "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf",
   "cut": "hamachi",
@@ -7261,6 +7221,16 @@
  },
  {
   "place": "gold-taste-sushi-and-japanese-williamsburg",
+  "text": "Golden Scallop / Baked Scallop & Crabmeat, Avocado inside, Topped with Baked Scallop & Crabmeat, Garnished with Scallions  $ 8.00",
+  "name": "Golden Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://goldtaste.net/",
+  "cut": "hotate",
+  "price": 8.0,
+  "pieces": null
+ },
+ {
+  "place": "gold-taste-sushi-and-japanese-williamsburg",
   "text": "Tuna, Salmon, Tilapia, Shrimp  $ 21.00",
   "name": "Tuna, Salmon, Tilapia, Shrimp",
   "why": "Names more than one fish",
@@ -7298,6 +7268,16 @@
   "cut": "maguro",
   "price": 56.0,
   "pieces": 16
+ },
+ {
+  "place": "gold-taste-sushi-and-japanese-williamsburg",
+  "text": "Unagi Royal / Eel, Cucumber, Sesame Seeds inside, Wrapped with Avocado and Eel Topped with Eel Sauce and Tobiko  $ 19.00",
+  "name": "Unagi Royal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://goldtaste.net/?page_id=1484",
+  "cut": "unagi",
+  "price": 19.0,
+  "pieces": null
  },
  {
   "place": "gold-taste-sushi-and-japanese-williamsburg",

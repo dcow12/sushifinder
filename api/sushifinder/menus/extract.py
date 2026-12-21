@@ -276,6 +276,8 @@ def line_id(*parts: str) -> str:
 
 def _ways(item: DraftItem) -> list[DraftItem]:
     """One line for each way a dish is sold: "Salmon 6" under "Sushi or Sashimi" is two."""
+    if item.also and DISH.search(normalize(item.name)) and not DISH.search(normalize(item.also)):
+        item = item.model_copy(update={"name": item.also})  # "Egg" alone could be any dish.
     if item.either and SLICED.search(normalize(item.name)):
         return [item.model_copy(update={"style": "sashimi"})]
     others = [

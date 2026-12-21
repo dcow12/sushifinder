@@ -54,10 +54,17 @@ STYLE_WORDS: list[tuple[re.Pattern[str], Style]] = [
     (re.compile(r"\bsashimi\b"), "sashimi"),
     (re.compile(r"\b(?:nigiri|gunkan|sushi by the piece|by the piece|a la carte)\b"), "nigiri"),
 ]
+#: "Jalapeno Tuna" under "Tuna" is another dish.
+FLAVORED = re.compile(r"\b(?:jalapenos?|garlic|truffle|yuzu|miso|ponzu|onions?|spicy|cheese)\b")
+#: What a line with a vaguer name can describe.
+VAGUER = {
+    "bluefin-any": ("akami", "maguro", "chutoro", "otoro"),
+    "toro-any": ("chutoro", "otoro"),
+}
 #: "108 pcs (Nigiri, Sashimi & 6 Rolls)" says nothing about the dishes after it.
 PLATTER = re.compile(
     r"\b(?:comb(?:os?|inations?)?|platters?|boats?|party|assort\w*|sets?|entrees?|deluxe|dinners?|"
-    r"lunch(?:es)?|bowls?|bed|over|\d{2,}\s?(?:pcs?|pieces?))\b"
+    r"lunch(?:es)?|bowls?|box(?:es)?|bed|over|\d{2,}\s?(?:pcs?|pieces?))\b"
 )
 #: "Available as nigiri or sashimi" describes the dish above it.
 ABOUT_ONE = re.compile(r"\b(?:available|served?|form|choice|choose|between|comes?|atop|with)\b")
@@ -344,6 +351,10 @@ class MenuReader:
                 last = draft.items[-1]
                 last.issues = [i for i in last.issues if i != "No price found"] + ["Market price"]
                 return
+            if waiting and pieces is None and self._second_name(draft.items[-1], section, plain):
+                self._describe(draft.items[-1], line)
+                draft.items[-1].also = _strip_name(line.text)
+                return
             if draft.items and self._is_description(line.text, plain, following, waiting):
                 self._describe(draft.items[-1], line)
                 return
@@ -466,6 +477,21 @@ class MenuReader:
     @staticmethod
     def _style(plain: str) -> Style | None:
         return next((style for pattern, style in STYLE_WORDS if pattern.search(plain)), None)
+
+    def _second_name(self, item: DraftItem, section: _Section, plain: str) -> bool:
+        """ "Eel", and on the next line "Unagi": one dish, whose price comes after both."""
+        alone = " / " not in item.source and item.style in ("nigiri", "sashimi")
+        if not alone or not item.cut or not self._find(plain):
+            return False
+        if self._style(plain) or self._style(normalize(item.name)):
+            return False
+        if FLAVORED.search(plain) or read_preparation(plain) not in (None, item.preparation):
+            return False
+        cut = self._dish(plain, section).cut
+        if cut == item.cut:
+            return True
+        # "Akami", and under it "Lean bluefin tuna".
+        return item.cut in VAGUER.get(cut or "", ()) and len(plain.split()) > 2
 
     def _is_description(
         self, text: str, plain: str, following: SourceLine | None, waiting: bool

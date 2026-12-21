@@ -491,3 +491,21 @@ def test_a_sentence_about_one_dish_is_not_a_heading(reader: MenuReader) -> None:
 def test_a_plate_count_does_not_reach_the_next_heading(reader: MenuReader) -> None:
     menu = "Nigiri sushi (5 pcs)\nSashimi\nSalmon $13.95"
     assert found(reader, menu) == [("salmon", "sashimi", 13.95, None)]
+
+
+def test_a_second_name_belongs_to_the_dish_above(reader: MenuReader) -> None:
+    menu = "Nigiri (2 pcs)\nEel\nUnagi\n$8\nTuna Maguro\nfresh bluefin tuna\n$9"
+    assert found(reader, menu) == [("unagi", "nigiri", 8.0, 2), ("maguro", "nigiri", 9.0, 2)]
+
+
+def test_two_kinds_of_one_fish_stay_two_dishes(reader: MenuReader) -> None:
+    menu = "Nigiri\nTuna\nFatty Tuna\n$9\nSalmon\nSeared Salmon\n$8"
+    assert found(reader, menu) == [
+        ("toro-any", "nigiri", 9.0, None),
+        ("salmon", "nigiri", 8.0, None),
+    ]
+
+
+def test_a_vague_first_name_gives_way_to_the_second(reader: MenuReader) -> None:
+    lines = read(reader, "Nigiri\nEgg\nTamago\n$5\nEel\nUnagi\n$8").lines
+    assert [(x.name, x.price) for x in lines] == [("Tamago", 5.0), ("Eel", 8.0)]
