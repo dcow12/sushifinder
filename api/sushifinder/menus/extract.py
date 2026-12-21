@@ -247,6 +247,12 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
     if PART_OF.search(plain) or MIXED.search(normalize(item.source)):
         return "dish"
     raw = item.style in ("nigiri", "sashimi")
+    if (
+        raw
+        and item.cut == "kani"
+        and re.search(r"\b(?:imitation crab|surimi|kanikama)\b", normalize(item.source))
+    ):
+        return "The description names imitation crab; confirm the item"
     if raw and (KITCHEN.search(plain) or FRIED.search(item.source)):
         return "dish"
     if raw and DASH.search(item.source) and not DASH.search(item.name) and DISH.search(item.source):

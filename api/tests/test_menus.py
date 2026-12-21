@@ -522,3 +522,14 @@ def test_an_item_count_overrides_both_section_counts(reader: MenuReader) -> None
         ("salmon", "nigiri", 5.75, 2),
         ("salmon", "sashimi", 5.75, 3),
     ]
+
+
+def test_crab_with_a_conflicting_description_waits_for_review(reader: MenuReader) -> None:
+    result = read(reader, "Nigiri (2 pcs)\nKani $6\nimitation crab\nTuna $7")
+    assert [(x.cut, x.price) for x in result.lines] == [("maguro", 7)]
+    assert len(result.doubts) == 1
+    assert "imitation crab" in result.doubts[0].why
+    # An explicitly named imitation-crab item remains searchable as such.
+    assert found(reader, "Nigiri (2 pcs)\nImitation crab $6") == [
+        ("kanikama", "nigiri", 6, 2),
+    ]
