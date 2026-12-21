@@ -332,3 +332,25 @@ def test_a_plate_is_not_priced_by_its_fish(reader: MenuReader) -> None:
     menu += "10 pcs of fresh yellowtail $35"
     lines = read(reader, menu).lines
     assert [(x.name, x.price, x.pieces) for x in lines] == [("Fresh yellowtail", 35.0, 10)]
+
+
+def test_one_price_for_a_list_of_fish(reader: MenuReader) -> None:
+    assert found(reader, "Nigiri\nTuna, Salmon, Shrimp $18") == []
+    assert [x[2] for x in found(reader, "Nigiri\nTuna, Salmon, Shrimp $12 each")] == [12.0] * 3
+    assert [x[2] for x in found(reader, "Nigiri\nTuna, Salmon, Shrimp $3.50")] == [3.5] * 3
+
+
+def test_a_price_stuck_between_two_names(reader: MenuReader) -> None:
+    lines = read(reader, "Nigiri\nWhite Tuna5.95 Yellowtail(Hamachi)6.95").lines
+    assert [(x.cut, x.price) for x in lines] == [("albacore", 5.95), ("hamachi", 6.95)]
+    row = "5.95 Tuna Roll7.95 Eel Cucumber Roll8.95 Salmon Roll"
+    prices = {x.cut: x.price for x in read(reader, f"Rolls\n{row}").lines}
+    assert prices == {"maguro": 5.95, "unagi": 7.95, "salmon": 8.95}
+
+
+def test_marks_for_raw_and_cooked_are_not_names(reader: MenuReader) -> None:
+    menu = "Sashimi: 3 Pcs. per Order\n" + "R Tuna 5.99\nC Eel 5.99\nM Salmon 5.75\n" * 4
+    menu += "R Spicy Scallop Sushi 6.50(2 pcs only/Sushi Only)"
+    lines = read(reader, menu).lines
+    assert [x.name for x in lines] == ["Tuna", "Eel", "Salmon", "Spicy Scallop Sushi"]
+    assert (lines[-1].style, lines[-1].pieces) == ("nigiri", 2)

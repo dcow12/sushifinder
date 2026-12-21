@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import io
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 from ..query import normalize
@@ -70,6 +71,8 @@ PITCH = re.compile(r"^\W*(?:order|try|enjoy|discover|visit|join)\b", re.I)
 CALORIES = re.compile(r"\b\d+ ?cal\b", re.I)
 #: "10. SEA SCALLOP", "104) Crab" and "A5) Cucumber Roll": the number of the dish.
 ORDINAL = re.compile(r"^\W{0,3}[A-Z]?\d{1,3}\s*[.):]\s*(?=[^\d\s])")
+#: "R Tuna", "C Eel", "V Cucumber Roll": raw, cooked, vegetable.
+MARK = re.compile(r"^([A-Z])\s+(?=[A-Z][a-z])")
 BARE_NUMBER = re.compile(r"^(\d{1,3})\s+(?=[A-Z])")
 PRICE_ONLY = re.compile(r"^\$?\s*\d{1,3}(?:\.\d{1,2})?$")
 GLUED = re.compile(r"^(\$?\d{1,3}(?:\.\d{2})?)(?=[A-Z*])")
@@ -80,7 +83,10 @@ PART_OF = re.compile(r"^of\b.*\b(?:rolls?|sushi|nigiri|sashimi)\b")
 #: "Sushi Appetizer (Tuna, Tai, Shrimp)" is one price for all of them together.
 MIXED = re.compile(r"^(?:\d+ )?(?:sushi|sashimi) appetizers?\b")
 #: What is left at the ends of a name when a menu breaks its lines.
-LOOSE_ENDS = re.compile(r"^of\s+|(?:\s+(?:with|and|or|of|&|topped)|[\s,&])+$", re.I)
+SUSHI_ONLY = re.compile(r"\bsushi only\b", re.I)
+LOOSE_ENDS = re.compile(
+    r"^of\s+|\s+only(?:/\s*sushi only)?$|(?:\s+(?:with|and|or|of|&|topped)|[\s,&])+$", re.I
+)
 DASH = re.compile(r"\s[–—-]\s")
 ROLL = re.compile(r"\b(?:rolls?|maki|futomaki|hosomaki|temaki)\b")
 
@@ -103,10 +109,29 @@ class Extract:
 
 
 def page_lines(page: Page) -> list[SourceLine]:
-    lines = [line._replace(text=ORDINAL.sub("", line.text)) for line in _raw_lines(page)]
+    lines = [
+        line._replace(text=text)
+        for line in _raw_lines(page)
+        for text in _price_first(ORDINAL.sub("", line.text))
+    ]
     if _numbered([line.text for line in lines]):
         lines = [line._replace(text=BARE_NUMBER.sub("", line.text)) for line in lines]
+    marks = [m.group(1) for line in lines if (m := MARK.match(line.text))]
+    if len(marks) >= 12 and len(set(marks)) >= 3:
+        lines = [line._replace(text=MARK.sub("", line.text)) for line in lines]
     return lines
+
+
+def _price_first(row: str) -> list[str]:
+    """Dishes with their price behind them: "5.95 Tuna Roll7.95 Eel Roll" is a 5.95 tuna roll."""
+    row = STUCK.sub(r" \1", row)
+    start = re.sub(r"^\([^)]*\)\s*", "", row)
+    parts = re.split(r"(?:^|\s)\$?(\d{1,3}\.\d{2})(?=\s+[A-Z])", start)
+    if parts[0].strip() or len(parts) < 5 or re.search(r"\d\.\d{2}\W*$", start):
+        return [row]
+    return [
+        f"{name.strip()}  {price}" for price, name in zip(parts[1::2], parts[2::2], strict=True)
+    ]
 
 
 def _numbered(texts: list[str]) -> bool:
@@ -161,13 +186,18 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
         result.text_lines += len(lines)
         draft = reader.read(lines)
         named = {item.cut for item in draft.items if item.cut}
+        fish = Counter(source for source, _ in {(i.source, i.cut) for i in draft.items if i.cut})
         for item in draft.items:
             why = _refusal(item, len(named) >= MENU_NAMES)
+            if fish[item.source] > 1 and _one_plate(item):
+                why = "One price for several fish, which may be a plate"
             if why:
                 if item.cut and item.price and why != "dish":
                     result.doubts.append(Doubt(item.source[:200], item.name, why, page.url))
                 continue
             item.name = _tidy(item.name)
+            if item.style == "sashimi" and SUSHI_ONLY.search(item.source):
+                item.style = "nigiri"
             line = _line(place.id, item, page.url, today)
             key = (line.cut, line.style, normalize(line.name))
             before = seen.get(key)
@@ -220,6 +250,12 @@ def _id(*parts: str) -> str:
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:12]
 
 
+def _one_plate(item: DraftItem) -> bool:
+    """ "Tuna, Salmon, Shrimp, White Fish 18" is one plate unless the menu says "each"."""
+    amounts = re.findall(r"\d{1,3}(?:\.\d{2})?(?!\d)", item.source)
+    return (item.price or 0) >= 10 and len(amounts) == 1 and "each" not in item.source.lower()
+
+
 def _tidy(name: str) -> str:
     name = re.sub(r"\s+", " ", LOOSE_ENDS.sub("", name))
     return name[:1].upper() + name[1:]
@@ -227,6 +263,8 @@ def _tidy(name: str) -> str:
 
 def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
     assert item.cut
+    # "1 pc" of a roll is the whole roll, not a slice of it.
+    whole = item.style == "roll" and item.pieces == 1
     return PlaceLine(
         id=_id(place, item.cut, item.style, normalize(item.name)),
         place=place,
@@ -234,7 +272,7 @@ def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
         name=item.name,
         style=item.style,
         price=item.price,
-        pieces=item.pieces if item.pieces_stated else None,
+        pieces=item.pieces if item.pieces_stated and not whole else None,
         menu_text=item.source[:240],
         url=url,
         read_on=today,

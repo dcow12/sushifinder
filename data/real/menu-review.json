@@ -1610,9 +1610,23 @@
   "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
  },
  {
+  "place": "sushi-q5-westminster",
+  "text": "with fresh salmon, tuna  12",
+  "name": "With fresh salmon",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "with fresh salmon, tuna  12",
+  "name": "Tuna",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
+ },
+ {
   "place": "tokyo-sushi-north-east",
-  "text": "5.95 Salmon(Sake)5.95 Tuna(Maguro)5.95 White Tuna5.95 Yellowtail(Hamachi)5.95 Smoked Salmon5.95 Octopus(Tako)5.95 Red Snapper(Tai)5.95 Scallop(Hotate)5.95 Shrimp(Ebi)5.95 Red Clam(Hokkigai)5.95 Eel(Un",
-  "name": "Flying Fish Roe(Masago) Striped Bass5.95 Crab",
+  "text": "Flying Fish Roe(Masago)  5.95",
+  "name": "Flying Fish Roe(Masago)",
   "why": "Names more than one fish",
   "url": "https://tokyonortheast.com/menu.php"
  },
@@ -1760,21 +1774,21 @@
   "place": "matsutake-sushi-steak-frederick",
   "text": "Lobster, shrimp & scallop $35.95",
   "name": "Lobster",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "why": "One price for several fish, which may be a plate",
   "url": "https://www.matsutakerestaurant.com/"
  },
  {
   "place": "matsutake-sushi-steak-frederick",
   "text": "Lobster, shrimp & scallop $35.95",
   "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "why": "One price for several fish, which may be a plate",
   "url": "https://www.matsutakerestaurant.com/"
  },
  {
   "place": "matsutake-sushi-steak-frederick",
   "text": "Lobster, shrimp & scallop $35.95",
   "name": "Scallop",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "why": "One price for several fish, which may be a plate",
   "url": "https://www.matsutakerestaurant.com/"
  },
  {
@@ -1786,14 +1800,14 @@
  },
  {
   "place": "lin-hibachi-havre-de-grace",
-  "text": "(Fried wonton filled with crabmeat, cream cheese, celery and onion) 7.95 Mozzarella Sticks (6pc)10.95 Coconut Shrimp(7)Ap",
-  "name": "Mozzarella Sticks Coconut Shrimp(7)Ap",
+  "text": "Coconut Shrimp(7)Ap  10.95",
+  "name": "Coconut Shrimp Ap",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "http://www.linshibachi.com/menu.php"
  },
  {
   "place": "lin-hibachi-havre-de-grace",
-  "text": "5.95 Salmon(Sake)5.95 Tuna(Maguro)5.95 White Tuna5.95 Yellowtail(Hamachi)5.95 Smoked Salmon5.95 Octopus(Tako)5.95 Red Snapper(Tai)5.95 Scallop(Hibach)5.95 Shrimp(Ebi)5.95 Red Clam(Hokkigai)5.95 Eel(Un",
+  "text": "Flying Fish Roe(Masago)  5.95",
   "name": "Flying Fish Roe(Masago)",
   "why": "Names more than one fish",
   "url": "http://www.linshibachi.com/menu.php"
@@ -2293,6 +2307,20 @@
   "text": "Crab Stick (Kani)  8",
   "name": "Crab Stick (Kani)",
   "why": "Names more than one fish",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "with fresh salmon, tuna  12",
+  "name": "With fresh salmon",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "with fresh salmon, tuna  12",
+  "name": "Tuna",
+  "why": "One price for several fish, which may be a plate",
   "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
  },
  {
@@ -3137,29 +3165,106 @@
  },
  {
   "place": "osaka-japanese-steak-house-sushi-culpeper",
-  "text": "R Mango Pepper Tuna 11.25 / 6pcs sliced seared tuna with mango, mango salsa sauce",
-  "name": "R Mango Pepper Tuna",
+  "text": "Tako Su 9.50 / Octopus, red snapper, white tuna, yellowtail shrimp cucumber in ponzu sauce.",
+  "name": "Tako Su",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://osakava.com/menu.html"
  },
  {
   "place": "osaka-japanese-steak-house-sushi-culpeper",
-  "text": "R Salmon Tataki 9.25 / Deep fried & coated with sweet & hot tangy bang bang sauce / Miso Soup1.99 / Soy bean broth w. seaweed, tofu & scallion / Clear chicken broth soup w. scallion & mushroom / Grill",
-  "name": "R Salmon Tataki",
+  "text": "Tuna Tataki 9.25 / Sliced seared tuna w. sesame seed served w, ponzu sauce",
+  "name": "Tuna Tataki",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://osakava.com/menu.html"
  },
  {
   "place": "osaka-japanese-steak-house-sushi-culpeper",
-  "text": "C Crab Stick(Kani) 4.75",
-  "name": "C Crab Stick(Kani)",
+  "text": "Pepper Tuna 9.25",
+  "name": "Pepper Tuna",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Yellowtail Jalapeno 10.75 / Jalapeno on fresh yellowtial with ponzu sauce",
+  "name": "Yellowtail Jalapeno",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Mango Pepper Tuna 11.25 / 6pcs sliced seared tuna with mango, mango salsa sauce",
+  "name": "Mango Pepper Tuna",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Salmon Tataki 9.25 / Deep fried & coated with sweet & hot tangy bang bang sauce",
+  "name": "Salmon Tataki",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Shrimp 8.99",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Scallop 10.99",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Lobster 15.99 / Soy bean broth w. seaweed, tofu & scallion / Clear chicken broth soup w. scallion & mushroom / Grilled chicken & mixed greens w. teriyaki sauce",
+  "name": "Lobster",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Shrimp & Scallop 23.75 / The most tender pieces of grilled fillet w. chicken",
+  "name": "Shrimp & Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Shrimp 6.95",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Scallop 8.50",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Lobster 15.75 / Served w. Clear Chicken Broth Soup, Fried Rice & Oriential Vegetables",
+  "name": "Lobster",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://osakava.com/menu.html"
+ },
+ {
+  "place": "osaka-japanese-steak-house-sushi-culpeper",
+  "text": "Crab Stick(Kani) 4.75",
+  "name": "Crab Stick(Kani)",
   "why": "Names more than one fish",
   "url": "https://osakava.com/menu.html"
  },
  {
   "place": "osaka-japanese-steak-house-sushi-culpeper",
-  "text": "V Oshinko Roll(Japanese Pickles)4.99",
-  "name": "V Oshinko Roll(Japanese Pickles)",
+  "text": "Oshinko Roll(Japanese Pickles) 4.99",
+  "name": "Oshinko Roll(Japanese Pickles)",
   "why": "“japanese” was read as japanese a5",
   "url": "https://osakava.com/menu.html"
  },
@@ -3641,6 +3746,20 @@
  },
  {
   "place": "osaka-japanese-steakhouse-seafood-alexandria",
+  "text": "Seafood Combination (Lobster, Shrimp, Scallop) $48",
+  "name": "Seafood Combination  Lobster",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://www.osakakingstowne.com/dinner/"
+ },
+ {
+  "place": "osaka-japanese-steakhouse-seafood-alexandria",
+  "text": "Seafood Combination (Lobster, Shrimp, Scallop) $48",
+  "name": "Shrimp",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://www.osakakingstowne.com/dinner/"
+ },
+ {
+  "place": "osaka-japanese-steakhouse-seafood-alexandria",
   "text": "Shrimp $14",
   "name": "Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -3712,8 +3831,57 @@
  {
   "place": "tachibana-japanese-restaurant-mclean",
   "text": "Tuna, Salmon, Shrimp, White Fish,  18",
+  "name": "Tuna",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Salmon, Shrimp, White Fish,  18",
+  "name": "Salmon",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Salmon, Shrimp, White Fish,  18",
+  "name": "Shrimp",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Salmon, Shrimp, White Fish,  18",
   "name": "White Fish",
-  "why": "Could be more than one cut",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna,  Salmon, Shrimp, Mackerel,  18",
+  "name": "Tuna",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna,  Salmon, Shrimp, Mackerel,  18",
+  "name": "Salmon",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna,  Salmon, Shrimp, Mackerel,  18",
+  "name": "Shrimp",
+  "why": "One price for several fish, which may be a plate",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna,  Salmon, Shrimp, Mackerel,  18",
+  "name": "Mackerel",
+  "why": "One price for several fish, which may be a plate",
   "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
  },
  {
@@ -3937,14 +4105,14 @@
   "place": "tachibana-japanese-restaurant-mclean",
   "text": "(Shrimp, White Fish,  32",
   "name": "Shrimp",
-  "why": "The number may not be a price",
+  "why": "One price for several fish, which may be a plate",
   "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
  },
  {
   "place": "tachibana-japanese-restaurant-mclean",
   "text": "(Shrimp, White Fish,  32",
   "name": "White Fish",
-  "why": "Could be more than one cut",
+  "why": "One price for several fish, which may be a plate",
   "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
  },
  {
@@ -4915,6 +5083,34 @@
  },
  {
   "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "Sashimi Appetizer (Tuna, Salmon, Tai, Octopus,  16.95",
+  "name": "Sashimi Appetizer  Tuna",
+  "why": "One price for several fish, which may be a plate",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf"
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "Sashimi Appetizer (Tuna, Salmon, Tai, Octopus,  16.95",
+  "name": "Salmon",
+  "why": "One price for several fish, which may be a plate",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf"
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "Sashimi Appetizer (Tuna, Salmon, Tai, Octopus,  16.95",
+  "name": "Tai",
+  "why": "One price for several fish, which may be a plate",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf"
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "Sashimi Appetizer (Tuna, Salmon, Tai, Octopus,  16.95",
+  "name": "Octopus",
+  "why": "One price for several fish, which may be a plate",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf"
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
   "text": "Rainbow Roll (Eel, Masago, Avocado topped with  16.95",
   "name": "Rainbow Roll  Eel, Masago, Avocado topped with",
   "why": "Names more than one fish",
@@ -5343,8 +5539,15 @@
  {
   "place": "kobe-stafford",
   "text": "eel sauce, red tobiko  $15.95",
+  "name": "Eel sauce",
+  "why": "One price for several fish, which may be a plate",
+  "url": "https://kobesteakhouseinc.com/wp-content/uploads/2026/12/complete-Sushi-Menu-2026-prices.pdf"
+ },
+ {
+  "place": "kobe-stafford",
+  "text": "eel sauce, red tobiko  $15.95",
   "name": "Red tobiko",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "why": "One price for several fish, which may be a plate",
   "url": "https://kobesteakhouseinc.com/wp-content/uploads/2026/12/complete-Sushi-Menu-2026-prices.pdf"
  },
  {
@@ -6826,6 +7029,13 @@
  },
  {
   "place": "sumo-san-restaurant-richmond",
+  "text": "Rock and Roll Shrimp $11.00 / House favorite! Spicy tuna, cream cheese, and cucumber sushi roll. Tempura fried and topped with mango sauce.",
+  "name": "Rock and Roll Shrimp",
+  "why": "Listed under another kind of food",
+  "url": "http://www.sumosanrva.com/"
+ },
+ {
+  "place": "sumo-san-restaurant-richmond",
   "text": "Shrimp $13.95 / Chicken sautéed with buckwheat noodle, onion, carrot, and green onion.",
   "name": "Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -6870,6 +7080,20 @@
   "place": "sumo-san-restaurant-richmond",
   "text": "Shrimp $18.95 / Wasabi / Spicy wasabi cream sauce with potato, onion, green beans, and napa cabbage served with your choice of:",
   "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sumosanrva.com/"
+ },
+ {
+  "place": "sumo-san-restaurant-richmond",
+  "text": "Crunchy Shrimp $13.95 / Shrimp tempura, crab, avocado, and cucumber topped with smelt roe.",
+  "name": "Crunchy Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sumosanrva.com/"
+ },
+ {
+  "place": "sumo-san-restaurant-richmond",
+  "text": "Eagle Rare $9.00 / Coke, Diet Coke, Sprite, or Ginger Ale",
+  "name": "Eagle Rare",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "http://www.sumosanrva.com/"
  },
