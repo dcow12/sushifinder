@@ -182,6 +182,8 @@ class PlaceResult(Model):
     #: The menu lines that answer the craving, best first.
     lines: list[PlaceLine] = Field(default_factory=list)
     packages: list[PlacePackage] = Field(default_factory=list)
+    #: The package does not name its fish. The place matches because its menu lists it.
+    inferred: bool = False
     #: The lowest price for one piece among those lines.
     per_piece: float | None = None
 
@@ -218,6 +220,14 @@ class PlaceFilters(Model):
     kind: str | None = None
 
 
+class Spread(Model):
+    """Where the answers lie before any price limit, for the grains above the sliders."""
+
+    pieces: list[float] = Field(default_factory=list)
+    packages: list[float] = Field(default_factory=list)
+    miles: list[float] = Field(default_factory=list)
+
+
 class PlaceSearch(Model):
     query: str
     where: Where | None = None
@@ -228,6 +238,8 @@ class PlaceSearch(Model):
     all_of: bool = False
     unknown: list[str]
     excluded: list[str]
+    #: "torched" for "aburi salmon": only lines that say so count.
+    preparation: str | None = None
     #: Names the craving map knows but cannot look up on a menu.
     absent: list[str]
     #: Whether a menu line could ever answer this.
@@ -241,3 +253,4 @@ class PlaceSearch(Model):
     #: Places in reach whose menu was read and does not list it.
     without: int
     points: list[Point]
+    spread: Spread

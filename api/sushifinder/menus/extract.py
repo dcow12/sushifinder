@@ -13,17 +13,23 @@ import re
 from dataclasses import dataclass, field
 
 from ..query import normalize
-from ..reader import DraftItem, DraftTier, MenuReader, SourceLine
+from ..reader import DraftItem, MenuReader, SourceLine
 from ..reader.fetch import Page
 from ..reader.page import read_page
-from ..real.models import PlaceLine, PlacePackage
+from ..real.models import Place, PlaceLine, PlacePackage
+from .ayce import Offer, read_offers
 
 UNSURE_COUNT = "The menu does not say how many pieces"
 NO_PRICE = "No price found"
 MARKET = "Market price"
 #: Most a single order of nigiri, sashimi or one roll plausibly costs.
 MOST = 75.0
-PACKAGE_PRICE = (12.0, 120.0)
+#: Above this, a price without a piece count is more often a dish number or calories.
+MOST_UNCOUNTED = {"nigiri": 28.0, "sashimi": 42.0, "roll": 36.0, "handroll": 20.0}
+#: Below this it is a count: "1 Tuna Roll, 5 pieces of nigiri".
+LEAST = 1.5
+#: Without a dollar sign or cents, a number this high is rarely a price for one order.
+MOST_BARE = 25.0
 #: A list of fish without prices needs this many names before it counts as a menu.
 MENU_NAMES = 5
 #: Cooked mains and sides that carry a fish name.
@@ -32,8 +38,33 @@ DISH = re.compile(
     r"skewers?|cakes?|fritters?|dumplings?|shumai|wrap|sandwich|toast|pizza|nachos?|pasta|filet|"
     r"fillet|lettuce|cocktail|spring|egg|wontons?|bisque|croquettes?|kids?|box|special|"
     r"deluxe|assort\w*|pieces of|choice|any|"
-    r"party|tray|combination|regular|sampler|sushi and|trio|duo)\b"
+    r"party|tray|combination|combo|regular|sampler|sushi and|trio|duo|hibachi|"
+    r"teriyaki|lovers?|love|"
+    r"boat|platter|bowl|don|donburi|chirashi|vegetables?|salad|soup|tartare|ceviche|poke|tacos?|"
+    r"burger|katsu|set|jumbo|omakase|flight|tasting|"
+    r"bacon|carpaccio|legs?|tails?|one item|soft shell crab app\w*)\b"
 )
+#: Two counts in one line describe a plate: "8 pcs nigiri, 15 pcs sashimi", "Tuna (3), Salmon (2)".
+PLATE = re.compile(
+    r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi)\b.*"
+    r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi|\w+ (?:\w+ )?rolls?)\b"
+    r"|^\d{1,2} \w+ (?:\w+ )?roll, \d"
+    r"|\brolls?, ?\d{1,2} ?(?:pcs?|pieces?)\b"
+    r"|\(\d\).*\(\d\)",
+    re.I,
+)
+#: "California Roll (No Masago)" and "Duo combination: select any two".
+NOT_IT = re.compile(
+    r"\b(?:no|without|w/o) \w+|\b(?:select|choose|pick) \w+|\bsummer rolls?\b|\bcombination\b",
+    re.I,
+)
+CALORIES = re.compile(r"\b\d+ ?cal\b", re.I)
+#: "10. SEA SCALLOP" and "104) Crab": the number of the dish.
+ORDINAL = re.compile(r"^\W{0,3}\d{1,3}\s*[.):]\s*(?=[^\d\s])")
+PRICE_ONLY = re.compile(r"^\$?\s*\d{1,3}(?:\.\d{1,2})?$")
+GLUED = re.compile(r"^(\$?\d{1,3}(?:\.\d{2})?)(?=[A-Z*])")
+STUCK = re.compile(r"(?<=[A-Za-z)])(\$?\d{1,3}\.\d{2})(?!\d)")
+
 ROLL = re.compile(r"\b(?:rolls?|maki|futomaki|hosomaki|temaki)\b")
 
 
@@ -55,6 +86,10 @@ class Extract:
 
 
 def page_lines(page: Page) -> list[SourceLine]:
+    return [line._replace(text=ORDINAL.sub("", line.text)) for line in _raw_lines(page)]
+
+
+def _raw_lines(page: Page) -> list[SourceLine]:
     if page.content_type.startswith("application/pdf"):
         return _pdf_lines(page.body)
     if page.content_type.startswith("text/plain"):
@@ -71,12 +106,27 @@ def _pdf_lines(body: bytes) -> list[SourceLine]:
         text = "\n".join(p.extract_text(extraction_mode="layout") for p in pages)
     except (PyPdfError, ValueError, KeyError, TypeError, AttributeError):
         return []  # Broken or unusual files are common, and one of them is not worth a crash.
-    return [SourceLine(row.strip()[:300]) for row in text.splitlines() if row.strip()]
+    return [SourceLine(part[:300]) for row in text.splitlines() for part in split_columns(row)]
 
 
-def extract(place: str, pages: list[Page], reader: MenuReader, today: str) -> Extract:
+def split_columns(row: str) -> list[str]:
+    """A printed row can hold two columns: "Eel Roll   7   Spicy Salmon Roll   8"."""
+    parts: list[str] = []
+    for cell in re.split(r"\s{3,}", row.strip()):
+        glued = GLUED.match(cell)
+        pieces = [glued.group(1), cell[glued.end() :]] if glued else [cell]
+        for piece in filter(None, (STUCK.sub(r" \1", p).strip() for p in pieces)):
+            if PRICE_ONLY.match(piece) and parts:
+                parts[-1] += f"  {piece}"
+            else:
+                parts.append(piece)
+    return parts
+
+
+def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> Extract:
     result = Extract()
     seen: dict[tuple[str, str, str], PlaceLine] = {}
+    offers: dict[str | None, PlacePackage] = {}
     for page in pages:
         lines = page_lines(page)
         result.text_lines += len(lines)
@@ -88,16 +138,19 @@ def extract(place: str, pages: list[Page], reader: MenuReader, today: str) -> Ex
                 if item.cut and item.price and why != "dish":
                     result.doubts.append(Doubt(item.source[:200], item.name, why, page.url))
                 continue
-            line = _line(place, item, page.url, today)
+            line = _line(place.id, item, page.url, today)
             key = (line.cut, line.style, normalize(line.name))
             before = seen.get(key)
             # The same dish on a second page: keep the one that says more.
             if before is None or (before.price is None and line.price is not None):
                 seen[key] = line
-        for tier in draft.tiers:
-            package = _package(place, tier, page.url, today)
-            if package and package.id not in {p.id for p in result.packages}:
-                result.packages.append(package)
+        read = read_offers([line.text for line in lines], place.name, place.city)
+        for offer in read.found:
+            offers.setdefault(offer.meal, _package(place.id, offer, page.url, today))
+        result.doubts += [Doubt(text, "AYCE", why, page.url) for text, why in read.unsure[:2]]
+    if len(offers) > 1:
+        offers.pop(None, None)
+    result.packages = list(offers.values())
     result.lines = list(seen.values())
     return result
 
@@ -105,6 +158,8 @@ def extract(place: str, pages: list[Page], reader: MenuReader, today: str) -> Ex
 def _refusal(item: DraftItem, menu: bool) -> str | None:
     """Why a line is not published. "dish" means it is simply not sushi."""
     plain = normalize(item.name)
+    if any(p.search(item.source) for p in (PLATE, CALORIES, NOT_IT)):
+        return "dish"
     if not item.cut or DISH.search(plain) or len(plain.split()) > 7:
         return "dish"
     if item.style in ("roll", "handroll") and not ROLL.search(plain):
@@ -116,8 +171,13 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
         return serious[0]
     if item.price is None:
         return None if menu and len(plain.split()) <= 5 else "dish"
-    if item.price > MOST:
+    pieces = item.pieces if item.pieces_stated else None
+    if item.price < LEAST or (pieces and item.price / pieces < 0.75):
+        return "The price is unusually low"
+    if item.price > (MOST if pieces else MOST_UNCOUNTED[item.style]):
         return "The price is unusually high"
+    if "$" not in item.source and item.price > MOST_BARE and not item.price % 1:
+        return "The number may not be a price"
     return None
 
 
@@ -145,23 +205,15 @@ def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
     )
 
 
-def _package(place: str, tier: DraftTier, url: str, today: str) -> PlacePackage | None:
-    if tier.price is None or not PACKAGE_PRICE[0] <= tier.price <= PACKAGE_PRICE[1]:
-        return None
-    if tier.issues and not tier.keep:
-        return None
-    plain = normalize(f"{tier.name} {tier.source}")
-    meal = next((m for m in ("lunch", "dinner") if m in plain), None)
+def _package(place: str, offer: Offer, url: str, today: str) -> PlacePackage:
     return PlacePackage(
-        id=_id(place, "package", normalize(tier.name), str(tier.price)),
+        id=_id(place, "package", offer.meal or ""),
         place=place,
-        name=tier.name,
-        price=tier.price,
-        time_limit_minutes=tier.minutes,
-        meal=meal if not ("lunch" in plain and "dinner" in plain) else None,
-        includes=[i.cut for i in tier.includes],
-        excludes=tier.excludes,
-        menu_text=tier.source[:400],
+        name=f"{offer.meal.title()} AYCE" if offer.meal else "AYCE",
+        price=offer.price,
+        time_limit_minutes=offer.minutes,
+        meal=offer.meal,
+        menu_text=offer.text,
         url=url,
         read_on=today,
         first_seen=today,

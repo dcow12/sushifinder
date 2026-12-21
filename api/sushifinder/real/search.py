@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from ..ontology import Ontology
 from ..query import normalize
+from ..reader.vocabulary import read_preparation
 from ..schemas import Match
 from ..search import RANK, Craving, SearchService
 from .models import (
@@ -22,6 +23,7 @@ from .models import (
     PlaceResult,
     PlaceSearch,
     Point,
+    Spread,
     Where,
 )
 from .store import RealData
@@ -94,11 +96,22 @@ class PlaceSearchService:
             cards = [c for c in cards if c.kind == kind]
         by_id = {c.id: c for c in cards}
 
-        if craving.browsing:
-            results = self._browse(cards, filters)
-        else:
-            results = self._answers(by_id, craving, filters, all_of)
+        # "Aburi" is not a fish, so the reader reports it as unknown.
+        unknown = craving.parsed.unknown
+        style_of = {word: read_preparation(word) for word in unknown}
+        preparation = next((p for p in style_of.values() if p), None)
+        if preparation:
+            unknown = [word for word in unknown if style_of[word] != preparation]
+
+        def answer(limits: PlaceFilters) -> list[PlaceResult]:
+            if craving.browsing:
+                return self._browse(cards, limits)
+            return self._answers(by_id, craving, limits, all_of, preparation)
+
+        results = answer(filters)
         results.sort(key=_order(filters.sort))
+        free = filters.model_copy(update={"max_piece_price": None, "max_ayce_price": None})
+        spread = _spread(results if free == filters else answer(free))
 
         matched = {r.place.id for r in results}
         rest = [c for c in cards if c.id not in matched and c.level == "sushi"]
@@ -120,7 +133,8 @@ class PlaceSearchService:
             filters=filters,
             craving=cuts,
             all_of=all_of and len(self._parts(craving)) > 1,
-            unknown=craving.parsed.unknown,
+            unknown=unknown,
+            preparation=preparation,
             excluded=craving.parsed.excluded,
             absent=craving.parsed.absent,
             answerable=answerable,
@@ -144,6 +158,7 @@ class PlaceSearchService:
                 ),
                 *(Point(id=c.id, name=c.name, lat=c.lat, lng=c.lng, kind="unread") for c in unread),
             ],
+            spread=spread,
         )
 
     @staticmethod
@@ -173,10 +188,16 @@ class PlaceSearchService:
         return results
 
     def _answers(
-        self, cards: dict[str, PlaceCard], craving: Craving, filters: PlaceFilters, all_of: bool
+        self,
+        cards: dict[str, PlaceCard],
+        craving: Craving,
+        filters: PlaceFilters,
+        all_of: bool,
+        preparation: str | None,
     ) -> list[PlaceResult]:
         matches = craving.matches
-        lines = self._data.lines(matches) if matches and filters.mode != "ayce" else {}
+        lines = self._data.lines(matches) if matches else {}
+        package_only = filters.mode == "ayce"
         packages = self._data.packages(cards) if filters.mode != "alacarte" else {}
         parts = self._parts(craving) if all_of else []
         results = []
@@ -185,24 +206,29 @@ class PlaceSearchService:
                 line
                 for line in lines.get(card.id, [])
                 if _fits(line, filters)
+                and (preparation is None or line.preparation == preparation)
                 and craving.allows(self._ontology.by_id[line.cut], line.preparation)
             ]
             named = {line.cut for line in fit}
             if len(parts) > 1 and not all(named & part for part in parts):
                 continue
-            offers = [
-                p
-                for p in _affordable(packages.get(card.id, []), filters)
-                if any(matches.get(cut) in ("direct", "meaning") for cut in p.includes)
-            ]
-            if not fit and not offers:
+            asked = {cut for cut, match in matches.items() if match in ("direct", "meaning")}
+            affordable = _affordable(packages.get(card.id, []), filters)
+            offers = [p for p in affordable if asked.intersection(p.includes)]
+            inferred = False
+            if not offers and named & asked:
+                # The package names no fish, but the menu it is sold with does.
+                offers = [p for p in affordable if not p.includes and not asked & set(p.excludes)]
+                inferred = bool(offers)
+            if not offers and (package_only or not fit):
                 continue
             ranks = [matches[line.cut] for line in fit]
             ranks += [matches[c] for p in offers for c in p.includes if c in matches]
             best: Match = min(ranks, key=lambda m: RANK[m])
             fit = [line for line in fit if (matches[line.cut] == "related") == (best == "related")]
             fit.sort(key=lambda x: (RANK[matches[x.cut]], _cost(x), x.name))
-            prices = [p for line in fit if (p := line.per_piece) is not None]
+            counted = [] if package_only else fit
+            prices = [p for line in counted if (p := line.per_piece) is not None]
             results.append(
                 PlaceResult(
                     place=card,
@@ -210,6 +236,7 @@ class PlaceSearchService:
                     reason=craving.reasons.get(fit[0].cut) if fit else None,
                     lines=fit[:6],
                     packages=offers,
+                    inferred=inferred,
                     per_piece=round(min(prices), 4) if prices else None,
                 )
             )
@@ -220,6 +247,15 @@ class PlaceSearchService:
         """The cuts behind each fish that was named: yellowtail, and fatty tuna."""
         named = [t for t in craving.parsed.terms if t.cuts and not t.qualifier]
         return [set(t.cuts) for t in named]
+
+
+def _spread(results: list[PlaceResult], most: int = 400) -> Spread:
+    direct = [r for r in results if r.match != "related"][:most]
+    return Spread(
+        pieces=[r.per_piece for r in direct if r.per_piece is not None],
+        packages=[r.packages[0].price for r in direct if r.packages],
+        miles=[r.place.distance_mi for r in direct if r.place.distance_mi is not None],
+    )
 
 
 def _fits(line: PlaceLine, filters: PlaceFilters) -> bool:

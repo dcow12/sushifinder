@@ -1211,6 +1211,11 @@ export interface components {
             lines?: components["schemas"]["PlaceLine"][];
             /** Packages */
             packages?: components["schemas"]["PlacePackage"][];
+            /**
+             * Inferred
+             * @default false
+             */
+            inferred: boolean;
             /** Perpiece */
             perPiece?: number | null;
         };
@@ -1231,6 +1236,8 @@ export interface components {
             unknown: string[];
             /** Excluded */
             excluded: string[];
+            /** Preparation */
+            preparation?: string | null;
             /** Absent */
             absent: string[];
             /** Answerable */
@@ -1249,6 +1256,7 @@ export interface components {
             without: number;
             /** Points */
             points: components["schemas"]["Point"][];
+            spread: components["schemas"]["Spread"];
         };
         /**
          * Point
@@ -1468,6 +1476,18 @@ export interface components {
             updated?: string | null;
             /** Checked */
             checked: string;
+        };
+        /**
+         * Spread
+         * @description Where the answers lie before any price limit, for the grains above the sliders.
+         */
+        Spread: {
+            /** Pieces */
+            pieces?: number[];
+            /** Packages */
+            packages?: number[];
+            /** Miles */
+            miles?: number[];
         };
         /** Started */
         Started: {

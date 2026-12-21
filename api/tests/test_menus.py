@@ -1,0 +1,156 @@
+"""Reading menus without a person: what is published, and what is left for review."""
+
+from __future__ import annotations
+
+import pytest
+
+from sushifinder.config import REPO_DIR
+from sushifinder.menus.ayce import read_offers
+from sushifinder.menus.extract import extract, page_lines, split_columns
+from sushifinder.menus.run import add_prices, keep_history
+from sushifinder.ontology import Ontology
+from sushifinder.reader import MenuReader
+from sushifinder.reader.fetch import Page
+from sushifinder.real.models import Place, PlaceMenu
+
+
+@pytest.fixture(scope="module")
+def reader() -> MenuReader:
+    return MenuReader(Ontology.load(REPO_DIR / "data"), settle=True)
+
+
+def place(name: str = "Test Sushi", city: str | None = "Norfolk") -> Place:
+    return Place(
+        id="test", name=name, lat=36.9, lng=-76.2, state="VA", county="51710",
+        county_name="Norfolk city", city=city, level="sushi", evidence=[], status="open",
+        sources=[], facts={}, first_seen="2026-12-21", last_checked="2026-12-21",
+    )  # fmt: skip
+
+
+def read(reader: MenuReader, text: str, day: str = "2026-12-21", **about):
+    page = Page("https://sushi.example/menu", "text/plain", text.encode())
+    return extract(place(**about), [page], reader, day)
+
+
+def found(reader: MenuReader, text: str) -> list[tuple]:
+    return [(x.cut, x.style, x.price, x.pieces) for x in read(reader, text).lines]
+
+
+def test_a_plain_menu(reader: MenuReader) -> None:
+    menu = "Nigiri (2 pcs)\nSalmon $7.50\nFluke $8\nFatty Tuna $16\nRolls\nEel Cucumber Roll $9"
+    assert found(reader, menu) == [
+        ("salmon", "nigiri", 7.5, 2),
+        ("hirame", "nigiri", 8.0, 2),
+        # The menu does not say which toro, so neither does this.
+        ("toro-any", "nigiri", 16.0, 2),
+        ("unagi", "roll", 9.0, None),
+    ]
+
+
+def test_the_number_of_a_dish_is_not_its_price(reader: MenuReader) -> None:
+    menu = "Sashimi\n10. SEA SCALLOP (hotategai) .\n104. Crab Meat $6.95\n3. Fatty Tuna\n4. Squid\n"
+    menu += "5. Octopus\n6. Salmon"
+    prices = {cut: price for cut, _, price, _ in found(reader, menu)}
+    assert prices == {
+        "hotate": None, "kani": 6.95, "toro-any": None, "ika": None, "tako": None, "salmon": None,
+    }  # fmt: skip
+
+
+def test_two_printed_columns_are_two_dishes() -> None:
+    row = "*Eel Avocado Roll               7                 Spicy Salmon Roll      8.50"
+    assert split_columns(row) == ["*Eel Avocado Roll  7", "Spicy Salmon Roll  8.50"]
+    assert split_columns("Eel Cucumber      7Dynamite Roll    9") == [
+        "Eel Cucumber  7",
+        "Dynamite Roll  9",
+    ]
+    assert split_columns("Hotate/Sea scallop11.00") == ["Hotate/Sea scallop 11.00"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Hibachi Shrimp $14.95",
+        "Salmon Lover $23.95",
+        "8 PCS. NIGIRI, 15 PCS. SASHIMI, 2 California Hand Rolls $64",
+        "Tuna (3), Salmon (2), White Fish (2) $22",
+        "salmon avocado roll, 4 pcs salmon sushi $21",
+        "Maine Lobster Tail & One Item $40",
+        "Salmon Teriyaki $18",
+        "Bacon Scallop $9",
+        "Tuna 40 CAL",
+        "California Roll (No Masago) $6.50",
+        "Lobster, Duo Combination: Select Any Two Items",
+        "Shrimp Summer Roll $7",
+    ],
+)
+def test_plates_and_cooked_mains_are_left_out(reader: MenuReader, line: str) -> None:
+    assert found(reader, f"Sashimi\nYellowtail $12\n{line}") == [("hamachi", "sashimi", 12.0, None)]
+
+
+def test_odd_numbers_wait_for_a_person(reader: MenuReader) -> None:
+    result = read(reader, "Sashimi\nYellowtail $12\nMasago Raw 47\nTuna $1")
+    assert [x.cut for x in result.lines] == ["hamachi"]
+    assert len([d for d in result.doubts if "price" in d.why]) == 2
+
+
+def test_fish_without_prices_needs_a_real_list(reader: MenuReader) -> None:
+    assert found(reader, "Nigiri\nWe love salmon\nSalmon") == []
+
+
+ADULT = "All You Can Eat / Lunch / Monday to Friday / Adult $18.99 / Kids: (age 7-11) $10.99"
+
+
+@pytest.mark.parametrize(
+    ("text", "offers"),
+    [
+        (ADULT, {"lunch": 18.99}),
+        ("Lunch AYCE $17.99 (Mon–Fri) / Dinner AYCE $25.99", {"lunch": 17.99, "dinner": 25.99}),
+        ("AYCE Prices: / ADULTS: $40 per person (Sashimi +$10) / KIDS AGES 4-6: $16", {None: 40.0}),
+        ("All you can eat / Same price for lunch and dinner / Adult $26.99", {None: 26.99}),
+        ("AYCE #95 Takeout #91 · $92.50", {}),
+        ("the 3 rolls lunch deal is better than all you can eat, I paid $35", {}),
+        ("All you can eat · 57 numbered dishes / Adult $16.99", {None: 16.99}),
+        ("All-you-can-eat / Kids (age 7–11) $13.99", {}),
+    ],
+)  # fmt: skip
+def test_all_you_can_eat_prices(text: str, offers: dict) -> None:
+    read = read_offers(text.split(" / "), "Test Sushi", "Norfolk")
+    assert {o.meal: o.price for o in read.found} == offers
+
+
+def test_offers_of_another_branch_and_of_grills_are_not_published() -> None:
+    chain = [
+        "Dinner AYCE $25.99",
+        "All-You-Can-Eat is available at our Christiansburg location.",
+    ]
+    assert read_offers(chain, "Test Sushi", "Blacksburg").found == []
+    assert read_offers(chain, "Test Sushi", "Blacksburg").unsure
+    assert len(read_offers(chain, "Test Sushi", "Christiansburg").found) == 1
+    grill = read_offers(["All you can eat $58 per person"], "Wagyu Sushi House", None)
+    assert not grill.found and grill.unsure
+
+
+def test_a_brunch_with_a_time_limit() -> None:
+    lines = ["AYCE brunch: unlimited rolls for $85 per person", "Dining is limited to 2 hours"]
+    (offer,) = read_offers(lines, "Test", None).found
+    assert (offer.meal, offer.price, offer.minutes) == ("brunch", 85.0, 120)
+
+
+def test_numbered_lines_keep_their_words() -> None:
+    page = Page("https://sushi.example", "text/plain", b"12. Tuna $5\n2 pc Salmon $6\n7.50 Uni")
+    assert [line.text for line in page_lines(page)] == ["Tuna $5", "2 pc Salmon $6", "7.50 Uni"]
+
+
+def test_history_keeps_first_dates_and_the_last_good_menu(reader: MenuReader) -> None:
+    def menu(day: str, price: int) -> PlaceMenu:
+        lines = read(reader, f"Nigiri\nSalmon ${price}", day).lines
+        return PlaceMenu(place="test", status="read", read_on=day, lines=lines)
+
+    old, new = menu("2026-12-01", 6), menu("2026-12-21", 7)
+    prices = add_prices(add_prices([], [old]), [new])
+    assert [(p.seen_on, p.price) for p in prices] == [("2026-12-01", 6), ("2026-12-21", 7)]
+    assert add_prices(prices, [new]) == prices
+    (kept,) = keep_history([new], {"test": old})
+    assert (kept.lines[0].first_seen, kept.lines[0].read_on) == ("2026-12-01", "2026-12-21")
+    down = PlaceMenu(place="test", status="unreachable")
+    assert keep_history([down], {"test": old}) == [old]

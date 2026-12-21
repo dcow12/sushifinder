@@ -3780,6 +3780,11 @@
             "type": "array",
             "title": "Packages"
           },
+          "inferred": {
+            "type": "boolean",
+            "title": "Inferred",
+            "default": false
+          },
           "perPiece": {
             "anyOf": [
               {
@@ -3844,6 +3849,17 @@
             "type": "array",
             "title": "Excluded"
           },
+          "preparation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation"
+          },
           "absent": {
             "items": {
               "type": "string"
@@ -3894,6 +3910,9 @@
             },
             "type": "array",
             "title": "Points"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/Spread"
           }
         },
         "type": "object",
@@ -3910,7 +3929,8 @@
           "unread",
           "unreadTotal",
           "without",
-          "points"
+          "points",
+          "spread"
         ],
         "title": "PlaceSearch"
       },
@@ -4573,6 +4593,34 @@
           "checked"
         ],
         "title": "SourceRef"
+      },
+      "Spread": {
+        "properties": {
+          "pieces": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Pieces"
+          },
+          "packages": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Packages"
+          },
+          "miles": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Miles"
+          }
+        },
+        "type": "object",
+        "title": "Spread",
+        "description": "Where the answers lie before any price limit, for the grains above the sliders."
       },
       "Started": {
         "properties": {
