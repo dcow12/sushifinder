@@ -534,7 +534,11 @@ class MenuReader:
         dish = self._dish(plain, section)
         columns = section.columns if len(prices) > 1 else []
         section.fresh = False
-        either = [] if columns or self._style(plain) else section.either[1:]
+        either = (
+            []
+            if columns or self._style(plain)
+            else [(style, pieces or count) for style, count in section.either[1:]]
+        )
         for index, price in enumerate(prices or [None]):
             own = self._style(plain)
             style, default_pieces = own or section.style or "nigiri", section.pieces

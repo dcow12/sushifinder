@@ -509,3 +509,16 @@ def test_two_kinds_of_one_fish_stay_two_dishes(reader: MenuReader) -> None:
 def test_a_vague_first_name_gives_way_to_the_second(reader: MenuReader) -> None:
     lines = read(reader, "Nigiri\nEgg\nTamago\n$5\nEel\nUnagi\n$8").lines
     assert [(x.name, x.price) for x in lines] == [("Tamago", 5.0), ("Eel", 8.0)]
+
+
+def test_an_item_count_overrides_both_section_counts(reader: MenuReader) -> None:
+    menu = (
+        "Nigiri (2 pcs) or Sashimi (3 pcs)\n"
+        "Sweet Shrimp (Botan Ebi) $7.99 (2 pcs only)\nSalmon $5.75"
+    )
+    assert found(reader, menu) == [
+        ("amaebi", "nigiri", 7.99, 2),
+        ("amaebi", "sashimi", 7.99, 2),
+        ("salmon", "nigiri", 5.75, 2),
+        ("salmon", "sashimi", 5.75, 3),
+    ]
