@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+
 import pytest
 
 from sushifinder.config import REPO_DIR
@@ -155,3 +159,31 @@ def test_history_keeps_first_dates_and_the_last_good_menu(reader: MenuReader) ->
     assert (kept.lines[0].first_seen, kept.lines[0].read_on) == ("2026-12-01", "2026-12-21")
     down = PlaceMenu(place="test", status="unreachable")
     assert keep_history([down], {"test": old}) == [old]
+
+
+def test_a_site_that_is_down_keeps_its_last_menu_and_is_picked_for_another_look() -> None:
+    from sushifinder.menus.run import stale
+
+    def days_ago(days: int) -> str:
+        return (date.today() - timedelta(days=days)).isoformat()
+
+    old = PlaceMenu(place="old", status="read", read_on=days_ago(40))
+    new = PlaceMenu(place="new", status="read", read_on=days_ago(3))
+    down = PlaceMenu(place="down", status="unreachable")
+    places = [SimpleNamespace(id=name) for name in ("old", "new", "down", "never")]
+    before = {m.place: m for m in (old, new, down)}
+    assert stale(places, before, 30) == {"old", "never"}
+    assert [m.status for m in keep_history([down], before)] == ["unreachable"]
+
+
+@pytest.mark.parametrize("asked", ["empty", "full"])
+def test_a_browser_only_starts_for_an_empty_page(tmp_path: Path, asked: str) -> None:
+    from sushifinder.menus.render import Renderer
+
+    browser = tmp_path / "browser"
+    browser.write_text('#!/bin/sh\nfor last; do :; done\necho "<p>Otoro 12 at $last</p>"\n')
+    browser.chmod(0o755)
+    plain = Page("https://a.example/", "text/html", b"<div id=root></div>")
+    render = Renderer(str(browser), "Test/1", lambda url: plain, lambda page: asked == "empty")
+    page = render("https://a.example/")
+    assert (b"Otoro 12 at https://a.example/" in page.body) == (asked == "empty")

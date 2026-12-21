@@ -112,6 +112,20 @@ def test_uses_the_model_when_it_answers(api: StandIn) -> None:
     assert len(lines) == 3
 
 
+def test_counts_what_a_photo_cost(api: StandIn) -> None:
+    calls: list[tuple[bool, float]] = []
+    vision = VisionReader("test-key", api.url, lambda *call: calls.append(call))
+    vision.read(b"jpeg bytes")
+    api.stop_reason = "refusal"
+    with pytest.raises(VisionUnavailable):
+        vision.read(b"jpeg bytes")
+    api.status = 400
+    with pytest.raises(VisionUnavailable):
+        vision.read(b"jpeg bytes")
+    # One token in and one out: 4 and 20 dollars a million.
+    assert calls == [(False, 0.000024), (True, 0.000024), (True, 0)]
+
+
 def test_is_off_without_its_own_key(monkeypatch: pytest.MonkeyPatch) -> None:
     """A key someone has set for other tools must not start sending photos out."""
     monkeypatch.setenv("ANTHROPIC_API_KEY", "for-something-else")

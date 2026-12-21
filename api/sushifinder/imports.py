@@ -70,7 +70,9 @@ def _lines(services: Services, found: StoredImport) -> tuple[str | None, list[So
     try:
         page = services.fetcher.fetch(found.url or "")
     except FetchRefused as error:
+        services.desk.count_call("Menu pages from links", failed=True)
         raise JobFailed(str(error)) from error
+    services.desk.count_call("Menu pages from links")
     if page.content_type.startswith("text/plain"):
         return None, [SourceLine(line[:300]) for line in page.text.splitlines() if line.strip()]
     return read_page(page.text)

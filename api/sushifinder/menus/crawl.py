@@ -139,6 +139,8 @@ def visit(start: str, fetcher: PageFetcher, cache: Cache) -> Site:
 
 
 def _why(message: str) -> MenuStatus:
+    if "address does not exist" in message:
+        return "gone"
     refused = ("robots.txt" in message and "asks" in message) or "long pauses" in message
     return "blocked" if refused else "unreachable"
 

@@ -16,6 +16,7 @@ from .ontology import Ontology
 from .reader import MenuReader
 from .reader.fetch import PageFetcher
 from .reader.vision import VisionReader
+from .real.desk import Desk
 from .real.search import PlaceSearchService
 from .real.store import RealData
 from .real.where import Places
@@ -42,6 +43,7 @@ class Services:
     real: RealData
     where: Places
     places: PlaceSearchService
+    desk: Desk
 
     def close(self) -> None:
         self.jobs.close()
@@ -65,6 +67,7 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
     folder = settings.data_dir / "real"
     real, where = RealData(store), Places(folder)
     real.load(folder)
+    desk = Desk(store, folder)
     search = SearchService(store, ontology, semantic)
     return Services(
         store=store,
@@ -75,8 +78,16 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
         jobs=open_runner(settings.redis_url),
         reader=MenuReader(ontology),
         fetcher=PageFetcher(),
-        vision=VisionReader(key.get_secret_value()) if (key := settings.vision_key) else None,
+        vision=VisionReader(
+            key.get_secret_value(),
+            on_call=lambda failed, cost: desk.count_call(
+                "Claude (menu photos)", failed=failed, cost_usd=cost
+            ),
+        )
+        if (key := settings.vision_key)
+        else None,
         settings=settings,
+        desk=desk,
         real=real,
         where=where,
         places=PlaceSearchService(real, where, search, ontology),

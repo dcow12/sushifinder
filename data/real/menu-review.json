@@ -3017,6 +3017,62 @@
   "url": "https://www.rientongrestaurant.com/"
  },
  {
+  "place": "ryu-izakaya-arlington",
+  "text": "Soft Shell Crab Bao Bun   $14.50 / jalapenos l Bell Peper l Mix Green Salad l Spicy Mayo l Eel Sauce . / japanese fried octopus ball, mayo sauce, sweet sauce. / pork belly, pickled jalapeño, scallion,",
+  "name": "Soft Shell Crab Bao Bun",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
+  "place": "ryu-izakaya-arlington",
+  "text": "Yellowtail Crudo   $18.00",
+  "name": "Yellowtail Crudo",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
+  "place": "ryu-izakaya-arlington",
+  "text": "New! Ika Somen   $14.00 / sliced Squid l Soy-Based Sauce with Citrus l Quail Egg l Seaweed l Roe / tuna with House Spicy Creamy Sauce. l  Salmon with House Spicy Creamy Sauce. l Lobster Salad .",
+  "name": "New! Ika Somen",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
+  "place": "ryu-izakaya-arlington",
+  "text": "Salmon Appetizer   $14.00 / raw Salmon with Homemade Yuzu Sauce .",
+  "name": "Salmon Appetizer",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
+  "place": "ryu-izakaya-arlington",
+  "text": "Tako Wasabi   $10.00 / nori.",
+  "name": "Tako Wasabi",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
+  "place": "ryu-izakaya-arlington",
+  "text": "Grilled Oyster Mushroom   $3.00 / homemade yakitori sauce. / homemade yakitori sauce. / homemade yakitori sauce. / homemade yakitori sauce.",
+  "name": "Grilled Oyster Mushroom",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
+  "place": "ryu-izakaya-arlington",
+  "text": "White Tuna Escolar   $8.50 / white tuna escolar, available as nigiri or sashimi.",
+  "name": "White Tuna Escolar",
+  "why": "Names more than one fish",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
+  "place": "ryu-izakaya-arlington",
+  "text": "Negitoro Gunkan (Chopped Fatty Tuna)   $21.00 / chopped Fatty Tuna Nigiri, on top with Scallion",
+  "name": "Negitoro Gunkan (Chopped Fatty Tuna)",
+  "why": "Names more than one fish",
+  "url": "https://food.orders.co/ryuizakaya"
+ },
+ {
   "place": "sushi-jip-restaurant-arlington",
   "text": "Tuna avocado, Salmon avocado, California roll  $23",
   "name": "Tuna avocado, Salmon avocado, California roll",
@@ -3582,6 +3638,279 @@
   "name": "Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://saaothaisushi.com/reston-saao-thai-and-sushi-food-menu"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Salmon, Shrimp, White Fish,  18",
+  "name": "White Fish",
+  "why": "Could be more than one cut",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Kanpachi (Hawaiian Yellowtail)  10 / Thinly sliced beef rolled with scallion and broiled with Teriyaki sauce. / Berkshire Pork Loin. Breaded and deep fried. / Chilled Tofu with grated ginger, chopped ",
+  "name": "Kanpachi (Hawaiian Yellowtail)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Soft Shell Crab  しゅうまい  6 / Lightly battered and crispy deep fried.",
+  "name": "Soft Shell Crab",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Sashimi* (White Fish)  ひじき  6",
+  "name": "Sashimi* (White Fish)",
+  "why": "Could be more than one cut",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon (4pc )  16 / soy sauce based broth.",
+  "name": "Salmon",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna (4pc)  18",
+  "name": "Tuna",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Yellowtail (4pc)  18",
+  "name": "Yellowtail",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna* (Maguro)  まぐろ  38",
+  "name": "Tuna* (Maguro)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Yellowtail* (Hamachi)  はまち  38",
+  "name": "Yellowtail* (Hamachi)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon* (sake)  鮭  34 / *** Market Price. Ask your server for today’s price.",
+  "name": "Salmon* (sake)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "* (Hamachi)  はまち丼  38 / *This item may be served undercooked.",
+  "name": "(Hamachi)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna and Yellowtail*  まぐろはまち丼  38 / or eggs may increase the risk of food borne illness",
+  "name": "Tuna and Yellowtail",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Yellowtail and Salmon*  まぐろはまち鮭丼  41",
+  "name": "Tuna, Yellowtail and Salmon",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon and Salmon Roe*  鮭いくら丼  46",
+  "name": "Salmon and Salmon Roe",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon*  鮭丼  34",
+  "name": "Salmon",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Scallop and Salomon Roe*  ほたていくら丼  41",
+  "name": "Scallop and Salomon Roe",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Spicy Scallop Roll*  Scallop, Mayo, Masago  10 / Sesame oil, Red pepper and Tempura crumbs",
+  "name": "Spicy Scallop Roll* Scallop, Mayo, Masago",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Spicy Salmon Roll* Salmon, Mayo, Masago  10 / Sesame oil, Red pepper and Tempura crumbs",
+  "name": "Spicy Salmon Roll* Salmon, Mayo, Masago",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutlunch.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Soft Shell Crab / Teriyaki or Salt. / Lightly battered and crispy deep fried. / (Available from spring to fall)  コロッケ(1)  6",
+  "name": "Soft Shell Crab",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Bronzino, Salmon, Shrimp, Eel, / Yellowtail, Surf Clam, Smoked Salmon, / Albacore, Salmon Roe, Flying Fish Roe / Broiled with Teriyaki Sauce or Shioyaki(Lightly Salted)  特上  40",
+  "name": "Tuna, Bronzino, Salmon, Shrimp, Eel",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon  28 / Flying Fish Roe, salmon Roe, Scallop,",
+  "name": "Salmon",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Yellowtail  30",
+  "name": "Yellowtail",
+  "why": "The price is unusually high",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Yellowtail (Hamachi)*  8pc  38",
+  "name": "Yellowtail (Hamachi)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna and Yellowtail*  8pc  38",
+  "name": "Tuna and Yellowtail",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Yellowtail and Salmon*9pc  41",
+  "name": "Tuna",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Yellowtail and Salmon*9pc  41",
+  "name": "Yellowtail",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna, Yellowtail and Salmon*9pc  41",
+  "name": "Salmon",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon and Salmon Roe* 5pc+  46",
+  "name": "Salmon and Salmon Roe",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon* 8pc  34",
+  "name": "Salmon",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Scallop and Salmon Roe* 6pc+  41",
+  "name": "Scallop and Salmon Roe",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Tuna (Maguro) * 8pc  38",
+  "name": "Tuna (Maguro)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Yellowtail (Hamachi) * 8pc  38",
+  "name": "Yellowtail (Hamachi)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "(Shrimp, White Fish,  32",
+  "name": "Shrimp",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "(Shrimp, White Fish,  32",
+  "name": "White Fish",
+  "why": "Could be more than one cut",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Salmon (Sake) * 8pc  34",
+  "name": "Salmon (Sake)",
+  "why": "The number may not be a price",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Sashimi (2pc of Tuna, Yellowtail and Salmon)  49 / may increase the risk of food borne illness",
+  "name": "Sashimi of Tuna, Yellowtail and Salmon",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Spicy Scallop Roll*  Scallop, Mayo, Masago  10",
+  "name": "Spicy Scallop Roll* Scallop, Mayo, Masago",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Spicy Salmon Roll*  Salmon, Mayo, Masago  10 / Sesame oil, Red pepper and Tempura crumb",
+  "name": "Spicy Salmon Roll* Salmon, Mayo, Masago",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
+ },
+ {
+  "place": "tachibana-japanese-restaurant-mclean",
+  "text": "Negitoro Roll*  Fatty Tuna & Scallion  11",
+  "name": "Negitoro Roll* Fatty Tuna & Scallion",
+  "why": "Names more than one fish",
+  "url": "http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf"
  },
  {
   "place": "yamazato-alexandria",
@@ -4375,6 +4704,48 @@
   "url": "https://ninjahibachi.com/"
  },
  {
+  "place": "poke-sushi-bowl-richmond-5d408",
+  "text": "Salmon* (GF) Cal 118",
+  "name": "Salmon* (GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-richmond-5d408",
+  "text": "Ahi Tuna* (GF) Cal 62",
+  "name": "Ahi Tuna* (GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-richmond-5d408",
+  "text": "Shrimp(GF) Cal 68",
+  "name": "Shrimp(GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-richmond-5d408",
+  "text": "Smoked Eel Cal 140",
+  "name": "Smoked Eel Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-richmond-5d408",
+  "text": "Spicy Tuna(GF) Cal 80",
+  "name": "Spicy Tuna(GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-richmond-5d408",
+  "text": "Masago Cal 5",
+  "name": "Masago Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
   "place": "tokyo-sushi-glen-allen",
   "text": "Chicken $12.95 Steak $13.95 Shrimp $13.95 / Served w. Miso Soup and Salad",
   "name": "Shrimp",
@@ -4534,6 +4905,48 @@
   "name": "Of Fish Slices(Tuna, Salmon, Tilapia)",
   "why": "Names more than one fish",
   "url": "https://goldtaste.net/?page_id=1485"
+ },
+ {
+  "place": "poke-sushi-bowl-williamsburg",
+  "text": "Salmon* (GF) Cal 118",
+  "name": "Salmon* (GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-williamsburg",
+  "text": "Ahi Tuna* (GF) Cal 62",
+  "name": "Ahi Tuna* (GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-williamsburg",
+  "text": "Shrimp(GF) Cal 68",
+  "name": "Shrimp(GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-williamsburg",
+  "text": "Smoked Eel Cal 140",
+  "name": "Smoked Eel Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-williamsburg",
+  "text": "Spicy Tuna(GF) Cal 80",
+  "name": "Spicy Tuna(GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-williamsburg",
+  "text": "Masago Cal 5",
+  "name": "Masago Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
  },
  {
   "place": "thai-tara-sushi-bar-williamsburg",
@@ -5479,6 +5892,13 @@
   "name": "(D-27) Crab Roll: Crab Stick (imitation)",
   "why": "Names more than one fish",
   "url": "https://kobesteakhouseinc.com/wp-content/uploads/2026/12/complete-Sushi-Menu-2026-prices.pdf"
+ },
+ {
+  "place": "zento-japanese-restaurant-alexandria",
+  "text": "SALMON  $7.25",
+  "name": "Salmon",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://zento.blizzfull.com/"
  },
  {
   "place": "m-sushi-charlottesville",
@@ -6585,6 +7005,48 @@
   "name": "Oyster Bay Sauvignon Blanc",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://lilbowlthai.com/menu/"
+ },
+ {
+  "place": "poke-sushi-bowl-newport-news",
+  "text": "Salmon* (GF) Cal 118",
+  "name": "Salmon* (GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-newport-news",
+  "text": "Ahi Tuna* (GF) Cal 62",
+  "name": "Ahi Tuna* (GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-newport-news",
+  "text": "Shrimp(GF) Cal 68",
+  "name": "Shrimp(GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-newport-news",
+  "text": "Smoked Eel Cal 140",
+  "name": "Smoked Eel Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-newport-news",
+  "text": "Spicy Tuna(GF) Cal 80",
+  "name": "Spicy Tuna(GF) Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
+ },
+ {
+  "place": "poke-sushi-bowl-newport-news",
+  "text": "Masago Cal 5",
+  "name": "Masago Cal",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.pokesushibowl.com/"
  },
  {
   "place": "sushi-king-newport-news",

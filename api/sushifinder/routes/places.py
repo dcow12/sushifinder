@@ -7,6 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
 
+from ..real.desk import Report
 from ..real.models import (
     Place,
     PlaceLine,
@@ -29,6 +30,8 @@ class PlacePage(Model):
     menu: PlaceMenu
     #: Every price that was read, oldest first. Days without an entry were not checked.
     prices: list[PricePoint]
+    #: What visitors sent in and a person approved.
+    reports: list[Report]
 
 
 class Suggestions(Model):
@@ -107,4 +110,5 @@ def place(services: ServicesDep, place_id: str) -> PlacePage:
             packages=packages,
         ),
         prices=services.real.prices([place_id]),
+        reports=services.desk.reports(place_id),
     )

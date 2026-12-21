@@ -439,6 +439,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Contribute */
+        post: operations["contribute_api_contributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contributions/{submission}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Withdraw
+         * @description Take back something that nobody has reviewed yet.
+         */
+        delete: operations["withdraw_api_contributions__submission__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard */
+        get: operations["dashboard_api_admin_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Queue */
+        get: operations["queue_api_admin_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/queue/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Settle */
+        post: operations["settle_api_admin_queue__item__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Submissions */
+        get: operations["submissions_api_admin_submissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/submissions/{submission}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_admin_submissions__submission__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -558,6 +680,20 @@ export interface components {
             /** Perpiece */
             perPiece: number | null;
         };
+        /** ContributionIn */
+        ContributionIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "outdated" | "closed" | "price" | "correction" | "missing";
+            /** Place */
+            place?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: string;
+            };
+        };
         /** Cut */
         Cut: {
             /** Id */
@@ -599,6 +735,44 @@ export interface components {
             unspecified: boolean;
             /** Related */
             related?: string[];
+        };
+        /** Dashboard */
+        Dashboard: {
+            /** Places */
+            places: number;
+            /** Menus */
+            menus: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: number;
+            /** Priced */
+            priced: number;
+            /** Packages */
+            packages: number;
+            /** Readings */
+            readings: number;
+            /** Missing */
+            missing: {
+                [key: string]: number;
+            };
+            /** Ages */
+            ages: {
+                [key: string]: number;
+            };
+            waiting: components["schemas"]["Waiting"];
+            /** Failedjobs */
+            failedJobs: components["schemas"]["FailedJob"][];
+            /** Failures */
+            failures: components["schemas"]["Failure"][];
+            /** Runs */
+            runs: components["schemas"]["Run"][];
+            /** Usage */
+            usage: components["schemas"]["Usage"][];
+            /** Coverage */
+            coverage: {
+                [key: string]: unknown;
+            };
         };
         /** Draft */
         Draft: {
@@ -725,6 +899,28 @@ export interface components {
             restaurant: components["schemas"]["Restaurant"];
             /** Cuts */
             cuts: components["schemas"]["Cut"][];
+        };
+        /** FailedJob */
+        FailedJob: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Error */
+            error: string;
+            /** Finishedat */
+            finishedAt?: string | null;
+        };
+        /** Failure */
+        Failure: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Note */
+            note?: string | null;
         };
         /** Filters */
         Filters: {
@@ -911,7 +1107,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "no-site" | "unread";
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "gone" | "no-site" | "unread";
             /** Readon */
             readOn?: string | null;
             /**
@@ -1162,7 +1358,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "no-site" | "unread";
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "gone" | "no-site" | "unread";
             /** Note */
             note?: string | null;
             /** Urls */
@@ -1216,6 +1412,8 @@ export interface components {
             menu: components["schemas"]["PlaceMenu"];
             /** Prices */
             prices: components["schemas"]["PricePoint"][];
+            /** Reports */
+            reports: components["schemas"]["Report"][];
         };
         /** PlaceResult */
         PlaceResult: {
@@ -1315,6 +1513,28 @@ export interface components {
             /** Pieces */
             pieces?: number | null;
         };
+        /** QueueItem */
+        QueueItem: {
+            /** Id */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "import" | "menu";
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+            /** Place */
+            place?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Decision */
+            decision?: ("approved" | "rejected") | null;
+        };
         /** RareCut */
         RareCut: {
             /** Cut */
@@ -1342,6 +1562,28 @@ export interface components {
         ReadIn: {
             /** Ids */
             ids?: string[] | null;
+        };
+        /** Received */
+        Received: {
+            /** Id */
+            id: string;
+        };
+        /**
+         * Report
+         * @description An approved submission as visitors see it: nothing about who sent it.
+         */
+        Report: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "outdated" | "closed" | "price" | "correction" | "missing";
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Senton */
+            sentOn: string;
         };
         /** Restaurant */
         Restaurant: {
@@ -1410,6 +1652,24 @@ export interface components {
             includes: components["schemas"]["ReviewedInclusion"][];
             /** Excludes */
             excludes?: string[];
+        };
+        /**
+         * Run
+         * @description One run of the menu reader.
+         */
+        Run: {
+            /** On */
+            on: string;
+            /** Kind */
+            kind: string;
+            /** Sites */
+            sites: number;
+            /** Minutes */
+            minutes: number;
+            /** Results */
+            results: {
+                [key: string]: number;
+            };
         };
         /** SampleIn */
         SampleIn: {
@@ -1516,6 +1776,31 @@ export interface components {
             /** Jobid */
             jobId: string;
         };
+        /** Submission */
+        Submission: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "outdated" | "closed" | "price" | "correction" | "missing";
+            /** Place */
+            place?: string | null;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /** Createdat */
+            createdAt: string;
+            /** Decidedat */
+            decidedAt?: string | null;
+        };
         /** Suggestions */
         Suggestions: {
             /** Places */
@@ -1545,6 +1830,31 @@ export interface components {
             /** Wholetable */
             wholeTable?: boolean | null;
         };
+        /** Usage */
+        Usage: {
+            /** Service */
+            service: string;
+            /**
+             * Calls
+             * @default 0
+             */
+            calls: number;
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+            /**
+             * Costusd
+             * @default 0
+             */
+            costUsd: number;
+            /**
+             * Since
+             * @description First day with a count
+             */
+            since?: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1557,6 +1867,25 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Verdict */
+        Verdict: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "rejected" | "pending";
+        };
+        /** Waiting */
+        Waiting: {
+            /** Submissions */
+            submissions: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Doubts */
+            doubts: number;
+            /** Lines */
+            lines: number;
         };
         /**
          * Where
@@ -2414,6 +2743,243 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlacePage"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contribute_api_contributions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContributionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Received"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_api_contributions__submission__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                submission: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_api_admin_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    queue_api_admin_queue_get: {
+        parameters: {
+            query: {
+                kind: "duplicate" | "status" | "doubt" | "line";
+                done?: boolean;
+                offset?: number;
+            };
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    settle_api_admin_queue__item__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path: {
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Verdict"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submissions_api_admin_submissions_get: {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected";
+            };
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_admin_submissions__submission__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path: {
+                submission: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Verdict"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

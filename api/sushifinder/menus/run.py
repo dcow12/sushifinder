@@ -2,6 +2,9 @@
 
     pip install -e "api[menus]"
     python -m sushifinder.menus                  # sites not read in the last week
+    python -m sushifinder.menus --retry          # only sites that did not answer
+    python -m sushifinder.menus --stale 30       # only menus read over 30 days ago
+    python -m sushifinder.menus --render         # load the empty ones in a browser
     python -m sushifinder.menus --offline        # go over the cached pages again
 
 Eight sites at a time, one page at a time per site. Every page goes to a cache
@@ -11,10 +14,12 @@ first, and the lines are then read from there.
 from __future__ import annotations
 
 import argparse
+import json
 import logging
+import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 
@@ -25,7 +30,8 @@ from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.models import Place, PlaceMenu, PricePoint
 from .crawl import USER_AGENT, Cache, Pace, Site, visit
-from .extract import Doubt, extract
+from .extract import Doubt, extract, page_lines
+from .render import Renderer, find_browser
 
 log = logging.getLogger("menus")
 
@@ -43,10 +49,15 @@ def the_reader() -> MenuReader:
     return MenuReader(Ontology.load(REPO_DIR / "data"), settle=True)
 
 
-def fetch_all(sites: list[str], folder: Path) -> None:
+def fetch_all(sites: list[str], folder: Path, browser: str | None = None) -> None:
     """Fill the cache. Slow on purpose: see crawl.py for the pauses."""
     fetcher = PageFetcher(user_agent=USER_AGENT, pdf=True, crawl_delay=Pace())
     cached = Cache(folder, max_age_days=CACHE_DAYS)
+    if browser:
+        # What is in the cache is the empty page, so it is asked for again.
+        cached = Cache(folder, max_age_days=0)
+        empty = lambda page: len(page_lines(page)) < FEW_LINES  # noqa: E731
+        fetcher.fetch = Renderer(browser, USER_AGENT, fetcher.fetch, empty)  # type: ignore[method-assign]
 
     def work(url: str) -> None:
         try:
@@ -124,7 +135,7 @@ def keep_history(menus: list[PlaceMenu], before: dict[str, PlaceMenu]) -> list[P
     kept = []
     for menu in menus:
         old = before.get(menu.place)
-        if old and old.lines and menu.status == "unreachable":
+        if old and old.lines and menu.status in ("unreachable", "scripts", "gone"):
             kept.append(old)
             continue
         first = {x.id: x.first_seen for x in [*old.lines, *old.packages]} if old else {}
@@ -158,20 +169,66 @@ def write_rows(path: Path, rows) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def stale(places: list[Place], before: dict[str, PlaceMenu], days: int) -> set[str]:
+    """Places never visited, and menus that were read longer ago than this."""
+    limit = (date.today() - timedelta(days=days)).isoformat()
+    return {
+        p.id
+        for p in places
+        if not (menu := before.get(p.id)) or (menu.read_on is not None and menu.read_on < limit)
+    }
+
+
+def note_run(path: Path, kind: str, sites: int, started: float, menus: list[PlaceMenu]) -> None:
+    """Keep the last runs, so the admin page can show when menus were read and how it went."""
+    runs = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    runs.append(
+        {
+            "on": date.today().isoformat(),
+            "kind": kind,
+            "sites": sites,
+            "minutes": round((time.monotonic() - started) / 60, 1),
+            "results": dict(sorted(Counter(m.status for m in menus).items())),
+        }
+    )
+    write_json(path, runs[-50:])
+
+
 def main() -> None:
+    started = time.monotonic()
     parser = argparse.ArgumentParser(prog="sushifinder.menus", description=__doc__)
     parser.add_argument("--cache", type=Path, default=API_DIR / ".cache" / "pages")
     parser.add_argument("--out", type=Path, default=REPO_DIR / "data" / "real")
     parser.add_argument("--offline", action="store_true", help="only pages already in the cache")
+    parser.add_argument(
+        "--render", action="store_true", help="only sites that were empty without a browser"
+    )
+    parser.add_argument("--retry", action="store_true", help="only sites that did not answer")
+    parser.add_argument("--stale", type=int, metavar="DAYS", help="only menus older than this")
     parser.add_argument("--limit", type=int, help="read only this many sites")
     options = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     places = read_places(options.out / "places.jsonl")
     sites = by_site(places)
-    chosen = [url for url, group in sites.items() if len(group) <= MAX_BRANCHES][: options.limit]
+    chosen = [url for url, group in sites.items() if len(group) <= MAX_BRANCHES]
+    path = options.out / "menus.jsonl"
+    before = {m.place: m for m in read_rows(path, PlaceMenu)}
+    browser, kind, wanted = None, "all sites", None
+    if options.render:
+        browser, kind = find_browser(), "with a browser"
+        if not browser:
+            parser.error("No Chrome or Chromium found. Set CHROME_PATH.")
+        wanted = {m.place for m in before.values() if m.status == "scripts"}
+    elif options.retry:
+        kind, wanted = "another try", {p for p, m in before.items() if m.status == "unreachable"}
+    elif options.stale is not None:
+        kind, wanted = "old menus", stale(places, before, options.stale)
+    if wanted is not None:
+        chosen = [url for url in chosen if any(p.id in wanted for p in sites[url])]
+    chosen = chosen[: options.limit]
     if not options.offline:
-        fetch_all(chosen, options.cache)
+        fetch_all(chosen, options.cache, browser)
     today = date.today().isoformat()
     jobs = [(url, sites[url], options.cache, today) for url in chosen]
     menus: list[PlaceMenu] = []
@@ -181,8 +238,6 @@ def main() -> None:
             menus += found
             doubts += unsure
 
-    path = options.out / "menus.jsonl"
-    before = {m.place: m for m in read_rows(path, PlaceMenu)}
     menus = keep_history(menus, before)
     visited = {m.place for m in menus}
     menus += [m for id, m in before.items() if id not in visited]
@@ -190,10 +245,15 @@ def main() -> None:
     write_rows(path, menus)
     prices = options.out / "prices.jsonl"
     write_rows(prices, add_prices(read_rows(prices, PricePoint), menus))
-    write_json(options.out / "menu-review.json", doubts)
+    review = options.out / "menu-review.json"
+    kept = json.loads(review.read_text(encoding="utf-8")) if review.exists() else []
+    write_json(review, [d for d in kept if d["place"] not in visited] + doubts)
     log.info("sites: %s", dict(Counter(m.status for m in menus)))
     log.info(
         "lines: %d, packages: %d",
         *(sum(len(getattr(m, k)) for m in menus) for k in ("lines", "packages")),
     )
     log.info("for review: %d", len(doubts))
+    if not options.offline:
+        visits = [m for m in menus if m.place in visited]
+        note_run(options.out / "runs.json", kind, len(chosen), started, visits)

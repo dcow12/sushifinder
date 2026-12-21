@@ -166,3 +166,33 @@ CREATE TABLE IF NOT EXISTS place_prices (
     PRIMARY KEY (line, seen_on)
 );
 CREATE INDEX IF NOT EXISTS place_prices_place ON place_prices (place);
+
+-- What visitors send in about real restaurants. Hidden until a person approves it.
+CREATE TABLE IF NOT EXISTS submissions (
+    id         TEXT PRIMARY KEY,
+    visitor    TEXT NOT NULL,
+    kind       TEXT NOT NULL,
+    place      TEXT,
+    details    TEXT NOT NULL,
+    status     TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status, place);
+
+-- What a person decided about things the import was not sure of.
+CREATE TABLE IF NOT EXISTS review_decisions (
+    item       TEXT PRIMARY KEY,
+    decision   TEXT NOT NULL,
+    decided_at TEXT NOT NULL
+);
+
+-- Calls to outside services, by day.
+CREATE TABLE IF NOT EXISTS api_usage (
+    day      TEXT NOT NULL,
+    service  TEXT NOT NULL,
+    calls    INTEGER NOT NULL,
+    failed   INTEGER NOT NULL,
+    cost_usd REAL NOT NULL,
+    PRIMARY KEY (day, service)
+);
