@@ -29,7 +29,7 @@ from ..ontology import Ontology
 from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.models import Place, PlaceMenu, PricePoint
-from .crawl import USER_AGENT, Cache, Pace, Site, visit
+from .crawl import USER_AGENT, Cache, Pace, Site, elsewhere, visit
 from .extract import Doubt, extract, page_lines
 from .render import Renderer, find_browser
 
@@ -76,8 +76,10 @@ def read_cached(job: tuple[str, list[Place], Path, str]) -> tuple[list[PlaceMenu
     fetcher = PageFetcher(user_agent=USER_AGENT, pdf=True)
     fetcher.fetch = offline  # type: ignore[method-assign]
     try:
-        site = visit(url, fetcher, Cache(folder, max_age_days=36500))
-        menus, doubts = read_site(places, site, the_reader(), today)
+        cached = Cache(folder, max_age_days=36500)
+        site = visit(url, fetcher, cached)
+        day = cached.fetched_on(url) or today
+        menus, doubts = read_site(places, site, the_reader(), day)
     except Exception as error:
         note = f"The reader stopped with {type(error).__name__}."
         return [PlaceMenu(place=p.id, status="unreachable", note=note) for p in places], []
@@ -104,6 +106,13 @@ def read_site(
         return [PlaceMenu(place=p.id, status=site.status, note=site.note) for p in places], []
     menus, doubts = [], []
     for place in places:
+        if elsewhere(place, site):
+            note = "The site linked to it only gives numbers from somewhere else."
+            urls = [site.pages[0].url]
+            menus.append(
+                PlaceMenu(place=place.id, status="elsewhere", note=note, urls=urls, read_on=today)
+            )
+            continue
         found = extract(place, site.pages, reader, today)
         doubts = found.doubts
         note = None
@@ -251,7 +260,7 @@ def main() -> None:
     menus.sort(key=lambda m: m.place)
     write_rows(path, menus)
     prices = options.out / "prices.jsonl"
-    listed = {m.place for m in menus}
+    listed = {m.place for m in menus if m.status != "elsewhere"}
     history = [p for p in read_rows(prices, PricePoint) if p.place in listed]
     write_rows(prices, add_prices(history, menus))
     review = options.out / "menu-review.json"

@@ -65,6 +65,7 @@ MenuStatus = Literal[
     "scripts",  # The page is empty without JavaScript.
     "blocked",  # The site asks automated readers to stay out.
     "unreachable",  # The site did not answer.
+    "elsewhere",  # Its site only names places outside the region.
     "gone",  # Its web address no longer exists, which can mean the place closed.
     "no-site",  # No site of its own is known.
     "unread",  # Not tried yet.

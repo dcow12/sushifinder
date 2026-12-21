@@ -1285,7 +1285,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "gone" | "no-site" | "unread";
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "elsewhere" | "gone" | "no-site" | "unread";
             /** Readon */
             readOn?: string | null;
             /**
@@ -1563,7 +1563,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "gone" | "no-site" | "unread";
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "elsewhere" | "gone" | "no-site" | "unread";
             /** Note */
             note?: string | null;
             /** Urls */

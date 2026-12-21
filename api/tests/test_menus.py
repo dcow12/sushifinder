@@ -223,3 +223,20 @@ def test_a_menu_goes_when_its_place_has_no_site_of_its_own() -> None:
         SimpleNamespace(id="platform", website=None),
     ]
     assert [m.place for m in own_sites_only(menus, places)] == ["own"]
+
+
+def test_a_site_of_a_namesake_elsewhere_is_not_its_menu() -> None:
+    from sushifinder.menus.crawl import Site, elsewhere
+
+    here = SimpleNamespace(phone="+17035550100", postcode="20166", city="Sterling")
+
+    def says(text: str) -> bool:
+        page = Page("https://a.example", "text/html", f"<p>{text}</p>".encode())
+        return elsewhere(here, Site("read", None, [page]))
+
+    assert says("Little Tokyo, Pittsburgh, PA 15228. Call (412) 555-0199")
+    assert not says("Call (412) 555-0199 or (703) 555-0100")
+    assert not says("Our Sterling kitchen: 412-555-0199")
+    assert not says("Another branch: (571) 555-0123")
+    # A site without any number is no proof of anything.
+    assert not says("Tuna roll 8.00")

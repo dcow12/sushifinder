@@ -14,13 +14,14 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
 from ..reader.fetch import FetchRefused, Page, PageFetcher
-from ..real.models import MenuStatus
+from ..real.models import MenuStatus, Place
 
 USER_AGENT = "SushiFinder/0.1 (reads restaurants' own menus, a few pages at a time)"
 MAX_PAGES = 7
@@ -75,11 +76,27 @@ class Pace:
         self._sleep(start - now)
 
 
+PHONE = re.compile(r"(?<!\d)\(?([2-9]\d{2})\)?[-. ]\s?[2-9]\d{2}[-. ]\d{4}(?!\d)")
+#: Virginia, Maryland and D.C., with the toll-free ones, which say nothing.
+LOCAL_CODES = frozenset(
+    "276 434 540 571 686 703 757 804 826 948 "
+    "227 240 301 410 443 667 202 771 "
+    "800 833 844 855 866 877 888".split()
+)
+
+
 class Cache:
     """Raw pages, outside git, so a better reader can go over them again without a new visit."""
 
     def __init__(self, folder: Path, max_age_days: float) -> None:
         self._folder, self._age = folder, max_age_days * 86_400
+
+    def fetched_on(self, url: str) -> str | None:
+        """The day this page was fetched, which is what a price was true on."""
+        about = self._folder / f"{hashlib.sha256(url.encode()).hexdigest()[:24]}.json"
+        if not about.exists():
+            return None
+        return date.fromtimestamp(about.stat().st_mtime).isoformat()
 
     def get(self, url: str, fetch: Callable[[str], Page]) -> Page:
         name = hashlib.sha256(url.encode()).hexdigest()[:24]
@@ -99,6 +116,23 @@ class Cache:
         known = {"asked": url, "url": page.url, "type": page.content_type}
         about.write_text(json.dumps(known), encoding="utf-8")
         return page
+
+
+def elsewhere(place: Place, site: Site) -> bool:
+    """Whether every phone number on a site is from outside the region, and nothing ties it here.
+
+    Open data sometimes links a restaurant to another one of the same name.
+    """
+    text = " ".join(_text(page) for page in site.pages if "pdf" not in page.content_type)
+    phone = re.sub(r"\D", "", place.phone or "")[-10:]
+    if phone and phone in re.sub(r"\D", "", text):
+        return False
+    if place.postcode and place.postcode[:5] in text:
+        return False
+    if place.city and place.city.lower() in text.lower():
+        return False
+    codes = set(PHONE.findall(text))
+    return bool(codes) and not codes & LOCAL_CODES
 
 
 def visit(start: str, fetcher: PageFetcher, cache: Cache) -> Site:
