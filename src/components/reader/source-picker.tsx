@@ -29,7 +29,7 @@ export function SourcePicker({
 
   return (
     <>
-      <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[1.15fr_1fr]">
+      <div className="mt-10 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[1.15fr_1fr]">
         <label
           className="tray group"
           data-over={over}
@@ -71,7 +71,7 @@ export function SourcePicker({
           </span>
         </label>
 
-        <div className="grid content-between gap-10">
+        <div className="grid grid-cols-1 content-between gap-10">
           <form
             onSubmit={(event) => {
               event.preventDefault();

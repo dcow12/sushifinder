@@ -21,7 +21,7 @@ export function MenuDrawer() {
           dialog.current?.showModal();
           setOpen(true);
         }}
-        className="group flex h-11 items-center gap-3 rounded-md bg-soy px-4 font-medium text-blush transition-colors hover:bg-akami"
+        className="group flex h-11 items-center gap-[min(0.75rem,3vw)] rounded-md bg-soy px-[min(1rem,4vw)] font-medium text-blush transition-colors hover:bg-akami"
       >
         Menu
         <span aria-hidden="true" className="flex w-4 flex-col gap-1">

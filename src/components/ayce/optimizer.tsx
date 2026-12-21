@@ -258,14 +258,14 @@ function PlanDetail({ plan, appetite }: { plan: PackagePlan; appetite: Appetite 
               <tr key={group.cut} className="border-b border-line">
                 <th scope="row" className="py-2.5 text-left font-normal">
                   <span className="flex items-center gap-3">
-                    <Nigiri neta={getCut(group.cut).neta} simple className="w-12 shrink-0" />
-                    <span>
+                    <Nigiri neta={getCut(group.cut).neta} simple className="w-[min(3rem,13vw)] shrink-0" />
+                    <span className="min-w-0 wrap-anywhere">
                       {getCut(group.cut).label}
                       {group.limit === group.pieces && <span className="block text-sm text-muted">all the package allows</span>}
                     </span>
                   </span>
                 </th>
-                <td className="display tabular px-3 text-right text-3xl">{group.pieces}</td>
+                <td className="display tabular px-[min(0.75rem,3vw)] text-right text-3xl">{group.pieces}</td>
                 <td className="tabular text-right text-muted">{formatPrice(group.pieces * group.perPiece)}</td>
               </tr>
             ))}

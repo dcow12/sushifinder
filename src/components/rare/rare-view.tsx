@@ -26,7 +26,7 @@ export function RareView() {
 
   return (
     <>
-      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+      <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
         <div>
           <h1 className="display max-w-[11ch] text-page">Catch it while it lasts</h1>
           <p className="quiet mt-6 max-w-[38ch] text-lead!">
@@ -103,7 +103,7 @@ function RareSection({ entry, axis, month, today }: { entry: RareCut; axis: Axis
   return (
     <section
       aria-labelledby={`rare-${cut.id}`}
-      className="sweep-row grid gap-x-16 gap-y-10 border-t border-soy py-12 md:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="sweep-row grid grid-cols-1 gap-x-16 gap-y-10 border-t border-soy py-12 md:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <div>
         <h2 id={`rare-${cut.id}`} className="display sweep w-fit text-section">
