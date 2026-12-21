@@ -8,7 +8,7 @@ import { getCut } from "@/lib/catalog";
 import { best, cheapest, sharedCuts } from "@/lib/compare";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
 import { MOST_COMPARED, toggleKept, useKept } from "@/lib/kept";
-import { formatPhone, linePrice, MENU_GAPS, townOf, type PlacePage } from "@/lib/places";
+import { countDishes, formatPhone, linePrice, MENU_GAPS, townOf, type PlacePage } from "@/lib/places";
 import type { CutId } from "@/lib/types";
 import { useToday } from "@/lib/use-today";
 import { visitorApi } from "@/lib/visitor";
@@ -170,7 +170,7 @@ function Table({ pages }: { pages: PlacePage[] }) {
             ({ menu }) =>
               menu.status === "read" ? (
                 <>
-                  {plural(menu.lines?.length ?? 0, "dish", "dishes")}
+                  {plural(countDishes(menu.lines ?? []), "dish", "dishes")}
                   <span className="block text-sm text-muted">
                     Read {menu.readOn && formatDate(menu.readOn)}
                     {menu.readOn && isStale(menu.readOn, today) && ", may be out of date"}

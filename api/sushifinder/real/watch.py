@@ -77,7 +77,7 @@ class Watches:
             )
             for line in now.values():
                 _note(db, watch.id, line, watch.created_at)
-        return watch.model_copy(update={"matching_now": len(now)})
+        return watch.model_copy(update={"matching_now": _dishes(now)})
 
     def of(self, visitor: str) -> list[Watch]:
         return [
@@ -86,7 +86,7 @@ class Watches:
                 query=r["query"],
                 params=_params(r),
                 created_at=text_of(r["created_at"]),
-                matching_now=len(self.lines(r["query"], _params(r))),
+                matching_now=_dishes(self.lines(r["query"], _params(r))),
             )
             for r in self._rows("WHERE visitor = ? AND removed_at IS NULL", [visitor])
         ]
@@ -208,6 +208,11 @@ class Watches:
                     f"SELECT * FROM watches {where} ORDER BY created_at DESC, id", list(params)
                 )
             )
+
+
+def _dishes(lines: dict[str, PlaceLine]) -> int:
+    """One dish sold as nigiri or as sashimi is two lines."""
+    return len({(x.place, x.url, x.menu_text, x.name) for x in lines.values()})
 
 
 def _note(

@@ -17,6 +17,11 @@ export type PlacePoint = Schemas["Point"];
 export type PlacePage = Schemas["PlacePage"];
 export type MenuStatus = Schemas["MenuSummary"]["status"];
 
+/** How many dishes a menu lists. One sold as nigiri or as sashimi is two lines, but one dish. */
+export function countDishes(lines: Pick<PlaceLine, "name" | "menuText" | "url">[]): number {
+  return new Set(lines.map((line) => JSON.stringify([line.url, line.menuText, line.name]))).size;
+}
+
 export interface Spot {
   lat: number;
   lng: number;

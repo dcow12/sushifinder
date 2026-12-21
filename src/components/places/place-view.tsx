@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STYLE_LABELS } from "@/lib/describe";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
-import { formatPhone, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
+import { countDishes, formatPhone, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -84,7 +84,7 @@ function Page({ data }: { data: PlacePage }) {
           {lines.length > 0 ? (
             <section aria-labelledby="menu">
               <h2 id="menu" className="text-xl font-light">
-                {plural(lines.length, "dish", "dishes")} we recognized on its menu
+                {plural(countDishes(lines), "dish", "dishes")} we recognized on its menu
               </h2>
               <MenuNote page={data} />
               {styles.map((style) => (

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cleared,
+  countDishes,
   formatPhone,
   linePrice,
   placeChips,
@@ -98,3 +99,9 @@ it.each([
   ["closest uni", true],
   ["uni near Reston", false],
 ])("%s asks for a location: %s", (query, expected) => expect(wantsNearby(query)).toBe(expected));
+
+it("counts a dish sold as nigiri or sashimi once", () => {
+  const url = "https://example.com/menu";
+  const both = { name: "Salmon", menuText: "Salmon $6 Tuna $7", url };
+  expect(countDishes([both, { ...both }, { ...both, name: "Tuna" }])).toBe(2);
+});
