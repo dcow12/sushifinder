@@ -16,7 +16,7 @@ from pydantic import Field
 
 from ..schemas import Model
 from ..store import Store
-from ..store.base import iso_before, new_id, now_iso
+from ..store.base import iso_before, new_id, now_iso, text_of
 
 Kind = Literal["outdated", "closed", "price", "correction", "missing"]
 Decision = Literal["approved", "rejected"]
@@ -92,7 +92,7 @@ class Desk:
             db.run(
                 "INSERT INTO submissions (id, visitor, kind, place, details, status, created_at) "
                 "VALUES (?, ?, ?, ?, ?, 'pending', ?)",
-                [found, visitor, kind, place, json.dumps(details), now_iso()],
+                [found, visitor, kind, place, json.dumps(details), nowtext_of()],
             )
         return found
 
@@ -126,8 +126,8 @@ class Desk:
                 place=r["place"],
                 details=_json(r["details"]),
                 status=r["status"],
-                created_at=_iso(r["created_at"]),
-                decided_at=_iso(r["decided_at"]) if r["decided_at"] else None,
+                created_at=text_of(r["created_at"]),
+                decided_at=text_of(r["decided_at"]) if r["decided_at"] else None,
             )
             for r in rows
         ]
@@ -144,7 +144,7 @@ class Desk:
             return bool(
                 db.run(
                     "UPDATE submissions SET status = ?, decided_at = ? WHERE id = ?",
-                    [status, None if status == "pending" else now_iso(), submission],
+                    [status, None if status == "pending" else nowtext_of(), submission],
                 )
             )
 
@@ -190,7 +190,7 @@ class Desk:
             if decision:
                 db.run(
                     "INSERT INTO review_decisions (item, decision, decided_at) VALUES (?, ?, ?)",
-                    [item, decision, now_iso()],
+                    [item, decision, nowtext_of()],
                 )
 
     # Calls to outside services.
@@ -265,7 +265,7 @@ class Desk:
                     "id": r["id"],
                     "name": r["name"],
                     "error": r["error"] or "",
-                    "finished_at": _iso(r["finished_at"]) if r["finished_at"] else None,
+                    "finished_at": text_of(r["finished_at"]) if r["finished_at"] else None,
                 }
                 for r in failed
             ],
@@ -311,10 +311,6 @@ def _count(db: Any, sql: str, params: list[Any]) -> int:
 
 def _json(value: Any) -> Any:
     return json.loads(value) if isinstance(value, str) else value
-
-
-def _iso(value: Any) -> str:
-    return value.isoformat() if isinstance(value, date | datetime) else str(value)
 
 
 def _doubt_id(doubt: dict[str, Any]) -> str:

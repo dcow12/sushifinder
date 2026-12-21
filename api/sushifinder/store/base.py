@@ -113,8 +113,11 @@ def iso_before(age: timedelta) -> str:
     return (datetime.now(UTC) - age).isoformat(timespec="milliseconds")
 
 
-def _text(value: Any) -> str:
-    return value.isoformat() if isinstance(value, date | datetime) else str(value)
+def text_of(value: Any) -> str:
+    """A date or time as this service writes it, whichever database it comes from."""
+    if isinstance(value, datetime):
+        return value.astimezone(UTC).isoformat(timespec="milliseconds")
+    return value.isoformat() if isinstance(value, date) else str(value)
 
 
 def _json(value: Any) -> Any:
@@ -224,7 +227,7 @@ class Store(ABC):
                     rules=_json(r["rules"]),
                     styles=_json(r["styles"]),
                     menu_text=r["menu_text"],
-                    last_verified=_text(r["last_verified"]),
+                    last_verified=text_of(r["last_verified"]),
                 )
                 for r in db.execute("SELECT * FROM ayce_tiers ORDER BY id")
             ]
@@ -244,7 +247,7 @@ class Store(ABC):
             price=row["price"],
             pieces=row["pieces"],
             menu_text=row["menu_text"],
-            last_verified=_text(row["last_verified"]),
+            last_verified=text_of(row["last_verified"]),
             seasonal=bool(row["seasonal"]),
             preparation=row["preparation"],
             ingredients=_json(row["ingredients"]),
@@ -344,7 +347,7 @@ class Store(ABC):
                 Sighting(
                     r["restaurant_id"],
                     r["cut"],
-                    _text(r["seen_on"]),
+                    text_of(r["seen_on"]),
                     bool(r["on_menu"]),
                     r["per_piece"],
                     r["menu_text"],
@@ -382,7 +385,7 @@ class Store(ABC):
             rows = db.execute(
                 f"SELECT id, first_seen FROM menu_items WHERE id IN ({marks})", item_ids
             )
-            return {r["id"]: _text(r["first_seen"]) for r in rows}
+            return {r["id"]: text_of(r["first_seen"]) for r in rows}
 
     def remove_items(self, item_ids: list[str]) -> None:
         with self.transaction() as db:
@@ -418,7 +421,7 @@ class Store(ABC):
                     r["query"],
                     _json(r["params"]),
                     bool(r["seasonal_only"]),
-                    _text(r["created_at"]),
+                    text_of(r["created_at"]),
                 )
                 for r in rows
             ]
@@ -468,8 +471,8 @@ class Store(ABC):
                     r["id"],
                     r["alert_id"],
                     r["item_id"],
-                    _text(r["created_at"]),
-                    _text(r["read_at"]) if r["read_at"] else None,
+                    text_of(r["created_at"]),
+                    text_of(r["read_at"]) if r["read_at"] else None,
                 )
                 for r in rows
             ]
@@ -522,7 +525,7 @@ class Store(ABC):
                     r["url"],
                     _json(r["draft"]),
                     r["restaurant_id"],
-                    _text(r["created_at"]),
+                    text_of(r["created_at"]),
                 )
                 for r in db.execute(f"SELECT {columns} FROM imports WHERE {where}", params)
             ]
@@ -595,8 +598,8 @@ class Store(ABC):
 
     def seed(self, data_dir: Path) -> bool:
         """Load the bundled sample menus into an empty database."""
-        menus = (data_dir / "sample-menus.json").read_text(encoding="utf-8")
-        history = (data_dir / "sample-sightings.json").read_text(encoding="utf-8")
+        menus = (data_dir / "sample-menus.json").readtext_of(encoding="utf-8")
+        history = (data_dir / "sample-sightings.json").readtext_of(encoding="utf-8")
         version = text_hash(menus + history)
         if seeded := self.meta("seeded"):
             if seeded != version:
