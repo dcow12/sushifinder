@@ -25,3 +25,17 @@ Refresh the places with `python -m sushifinder.discovery` and the menus with `py
 | [D.C. Basic Business Licenses](https://opendata.dc.gov/datasets/basic-business-licenses) | CC BY 4.0 | Credit the D.C. government. |
 
 A field that no source gives stays empty. Ratings are empty on purpose: Google and Yelp only allow them through paid or restricted APIs.
+
+## Check an import
+
+Run `python -m sushifinder.real.audit` from `api/` after either import. It reads
+only the local JSONL files, makes no requests and changes nothing. JSON output
+includes count definitions and file consistency errors; exit status is nonzero
+when errors occur. Use `--folder /path/to/import` to check a staged import.
+
+It checks restaurant and menu references, duplicate identifiers and price
+observations, source attribution, dates, prices, piece counts, menu evidence and
+same-day price snapshots. Historical items may have left the latest menu.
+Serving variants and distinct source lines are counted separately: one source
+line offering nigiri or sashimi can produce two entries. Passing this check
+does not verify a restaurant, a menu, permission to collect it, or coverage.
