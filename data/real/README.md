@@ -10,7 +10,7 @@ Everything in this folder is about real places in Virginia, Maryland and Washing
 | `menus.jsonl` | One entry per restaurant whose site was visited: how that went, the dishes and AYCE offers that were recognized, each with the menu's own words, its page and the day it was read. |
 | `prices.jsonl` | One row per dish and day it was read. A day without a row was not checked. |
 | `menu-review.json` | Menu lines the reader was not sure of. They are not published. |
-| `menu-decisions.json` | What a person said about such lines on the admin page. Those given a style are published by the next menu import, marked as checked. |
+| `menu-decisions.json` | What a person said about such lines on the admin page. Those given a style are published by the next menu import, marked as checked. A decided line leaves the admin page after that import, so take a decision back by deleting it from this file. |
 | `runs.json` | The last runs of the menu reader, once there is one. |
 | `centers.json` | Centers of ZIP codes and towns, from the Census Gazetteer (public domain). |
 

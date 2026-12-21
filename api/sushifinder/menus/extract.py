@@ -51,6 +51,10 @@ KITCHEN = re.compile(
     r"\b(?:gyozas?|yakisoba|shioyaki|deopbap|gohan|volcano|baked|sundae|tower|necks?|jaw|veggies?|"
     r"mushrooms?|sunomono|glazed|diner|cup|flakes|tartar|minor|rol|yaki|icon|\d+ ?oz)\b"
 )
+#: A legend such as "Eggs / Sesame / Soy", not a dish.
+ALLERGEN = r"(?:eggs?|sesame|fish|(?:crustacean )?shellfish|soy(?:beans?)?|wheat|milk|dairy|"
+ALLERGEN += r"(?:pea|tree )?nuts?|gluten|mollus[ck]s?)(?: icon)?"
+ALLERGENS = re.compile(rf"^\s*{ALLERGEN} / {ALLERGEN}\b", re.I)
 #: The line under "Ika Geso" says "Fried Calamari Legs".
 FRIED = re.compile(r"^[^/]*/ (?:deep[- ])?fried\b(?!.*\b(?:roll|rice|tofu)\b)", re.I)
 PLATE = re.compile(
@@ -234,6 +238,8 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
     if any(p.search(item.source) for p in (PLATE, CALORIES, NOT_IT, PITCH)):
         return "dish"
     if not item.cut or DISH.search(plain) or len(plain.split()) > 7:
+        return "dish"
+    if ALLERGENS.match(item.source):
         return "dish"
     if PART_OF.search(plain) or MIXED.search(normalize(item.source)):
         return "dish"

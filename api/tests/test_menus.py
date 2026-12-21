@@ -431,3 +431,10 @@ def test_a_line_that_a_person_named_is_published(
     now = menus()
     assert decisions.apply(now, changed, decided, {}) == changed
     assert now[0].lines == []
+
+
+def test_an_allergen_legend_is_not_a_menu(reader: MenuReader) -> None:
+    menu = "Nigiri\nTamago\nSalmon\nTuna\nEel\nSquid\nEggs\nSesame\nSoy"
+    names = [x.name for x in read(reader, menu).lines]
+    assert "Tamago" in names
+    assert "Eggs" not in names
