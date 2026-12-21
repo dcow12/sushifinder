@@ -19,14 +19,14 @@ export const WORKING: WorkingItem[] = [
   { title: "AYCE optimizer", href: "/ayce/optimizer", text: "Finds the plate worth the most inside each package's limits, and the piece that pays it off." },
   { title: "Menu citations", href: "/search?q=kinmedai", text: "Each result shows the menu line behind it and the date it was checked." },
   { title: "Search by meaning", href: "/search?q=buttery%2C+not+fishy", text: "A small language model on the server answers descriptions like “buttery, not fishy”." },
-  { title: "Taste profile", href: "/taste", text: "Love or pass on a few plates and get picks by fattiness, texture, flavor, preparation and ingredients. Each pick says why." },
+  { title: "Taste profile", href: "/taste", text: "Love or pass on a few plates and get picks by fattiness, texture, flavor, preparation and ingredients. Each pick says why, and which real menu has it." },
   { title: "Rare finds", href: "/rare", text: "Which real menus list Hokkaido uni, kinmedai, nodoguro or Japanese A5 wagyu, with season and price. A sample tracker shows sightings over time." },
   { title: "Menu reader", href: "/menu-reader", text: "Reads a menu photo, link or pasted text into cuts, prices and AYCE packages. You check it, then it is saved." },
   { title: "Availability alerts", href: "/alerts", text: "A craving, a price and an area, held against real menus each time they are read. New dishes and lower prices appear on the site." },
 ];
 
 export const PLANNED: RoadmapItem[] = [
-  { title: "AYCE tools and taste picks on real menus", text: "They run on invented menus today." },
+  { title: "AYCE tools on real menus", text: "They run on invented menus today." },
   { title: "Scheduled menu checks", text: "Reading menus again within each site's rules, so dates stay fresh without anyone pressing a button." },
   { title: "Menus checked by people", text: "Real menus are read by software. Checking them needs people who know the restaurants." },
   { title: "Accounts", text: "Alerts, taste and imported menus live in one browser until there is something to sign in to." },

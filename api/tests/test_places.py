@@ -9,6 +9,7 @@ import pytest
 from sushifinder.config import REPO_DIR
 from sushifinder.ontology import Ontology
 from sushifinder.real.crave import crave
+from sushifinder.real.cuts import cuts_on_menus
 from sushifinder.real.feed import read_feed
 from sushifinder.real.models import Place, PlaceLine, PlaceMenu, PlacePackage, PricePoint, SourceRef
 from sushifinder.real.order import price_order
@@ -302,6 +303,35 @@ def test_rare_finds_come_from_real_menus(real: RealData, ontology: Ontology) -> 
     assert found(None) == [("chou", "nigiri"), ("aki", "nigiri"), ("deshi", "nigiri")]
     assert found("22030") == [("aki", "nigiri")]
     assert found("Washington, DC") == [("chou", "nigiri"), ("deshi", "nigiri")]
+
+
+def test_each_cut_with_its_best_line_on_a_real_menu(real: RealData) -> None:
+    real.replace(
+        [place("aki", FAIRFAX, "51600"), place("chou", DC, "11001")],
+        [
+            menu(
+                "aki",
+                line("aki", "saba", 4, 1),
+                line("aki", "uni", None),
+                line("aki", "ikura", 1, 8, style="roll"),
+            ),
+            menu("chou", line("chou", "saba", 12, 2, ingredients=["yuzu"])),
+        ],
+    )
+
+    def best(**limits) -> dict[str, tuple[str, float | None, int]]:
+        found = cuts_on_menus(real, None, **limits)
+        return {c.cut: (c.best.place.id, c.per_piece, c.menus) for c in found.cuts}
+
+    # A roll is no way to try a fish.
+    assert best() == {"saba": ("aki", 4, 2), "uni": ("aki", None, 1)}
+    assert best(wanted=frozenset({"yuzu"}))["saba"] == ("chou", 6, 2)
+    assert best(without=frozenset({"yuzu"}))["saba"] == ("aki", 4, 1)
+    # Under a price limit, a price nobody states is no answer.
+    assert best(most=5) == {"saba": ("aki", 4, 1)}
+    assert cuts_on_menus(real, None).extras == ["yuzu"]
+    dc = Places(REPO_DIR / "data" / "real").named("Washington, DC")
+    assert [c.best.place.id for c in cuts_on_menus(real, dc).cuts] == ["chou"]
 
 
 def states(result) -> dict[str, str]:

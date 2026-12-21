@@ -8,6 +8,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, HTTPException, Query
 
 from ..real.crave import CraveAnswer, crave
+from ..real.cuts import CutsOnMenus, cuts_on_menus
 from ..real.desk import Report
 from ..real.feed import Feed, read_feed
 from ..real.models import (
@@ -132,6 +133,31 @@ def closest(
         budget=budget,
         found=found,
         miles=mi,
+    )
+
+
+Words = Annotated[str, Query(max_length=300, description="Such as yuzu,torched")]
+
+
+@router.get("/cuts")
+def cuts(
+    services: ServicesDep,
+    wanted: Words = "",
+    without: Words = "",
+    pc: Annotated[float | None, Query(gt=0, le=500, description="Most for one piece")] = None,
+    mi: Annotated[float | None, Query(gt=0, le=200)] = None,
+    near: Annotated[str | None, Query(max_length=80)] = None,
+    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+) -> CutsOnMenus:
+    """Every cut on a real menu in reach, with the best line for each."""
+    return cuts_on_menus(
+        services.real,
+        _found(services, near, lat, lng),
+        miles=mi,
+        most=pc,
+        wanted=frozenset(filter(None, wanted.split(","))),
+        without=frozenset(filter(None, without.split(","))),
     )
 
 

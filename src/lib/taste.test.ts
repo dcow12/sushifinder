@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AS_OF, ayceTiers, cuts, getCut, items, restaurants } from "./catalog";
-import { explain, hasTaste, leanOn, NO_TASTE, recommend, strongest, traitsOf, type Limits, type Pick, type Taste, type Trait } from "./taste";
+import { cutsPath, recommendReal, type OnMenus, explain, hasTaste, leanOn, NO_TASTE, recommend, strongest, traitsOf, type Limits, type Pick, type Taste, type Trait } from "./taste";
 
 const catalog = { restaurants, items, ayceTiers };
 const anywhere = { maxDistance: null, maxPiecePrice: null };
@@ -159,5 +159,31 @@ describe("leanings", () => {
     expect(say("salmon-belly", ["salmon"])).toBe("Salmon again");
     expect(say("hamachi", ["kampachi"])).toBe("The same family as amberjack");
     expect(say("akami", ["otoro"])).toBe("Tuna again, like otoro");
+  });
+});
+
+describe("picks from real menus", () => {
+  const entry = (cut: string, perPiece: number | null, line = {}) => ({ cut, perPiece, menus: 1, best: { place: { id: "p" }, line } }) as unknown as OnMenus;
+  const loves = taste(["otoro"], []);
+
+  it("ranks what menus have and skips what is rated or vague", () => {
+    const found = recommendReal([entry("otoro", 9), entry("toro-any", 5), entry("chutoro", 7), entry("ika", 2), entry("salmon-belly", null)], loves);
+    const cuts = found.map((p) => p.cut);
+    expect(cuts).toContain("chutoro");
+    expect(cuts).toContain("salmon-belly");
+    expect(cuts).not.toContain("otoro");
+    expect(cuts).not.toContain("toro-any");
+    expect(cuts).not.toContain("ika");
+  });
+
+  it("never picks a line with something ruled out", () => {
+    const never = { ...loves, never: ["preparation:torched"] } as typeof loves;
+    expect(recommendReal([entry("chutoro", 7, { preparation: "torched" })], never)).toEqual([]);
+  });
+
+  it("asks for what a menu line can settle, and a distance only from a place", () => {
+    const asked = { ...loves, wants: ["extra:yuzu", "texture:melting"], never: ["preparation:torched"] } as typeof loves;
+    expect(cutsPath(asked, { maxDistance: 10, maxPiecePrice: 8 })).toBe("/places/cuts?wanted=yuzu&without=torched&pc=8");
+    expect(cutsPath(loves, { maxDistance: 10, maxPiecePrice: null }, { near: "Reston" })).toBe("/places/cuts?near=Reston&mi=10");
   });
 });

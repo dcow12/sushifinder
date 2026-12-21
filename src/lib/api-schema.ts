@@ -462,6 +462,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/cuts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cuts
+         * @description Every cut on a real menu in reach, with the best line for each.
+         */
+        get: operations["cuts_api_places_cuts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/places/rare": {
         parameters: {
             query?: never;
@@ -914,6 +934,26 @@ export interface components {
             unspecified: boolean;
             /** Related */
             related?: string[];
+        };
+        /** CutOnMenus */
+        CutOnMenus: {
+            /** Cut */
+            cut: string;
+            /** Menus */
+            menus: number;
+            best: components["schemas"]["FeedLine"];
+            /** Perpiece */
+            perPiece?: number | null;
+        };
+        /** CutsOnMenus */
+        CutsOnMenus: {
+            where?: components["schemas"]["Where"] | null;
+            /** Menus */
+            menus: number;
+            /** Cuts */
+            cuts: components["schemas"]["CutOnMenus"][];
+            /** Extras */
+            extras: string[];
         };
         /** Dashboard */
         Dashboard: {
@@ -3129,6 +3169,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CraveAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cuts_api_places_cuts_get: {
+        parameters: {
+            query?: {
+                /** @description Such as yuzu,torched */
+                wanted?: string;
+                /** @description Such as yuzu,torched */
+                without?: string;
+                /** @description Most for one piece */
+                pc?: number | null;
+                mi?: number | null;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CutsOnMenus"];
                 };
             };
             /** @description Validation Error */

@@ -14,7 +14,7 @@ export const NAV: NavItem[] = [
   { href: "/feed", label: "What’s new", note: "New places, dishes and prices on real menus" },
   { href: "/ayce", label: "AYCE or à la carte", note: "See which is cheaper for your order", primary: true },
   { href: "/ayce/optimizer", label: "AYCE optimizer", note: "Find the package that pays off" },
-  { href: "/taste", label: "Taste profile", note: "Love a few plates, get picks with reasons", primary: true },
+  { href: "/taste", label: "Taste profile", note: "Love a few plates, get picks from real menus", primary: true },
   { href: "/rare", label: "Rare finds", note: "Real menus with the hard-to-find cuts" },
   { href: "/menu-reader", label: "Menu reader", note: "Turn a photo or a link into prices", primary: true },
   { href: "/alerts", label: "Alerts", note: "Hear when a real menu adds it or drops its price" },
