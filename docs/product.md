@@ -31,7 +31,7 @@ Three things did not turn up together anywhere: sushi cuts as a real vocabulary,
 
 ## Where it is weak
 
-- 188 of 1,972 open places have a menu that was read. Most searches outside the big counties find little.
+- 185 of 1,972 source-listed open places have a menu that was read; three other read menus belong to places with uncertain status. Most searches outside the big counties find little.
 - No person has checked a menu. Expect up to one wrong line in ten.
 - Only 52 restaurants state enough to price nigiri or sashimi by the piece.
 - No ratings, no photos and no bookings, and no plan to copy them from sites that forbid it.
