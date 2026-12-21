@@ -254,9 +254,14 @@ export function SearchView() {
             </p>
           )}
           {results.length > shown && (
-            <button type="button" className="btn mt-8" onClick={showMore}>
-              Show {Math.min(PAGE, results.length - shown)} more
-            </button>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button type="button" className="btn" onClick={showMore}>
+                Show {Math.min(PAGE, results.length - shown)} more
+              </button>
+              <p className="tabular text-muted">
+                Showing {shown} of {results.length}
+              </p>
+            </div>
           )}
           <Exclusions exclusions={exclusions} />
         </section>
