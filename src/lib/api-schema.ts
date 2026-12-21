@@ -1299,6 +1299,11 @@ export interface components {
             read: boolean;
             result: components["schemas"]["PieceResult"];
         };
+        /** ItemVerdict */
+        ItemVerdict: {
+            /** Decision */
+            decision: ("approved" | "rejected" | "nigiri" | "sashimi" | "roll") | "pending";
+        };
         /** JobOut */
         JobOut: {
             /** Id */
@@ -1861,8 +1866,14 @@ export interface components {
             place?: string | null;
             /** Url */
             url?: string | null;
+            /** Cut */
+            cut?: string | null;
+            /** Price */
+            price?: number | null;
+            /** Pieces */
+            pieces?: number | null;
             /** Decision */
-            decision?: ("approved" | "rejected") | null;
+            decision?: ("approved" | "rejected" | "nigiri" | "sashimi" | "roll") | null;
         };
         /** Quote */
         Quote: {
@@ -3659,7 +3670,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Verdict"];
+                "application/json": components["schemas"]["ItemVerdict"];
             };
         };
         responses: {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,6 +17,7 @@ from sushifinder.ontology import Ontology
 from sushifinder.reader import MenuReader
 from sushifinder.reader.fetch import Page
 from sushifinder.real.models import Place, PlaceMenu
+from sushifinder.store import Store
 
 
 @pytest.fixture(scope="module")
@@ -391,3 +393,41 @@ def test_kitchen_dishes_are_not_nigiri(reader: MenuReader) -> None:
         ("Squid*", "nigiri"),
         ("Volcano Salmon Roll", "roll"),
     ]
+
+
+def test_a_line_that_a_person_named_is_published(
+    reader: MenuReader, store: Store, tmp_path: Path
+) -> None:
+    from sushifinder.menus import decisions
+    from sushifinder.real.desk import Desk, doubt_id
+    from sushifinder.real.models import PlaceMenu
+
+    found = read(reader, "Sushi\nSalmon $7.50\nEel $8")
+    assert found.lines == []
+    doubts = [{"place": "test", **vars(d)} for d in found.doubts]
+    (tmp_path / "menu-review.json").write_text(json.dumps(doubts))
+
+    def menus() -> list[PlaceMenu]:
+        return [
+            PlaceMenu(place=id, status="nothing", note="None", read_on="2026-12-21")
+            for id in ("test", "branch")
+        ]
+
+    desk = Desk(store, tmp_path)
+    salmon, eel = desk.queue()
+    assert (salmon.cut, salmon.price, salmon.id) == ("salmon", 7.5, doubt_id(doubts[0]))
+    desk.settle(salmon.id, "nigiri")
+    desk.settle(eel.id, "rejected")
+    decided = decisions.collect(tmp_path, store)
+    now = menus()
+    assert decisions.apply(now, doubts, decided, {"test": ["test", "branch"]}) == []
+    for menu in now:
+        assert (menu.status, menu.note) == ("read", None)
+        assert [(x.cut, x.style, x.price, x.certainty) for x in menu.lines] == [
+            ("salmon", "nigiri", 7.5, "confirmed")
+        ]
+    # A new price is a new line on the menu, which nobody has looked at.
+    changed = [{**doubts[0], "text": "Salmon $9"}]
+    now = menus()
+    assert decisions.apply(now, changed, decided, {}) == changed
+    assert now[0].lines == []

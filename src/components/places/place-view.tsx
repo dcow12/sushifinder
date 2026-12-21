@@ -203,7 +203,7 @@ function MenuNote({ page: { menu } }: { page: PlacePage }) {
           on <time dateTime={menu.readOn}>{formatDate(menu.readOn)}</time>
         </>
       )}
-      , and not checked by a person. Dishes it could not name are left out.
+      , and not checked by a person{menu.lines?.some((line) => line.certainty === "confirmed") && " except where it says so"}. Dishes it could not name are left out.
       {menu.note && ` ${menu.note}`}
       {menu.readOn && isStale(menu.readOn, today) && (
         <span className="font-medium text-akami"> That is over {STALE_AFTER_DAYS} days ago, so check before you go.</span>
@@ -246,6 +246,7 @@ function Dish({ line, prices }: { line: PlaceLine; prices: PlacePage["prices"] }
         <span className="min-w-0 wrap-anywhere">
           {line.name}
           {line.preparation && <span className="text-muted">, {line.preparation}</span>}
+          {line.certainty === "confirmed" && <span className="block text-sm text-muted">Checked by a person</span>}
         </span>
         <span className="tabular shrink-0 text-right">
           <span className={line.price == null ? "text-sm text-muted" : "font-medium text-akami"}>{line.price == null ? "No price" : linePrice(line)}</span>

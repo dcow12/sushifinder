@@ -2606,7 +2606,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Verdict"
+                "$ref": "#/components/schemas/ItemVerdict"
               }
             }
           }
@@ -4390,6 +4390,34 @@
         "title": "InboxEntry",
         "description": "One menu line, with every alert it answers."
       },
+      "ItemVerdict": {
+        "properties": {
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "rejected",
+                  "nigiri",
+                  "sashimi",
+                  "roll"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "pending"
+              }
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "ItemVerdict"
+      },
       "JobOut": {
         "properties": {
           "id": {
@@ -6052,13 +6080,49 @@
             ],
             "title": "Url"
           },
+          "cut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "pieces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pieces"
+          },
           "decision": {
             "anyOf": [
               {
                 "type": "string",
                 "enum": [
                   "approved",
-                  "rejected"
+                  "rejected",
+                  "nigiri",
+                  "sashimi",
+                  "roll"
                 ]
               },
               {

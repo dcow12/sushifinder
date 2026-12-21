@@ -20,6 +20,9 @@ from ..store.base import iso_before, new_id, now_iso, text_of
 
 Kind = Literal["outdated", "closed", "price", "correction", "missing"]
 Decision = Literal["approved", "rejected"]
+#: A held menu line is published by saying what it is.
+LineDecision = Literal["approved", "rejected", "nigiri", "sashimi", "roll"]
+STYLES = ("nigiri", "sashimi", "roll")
 
 #: For one browser in a day, and for everyone together while waiting.
 MOST_A_DAY = 10
@@ -54,7 +57,11 @@ class QueueItem(Model):
     why: str
     place: str | None = None
     url: str | None = None
-    decision: Decision | None = None
+    #: What the reader took a menu line for. Null when there is nothing to publish.
+    cut: str | None = None
+    price: float | None = None
+    pieces: int | None = None
+    decision: LineDecision | None = None
 
 
 class Usage(Model):
@@ -170,13 +177,16 @@ class Desk:
         for d in self._read("menu-review.json", []):
             items.append(
                 QueueItem(
-                    id=_doubt_id(d),
+                    id=doubt_id(d),
                     source="menu",
                     kind="line",
                     title=d["text"],
                     why=d["why"],
                     place=d["place"],
                     url=d.get("url"),
+                    cut=d.get("cut"),
+                    price=d.get("price"),
+                    pieces=d.get("pieces"),
                 )
             )
         unique = {item.id: item for item in items}
@@ -184,7 +194,7 @@ class Desk:
             item.decision = decided.get(item.id)
         return list(unique.values())
 
-    def settle(self, item: str, decision: Decision | None) -> None:
+    def settle(self, item: str, decision: LineDecision | None) -> None:
         with self._store.transaction() as db:
             db.run("DELETE FROM review_decisions WHERE item = ?", [item])
             if decision:
@@ -313,7 +323,7 @@ def _json(value: Any) -> Any:
     return json.loads(value) if isinstance(value, str) else value
 
 
-def _doubt_id(doubt: dict[str, Any]) -> str:
+def doubt_id(doubt: dict[str, Any]) -> str:
     import hashlib
 
     key = f"{doubt['place']}|{doubt['text']}|{doubt['why']}"

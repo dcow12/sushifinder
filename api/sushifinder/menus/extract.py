@@ -104,6 +104,10 @@ class Doubt:
     name: str
     why: str
     url: str
+    #: What the reader took it for, so that a person only has to say yes.
+    cut: str | None = None
+    price: float | None = None
+    pieces: int | None = None
 
 
 @dataclass
@@ -200,7 +204,9 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
                 why = "One price for several fish, which may be a plate"
             if why:
                 if item.cut and item.price and why != "dish":
-                    result.doubts.append(Doubt(item.source[:200], item.name, why, page.url))
+                    pieces = item.pieces if item.pieces_stated else None
+                    guess = (_tidy(item.name), why, page.url, item.cut, item.price, pieces)
+                    result.doubts.append(Doubt(item.source[:200], *guess))
                 continue
             item.name = _tidy(item.name)
             if item.style == "sashimi" and SUSHI_ONLY.search(item.source):
@@ -255,7 +261,7 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
     return None
 
 
-def _id(*parts: str) -> str:
+def line_id(*parts: str) -> str:
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:12]
 
 
@@ -276,7 +282,7 @@ def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
     # "1 pc" of a roll is the whole roll, not a slice of it.
     whole = item.style == "roll" and item.pieces == 1
     return PlaceLine(
-        id=_id(place, item.cut, item.style, normalize(item.name)),
+        id=line_id(place, item.cut, item.style, normalize(item.name)),
         place=place,
         cut=item.cut,
         name=item.name,
@@ -295,7 +301,7 @@ def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
 
 def _package(place: str, offer: Offer, url: str, today: str) -> PlacePackage:
     return PlacePackage(
-        id=_id(place, "package", offer.meal or ""),
+        id=line_id(place, "package", offer.meal or ""),
         place=place,
         name=f"{offer.meal.title()} AYCE" if offer.meal else "AYCE",
         price=offer.price,

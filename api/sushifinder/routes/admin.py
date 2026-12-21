@@ -12,7 +12,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 
-from ..real.desk import QueueItem, Submission, Usage
+from ..real.desk import STYLES, LineDecision, QueueItem, Submission, Usage
 from ..schemas import Model
 from ..services import ServicesDep
 
@@ -89,6 +89,10 @@ class Verdict(Model):
     decision: Literal["approved", "rejected", "pending"]
 
 
+class ItemVerdict(Model):
+    decision: LineDecision | Literal["pending"]
+
+
 @router.get("/dashboard")
 def dashboard(services: ServicesDep) -> Dashboard:
     desk = services.desk
@@ -121,9 +125,12 @@ def queue(
 
 
 @router.post("/queue/{item}", status_code=204)
-def settle(services: ServicesDep, item: str, body: Verdict) -> None:
-    if not any(i.id == item for i in services.desk.queue()):
+def settle(services: ServicesDep, item: str, body: ItemVerdict) -> None:
+    found = next((i for i in services.desk.queue() if i.id == item), None)
+    if not found:
         raise HTTPException(404, "This is no longer in the queue.")
+    if body.decision in STYLES and not found.cut:
+        raise HTTPException(422, "Only a menu line with a fish can be given a style.")
     services.desk.settle(item, None if body.decision == "pending" else body.decision)
 
 

@@ -5,12 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FORMS } from "@/components/places/contribute";
 import { adminApi } from "@/lib/admin";
 import type { components } from "@/lib/api-schema";
-import { formatDate } from "@/lib/format";
+import { getCut } from "@/lib/catalog";
+import { formatDate, formatPriceShort } from "@/lib/format";
+import type { CutId } from "@/lib/types";
 import { safeUrl } from "@/lib/places";
 import { toast, undoable } from "@/lib/toast";
 
 type Schemas = components["schemas"];
 type Kind = "submissions" | "duplicate" | "doubt" | "status" | "line";
+type Answer = Exclude<Schemas["ItemVerdict"]["decision"], "pending">;
 
 interface Row {
   id: string;
@@ -18,6 +21,9 @@ interface Row {
   why: string;
   place?: string | null;
   url?: string | null;
+  cut?: string | null;
+  price?: number | null;
+  pieces?: number | null;
 }
 
 const TABS: { kind: Kind; label: string; yes: string; no: string }[] = [
@@ -25,7 +31,7 @@ const TABS: { kind: Kind; label: string; yes: string; no: string }[] = [
   { kind: "duplicate", label: "Possible duplicates", yes: "Same place", no: "Two places" },
   { kind: "status", label: "May have closed", yes: "Closed", no: "Still open" },
   { kind: "doubt", label: "Doubtful names", yes: "Serves sushi", no: "Leave out" },
-  { kind: "line", label: "Menu lines", yes: "Reader was wrong", no: "Rightly held back" },
+  { kind: "line", label: "Menu lines", yes: "Done", no: "Not sushi" },
 ];
 
 const NEXT = "The next import acts on what you decide here.";
@@ -34,8 +40,24 @@ const NOTES: Record<Kind, string> = {
   duplicate: NEXT,
   status: NEXT,
   doubt: NEXT,
-  line: "Deciding only clears the line from this list. It does not publish it.",
+  line: "Say what a line is, and the next menu import publishes it as checked by a person. Anything else stays off the site.",
 };
+
+const STYLE_ANSWERS: { answer: Answer; label: string }[] = [
+  { answer: "nigiri", label: "Nigiri" },
+  { answer: "sashimi", label: "Sashimi" },
+  { answer: "roll", label: "Roll" },
+];
+
+/** What the buttons of a row say. Only a menu line with a fish can be published. */
+function answers(tab: (typeof TABS)[number], row: Row): { answer: Answer; label: string }[] {
+  const no = { answer: "rejected" as const, label: tab.no };
+  if (tab.kind !== "line") return [{ answer: "approved", label: tab.yes }, no];
+  return row.cut ? [...STYLE_ANSWERS, no] : [{ answer: "rejected", label: tab.yes }];
+}
+
+const taken = (row: Row) =>
+  `Read as ${getCut(row.cut as CutId).label.toLowerCase()}${row.price == null ? "" : `, ${formatPriceShort(row.price)}`}${row.pieces ? ` for ${row.pieces}` : ""}.`;
 
 const pathOf = (kind: Kind) => (kind === "submissions" ? "/submissions" : `/queue?kind=${kind}`);
 
@@ -66,7 +88,7 @@ export function Queue({ secret, waiting, onChange }: { secret: string; waiting: 
   );
   useEffect(() => void reload(), [reload]);
 
-  async function decide(row: Row, decision: "approved" | "rejected") {
+  async function decide(row: Row, { answer: decision, label }: { answer: Answer; label: string }) {
     const path = `/${kind === "submissions" ? "submissions" : "queue"}/${row.id}`;
     try {
       await adminApi(secret, path, { decision });
@@ -77,7 +99,7 @@ export function Queue({ secret, waiting, onChange }: { secret: string; waiting: 
     status.current?.focus({ preventScroll: true });
     setRows((now) => now && { ...now, list: now.list.filter((r) => r.id !== row.id) });
     onChange();
-    undoable(`${decision === "approved" ? tab.yes : tab.no}: ${row.title.slice(0, 60)}`, async () => {
+    undoable(`${label}: ${row.title.slice(0, 60)}`, async () => {
       await adminApi(secret, path, { decision: "pending" });
       await reload();
       onChange();
@@ -105,6 +127,7 @@ export function Queue({ secret, waiting, onChange }: { secret: string; waiting: 
             <div className="min-w-0 flex-1 basis-72">
               <p className="wrap-anywhere">{row.title}</p>
               <p className="text-sm text-muted wrap-anywhere">
+                {row.cut && `${taken(row)} `}
                 {row.why}
                 {row.place && (
                   <>
@@ -124,13 +147,12 @@ export function Queue({ secret, waiting, onChange }: { secret: string; waiting: 
                 )}
               </p>
             </div>
-            <div className="flex gap-2">
-              <button type="button" className="chip min-h-11" onClick={() => void decide(row, "approved")}>
-                {tab.yes}
-              </button>
-              <button type="button" className="chip min-h-11" onClick={() => void decide(row, "rejected")}>
-                {tab.no}
-              </button>
+            <div className="flex flex-wrap gap-2">
+              {answers(tab, row).map((choice) => (
+                <button key={choice.label} type="button" className="chip min-h-11" onClick={() => void decide(row, choice)}>
+                  {choice.label}
+                </button>
+              ))}
             </div>
           </li>
         ))}

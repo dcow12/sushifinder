@@ -23,12 +23,14 @@ from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 
-from ..config import API_DIR, REPO_DIR
+from ..config import API_DIR, REPO_DIR, get_settings
 from ..discovery.__main__ import read_places, write_json
 from ..ontology import Ontology
 from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.models import Place, PlaceMenu, PricePoint
+from ..store import open_store
+from . import decisions
 from .crawl import TEMPORARY, USER_AGENT, Cache, Pace, Site, elsewhere, taken_over, visit
 from .extract import Doubt, extract, page_lines
 from .render import Renderer, find_browser
@@ -276,6 +278,15 @@ def main() -> None:
             menus += found
             doubts += unsure
 
+    with open_store(get_settings().database_url) as store:
+        store.migrate()
+        decided = decisions.collect(options.out, store)
+    write_json(
+        options.out / "menu-decisions.json",
+        [d.model_dump(by_alias=True, exclude_none=True) for d in decided.values()],
+    )
+    branches = {p.id: [q.id for q in sites[url]] for url in chosen for p in sites[url]}
+    doubts = decisions.apply(menus, doubts, decided, branches)
     menus = keep_history(menus, before)
     visited = {m.place for m in menus}
     menus += [m for id, m in before.items() if id not in visited]
