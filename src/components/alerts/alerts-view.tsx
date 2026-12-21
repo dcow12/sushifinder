@@ -209,7 +209,13 @@ export function AlertsView() {
       <div className="mt-16 grid gap-16 md:mt-24 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
         <section aria-label="Saved alerts">
           <h2 ref={heading} tabIndex={-1} className="border-b border-soy pb-4 text-xl font-light outline-none">
-            {alerts?.length ? `Watching for ${plural(alerts.length, "craving")}` : "No alerts yet"}
+            {alerts?.length
+              ? `Watching for ${plural(alerts.length, "craving")}`
+              : alerts
+                ? "No alerts yet"
+                : offline
+                  ? "Saved alerts"
+                  : "Loading your alerts"}
           </h2>
           {alerts?.length === 0 && (
             <p className="mt-5 max-w-md text-lg font-light">
