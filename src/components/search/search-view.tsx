@@ -33,6 +33,9 @@ const SUGGESTED: { label: string; patch: Partial<Filters>; off: (f: Filters) => 
 
 const PAGE = 20;
 
+/** Offered when nothing matches. All three work from the craving map alone, without the service. */
+const TRY_INSTEAD = ["Otoro", "Salmon belly under $6", "Unlimited bluefin within 20 miles"];
+
 export function SearchView() {
   const params = useSearchParams();
   const { query, parsed, filters } = useMemo(() => readSearchState(params), [params]);
@@ -300,6 +303,20 @@ function Empty({
         <button type="button" className="btn mt-8" onClick={onReset}>
           Clear filters
         </button>
+      )}
+      {(unknown.length > 0 || absent.length > 0) && (
+        <div className="mt-8">
+          <p className="text-muted">Try one of these</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {TRY_INSTEAD.map((example) => (
+              <li key={example}>
+                <Link href={`/search?q=${encodeURIComponent(example)}`} className="chip">
+                  {example}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
