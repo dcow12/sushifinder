@@ -175,8 +175,10 @@
     text-underline-offset: 0.25em;
     transition: color 160ms;
   }
-  .link:hover {
-    color: var(--color-akami);
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--color-akami);
+    }
   }
 
   /* Text whose colour is cut across from left to right. */
@@ -230,15 +232,19 @@
       background-color 160ms,
       color 160ms;
   }
-  .chip:hover {
-    background: var(--color-blush);
+  @media (hover: hover) {
+    .chip:hover {
+      background: var(--color-blush);
+    }
   }
   .chip[data-on="true"] {
     background: var(--color-soy);
     color: var(--color-shari);
   }
-  .chip[data-on="true"]:hover {
-    background: var(--color-akami);
+  @media (hover: hover) {
+    .chip[data-on="true"]:hover {
+      background: var(--color-akami);
+    }
   }
 
   .field {
@@ -274,9 +280,11 @@
     border-color: var(--color-chutoro);
     color: var(--color-blush);
   }
-  .chip-dark:hover,
-  .belt .chip:hover {
-    background: var(--color-akami-deep);
+  @media (hover: hover) {
+    .chip-dark:hover,
+    .belt .chip:hover {
+      background: var(--color-akami-deep);
+    }
   }
   .belt .chip[data-on="true"] {
     border-color: var(--color-shari);
@@ -654,8 +662,10 @@
     field-sizing: content;
     transition: background-color 160ms;
   }
-  .blank:hover {
-    background-color: var(--color-blush);
+  @media (hover: hover) {
+    .blank:hover {
+      background-color: var(--color-blush);
+    }
   }
   .blank option {
     color: var(--color-soy);
