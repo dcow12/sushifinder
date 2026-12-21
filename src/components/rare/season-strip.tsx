@@ -11,7 +11,8 @@ export function SeasonStrip({ months, current }: { months: number[]; current: nu
         return (
           <li key={name} className="text-center text-sm">
             <span
-              className={`block h-9 rounded-[3px] ${on ? "bg-akami" : all ? "bg-chutoro" : "bg-blush"}`}
+              className={`season-month block h-9 rounded-[3px] ${on ? "bg-akami" : all ? "bg-chutoro" : "bg-blush"}`}
+              data-on={on || all}
               aria-hidden="true"
             />
             <span className={`mt-1 block ${month === current ? "font-semibold" : "text-muted"}`} aria-hidden="true">

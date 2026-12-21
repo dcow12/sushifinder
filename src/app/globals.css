@@ -852,6 +852,38 @@
   }
 }
 
+/* Windows contrast themes replace every colour with a few system ones, and a state
+   shown only by a fill disappears with it. These keep "selected" and the drawn data visible. */
+@media (forced-colors: active) {
+  .chip[data-on="true"],
+  .trait[data-state="up"],
+  .trait[data-state="want"],
+  .belt .chip[data-on="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .grains > i,
+  .sighting-dot,
+  .sightings-track > b,
+  .season-month,
+  .payoff-bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .grains > i[data-out="true"],
+  .sighting-dot[data-missing="true"],
+  .season-month[data-on="false"],
+  .payoff-bar[data-on="false"] {
+    background: GrayText;
+  }
+  .sighting-dot {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
