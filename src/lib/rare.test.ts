@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ayceTiers, getCut, items, restaurants } from "./catalog";
-import { fromCatalog, inOrder, runs, seasonIn, timeAxis, type Check } from "./rare";
+import { fromCatalog, inOrder, runs, seasonIn, timeAxis, type Check, blindSpots, compareCheck } from "./rare";
 
 const check = (date: string, onMenu = true): Check => ({ date, onMenu, perPiece: onMenu ? 10 : null });
 
@@ -58,5 +58,29 @@ describe("the timeline", () => {
       ["2026-10-22", "2026-10-22"],
     ]);
     expect(runs([check("2026-10-01", false)])).toEqual([]);
+  });
+});
+
+describe("one check at a time", () => {
+  const checks = [
+    { date: "2026-08-01", onMenu: true, perPiece: 9 },
+    { date: "2026-10-20", onMenu: false, perPiece: null },
+    { date: "2026-11-01", onMenu: true, perPiece: 11 },
+    { date: "2026-11-20", onMenu: true, perPiece: 11 },
+    { date: "2026-12-01", onMenu: true, perPiece: 10.5 },
+  ];
+
+  it("compares with the last price before it", () => {
+    expect(checks.map((_, index) => compareCheck(checks, index))).toEqual([
+      "$9.00 a piece, the first one seen",
+      "looked for, not on the menu",
+      "$11.00 a piece, $2.00 more than on Aug 1, 2026",
+      "$11.00 a piece, the same as on Nov 1, 2026",
+      "$10.50 a piece, $0.50 less than on Nov 20, 2026",
+    ]);
+  });
+
+  it("finds the stretches nobody looked at", () => {
+    expect(blindSpots(checks)).toEqual([["2026-08-01", "2026-10-20"]]);
   });
 });

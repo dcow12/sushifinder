@@ -107,7 +107,7 @@ function PickRow({ pick, onRate }: { pick: Pick; onRate: (verdict: Verdict) => v
         </p>
         {lines > 1 && (
           <p className="mt-2">
-            <Link href={`/search?q=${encodeURIComponent(cut.label.toLowerCase())}`} className="link text-soy">
+            <Link href={`/demo/search?q=${encodeURIComponent(cut.label.toLowerCase())}`} className="link text-soy">
               {plural(lines, "menu line")} to compare
             </Link>
           </p>

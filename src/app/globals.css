@@ -32,9 +32,57 @@
   --breakpoint-xs: 26rem;
 }
 
+:root {
+  /* The map draws on somebody else's tiles, so it has an ink and a paper of its own. */
+  --color-map-ink: #2b0a12;
+  --color-map-paper: #fffaf7;
+}
+
+/* Dark mode: the same fish at night. To try another palette, change only this block.
+   Red still means "by the piece" and blue still means "AYCE", both lifted until they
+   read on the dark page. */
+:root[data-theme="dark"] {
+  --color-otoro: #1a090e;
+  --color-blush: #34141c;
+  --color-shari: #270e15;
+  --color-chutoro: #8d4149;
+  --color-akami: #ff8f96;
+  --color-akami-deep: #ffb3b4;
+  --color-soy: #fbe6e1;
+  --color-muted: #d3a5a6;
+  --color-example: #a8706f;
+  --color-line: #fbe6e133;
+  --color-glaze: #a3b8ff;
+  --color-glaze-pale: #24346b;
+  --color-map-ink: #fbe6e1;
+  --color-map-paper: #270e15;
+}
+
+/* Blocks that are dark, or made of wood, in both modes keep the colours they had. */
+:root[data-theme="dark"] :is(.on-dark, .btn, .plate, .plate-count) {
+  --color-otoro: #f7d9d4;
+  --color-blush: #fdeeea;
+  --color-shari: #fffaf7;
+  --color-chutoro: #f2b3ac;
+  --color-akami: #a8173a;
+  --color-akami-deep: #6d0b20;
+  --color-soy: #2b0a12;
+  --color-muted: #74444c;
+  --color-line: #2b0a1229;
+  --color-glaze: #1f3d8f;
+  --color-glaze-pale: #c9d4f5;
+}
+/* Those blocks sit on a page of nearly their own colour, so they step forward a little. */
+:root[data-theme="dark"] .on-dark {
+  --color-soy: #38121b;
+}
+
 @layer base {
   html {
     color-scheme: light;
+    &[data-theme="dark"] {
+      color-scheme: dark;
+    }
     background: var(--color-otoro);
     scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
@@ -221,6 +269,11 @@
       background: none;
       color: CanvasText;
     }
+  }
+
+  .toast {
+    animation: toast-in 260ms var(--ease-settle);
+    box-shadow: 0 0 0 1px rgb(255 250 247 / 0.16);
   }
 
   .chip {
@@ -413,6 +466,7 @@
   .sightings-track {
     position: relative;
     height: 3rem;
+    touch-action: pan-y;
   }
   .sightings-track > i {
     position: absolute;
@@ -474,8 +528,23 @@
   .sighting-hit[data-side="right"] .sighting-tip {
     left: 0;
   }
-  .sighting-hit:hover .sighting-tip {
-    visibility: visible;
+  @media (hover: hover) {
+    .sighting-hit:hover .sighting-tip {
+      visibility: visible;
+    }
+  }
+  .sighting-hit[aria-pressed="true"] .sighting-dot {
+    outline: 3px solid var(--color-soy);
+    outline-offset: 2px;
+  }
+  /* Nobody looked in between, so the line breaks up. */
+  .sightings-track > u {
+    position: absolute;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    background: repeating-linear-gradient(to right, var(--color-otoro) 0 6px, transparent 6px 12px);
+    pointer-events: none;
   }
   @media (max-width: 40rem) {
     .sightings-months,
@@ -494,7 +563,7 @@
       grid-row: 1;
       grid-column: 2;
     }
-    .sightings-track,
+    .sightings-line,
     .sightings-note {
       grid-column: 1 / -1;
     }
@@ -832,6 +901,12 @@
     top: calc(100% - 3px);
   }
 }
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
 @keyframes hang {
   from {
     transform: rotate(-5deg);
@@ -901,4 +976,22 @@
   .js [data-reveal] > div {
     clip-path: none;
   }
+}
+
+/* The zoom buttons and the credits come from the map library, which only knows light pages.
+   Its rules are outside any layer, so these have to be as well. */
+.place-map .maplibregl-ctrl-group,
+.place-map .maplibregl-ctrl-attrib {
+  background-color: var(--color-map-paper);
+  color: var(--color-map-ink);
+}
+.place-map .maplibregl-ctrl-group button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.place-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+:root[data-theme="dark"] .place-map :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) {
+  filter: invert(1);
 }

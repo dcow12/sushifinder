@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Nigiri } from "@/components/art/nigiri";
 import { getCut } from "@/lib/catalog";
 import { formatDate, formatPrice, plural } from "@/lib/format";
-import { fromCatalog, inOrder, seasonIn, timeAxis, type Axis, type RareCut } from "@/lib/rare";
+import { BLIND_DAYS, fromCatalog, inOrder, seasonIn, timeAxis, type Axis, type RareCut } from "@/lib/rare";
 import { capitalize, listWords, lower } from "@/lib/taste";
 import { useApi } from "@/lib/use-api";
 import { useCatalog } from "@/lib/use-catalog";
@@ -50,6 +50,9 @@ export function RareView() {
         <span className="flex items-center gap-2">
           <span className="sighting-dot static! transform-none!" data-missing="true" aria-hidden="true" /> Checked, not
           there
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="w-8 border-t-4 border-dashed border-akami" aria-hidden="true" /> No check for over {BLIND_DAYS} days
         </span>
       </p>
       <div className="mt-10 md:mt-12">
@@ -121,7 +124,7 @@ function RareSection({ entry, axis, month, today }: { entry: RareCut; axis: Axis
           <Link href={`/alerts?q=${query}`} className="btn">
             Tell me when it lands
           </Link>
-          <Link href={`/search?q=${query}`} className="btn btn-pale">
+          <Link href={`/demo/search?q=${query}`} className="btn btn-pale">
             See the menu lines
           </Link>
         </div>

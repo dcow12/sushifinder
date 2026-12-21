@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { NAV } from "@/lib/nav";
 import { NavLink } from "./nav-link";
+import { ThemePicker } from "./theme-picker";
 
 const LINKS = [{ href: "/", label: "Home", note: "Start with a craving" }, ...NAV];
 
@@ -66,9 +67,7 @@ export function MenuDrawer() {
               ))}
             </ul>
           </nav>
-          <p className="max-w-xs text-sm text-chutoro">
-            Restaurants, prices and dates on this site are sample data.
-          </p>
+          <ThemePicker />
         </div>
       </dialog>
     </>

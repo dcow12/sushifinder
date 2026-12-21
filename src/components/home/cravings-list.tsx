@@ -26,7 +26,7 @@ export function CravingsList() {
       {ROWS.map((row, index) => (
         <li key={row.name} className="border-b border-line">
           <Link
-            href={`/search?q=${encodeURIComponent(`${row.name} nigiri`)}`}
+            href={`/demo/search?q=${encodeURIComponent(`${row.name} nigiri`)}`}
             className="sweep-row group grid grid-cols-[min(2rem,8vw)_1fr_auto] items-center gap-x-[min(0.75rem,3vw)] py-4 md:grid-cols-[3.5rem_1fr_auto] md:gap-x-6 md:py-3 lg:grid-cols-[4.5rem_1fr_9rem_15rem]"
           >
             <span className="display tabular self-start pt-1 text-2xl text-muted md:pt-3 md:text-3xl">{index + 1}</span>

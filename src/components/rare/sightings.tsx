@@ -1,5 +1,6 @@
 import { daysBetween, formatDate, formatPrice, isStale, plural } from "@/lib/format";
-import { runs, type Axis, type Place } from "@/lib/rare";
+import type { Axis, Place } from "@/lib/rare";
+import { Track } from "./track";
 
 const ago = (date: string, today: string) => {
   const days = Math.max(0, daysBetween(date, today));
@@ -30,28 +31,7 @@ export function Sightings({ places, axis, today }: { places: Place[]; axis: Axis
                 <h3 className="text-lg font-medium">{restaurant.name}</h3>
                 <p className="text-muted">{restaurant.distanceMi} mi</p>
               </div>
-              <div className="sightings-track" aria-hidden="true">
-                {axis.months.map(({ label, at }) => (
-                  <i key={label} style={{ left: `${at * 100}%` }} />
-                ))}
-                {runs(checks).map(([from, to]) => (
-                  <b key={from} style={{ left: `${axis.at(from) * 100}%`, right: `${(1 - axis.at(to)) * 100}%` }} />
-                ))}
-                {checks.map((check) => (
-                  <span
-                    key={check.date}
-                    className="sighting-hit"
-                    data-side={axis.at(check.date) > 0.7 ? "left" : axis.at(check.date) < 0.3 ? "right" : "middle"}
-                    style={{ left: `${axis.at(check.date) * 100}%` }}
-                  >
-                    <span className="sighting-dot" data-missing={!check.onMenu} />
-                    <span className="sighting-tip">
-                      {formatDate(check.date)}
-                      <strong>{check.perPiece ? `${formatPrice(check.perPiece)} a piece` : "Not on the menu"}</strong>
-                    </span>
-                  </span>
-                ))}
-              </div>
+              <Track checks={checks} axis={axis} name={restaurant.name} />
               <div className="text-right">
                 {onMenu ? (
                   <p className="display tabular text-3xl text-akami">{formatPrice(perPiece)}</p>

@@ -251,7 +251,7 @@ function SavedAlert({ alert, onRemove }: { alert: Alert; onRemove: () => void })
         <p className="mt-2 text-muted">
           {notes.length > 0 && `${notes.join(", ")}. `}
           {alert.matchingNow > 0 ? (
-            <Link href={`/search?${new URLSearchParams({ q: alert.query, ...alert.params })}`} className="link text-soy">
+            <Link href={`/demo/search?${new URLSearchParams({ q: alert.query, ...alert.params })}`} className="link text-soy">
               {plural(alert.matchingNow, "line")} on menus already
             </Link>
           ) : (

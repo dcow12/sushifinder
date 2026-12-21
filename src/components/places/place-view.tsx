@@ -1,0 +1,282 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { STYLE_LABELS } from "@/lib/describe";
+import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
+import { formatPhone, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
+import { history } from "@/lib/timeline";
+import type { Style } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
+import { useToday } from "@/lib/use-today";
+import { PriceTimeline } from "./price-timeline";
+
+const SOURCES: Record<string, { name: string; url: string }> = {
+  osm: { name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+  overture: { name: "Overture Maps", url: "https://docs.overturemaps.org/attribution/" },
+  "dc-bbl": { name: "D.C. business licenses", url: "https://opendata.dc.gov/" },
+};
+
+export function PlaceView({ id }: { id: string }) {
+  const { data, error, offline } = useApi<PlacePage>(`/places/${encodeURIComponent(id)}`);
+
+  useEffect(() => {
+    if (data) document.title = `${data.place.name} | SushiFinder`;
+  }, [data]);
+
+  if (!data)
+    return (
+      <div className="wrap min-h-[60dvh] py-20">
+        {error ? (
+          <>
+            <h1 className="display text-section">{offline ? "Kitchen’s closed" : "Not on the list"}</h1>
+            <p className="mt-5 text-lg font-light">{offline ? "The service is not running, so this restaurant cannot be looked up right now." : error}</p>
+            <Link href="/search" className="btn mt-8">
+              Search restaurants
+            </Link>
+          </>
+        ) : (
+          <p role="status" className="text-xl font-light">
+            Looking it up
+          </p>
+        )}
+      </div>
+    );
+  return <Page data={data} />;
+}
+
+function Page({ data }: { data: PlacePage }) {
+  const { place, menu, prices } = data;
+  const lines = menu.lines ?? [];
+  const packages = menu.packages ?? [];
+  const site = safeUrl(place.website);
+  const address = [place.street, place.city, `${place.state}${place.postcode ? ` ${place.postcode}` : ""}`].filter(Boolean).join(", ");
+  const service = [place.dineIn && "dine in", place.takeout && "takeout", place.delivery && "delivery"].filter(Boolean);
+  const styles = (Object.keys(STYLE_LABELS) as Style[]).filter((style) => lines.some((l) => l.style === style));
+
+  return (
+    <div className="wrap pb-28 pt-8 md:pt-14">
+      <p className="text-muted">
+        <Link href={`/search?near=${encodeURIComponent(place.city ? `${place.city}, ${place.state}` : place.countyName)}`} className="link">
+          Sushi near {place.city ?? place.countyName}
+        </Link>
+      </p>
+      <h1 className="display mt-4 text-section wrap-anywhere">{place.name}</h1>
+      {place.status !== "open" && (
+        <p className="mt-4 text-lg font-medium text-akami">
+          {place.status === "closed" ? "Listed as closed" : "May have closed, call first"}
+          {place.statusNote && `. ${place.statusNote}`}
+        </p>
+      )}
+
+      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
+        <div className="min-w-0">
+          {packages.length > 0 && <Packages packages={packages} />}
+          {lines.length > 0 ? (
+            <section aria-labelledby="menu">
+              <h2 id="menu" className="text-xl font-light">
+                {plural(lines.length, "dish", "dishes")} we recognized on its menu
+              </h2>
+              <MenuNote page={data} />
+              {styles.map((style) => (
+                <div key={style} className="mt-8">
+                  <h3 className="border-b border-soy pb-2 text-lg font-medium">{STYLE_LABELS[style]}</h3>
+                  <ul>
+                    {lines
+                      .filter((l) => l.style === style)
+                      .map((line) => (
+                        <Dish key={line.id} line={line} prices={prices} />
+                      ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          ) : (
+            <section aria-labelledby="menu">
+              <h2 id="menu" className="text-xl font-light">
+                No verified menu yet
+              </h2>
+              <p className="mt-2 max-w-xl text-muted">
+                {menu.status !== "read" && `${MENU_GAPS[menu.status]}. `}
+                {place.level === "japanese" && "No source says it serves sushi. "}
+                Its own site or a phone call will tell you what is on today.
+              </p>
+            </section>
+          )}
+        </div>
+
+        <aside aria-label="About the restaurant" className="lg:border-l lg:border-line lg:pl-8">
+          <dl className="grid gap-5">
+            <Fact label="Address">
+              {address}
+              <a
+                href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link mt-1 block w-fit"
+              >
+                Directions<span aria-hidden="true">&nbsp;↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Fact>
+            {place.phone && (
+              <Fact label="Phone">
+                <a href={`tel:${place.phone}`} className="link">
+                  {formatPhone(place.phone)}
+                </a>
+              </Fact>
+            )}
+            {site && (
+              <Fact label="Website">
+                <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="link wrap-anywhere">
+                  {new URL(site).hostname.replace(/^www\./, "")}
+                  <span aria-hidden="true">&nbsp;↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </Fact>
+            )}
+            <Fact label="Hours">{place.hours ? <Hours text={place.hours} /> : "Not known"}</Fact>
+            {place.kind && <Fact label="Kind of place">{place.kind}</Fact>}
+            {service.length > 0 && <Fact label="Offers">{service.join(", ")}</Fact>}
+            <Fact label="Ratings">
+              <span className="text-muted">None. Google and Yelp do not allow their ratings to be copied.</span>
+            </Fact>
+          </dl>
+          <Sources page={data} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="mt-0.5 wrap-anywhere">{children}</dd>
+    </div>
+  );
+}
+
+/** OpenStreetMap writes "Mo-Th 11:00-21:00; Fr 11:00-22:00". One rule a line is enough to read it. */
+function Hours({ text }: { text: string }) {
+  return (
+    <ul>
+      {text.split(/\s*;\s*/).filter(Boolean).map((rule) => (
+        <li key={rule}>{rule.replace(/,(?=\S)/g, ", ")}</li>
+      ))}
+    </ul>
+  );
+}
+
+function MenuNote({ page: { menu } }: { page: PlacePage }) {
+  const today = useToday();
+  const url = safeUrl(menu.urls?.[0]);
+  return (
+    <p className="mt-2 max-w-2xl text-muted">
+      Read by software from{" "}
+      {url ? (
+        <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="link">
+          its own site<span aria-hidden="true">&nbsp;↗</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : (
+        "its own site"
+      )}
+      {menu.readOn && (
+        <>
+          {" "}
+          on <time dateTime={menu.readOn}>{formatDate(menu.readOn)}</time>
+        </>
+      )}
+      , and not checked by a person. Dishes it could not name are left out.
+      {menu.note && ` ${menu.note}`}
+      {menu.readOn && isStale(menu.readOn, today) && (
+        <span className="font-medium text-akami"> That is over {STALE_AFTER_DAYS} days ago, so check before you go.</span>
+      )}
+    </p>
+  );
+}
+
+function Packages({ packages }: { packages: PlacePackage[] }) {
+  return (
+    <section aria-labelledby="ayce" className="mb-14">
+      <h2 id="ayce" className="text-xl font-light">
+        All you can eat
+      </h2>
+      <ul className="mt-4 grid gap-4">
+        {packages.map((offer) => (
+          <li key={offer.id} className="border-l-4 border-glaze pl-4">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-6">
+              <span className="display text-card">{offer.name}</span>
+              <span className="display tabular text-card text-glaze">{formatPriceShort(offer.price)}</span>
+            </p>
+            <p className="mt-1 text-muted">
+              Adult price{offer.timeLimitMinutes ? `, ${offer.timeLimitMinutes} minutes` : ""}. The menu does not say here which fish it covers.
+            </p>
+            <blockquote className="mt-2 line-clamp-3 text-sm font-light wrap-anywhere">{offer.menuText}</blockquote>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Dish({ line, prices }: { line: PlaceLine; prices: PlacePage["prices"] }) {
+  const [open, setOpen] = useState(false);
+  const seen = history(prices, line.id);
+  const each = line.price != null && line.pieces ? line.price / line.pieces : null;
+  return (
+    <li id={line.id} className="border-b border-line py-3.5">
+      <div className="flex items-baseline justify-between gap-6">
+        <span className="min-w-0 wrap-anywhere">
+          {line.name}
+          {line.preparation && <span className="text-muted">, {line.preparation}</span>}
+        </span>
+        <span className="tabular shrink-0 text-right">
+          <span className={line.price == null ? "text-sm text-muted" : "font-medium text-akami"}>{line.price == null ? "No price" : linePrice(line)}</span>
+          {each !== null && line.pieces !== 1 && <span className="block text-sm text-muted">{formatPrice(each)} a piece</span>}
+        </span>
+      </div>
+      {seen.length > 1 && (
+        <>
+          <button type="button" className="link mt-1 min-h-8 text-sm text-muted" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Hide price history" : `Price on ${seen.length} days`}
+          </button>
+          {open && (
+            <div className="mt-2">
+              <PriceTimeline seen={seen} name={line.name} />
+            </div>
+          )}
+        </>
+      )}
+    </li>
+  );
+}
+
+function Sources({ page: { place } }: { page: PlacePage }) {
+  return (
+    <section aria-labelledby="sources" className="mt-10 border-t border-line pt-6">
+      <h2 id="sources" className="font-medium">
+        Where this comes from
+      </h2>
+      <ul className="mt-3 grid gap-2 text-sm text-muted">
+        {place.evidence.map((why) => (
+          <li key={why}>{why}</li>
+        ))}
+        {place.sources.map((source) => (
+          <li key={`${source.source}${source.record}`}>
+            <a href={SOURCES[source.source].url} target="_blank" rel="noopener noreferrer" className="link">
+              {SOURCES[source.source].name}
+              <span aria-hidden="true">&nbsp;↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            , {source.license}, checked {formatDate(source.checked)}
+            {source.updated && `, last edited ${formatDate(source.updated)}`}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-muted">{townOf(place)} is in {place.countyName}.</p>
+    </section>
+  );
+}

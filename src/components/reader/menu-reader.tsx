@@ -154,7 +154,7 @@ export function MenuReader() {
             {stage.saved.lines + stage.saved.packages === 1 ? "is" : "are"} in your search now, next to the sample menus.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/search" className="btn">
+            <Link href="/demo/search" className="btn">
               Search the menus
             </Link>
             <button type="button" className="btn btn-pale" onClick={() => setStage({ step: "choose" })}>

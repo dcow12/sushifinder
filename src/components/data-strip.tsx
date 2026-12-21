@@ -1,0 +1,29 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+
+const REAL = ["/search", "/places", "/coverage", "/feed", "/compare", "/order", "/crave", "/admin"];
+
+const REAL_TEXT = "Real restaurants in Virginia, Maryland and D.C., from open data";
+
+/** Says on every page whether it shows real restaurants or invented ones. The two never share a list. */
+export function DataStrip() {
+  return (
+    <aside aria-label="About the data on this page" className="on-dark bg-soy px-4 py-2 text-center text-sm text-blush">
+      {/* Only addresses with a restaurant in them have to wait, and those are real. */}
+      <Suspense fallback={REAL_TEXT}>
+        <Text />
+      </Suspense>
+    </aside>
+  );
+}
+
+function Text() {
+  const path = usePathname();
+  const real = REAL.some((start) => path === start || path.startsWith(`${start}/`));
+  if (real) return REAL_TEXT;
+  return path === "/"
+    ? "Search covers real restaurants. The examples on this page are sample data"
+    : "Demo page: restaurants, prices and dates here are sample data";
+}

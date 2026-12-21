@@ -77,7 +77,7 @@ function Plate({ entry, onTurn }: { entry: InboxEntry; onTurn: () => void }) {
             {entry.alerts.map((query, index) => (
               <Fragment key={query}>
                 {index > 0 && " and "}
-                <Link href={`/search?q=${encodeURIComponent(query)}`} className="link hover:text-current">
+                <Link href={`/demo/search?q=${encodeURIComponent(query)}`} className="link hover:text-current">
                   {query}
                 </Link>
               </Fragment>

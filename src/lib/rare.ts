@@ -1,7 +1,7 @@
 import history from "../../data/sample-sightings.json";
 import type { components } from "./api-schema";
 import { cuts, getCut, pricePerPiece } from "./catalog";
-import { daysBetween, formatMonths, MONTHS } from "./format";
+import { daysBetween, formatDate, formatMonths, formatPrice, MONTHS } from "./format";
 import type { Catalog, Cut } from "./types";
 
 export type RareCut = components["schemas"]["RareCut"];
@@ -111,6 +111,29 @@ export function runs(checks: Check[]): [string, string][] {
     open = check.onMenu;
   }
   return found;
+}
+
+/** With nobody looking for this long, the menu may have changed and changed back. */
+export const BLIND_DAYS = 45;
+
+/** Long stretches between two checks. What the menu said in between is not known. */
+export function blindSpots(checks: Check[]): [string, string][] {
+  return checks.flatMap((check, index): [string, string][] => {
+    const before = checks[index - 1];
+    return before && daysBetween(before.date, check.date) > BLIND_DAYS ? [[before.date, check.date]] : [];
+  });
+}
+
+/** One check in words, next to the last price before it. */
+export function compareCheck(checks: Check[], index: number): string {
+  const { perPiece } = checks[index];
+  if (!perPiece) return "looked for, not on the menu";
+  const before = checks.slice(0, index).findLast((check) => check.perPiece);
+  const price = `${formatPrice(perPiece)} a piece`;
+  if (!before) return `${price}, the first one seen`;
+  const change = Math.round((perPiece - before.perPiece!) * 100) / 100;
+  if (!change) return `${price}, the same as on ${formatDate(before.date)}`;
+  return `${price}, ${formatPrice(Math.abs(change))} ${change > 0 ? "more" : "less"} than on ${formatDate(before.date)}`;
 }
 
 export const seasonLabel = (cut: Cut) => (cut.season ? `${formatMonths(cut.season.months)}. ${cut.season.note}` : "");

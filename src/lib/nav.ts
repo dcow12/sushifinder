@@ -7,12 +7,13 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-  { href: "/search", label: "Search", note: "Find a cut by name or by sentence", primary: true },
+  { href: "/search", label: "Search", note: "Real restaurants, by craving, place and price", primary: true },
   { href: "/ayce", label: "AYCE or à la carte", note: "See which is cheaper for your order", primary: true },
   { href: "/ayce/optimizer", label: "AYCE optimizer", note: "Find the package that pays off" },
   { href: "/taste", label: "Taste profile", note: "Love a few plates, get picks with reasons", primary: true },
   { href: "/rare", label: "Rare finds", note: "Where the hard-to-find cuts were last seen" },
   { href: "/menu-reader", label: "Menu reader", note: "Turn a photo or a link into prices", primary: true },
   { href: "/alerts", label: "Alerts", note: "Save a craving and see when it lands" },
+  { href: "/demo/search", label: "Sample search", note: "The search demo on invented menus" },
   { href: "/roadmap", label: "Roadmap", note: "What works and what comes next" },
 ];
