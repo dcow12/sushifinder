@@ -14,7 +14,7 @@ export const WORKING: WorkingItem[] = [
   { title: "Compare", href: "/compare", text: "Restaurants you kept, side by side: prices, all you can eat, hours and the age of the menu." },
   { title: "What’s new", href: "/feed", text: "Rare cuts on real menus, and what changed since they were last read." },
   { title: "Craving search", href: "/search?q=fatty+tuna", text: "A hand-written map links names, cuts and species. Sentences are read into filters you can see and remove." },
-  { title: "Price per piece", href: "/search?q=otoro&sort=price", text: "Every order is divided down to one piece before it is compared." },
+  { title: "Price per piece", href: "/search?q=otoro&sort=price", text: "Orders with explicit portion counts can be compared by the piece. Unknown or approximate counts stay as serving prices." },
   { title: "AYCE or à la carte", href: "/ayce", text: "Compares an order with each package, counting caps and excluded cuts." },
   { title: "AYCE optimizer", href: "/ayce/optimizer", text: "Finds the plate worth the most inside each package's limits, and the piece that pays it off." },
   { title: "Menu citations", href: "/search?q=kinmedai", text: "Each result shows the menu line behind it and the date it was checked." },

@@ -33,8 +33,8 @@ export function SiteFooter() {
             <a href="https://overturemaps.org" className="underline underline-offset-4 hover:text-shari">
               Overture Maps Foundation
             </a>{" "}
-            and the D.C. government (CC BY 4.0). Menus are read from each restaurant’s own site. The other tools are
-            demos on invented menus, last edited {formatDate(AS_OF)}.
+            and the D.C. government (CC BY 4.0). Menus are read from each restaurant’s own site. Pages marked demo use
+            invented menus, last edited {formatDate(AS_OF)}.
           </p>
         </div>
       </div>

@@ -23,6 +23,7 @@ function Text() {
   const path = usePathname();
   const real = REAL.some((start) => path === start || path.startsWith(`${start}/`));
   if (real) return REAL_TEXT;
+  if (path === "/roadmap") return "Working features and next steps; demos are marked";
   return path === "/"
     ? "Search and prices are real. The demos further down use sample data"
     : "Demo page: restaurants, prices and dates here are sample data";

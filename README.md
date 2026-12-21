@@ -15,6 +15,8 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
 | Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `api/sushifinder/real/order.py`, `src/components/order` |
+| Taste profile | Love or pass on fish and get explained picks from real menus, with budget and area limits. Preferences stay in the browser. | `src/components/taste`, `src/lib/taste.ts` |
+| Rare finds | Real menus naming uncommon cuts, with serving prices, source dates and season notes. The historical sightings tracker remains a demo. | `src/components/rare/on-menus.tsx`, `/demo/rare` |
 | Exact craving | One fish, how it is served, a budget and a distance. Near misses stay in, with what is off about each. | `api/sushifinder/real/crave.py`, `src/components/crave` |
 | Alerts | A craving, a price limit and an area. When menus are read again, new dishes and lower prices show up as finds. | `api/sushifinder/real/watch.py`, `src/components/watch` |
 | Set prices next to an order | Real all-you-can-eat prices in the same area, held against the cheapest full quote. | `api/sushifinder/real/order.py` |
@@ -38,8 +40,7 @@ Real menus were read by software and not checked by a person, and every page tha
 | AYCE or à la carte | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. | `src/lib/ayce.ts` |
 | AYCE optimizer | Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
-| Taste profile | Love or pass on a few plates, or ask for traits by hand. Unrated cuts are ranked by fattiness, texture, flavor, preparation and ingredients, and every pick names the plates it rests on. Kept in the browser. | `src/lib/taste.ts`, `src/components/taste` |
-| Rare finds | Follows Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu from menu to menu: where each is, where it was, every check on a time axis, and the months it is in season. New and imported menu lines count as checks. | `api/sushifinder/routes/rare.py`, `src/components/rare` |
+| Sightings demo | Tracks invented earlier sightings of Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu. Real menus have one observation day, so the historical tracker stays at `/demo/rare`. | `api/sushifinder/routes/rare.py`, `src/components/rare` |
 | Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients, and AYCE packages into what is unlimited, capped or left out. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
 | Sample alerts | A saved craving is checked against every new menu line, in a background job. Matches appear on the site. Nothing is emailed or texted. | `api/sushifinder/alerts.py`, `src/components/alerts` |
 
