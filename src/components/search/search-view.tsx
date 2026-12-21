@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { midSentence } from "@/lib/format";
 import type { ApiSearchResponse } from "@/lib/api";
@@ -57,6 +57,11 @@ export function SearchView() {
 
   const { ayceTiers } = useCatalog();
   const withPackages = useMemo(() => new Set(ayceTiers.map((t) => t.restaurantId)), [ayceTiers]);
+
+  // The tab, the history list and a bookmark then say what was searched for.
+  useEffect(() => {
+    document.title = query ? `${query} | Search | SushiFinder` : "Search | SushiFinder";
+  }, [query]);
 
   const [draft, setDraft] = useState(query);
   const [lastQuery, setLastQuery] = useState(query);
