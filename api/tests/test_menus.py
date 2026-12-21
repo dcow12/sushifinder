@@ -283,3 +283,45 @@ def test_a_menu_pdf_on_a_file_server_is_followed() -> None:
         ("https://www.yelp.com/menu.pdf", "Menu"),
     ]
     assert _menu_links(links, "sushi.example") == ["https://cdn.example/files/Dinner-Menu.pdf"]
+
+
+def test_menu_numbers_are_not_part_of_the_name() -> None:
+    from sushifinder.menus.extract import _numbered
+
+    # Two printed columns, so the numbers do not follow each other.
+    assert _numbered([f"{n} Salmon Roll" for n in (1, 6, 2, 7, 3, 8, 4, 9, 5, 10)])
+    assert not _numbered([f"{n} Salmon" for n in (2, 2, 3, 2, 1, 2, 3, 2, 2, 5)])
+
+
+def test_a_counted_sushi_heading_means_nigiri(reader: MenuReader) -> None:
+    menu = "Sushi (2 Pieces Per Order)\nEel Sushi $6.50\nSalmon $5.75"
+    assert found(reader, menu) == [
+        ("unagi", "nigiri", 6.5, 2),
+        ("salmon", "nigiri", 5.75, 2),
+    ]
+    # Without a count, "Sushi" can stand over anything.
+    assert found(reader, "Sushi\nEel $6.50\nSalmon $5.75") == []
+
+
+def test_the_text_after_a_dash_describes_the_dish(reader: MenuReader) -> None:
+    menu = "Nigiri (2 pcs)\nHamachi – yellowtail from southern Japan $8.95\n"
+    menu += "Unagi – broiled eel over rice with sauce $19.95"
+    assert found(reader, menu) == [("hamachi", "nigiri", 8.95, 2)]
+    assert [x.name for x in read(reader, menu).lines] == ["Hamachi"]
+
+
+def test_reading_a_page_again_replaces_that_day(reader: MenuReader) -> None:
+    from sushifinder.menus.run import add_prices
+    from sushifinder.real.models import PlaceMenu
+
+    def menu(text: str, day: str) -> PlaceMenu:
+        lines = read(reader, text, day).lines
+        return PlaceMenu(place="test", status="read", read_on=day, lines=lines)
+
+    old = add_prices([], [menu("Nigiri\nSalmon $5", "2026-12-01")])
+    first = add_prices(old, [menu("Nigiri\nSalmon $6\nTuna $7", "2026-12-21")])
+    again = add_prices(first, [menu("Nigiri (2 pcs)\nSalmon $6", "2026-12-21")])
+    assert [(p.seen_on, p.price, p.pieces) for p in again] == [
+        ("2026-12-01", 5.0, None),
+        ("2026-12-21", 6.0, 2),
+    ]

@@ -70,10 +70,12 @@ PITCH = re.compile(r"^\W*(?:order|try|enjoy|discover|visit|join)\b", re.I)
 CALORIES = re.compile(r"\b\d+ ?cal\b", re.I)
 #: "10. SEA SCALLOP", "104) Crab" and "A5) Cucumber Roll": the number of the dish.
 ORDINAL = re.compile(r"^\W{0,3}[A-Z]?\d{1,3}\s*[.):]\s*(?=[^\d\s])")
+BARE_NUMBER = re.compile(r"^(\d{1,3})\s+(?=[A-Z])")
 PRICE_ONLY = re.compile(r"^\$?\s*\d{1,3}(?:\.\d{1,2})?$")
 GLUED = re.compile(r"^(\$?\d{1,3}(?:\.\d{2})?)(?=[A-Z*])")
 STUCK = re.compile(r"(?<=[A-Za-z)])(\$?\d{1,3}\.\d{2})(?!\d)")
 
+DASH = re.compile(r"\s[–—-]\s")
 ROLL = re.compile(r"\b(?:rolls?|maki|futomaki|hosomaki|temaki)\b")
 
 
@@ -95,7 +97,18 @@ class Extract:
 
 
 def page_lines(page: Page) -> list[SourceLine]:
-    return [line._replace(text=ORDINAL.sub("", line.text)) for line in _raw_lines(page)]
+    lines = [line._replace(text=ORDINAL.sub("", line.text)) for line in _raw_lines(page)]
+    if _numbered([line.text for line in lines]):
+        lines = [line._replace(text=BARE_NUMBER.sub("", line.text)) for line in lines]
+    return lines
+
+
+def _numbered(texts: list[str]) -> bool:
+    """Whether dishes carry menu numbers without a dot: "19 Salmon Roll", "20 Tuna Roll"."""
+    found = [int(m.group(1)) for text in texts if (m := BARE_NUMBER.match(text))]
+    # Numbers of dishes hardly repeat and leave few gaps. Counts of pieces do the opposite.
+    several = len(set(found))
+    return several >= 8 and several >= 0.8 * len(found) and max(found) <= 1.5 * several
 
 
 def _raw_lines(page: Page) -> list[SourceLine]:
@@ -172,6 +185,9 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
         return "dish"
     if not item.cut or DISH.search(plain) or len(plain.split()) > 7:
         return "dish"
+    raw = item.style in ("nigiri", "sashimi")
+    if raw and DASH.search(item.source) and not DASH.search(item.name) and DISH.search(item.source):
+        return "dish"  # The part after the dash says it is one: "Unagi – eel over rice".
     if item.style in ("roll", "handroll") and not ROLL.search(plain):
         return "dish"
     if not item.style_stated:

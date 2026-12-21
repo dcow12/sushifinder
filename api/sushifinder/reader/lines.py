@@ -374,6 +374,8 @@ class MenuReader:
             section.sushi, section.style, section.columns = False, None, []
             return True
         left_over = HEADING_WORDS.sub(" ", words).split()
+        if not styles and not left_over and _take_pieces(text)[1] and "sushi" in words.split():
+            styles = [(0, "nigiri")]  # "Sushi (2 pieces per order)". A plain "Sushi" can be all.
         if len(left_over) > 1 or not (styles or SEASONAL.search(words)):
             return False
         section.sushi = True
@@ -433,6 +435,9 @@ class MenuReader:
             for part in several:
                 self._add(draft, section, line, part, prices, pieces, issue)
             return
+        head, *rest = re.split(r"\s+[–—-]\s+", name, maxsplit=1)
+        if rest and len(rest[0].split()) > 2 and self._find(normalize(head)):
+            name = head  # "Tuna Sashimi – small portion of fresh tuna".
         plain = normalize(name)
         dish = self._dish(plain, section)
         columns = section.columns if len(prices) > 1 else []

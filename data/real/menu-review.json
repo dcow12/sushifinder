@@ -309,13 +309,6 @@
  },
  {
   "place": "sashimi-dc-washington",
-  "text": "Otoro ($72) — fatty belly, highest fat, melts on the tongue. Chutoro ($62) — mid-belly, medium fat, balances richness with meatiness. Akami ($57) — lean loin, clean umami, firm texture, excellent for ",
-  "name": "Otoro",
-  "why": "The price is unusually high",
-  "url": "https://www.sashimidc.com/"
- },
- {
-  "place": "sashimi-dc-washington",
   "text": "How much fish should you buy? Each Bluefin Tuna saku is about 8 oz (Akami $57, Chutoro $62, Otoro $72) and a Sasshu Salmon portion is about 10 oz, roughly 20 slices ($70). For two people, one cut plus",
   "name": "Chutoro",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -330,22 +323,8 @@
  },
  {
   "place": "sashimi-dc-washington",
-  "text": "Not as a pre-packed bundle — the Home Sushi Kit ($50) covers the rice, Sushizu, Shoyu, Nori and wasabi, and you add the fish in the same order. Fish comes as whole saku blocks you slice at home, never",
-  "name": "~8 oz), Chutoro (",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.sashimidc.com/home-sushi-kit"
- },
- {
-  "place": "sashimi-dc-washington",
-  "text": "Not as a pre-packed bundle — the Home Sushi Kit ($50) covers the rice, Sushizu, Shoyu, Nori and wasabi, and you add the fish in the same order. Fish comes as whole saku blocks you slice at home, never",
-  "name": "~8 oz), Otoro (",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.sashimidc.com/home-sushi-kit"
- },
- {
-  "place": "sashimi-dc-washington",
   "text": "ChutoroGoto Islands Bluefin — Ikejime, never frozen $62",
-  "name": "ChutoroGoto Islands Bluefin — Ikejime, never frozen",
+  "name": "ChutoroGoto Islands Bluefin",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.sashimidc.com/best-sushi-washington-dc"
  },
@@ -367,6 +346,13 @@
   "place": "sashimi-dc-washington",
   "text": "For Otoro / Jabara: 8–10mm for Otoro, 10–12mm for Jabara — the fat architecture benefits from substance",
   "name": "For Otoro / Jabara",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.sashimidc.com/how-to-make-sushi-at-home"
+ },
+ {
+  "place": "sashimi-dc-washington",
+  "text": "For Otoro / Jabara: 8–10mm for Otoro, 10–12mm for Jabara — the fat architecture benefits from substance",
+  "name": "10mm for Otoro, –12mm for Jabara",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.sashimidc.com/how-to-make-sushi-at-home"
  },
@@ -395,6 +381,13 @@
   "place": "sashimi-dc-washington",
   "text": "Salmon 8–10mm 30–45° (sogi-zukuri) Angled cut produces larger surface area",
   "name": "Salmon",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.sashimidc.com/how-to-make-sushi-at-home"
+ },
+ {
+  "place": "sashimi-dc-washington",
+  "text": "Slicing salmon? Use the wider angle above — one ~10 oz cut of our sashimi-grade salmon, Sasshu Salmon, yields about 20 slices, enough for 3–4 people as part of a shared meal.",
+  "name": "Slicing salmon? Use the wider angle above",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.sashimidc.com/how-to-make-sushi-at-home"
  },
@@ -649,13 +642,6 @@
   "name": "Salmon",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.tokyopearldc.com/restaurant/"
- },
- {
-  "place": "wasabi-sushi-washington",
-  "text": "Crab nigiri   $6.90 / crispy rice topped with crab meat & tatara sauce. / build it in three steps. Contains nuts. / a tray of maki with tobiko, plus rice, veggies, fruit and a drink. / grilled teriyak",
-  "name": "Crab nigiri",
-  "why": "Listed under another kind of food",
-  "url": "https://www.wasabisushi.com/menu/"
  },
  {
   "place": "wasabi-sushi-washington",
@@ -1219,104 +1205,6 @@
  },
  {
   "place": "the-orient-restaurant-nottingham",
-  "text": "Eel Sushi / 2 pieces. Substitute brown rice for an additional charge.  $6.50",
-  "name": "Eel Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Flying Fish Roe Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Flying Fish Roe Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Mackerel Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Mackerel Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Octopus Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Octopus Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Shrimp Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Shrimp Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Surf Clam Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Surf Clam Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Squid Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Squid Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Salmon Roe Sushi / 2 pieces. Substitute brown rice for an additional charge.  $7.95",
-  "name": "Salmon Roe Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Salmon Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Salmon Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Smoked Salmon Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Smoked Salmon Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Scallop Sushi / 2 pieces. Substitute brown rice for an additional charge.  $7.95",
-  "name": "Scallop Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Tuna Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "Tuna Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "White Tuna Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75",
-  "name": "White Tuna Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
-  "text": "Yellowtail Sushi / 2 pieces. Substitute brown rice for an additional charge.  $5.75 / Fried Calamari",
-  "name": "Yellowtail Sushi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.theorientmd.com/sushi-dishes-menu"
- },
- {
-  "place": "the-orient-restaurant-nottingham",
   "text": "Shrimp with Cashews  $10.75",
   "name": "Shrimp with Cashews",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -1737,13 +1625,6 @@
  },
  {
   "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu"
- },
- {
-  "place": "lazy-fish-frederick",
   "text": "Sweet Shrimp (Boten Ebi) (GF)  $10.00",
   "name": "Sweet Shrimp (Boten Ebi) (GF)",
   "why": "Names more than one fish",
@@ -1754,13 +1635,6 @@
   "text": "Side of Sauce, Tempura Flakes $0.50 | Quail Eggs $2.00 | Avocado, Inside Out, Fish Roe, Soy Sheet $1.00",
   "name": "Avocado, Inside Out, Fish Roe, Soy Sheet",
   "why": "Could be more than one cut",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu"
- },
- {
-  "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
   "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu"
  },
  {
@@ -1786,13 +1660,6 @@
  },
  {
   "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978644"
- },
- {
-  "place": "lazy-fish-frederick",
   "text": "Sweet Shrimp (Boten Ebi) (GF)  $10.00",
   "name": "Sweet Shrimp (Boten Ebi) (GF)",
   "why": "Names more than one fish",
@@ -1803,13 +1670,6 @@
   "text": "Side of Sauce, Tempura Flakes $0.50 | Quail Eggs $2.00 | Avocado, Inside Out, Fish Roe, Soy Sheet $1.00",
   "name": "Avocado, Inside Out, Fish Roe, Soy Sheet",
   "why": "Could be more than one cut",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978644"
- },
- {
-  "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
   "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978644"
  },
  {
@@ -1835,13 +1695,6 @@
  },
  {
   "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978645"
- },
- {
-  "place": "lazy-fish-frederick",
   "text": "Sweet Shrimp (Boten Ebi) (GF)  $10.00",
   "name": "Sweet Shrimp (Boten Ebi) (GF)",
   "why": "Names more than one fish",
@@ -1852,13 +1705,6 @@
   "text": "Side of Sauce, Tempura Flakes $0.50 | Quail Eggs $2.00 | Avocado, Inside Out, Fish Roe, Soy Sheet $1.00",
   "name": "Avocado, Inside Out, Fish Roe, Soy Sheet",
   "why": "Could be more than one cut",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978645"
- },
- {
-  "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
   "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978645"
  },
  {
@@ -1884,13 +1730,6 @@
  },
  {
   "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978646"
- },
- {
-  "place": "lazy-fish-frederick",
   "text": "Sweet Shrimp (Boten Ebi) (GF)  $10.00",
   "name": "Sweet Shrimp (Boten Ebi) (GF)",
   "why": "Names more than one fish",
@@ -1901,13 +1740,6 @@
   "text": "Side of Sauce, Tempura Flakes $0.50 | Quail Eggs $2.00 | Avocado, Inside Out, Fish Roe, Soy Sheet $1.00",
   "name": "Avocado, Inside Out, Fish Roe, Soy Sheet",
   "why": "Could be more than one cut",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978646"
- },
- {
-  "place": "lazy-fish-frederick",
-  "text": "Salmon Caviar (Ikura) (GF)  $10.00",
-  "name": "Salmon Caviar (Ikura) (GF)",
-  "why": "Names more than one fish",
   "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978646"
  },
  {
@@ -2325,9 +2157,23 @@
  },
  {
   "place": "niko-ellicott-city",
-  "text": "Unagi Kabayaki – Broiled freshwater eel $37.95",
-  "name": "Unagi Kabayaki – Broiled freshwater eel",
+  "text": "Tako Su – Octopus with Ponzu Sauce $17.95",
+  "name": "Tako Su",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://nikorestaurant.com/menu/"
+ },
+ {
+  "place": "niko-ellicott-city",
+  "text": "Unagi Kabayaki – Broiled freshwater eel $37.95",
+  "name": "Unagi Kabayaki",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://nikorestaurant.com/menu/"
+ },
+ {
+  "place": "niko-ellicott-city",
+  "text": "Kani – Crab Stick $4.95",
+  "name": "Kani – Crab Stick",
+  "why": "Names more than one fish",
   "url": "https://nikorestaurant.com/menu/"
  },
  {
@@ -3627,15 +3473,78 @@
  },
  {
   "place": "matsu-sushi-centreville",
-  "text": "9  Ika Sansai – Shredded Cutlet Fish & Seaweed  8.99",
-  "name": "9 Ika Sansai – Shredded Cutlet Fish & Seaweed",
+  "text": "11 Soft Shell Crab - Deep-Fried Soft Shell Crab with Ponzu Dressing  10.50",
+  "name": "11 Soft Shell Crab",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Lunch-Menuupdated.pdf"
  },
  {
   "place": "matsu-sushi-centreville",
+  "text": "20 Tuna Sashimi* – Small Portion of Fresh Tuna  13.99",
+  "name": "20 Tuna Sashimi",
+  "why": "Listed under another kind of food",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Lunch-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "21 Salmon Sashimi* – Small Portion of Fresh Salmon  13.50",
+  "name": "21 Salmon Sashimi",
+  "why": "Listed under another kind of food",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Lunch-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "22 Yellowtail Sashimi* – Small Portion of Fresh Yellowtail  14.99",
+  "name": "22 Yellowtail Sashimi",
+  "why": "Listed under another kind of food",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Lunch-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
   "text": "9  Ika Sansai – Shredded Cutlet Fish & Seaweed  8.99",
-  "name": "9 Ika Sansai – Shredded Cutlet Fish & Seaweed",
+  "name": "9 Ika Sansai",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Lunch-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "11 Soft Shell Crab - Deep-Fried Soft Shell Crab with Ponzu Dressing  10.50",
+  "name": "11 Soft Shell Crab",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Dinner-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "20 Tuna Sashimi* – Small Portion of Fresh Tuna  13.99",
+  "name": "20 Tuna Sashimi",
+  "why": "Listed under another kind of food",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Dinner-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "21 Salmon Sashimi* – Small Portion of Fresh Salmon  13.50",
+  "name": "21 Salmon Sashimi",
+  "why": "Listed under another kind of food",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Dinner-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "22 Yellowtail Sashimi* – Small Portion of Fresh Yellowtail  14.99",
+  "name": "22 Yellowtail Sashimi",
+  "why": "Listed under another kind of food",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Dinner-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "9  Ika Sansai – Shredded Cutlet Fish & Seaweed  8.99",
+  "name": "9 Ika Sansai",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Dinner-Menuupdated.pdf"
+ },
+ {
+  "place": "matsu-sushi-centreville",
+  "text": "4  Shrimp Yakisoba – Stir-Fried Japanese Noodles with Shrimp & Vegetable  17.99",
+  "name": "4 Shrimp Yakisoba",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Dinner-Menuupdated.pdf"
  },
@@ -5328,13 +5237,6 @@
  },
  {
   "place": "sushi-factory-blacksburg",
-  "text": "California Roll - 6 Pieces: Imitation Crab, Avocado, Fish Roe     $5.25",
-  "name": "California Roll -: Imitation Crab, Avocado, Fish Roe",
-  "why": "Names more than one fish",
-  "url": "https://sushifactoryandtea.com/sushi.html"
- },
- {
-  "place": "sushi-factory-blacksburg",
   "text": "Alaska Roll - 6 Pieces: Tuna, Salmon, Avocado     $5.25",
   "name": "Alaska Roll -: Tuna, Salmon, Avocado",
   "why": "Names more than one fish",
@@ -6226,27 +6128,6 @@
   "place": "lil-bowl-thai-and-japanese-manassas-park",
   "text": "Chili Lime Salmon — $18",
   "name": "Chili Lime Salmon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lilbowlthai.com/menu/"
- },
- {
-  "place": "lil-bowl-thai-and-japanese-manassas-park",
-  "text": "Salmon and Tuna Ponzu — $12 / Golden brown crispy calamari served with spicy Mae Ploy sauce. / Marinated grilled beef served with spicy rice powder and lime sauce. / Crispy wonton skins served with sp",
-  "name": "Salmon and Tuna Ponzu",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lilbowlthai.com/menu/"
- },
- {
-  "place": "lil-bowl-thai-and-japanese-manassas-park",
-  "text": "Bikini Shrimp — $10 / Shrimp wrapped in rice sheet, deep fried, and served with spicy sweet sriracha. / Crab Rangoon, Potstickers, Shrimp Tempura, Spring Rolls, and Fried Tofu. / Minced chicken tossed",
-  "name": "Bikini Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lilbowlthai.com/menu/"
- },
- {
-  "place": "lil-bowl-thai-and-japanese-manassas-park",
-  "text": "Pineapple Fried Rice — Chicken $18 | Shrimp $20 / Pineapple fried rice with a choice of chicken or shrimp cooked with pineapple, cashew nuts, raisins, onions and tomatoes sprinkled with white pepper, ",
-  "name": "Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://lilbowlthai.com/menu/"
  },

@@ -165,15 +165,19 @@ def own_sites_only(menus: list[PlaceMenu], places: list[Place]) -> list[PlaceMen
 
 
 def add_prices(history: list[PricePoint], menus: list[PlaceMenu]) -> list[PricePoint]:
-    """One entry for each line and day it was read, so a gap stays visible as a gap."""
-    known = {(p.line, p.seen_on) for p in history}
+    """One entry for each line and day it was read, so a gap stays visible as a gap.
+
+    Going over the same day's page again replaces what was read from it before.
+    """
+    again = {(x.place, x.read_on) for menu in menus for x in menu.lines}
+    kept = [p for p in history if (p.place, p.seen_on) not in again]
     fresh = [
         PricePoint(line=x.id, place=x.place, seen_on=x.read_on, price=x.price, pieces=x.pieces)
         for menu in menus
         for x in menu.lines
-        if x.price is not None and (x.id, x.read_on) not in known
+        if x.price is not None
     ]
-    return sorted([*history, *fresh], key=lambda p: (p.place, p.line, p.seen_on))
+    return sorted([*kept, *fresh], key=lambda p: (p.place, p.line, p.seen_on))
 
 
 def read_rows(path: Path, model):
