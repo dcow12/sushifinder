@@ -230,7 +230,7 @@ class PlaceSearchService:
             ranks += [matches[c] for p in offers for c in p.includes if c in matches]
             best: Match = min(ranks, key=lambda m: RANK[m])
             fit = [line for line in fit if (matches[line.cut] == "related") == (best == "related")]
-            fit.sort(key=lambda x: (RANK[matches[x.cut]], _cost(x), x.name))
+            fit.sort(key=lambda x: (RANK[matches[x.cut]], x.style == "roll", _cost(x), x.name))
             counted = [] if package_only else fit
             prices = [p for line in counted if (p := line.per_piece) is not None]
             results.append(

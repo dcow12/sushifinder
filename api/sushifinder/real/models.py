@@ -96,6 +96,9 @@ class PlaceLine(Model):
 
     @property
     def per_piece(self) -> float | None:
+        """The price of one piece of fish. A slice of a roll is not one, so a roll has none."""
+        if self.style == "roll":
+            return None
         return self.price / self.pieces if self.price and self.pieces else None
 
 

@@ -235,7 +235,7 @@ function Packages({ packages }: { packages: PlacePackage[] }) {
 function Dish({ line, prices }: { line: PlaceLine; prices: PlacePage["prices"] }) {
   const [open, setOpen] = useState(false);
   const seen = history(prices, line.id);
-  const each = line.price != null && line.pieces ? line.price / line.pieces : null;
+  const each = line.price != null && line.pieces && line.style !== "roll" ? line.price / line.pieces : null;
   return (
     <li id={line.id} className="border-b border-line py-3.5">
       <div className="flex items-baseline justify-between gap-6">

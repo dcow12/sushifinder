@@ -16,12 +16,13 @@ it("prefers a named town over the spot, and rounds the spot", () => {
 });
 
 it("says what is off and stays quiet about what fits", () => {
-  const near = { line: { style: "roll", price: 12 }, perPiece: 10.5, place: { distanceMi: 14 } } as Nearest;
+  const near = { line: { style: "handroll", price: 12 }, perPiece: 10.5, place: { distanceMi: 14 } } as Nearest;
   const asked = { fish: "Otoro", budget: 9 };
   expect(wishNote({ wish: "fish", state: "met" }, near, asked)).toBeNull();
   expect(wishNote({ wish: "fish", state: "close" }, near, asked)).toBe("Not Otoro by name");
-  expect(wishNote({ wish: "style", state: "missed" }, near, asked)).toBe("Served as a roll");
+  expect(wishNote({ wish: "style", state: "missed" }, near, asked)).toBe("Served as a hand roll");
   expect(wishNote({ wish: "budget", state: "close" }, near, asked)).toBe("$1.50 over your limit");
   expect(wishNote({ wish: "budget", state: "unknown" }, near, asked)).toBe("Pieces not stated, so the price for one is unknown");
+  expect(wishNote({ wish: "budget", state: "unknown" }, { ...near, line: { ...near.line, style: "roll" } }, asked)).toBe("Priced as a whole roll");
   expect(wishNote({ wish: "distance", state: "close" }, near, asked)).toBe("14 mi away");
 });

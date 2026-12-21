@@ -264,6 +264,18 @@ def test_the_order_and_feed_routes(client) -> None:
     assert feed["menus"] > 0 and feed["rare"]
 
 
+def test_a_slice_of_a_roll_is_not_a_piece(real: RealData, search: PlaceSearchService) -> None:
+    roll = line("deshi", "saba", 14, 8, style="roll")
+    pair = line("deshi", "saba", 9, 2)
+    assert (roll.per_piece, pair.per_piece) == (None, 4.5)
+    real.replace([place("deshi", DC, "11001")], [menu("deshi", roll, pair)])
+    [found] = search.search(Asked("mackerel")).results
+    # The roll costs less a slice, but the pair is what a piece costs.
+    assert ([x.style for x in found.lines], found.per_piece) == (["nigiri", "roll"], 4.5)
+    # A limit goes by the whole roll.
+    assert [x.style for x in search.search(Asked("mackerel roll under $5")).results] == []
+
+
 def states(result) -> dict[str, str]:
     return {w.wish: w.state for w in result.wishes}
 

@@ -45,6 +45,6 @@ export function wishNote({ wish, state }: Wish, { line, perPiece, place }: Neare
   if (wish === "fish") return `Not ${asked.fish} by name`;
   if (wish === "style") return `Served as ${line.style === "handroll" ? "a hand roll" : line.style === "roll" ? "a roll" : line.style}`;
   if (wish === "distance") return `${place.distanceMi} mi away`;
-  if (state === "unknown") return line.price == null ? "Price not on the menu" : "Pieces not stated, so the price for one is unknown";
+  if (state === "unknown") return line.price == null ? "Price not on the menu" : line.style === "roll" ? "Priced as a whole roll" : "Pieces not stated, so the price for one is unknown";
   return `${formatPrice(perPiece! - asked.budget!)} over your limit`;
 }
