@@ -21,6 +21,9 @@ class County:
     geoid: str
     name: str
     state: str
+    #: The middle of its box, good enough to center a map on.
+    lat: float
+    lng: float
 
 
 class Regions:
@@ -38,7 +41,13 @@ class Regions:
             xs = [x for ring in rings for x, _ in ring]
             ys = [y for ring in rings for _, y in ring]
             self.counties.append(
-                County(properties["GEOID"], properties["NAME"], STATES[properties["STATE"]])
+                County(
+                    properties["GEOID"],
+                    properties["NAME"],
+                    STATES[properties["STATE"]],
+                    round((min(ys) + max(ys)) / 2, 4),
+                    round((min(xs) + max(xs)) / 2, 4),
+                )
             )
             self._shapes.append(((min(xs), min(ys), max(xs), max(ys)), rings))
 

@@ -7,7 +7,8 @@ from dataclasses import dataclass, field
 from typing import Literal
 from urllib.parse import urlsplit
 
-SourceName = Literal["osm", "overture", "dc-bbl"]
+from ..real.models import SourceName
+
 Status = Literal["open", "closed", "unknown"]
 
 #: Listing, ordering and social sites. A link to one of them is not the restaurant's own site.
@@ -120,6 +121,14 @@ def clean_website(raw: str | None) -> str | None:
 def site_of(website: str | None) -> str | None:
     host = urlsplit(website).hostname if website else None
     return host.removeprefix("www.") if host else None
+
+
+def clean_street(raw: str | None) -> str | None:
+    """The street line alone: some sources repeat the city, state and ZIP code in it."""
+    text = re.sub(r"\s+", " ", raw or "").strip(" ,")
+    text = re.sub(r"(?i),\s*(?:USA|United States)$", "", text)
+    text = re.sub(r"(?:,\s*[^,\d]+)?,\s*(?:VA|MD|DC)\.?(?:,?\s*\d{5}(?:-\d{4})?)?$", "", text)
+    return text if re.search(r"[A-Za-z]{2}", text) else None
 
 
 def clean_postcode(raw: str | None) -> str | None:

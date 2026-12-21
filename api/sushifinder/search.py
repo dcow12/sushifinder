@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
+from dataclasses import dataclass
 from functools import cmp_to_key
 
 from .ontology import Ontology
@@ -27,6 +28,24 @@ log = logging.getLogger(__name__)
 RANK: dict[Match, int] = {"direct": 0, "browse": 0, "meaning": 1, "related": 2}
 
 
+@dataclass(frozen=True)
+class Craving:
+    """A sentence, read."""
+
+    parsed: ParsedQuery
+    filters: Filters
+    found: MeaningMatch | None
+    #: How well each cut answers, for every cut that does.
+    matches: dict[str, Match]
+    reasons: dict[str, str]
+    #: No fish was named, so everything answers.
+    browsing: bool
+
+    def allows(self, cut: Cut, preparation: str | None) -> bool:
+        """Whether a menu line meets constraints such as "nothing raw"."""
+        return self.found is None or self.found.facets.allows_line(cut, preparation)
+
+
 class SearchService:
     def __init__(self, store: Store, ontology: Ontology, semantic: SemanticIndex | None) -> None:
         self._store = store
@@ -42,13 +61,9 @@ class SearchService:
         visitor: str | None = None,
     ) -> SearchResponse:
         """Search the menus. With only_items, consider just those lines and no packages."""
-        parsed, filters = self._reader.read(query, overrides or {})
-        found = self._meaning(parsed)
-        matches, reasons = self._rank_cuts(parsed, found)
-        # "AYCE with no time limit" still asks for packages, so those are listed.
-        ruled = found is not None and found.facets.active
-        packages = parsed.filters.get("mode") == "ayce" and not matches and not ruled
-        browsing = not parsed.terms and (not parsed.unknown or packages)
+        craving = self.understand(query, overrides)
+        parsed, filters, found = craving.parsed, craving.filters, craving.found
+        matches, reasons, browsing = craving.matches, craving.reasons, craving.browsing
         meaning = Meaning(
             used=found is not None,
             cuts=found.cuts if found else [],
@@ -120,6 +135,17 @@ class SearchService:
         response.results.sort(key=cmp_to_key(_comparator(filters, closeness)))
         response.exclusions.sort(key=lambda e: (e.restaurant.distance_mi, e.tier.price))
         return response
+
+    def understand(self, query: str, overrides: Mapping[str, str | None] | None = None) -> Craving:
+        """What a sentence asks for, before any menu is looked at."""
+        parsed, filters = self._reader.read(query, overrides or {})
+        found = self._meaning(parsed)
+        matches, reasons = self._rank_cuts(parsed, found)
+        # "AYCE with no time limit" still asks for packages, so those are listed.
+        ruled = found is not None and found.facets.active
+        packages = parsed.filters.get("mode") == "ayce" and not matches and not ruled
+        browsing = not parsed.terms and (not parsed.unknown or packages)
+        return Craving(parsed, filters, found, matches, reasons, browsing)
 
     def _meaning(self, parsed: ParsedQuery) -> MeaningMatch | None:
         # Names the map knows need no guessing. Anything left over does.

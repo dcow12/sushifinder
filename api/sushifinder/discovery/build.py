@@ -11,10 +11,11 @@ from typing import Any, Literal
 
 from pydantic import Field
 
+from ..real.models import Place, SourceName, SourceRef
 from ..schemas import Model
 from .classify import Level, classify, kind_of
 from .match import group, name_score, street_key, words
-from .records import SOURCES, Record, SourceName
+from .records import SOURCES, Record
 from .regions import STATE_NAMES, County, Regions
 from .sources.dc_licenses import License
 
@@ -22,51 +23,6 @@ from .sources.dc_licenses import License
 SURE = 0.5
 #: Lists change names and split entries, so a place gets this long to come back.
 GONE_AFTER_DAYS = 60
-
-
-class SourceRef(Model):
-    source: SourceName
-    record: str
-    license: str
-    #: When the source itself last touched the record.
-    updated: str | None = None
-    #: When this project last read it there.
-    checked: str
-
-
-class Place(Model):
-    id: str
-    name: str
-    lat: float
-    lng: float
-    state: str
-    #: Census code of the county or independent city.
-    county: str
-    county_name: str
-    #: The city in the postal address, which can differ from the city around it.
-    city: str | None = None
-    postcode: str | None = None
-    street: str | None = None
-    phone: str | None = None
-    website: str | None = None
-    menu_url: str | None = None
-    #: As OpenStreetMap writes them.
-    hours: str | None = None
-    kind: str | None = None
-    #: "sushi" when a source says so. "japanese" when none does.
-    level: Level
-    evidence: list[str]
-    #: "unsure" when sources disagree, or the only one doubts itself.
-    status: Literal["open", "unsure", "closed"]
-    status_note: str | None = None
-    dine_in: bool | None = None
-    takeout: bool | None = None
-    delivery: bool | None = None
-    sources: list[SourceRef]
-    #: Which source each fact came from.
-    facts: dict[str, SourceName]
-    first_seen: str
-    last_checked: str
 
 
 class ReviewItem(Model):
@@ -372,6 +328,8 @@ def coverage(
                 "geoid": c.geoid,
                 "name": c.name,
                 "state": c.state,
+                "lat": c.lat,
+                "lng": c.lng,
                 "sushi": by_county[c.geoid]["sushi"],
                 "japanese": by_county[c.geoid]["japanese"],
             }

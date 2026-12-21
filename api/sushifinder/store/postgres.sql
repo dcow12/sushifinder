@@ -117,3 +117,53 @@ CREATE TABLE IF NOT EXISTS cut_embeddings (
 );
 CREATE INDEX IF NOT EXISTS cut_embeddings_vector
     ON cut_embeddings USING hnsw (vector vector_ip_ops);
+
+-- Real restaurants, filled from data/real by sushifinder.real. Never mixed with the samples.
+-- Everything a page shows is in data. The columns are there to search by.
+CREATE TABLE IF NOT EXISTS places (
+    id           text PRIMARY KEY,
+    name         text NOT NULL,
+    lat          double precision NOT NULL,
+    lng          double precision NOT NULL,
+    state        text NOT NULL,
+    county       text NOT NULL,
+    level        text NOT NULL,
+    status       text NOT NULL,
+    kind         text,
+    menu_status  text NOT NULL,
+    menu_read_on date,
+    menu_note    text,
+    data         jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS places_spot ON places (lat, lng);
+CREATE INDEX IF NOT EXISTS places_county ON places (county);
+
+CREATE TABLE IF NOT EXISTS place_lines (
+    id     text PRIMARY KEY,
+    place  text NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+    cut    text NOT NULL,
+    style  text NOT NULL,
+    price  double precision,
+    pieces integer,
+    data   jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS place_lines_cut ON place_lines (cut);
+CREATE INDEX IF NOT EXISTS place_lines_place ON place_lines (place);
+
+CREATE TABLE IF NOT EXISTS place_packages (
+    id    text PRIMARY KEY,
+    place text NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+    price double precision NOT NULL,
+    data  jsonb NOT NULL
+);
+
+-- One row for each day a price was read. Days without a row were not checked.
+CREATE TABLE IF NOT EXISTS place_prices (
+    line    text NOT NULL,
+    place   text NOT NULL,
+    seen_on date NOT NULL,
+    price   double precision NOT NULL,
+    pieces  integer,
+    PRIMARY KEY (line, seen_on)
+);
+CREATE INDEX IF NOT EXISTS place_prices_place ON place_prices (place);

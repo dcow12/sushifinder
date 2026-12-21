@@ -16,6 +16,9 @@ from .ontology import Ontology
 from .reader import MenuReader
 from .reader.fetch import PageFetcher
 from .reader.vision import VisionReader
+from .real.search import PlaceSearchService
+from .real.store import RealData
+from .real.where import Places
 from .search import SearchService
 from .semantic import SemanticIndex
 from .store import Store, open_store
@@ -35,6 +38,10 @@ class Services:
     fetcher: PageFetcher
     vision: VisionReader | None
     settings: Settings
+    #: Real restaurants. Everything above that says "store" also holds the samples.
+    real: RealData
+    where: Places
+    places: PlaceSearchService
 
     def close(self) -> None:
         self.jobs.close()
@@ -55,10 +62,14 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
     if embedder is not None:
         semantic = SemanticIndex(store, ontology, embedder)
         semantic.refresh()
+    folder = settings.data_dir / "real"
+    real, where = RealData(store), Places(folder)
+    real.load(folder)
+    search = SearchService(store, ontology, semantic)
     return Services(
         store=store,
         ontology=ontology,
-        search=SearchService(store, ontology, semantic),
+        search=search,
         semantic=semantic,
         model_name=embedder.name if embedder else None,
         jobs=open_runner(settings.redis_url),
@@ -66,6 +77,9 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
         fetcher=PageFetcher(),
         vision=VisionReader(key.get_secret_value()) if (key := settings.vision_key) else None,
         settings=settings,
+        real=real,
+        where=where,
+        places=PlaceSearchService(real, where, search, ontology),
     )
 
 

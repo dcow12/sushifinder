@@ -1,0 +1,268 @@
+"""Craving search over real restaurants.
+
+A restaurant only matches when its own menu names the fish. Sushi places whose
+menu nobody has read are counted and listed apart, never presented as a match.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from ..ontology import Ontology
+from ..query import normalize
+from ..schemas import Match
+from ..search import RANK, Craving, SearchService
+from .models import (
+    PlaceCard,
+    PlaceFilters,
+    PlaceLine,
+    PlacePackage,
+    PlaceResult,
+    PlaceSearch,
+    Point,
+    Where,
+)
+from .store import RealData
+from .where import NEARBY, Found, Places
+
+#: Words that ask for a kind of place, not for a fish.
+KINDS = {
+    "Omakase": re.compile(r"\b(?:omakase|chef s choice)\b"),
+    "Revolving sushi": re.compile(r"\b(?:revolving|conveyor(?: belt)?|kaiten|rotating)\b"),
+    "Hibachi and steakhouse": re.compile(r"\b(?:hibachi|teppanyaki|steakhouse)\b"),
+    "Counter in a store": re.compile(r"\b(?:grocery(?: store)?|supermarket)\b"),
+}
+PACKAGE_KIND = "All you can eat"
+BOTH = re.compile(r"\b(?:both|as well as)\b")
+PAGE = 30
+UNREAD_PAGE = 12
+
+
+@dataclass(frozen=True)
+class Asked:
+    q: str = ""
+    #: A place name or ZIP from the location field. It wins over one in the sentence.
+    near: str | None = None
+    #: Where the visitor is, when they shared it. Wins over everything.
+    spot: tuple[float, float] | None = None
+    #: The visible part of the map: south, north, west, east.
+    box: tuple[float, float, float, float] | None = None
+    overrides: Mapping[str, str | None] | None = None
+    kind: str | None = None
+    offset: int = 0
+
+
+class PlaceSearchService:
+    def __init__(
+        self, data: RealData, places: Places, search: SearchService, ontology: Ontology
+    ) -> None:
+        self._data = data
+        self._places = places
+        self._search = search
+        self._ontology = ontology
+
+    def search(self, asked: Asked) -> PlaceSearch:
+        found = self._places.read(asked.q)
+        text = found.rest if found else asked.q
+        if asked.near:
+            found = self._places.named(asked.near) or found
+        if asked.spot:
+            here = Where(label="your location", kind="point", lat=asked.spot[0], lng=asked.spot[1])
+            found = Found(here, None, text)
+
+        kind, text = self._kind(asked.kind, text)
+        all_of = BOTH.search(normalize(text)) is not None
+        craving = self._search.understand(BOTH.sub(" ", text.lower()), asked.overrides)
+        filters = PlaceFilters(**craving.filters.model_dump(), kind=kind)
+        point = found is not None and found.where.kind == "point"
+        said_any = (asked.overrides or {}).get("mi") == "any"
+        if point and filters.max_distance is None and not said_any and not asked.box:
+            filters.max_distance = NEARBY
+
+        center = (found.where.lat, found.where.lng) if found and point else None
+        cards = self._data.cards(
+            center=center,
+            miles=filters.max_distance if center else None,
+            box=asked.box,
+            counties=None if asked.box or not found else found.counties,
+        )
+        if kind:
+            cards = [c for c in cards if c.kind == kind]
+        by_id = {c.id: c for c in cards}
+
+        if craving.browsing:
+            results = self._browse(cards, filters)
+        else:
+            results = self._answers(by_id, craving, filters, all_of)
+        results.sort(key=_order(filters.sort))
+
+        matched = {r.place.id for r in results}
+        rest = [c for c in cards if c.id not in matched and c.level == "sushi"]
+        answerable = craving.browsing or any(m != "related" for m in craving.matches.values())
+        unread = [c for c in rest if c.menu.status != "read"] if answerable else []
+        if craving.browsing:
+            # All-you-can-eat places whose price nobody has read may still fit.
+            wants_package = filters.mode == "ayce" or filters.max_ayce_price is not None
+            priced = self._data.packages([c.id for c in rest]) if wants_package else {}
+            unread = [
+                c for c in rest if wants_package and c.kind == PACKAGE_KIND and c.id not in priced
+            ]
+        unread.sort(key=lambda c: (c.status != "open", _miles(c), -c.source_count, c.name.lower()))
+
+        cuts = [c for c, m in craving.matches.items() if m != "related"]
+        return PlaceSearch(
+            query=asked.q,
+            where=found.where if found else None,
+            filters=filters,
+            craving=cuts,
+            all_of=all_of and len(self._parts(craving)) > 1,
+            unknown=craving.parsed.unknown,
+            excluded=craving.parsed.excluded,
+            absent=craving.parsed.absent,
+            answerable=answerable,
+            understood=craving.found.facets.labels() if craving.found else [],
+            results=results[asked.offset : asked.offset + PAGE],
+            total=len(results),
+            unread=unread[:UNREAD_PAGE],
+            unread_total=len(unread),
+            without=0 if craving.browsing else len(rest) - len(unread) if answerable else 0,
+            points=[
+                *(
+                    Point(
+                        id=r.place.id,
+                        name=r.place.name,
+                        lat=r.place.lat,
+                        lng=r.place.lng,
+                        kind="related" if r.match == "related" else "match",
+                        per_piece=r.per_piece,
+                    )
+                    for r in results
+                ),
+                *(Point(id=c.id, name=c.name, lat=c.lat, lng=c.lng, kind="unread") for c in unread),
+            ],
+        )
+
+    @staticmethod
+    def _kind(chosen: str | None, text: str) -> tuple[str | None, str]:
+        """A kind of place from the filter or the sentence, and the sentence without it."""
+        plain = normalize(text)
+        for kind, pattern in KINDS.items():
+            if pattern.search(plain):
+                return (None if chosen == "any" else chosen or kind), pattern.sub(" ", plain)
+        return (None if chosen == "any" else chosen), text
+
+    def _browse(self, cards: list[PlaceCard], filters: PlaceFilters) -> list[PlaceResult]:
+        """No fish was named, so the places themselves are the answer."""
+        packages = self._data.packages([c.id for c in cards])
+        results = []
+        for card in cards:
+            offers = _affordable(packages.get(card.id, []), filters)
+            if not offers and (filters.mode == "ayce" or filters.max_ayce_price is not None):
+                continue
+            results.append(
+                PlaceResult(
+                    place=card,
+                    match="browse",
+                    packages=offers if filters.mode != "alacarte" else [],
+                )
+            )
+        return results
+
+    def _answers(
+        self, cards: dict[str, PlaceCard], craving: Craving, filters: PlaceFilters, all_of: bool
+    ) -> list[PlaceResult]:
+        matches = craving.matches
+        lines = self._data.lines(matches) if matches and filters.mode != "ayce" else {}
+        packages = self._data.packages(cards) if filters.mode != "alacarte" else {}
+        parts = self._parts(craving) if all_of else []
+        results = []
+        for card in cards.values():
+            fit = [
+                line
+                for line in lines.get(card.id, [])
+                if _fits(line, filters)
+                and craving.allows(self._ontology.by_id[line.cut], line.preparation)
+            ]
+            named = {line.cut for line in fit}
+            if len(parts) > 1 and not all(named & part for part in parts):
+                continue
+            offers = [
+                p
+                for p in _affordable(packages.get(card.id, []), filters)
+                if any(matches.get(cut) in ("direct", "meaning") for cut in p.includes)
+            ]
+            if not fit and not offers:
+                continue
+            ranks = [matches[line.cut] for line in fit]
+            ranks += [matches[c] for p in offers for c in p.includes if c in matches]
+            best: Match = min(ranks, key=lambda m: RANK[m])
+            fit = [line for line in fit if (matches[line.cut] == "related") == (best == "related")]
+            fit.sort(key=lambda x: (RANK[matches[x.cut]], _cost(x), x.name))
+            prices = [p for line in fit if (p := line.per_piece) is not None]
+            results.append(
+                PlaceResult(
+                    place=card,
+                    match=best,
+                    reason=craving.reasons.get(fit[0].cut) if fit else None,
+                    lines=fit[:6],
+                    packages=offers,
+                    per_piece=round(min(prices), 4) if prices else None,
+                )
+            )
+        return results
+
+    @staticmethod
+    def _parts(craving: Craving) -> list[set[str]]:
+        """The cuts behind each fish that was named: yellowtail, and fatty tuna."""
+        named = [t for t in craving.parsed.terms if t.cuts and not t.qualifier]
+        return [set(t.cuts) for t in named]
+
+
+def _fits(line: PlaceLine, filters: PlaceFilters) -> bool:
+    if filters.style and line.style != filters.style:
+        return False
+    if filters.max_piece_price is None:
+        return True
+    # Without a piece count the whole order is the most one piece can cost.
+    cost = line.per_piece or line.price
+    return cost is not None and cost <= filters.max_piece_price
+
+
+def _affordable(packages: list[PlacePackage], filters: PlaceFilters) -> list[PlacePackage]:
+    cap = filters.max_ayce_price
+    return sorted(
+        (p for p in packages if cap is None or p.price <= cap), key=lambda p: (p.price, p.id)
+    )
+
+
+def _cost(line: PlaceLine) -> float:
+    return line.per_piece or line.price or float("inf")
+
+
+def _miles(card: PlaceCard) -> float:
+    return card.distance_mi if card.distance_mi is not None else 0.0
+
+
+def _order(sort: str):
+    def key(r: PlaceResult) -> tuple:
+        card = r.place
+        far = float("inf")
+        price = r.per_piece if r.per_piece is not None else far
+        package = min((p.price for p in r.packages), default=far)
+        known = (card.status != "open", card.level != "sushi", card.menu.status != "read")
+        tail = (_miles(card), -card.source_count, card.name.lower(), card.id)
+        related = r.match == "related"
+        if sort == "price":
+            return (related, price, package, *known, *tail)
+        if sort == "distance":
+            return (related, *tail)
+        if sort == "verified":
+            read = card.menu.read_on or ""
+            return (related, *(-int(d) for d in (read or "0-0-0").split("-")), *tail)
+        if r.match == "browse":
+            return (*known, *tail)
+        return (RANK[r.match], price, package, *known, *tail)
+
+    return key

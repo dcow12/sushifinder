@@ -8,11 +8,10 @@ unconfirmed. Everything else is left out and counted.
 from __future__ import annotations
 
 import re
-from typing import Literal, NamedTuple
+from typing import NamedTuple
 
+from ..real.models import Level
 from .records import Record
-
-Level = Literal["sushi", "japanese"]
 
 SUSHI_NAME = re.compile(r"\b(?:sushi|omakase|sashimi|nigiri|temaki)|sushi\b|寿司|鮨", re.I)
 #: Words that make a name about something else than a place to eat.
@@ -22,6 +21,8 @@ OTHER_BUSINESS = re.compile(
     r"cooler|consult\w+|plumbing|realty)\b",
     re.I,
 )
+#: Left over from a listing that was closed or never real.
+LEFTOVER = re.compile(r"\b(?:failed|closed|test|deleted|duplicate|do not use)\b", re.I)
 JAPANESE = {"japanese", "japanese_restaurant", "hibachi", "teppanyaki", "izakaya", "sake_bar"}
 #: Common in the same searches, but not evidence of sushi, even when the name says "sushi bowl".
 BOWLS = {"poke", "poke_restaurant", "ramen", "ramen_restaurant"}
@@ -55,6 +56,9 @@ def classify(record: Record) -> Verdict:
     categories = set(record.categories)
     if OTHER_BUSINESS.search(record.name):
         return Verdict(None, "The name points to another kind of business")
+    if LEFTOVER.search(record.name):
+        doubt = "The name says it is closed or not real"
+        return Verdict(None, "The name says it is closed or not real", doubt)
     if categories and not any(FOOD.search(c) for c in categories):
         doubt = "The name says sushi, the category does not" if named else None
         return Verdict(None, "Not listed as a place to eat", doubt)

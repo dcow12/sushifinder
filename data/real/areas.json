@@ -1,0 +1,25 @@
+{
+ "note": "Names people use for a group of counties. Written by hand. Borders are a judgement, not an official definition.",
+ "areas": [
+  {"label": "Northern Virginia", "names": ["northern virginia", "nova", "northern va", "no va"],
+   "counties": ["Arlington County, VA", "Fairfax County, VA", "Loudoun County, VA", "Prince William County, VA", "Alexandria city, VA", "Fairfax city, VA", "Falls Church city, VA", "Manassas city, VA", "Manassas Park city, VA"]},
+  {"label": "the D.C. area", "names": ["dmv", "the dmv", "dc area", "dc metro", "washington area", "greater washington"],
+   "counties": ["District of Columbia, DC", "Arlington County, VA", "Fairfax County, VA", "Loudoun County, VA", "Prince William County, VA", "Alexandria city, VA", "Fairfax city, VA", "Falls Church city, VA", "Manassas city, VA", "Manassas Park city, VA", "Montgomery County, MD", "Prince George's County, MD", "Frederick County, MD", "Charles County, MD"]},
+  {"label": "Hampton Roads", "names": ["hampton roads", "tidewater", "seven five seven"],
+   "counties": ["Virginia Beach city, VA", "Norfolk city, VA", "Chesapeake city, VA", "Portsmouth city, VA", "Suffolk city, VA", "Hampton city, VA", "Newport News city, VA", "Poquoson city, VA", "Williamsburg city, VA", "James City County, VA", "York County, VA", "Gloucester County, VA", "Isle of Wight County, VA"]},
+  {"label": "the Richmond area", "names": ["richmond area", "greater richmond", "rva", "central virginia"],
+   "counties": ["Richmond city, VA", "Henrico County, VA", "Chesterfield County, VA", "Hanover County, VA", "Goochland County, VA", "Powhatan County, VA", "New Kent County, VA", "Colonial Heights city, VA", "Petersburg city, VA", "Hopewell city, VA"]},
+  {"label": "the Shenandoah Valley", "names": ["shenandoah valley", "shenandoah"],
+   "counties": ["Frederick County, VA", "Winchester city, VA", "Clarke County, VA", "Warren County, VA", "Shenandoah County, VA", "Page County, VA", "Rockingham County, VA", "Harrisonburg city, VA", "Augusta County, VA", "Staunton city, VA", "Waynesboro city, VA", "Rockbridge County, VA", "Lexington city, VA", "Buena Vista city, VA"]},
+  {"label": "Southwest Virginia", "names": ["southwest virginia", "southwestern virginia", "roanoke valley", "new river valley"],
+   "counties": ["Roanoke city, VA", "Roanoke County, VA", "Salem city, VA", "Botetourt County, VA", "Montgomery County, VA", "Radford city, VA", "Pulaski County, VA", "Giles County, VA", "Floyd County, VA", "Franklin County, VA", "Wythe County, VA", "Smyth County, VA", "Washington County, VA", "Bristol city, VA", "Carroll County, VA", "Galax city, VA", "Grayson County, VA", "Tazewell County, VA", "Bland County, VA", "Russell County, VA", "Scott County, VA", "Wise County, VA", "Norton city, VA", "Lee County, VA", "Dickenson County, VA", "Buchanan County, VA"]},
+  {"label": "the Baltimore area", "names": ["baltimore area", "greater baltimore", "baltimore metro"],
+   "counties": ["Baltimore city, MD", "Baltimore County, MD", "Anne Arundel County, MD", "Howard County, MD", "Harford County, MD", "Carroll County, MD"]},
+  {"label": "the Eastern Shore", "names": ["eastern shore", "delmarva"],
+   "counties": ["Worcester County, MD", "Wicomico County, MD", "Somerset County, MD", "Dorchester County, MD", "Talbot County, MD", "Caroline County, MD", "Queen Anne's County, MD", "Kent County, MD", "Cecil County, MD", "Accomack County, VA", "Northampton County, VA"]},
+  {"label": "Southern Maryland", "names": ["southern maryland", "southern md"],
+   "counties": ["Charles County, MD", "Calvert County, MD", "St. Mary's County, MD"]},
+  {"label": "Western Maryland", "names": ["western maryland", "western md"],
+   "counties": ["Garrett County, MD", "Allegany County, MD", "Washington County, MD"]}
+ ]
+}

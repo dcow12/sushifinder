@@ -7,16 +7,16 @@
   "city": "City in the postal address, not always the city around it"
  },
  "totals": {
-  "sushi": 1302,
+  "sushi": 1301,
   "japanese": 674,
-  "unsure": 85,
+  "unsure": 86,
   "closed": 44
  },
  "states": [
   {
    "state": "VA",
    "name": "Virginia",
-   "sushi": 687,
+   "sushi": 686,
    "japanese": 383,
    "counties": 133,
    "countiesWithNone": 65
@@ -43,6 +43,8 @@
    "geoid": "11001",
    "name": "District of Columbia",
    "state": "DC",
+   "lat": 38.8937,
+   "lng": -77.0146,
    "sushi": 110,
    "japanese": 54
   },
@@ -50,6 +52,8 @@
    "geoid": "24001",
    "name": "Allegany County",
    "state": "MD",
+   "lat": 39.5806,
+   "lng": -78.6905,
    "sushi": 3,
    "japanese": 5
   },
@@ -57,6 +61,8 @@
    "geoid": "24003",
    "name": "Anne Arundel County",
    "state": "MD",
+   "lat": 38.9742,
+   "lng": -76.5949,
    "sushi": 54,
    "japanese": 22
   },
@@ -64,6 +70,8 @@
    "geoid": "24005",
    "name": "Baltimore County",
    "state": "MD",
+   "lat": 39.439,
+   "lng": -76.5916,
    "sushi": 76,
    "japanese": 29
   },
@@ -71,6 +79,8 @@
    "geoid": "24009",
    "name": "Calvert County",
    "state": "MD",
+   "lat": 38.5372,
+   "lng": -76.5119,
    "sushi": 5,
    "japanese": 3
   },
@@ -78,6 +88,8 @@
    "geoid": "24011",
    "name": "Caroline County",
    "state": "MD",
+   "lat": 38.8894,
+   "lng": -75.8612,
    "sushi": 0,
    "japanese": 0
   },
@@ -85,6 +97,8 @@
    "geoid": "24013",
    "name": "Carroll County",
    "state": "MD",
+   "lat": 39.5346,
+   "lng": -77.0493,
    "sushi": 14,
    "japanese": 5
   },
@@ -92,6 +106,8 @@
    "geoid": "24015",
    "name": "Cecil County",
    "state": "MD",
+   "lat": 39.5415,
+   "lng": -75.9999,
    "sushi": 6,
    "japanese": 1
   },
@@ -99,6 +115,8 @@
    "geoid": "24017",
    "name": "Charles County",
    "state": "MD",
+   "lat": 38.4388,
+   "lng": -76.9927,
    "sushi": 5,
    "japanese": 8
   },
@@ -106,6 +124,8 @@
    "geoid": "24019",
    "name": "Dorchester County",
    "state": "MD",
+   "lat": 38.3813,
+   "lng": -76.0702,
    "sushi": 0,
    "japanese": 0
   },
@@ -113,6 +133,8 @@
    "geoid": "24021",
    "name": "Frederick County",
    "state": "MD",
+   "lat": 39.4701,
+   "lng": -77.392,
    "sushi": 21,
    "japanese": 9
   },
@@ -120,6 +142,8 @@
    "geoid": "24023",
    "name": "Garrett County",
    "state": "MD",
+   "lat": 39.4625,
+   "lng": -79.208,
    "sushi": 0,
    "japanese": 0
   },
@@ -127,6 +151,8 @@
    "geoid": "24025",
    "name": "Harford County",
    "state": "MD",
+   "lat": 39.4877,
+   "lng": -76.3026,
    "sushi": 12,
    "japanese": 6
   },
@@ -134,6 +160,8 @@
    "geoid": "24027",
    "name": "Howard County",
    "state": "MD",
+   "lat": 39.2362,
+   "lng": -76.9418,
    "sushi": 44,
    "japanese": 10
   },
@@ -141,6 +169,8 @@
    "geoid": "24029",
    "name": "Kent County",
    "state": "MD",
+   "lat": 39.199,
+   "lng": -76.0553,
    "sushi": 1,
    "japanese": 0
   },
@@ -148,6 +178,8 @@
    "geoid": "24031",
    "name": "Montgomery County",
    "state": "MD",
+   "lat": 39.1439,
+   "lng": -77.208,
    "sushi": 132,
    "japanese": 54
   },
@@ -155,6 +187,8 @@
    "geoid": "24033",
    "name": "Prince George's County",
    "state": "MD",
+   "lat": 38.8333,
+   "lng": -76.878,
    "sushi": 33,
    "japanese": 37
   },
@@ -162,6 +196,8 @@
    "geoid": "24035",
    "name": "Queen Anne's County",
    "state": "MD",
+   "lat": 39.0346,
+   "lng": -76.0922,
    "sushi": 6,
    "japanese": 1
   },
@@ -169,6 +205,8 @@
    "geoid": "24037",
    "name": "St. Mary's County",
    "state": "MD",
+   "lat": 38.2011,
+   "lng": -76.5379,
    "sushi": 5,
    "japanese": 2
   },
@@ -176,6 +214,8 @@
    "geoid": "24039",
    "name": "Somerset County",
    "state": "MD",
+   "lat": 38.0928,
+   "lng": -75.888,
    "sushi": 0,
    "japanese": 0
   },
@@ -183,6 +223,8 @@
    "geoid": "24041",
    "name": "Talbot County",
    "state": "MD",
+   "lat": 38.7585,
+   "lng": -76.1801,
    "sushi": 6,
    "japanese": 1
   },
@@ -190,6 +232,8 @@
    "geoid": "24043",
    "name": "Washington County",
    "state": "MD",
+   "lat": 39.5204,
+   "lng": -77.9163,
    "sushi": 12,
    "japanese": 3
   },
@@ -197,6 +241,8 @@
    "geoid": "24045",
    "name": "Wicomico County",
    "state": "MD",
+   "lat": 38.3884,
+   "lng": -75.6277,
    "sushi": 7,
    "japanese": 8
   },
@@ -204,6 +250,8 @@
    "geoid": "24047",
    "name": "Worcester County",
    "state": "MD",
+   "lat": 38.2231,
+   "lng": -75.3241,
    "sushi": 8,
    "japanese": 4
   },
@@ -211,6 +259,8 @@
    "geoid": "24510",
    "name": "Baltimore city",
    "state": "MD",
+   "lat": 39.2846,
+   "lng": -76.6206,
    "sushi": 55,
    "japanese": 29
   },
@@ -218,6 +268,8 @@
    "geoid": "51001",
    "name": "Accomack County",
    "state": "VA",
+   "lat": 37.7382,
+   "lng": -75.7014,
    "sushi": 1,
    "japanese": 0
   },
@@ -225,6 +277,8 @@
    "geoid": "51003",
    "name": "Albemarle County",
    "state": "VA",
+   "lat": 38.0003,
+   "lng": -78.5241,
    "sushi": 6,
    "japanese": 4
   },
@@ -232,6 +286,8 @@
    "geoid": "51005",
    "name": "Alleghany County",
    "state": "VA",
+   "lat": 37.7785,
+   "lng": -79.9512,
    "sushi": 0,
    "japanese": 0
   },
@@ -239,6 +295,8 @@
    "geoid": "51007",
    "name": "Amelia County",
    "state": "VA",
+   "lat": 37.3451,
+   "lng": -77.9448,
    "sushi": 0,
    "japanese": 0
   },
@@ -246,6 +304,8 @@
    "geoid": "51009",
    "name": "Amherst County",
    "state": "VA",
+   "lat": 37.6,
+   "lng": -79.1523,
    "sushi": 1,
    "japanese": 3
   },
@@ -253,6 +313,8 @@
    "geoid": "51011",
    "name": "Appomattox County",
    "state": "VA",
+   "lat": 37.3772,
+   "lng": -78.808,
    "sushi": 0,
    "japanese": 1
   },
@@ -260,13 +322,17 @@
    "geoid": "51013",
    "name": "Arlington County",
    "state": "VA",
-   "sushi": 42,
+   "lat": 38.8809,
+   "lng": -77.1023,
+   "sushi": 41,
    "japanese": 17
   },
   {
    "geoid": "51015",
    "name": "Augusta County",
    "state": "VA",
+   "lat": 38.1797,
+   "lng": -79.1414,
    "sushi": 0,
    "japanese": 0
   },
@@ -274,6 +340,8 @@
    "geoid": "51017",
    "name": "Bath County",
    "state": "VA",
+   "lat": 38.0553,
+   "lng": -79.7464,
    "sushi": 0,
    "japanese": 0
   },
@@ -281,6 +349,8 @@
    "geoid": "51019",
    "name": "Bedford County",
    "state": "VA",
+   "lat": 37.3121,
+   "lng": -79.5221,
    "sushi": 4,
    "japanese": 4
   },
@@ -288,6 +358,8 @@
    "geoid": "51021",
    "name": "Bland County",
    "state": "VA",
+   "lat": 37.1274,
+   "lng": -81.1585,
    "sushi": 0,
    "japanese": 0
   },
@@ -295,6 +367,8 @@
    "geoid": "51023",
    "name": "Botetourt County",
    "state": "VA",
+   "lat": 37.5552,
+   "lng": -79.7864,
    "sushi": 1,
    "japanese": 2
   },
@@ -302,6 +376,8 @@
    "geoid": "51025",
    "name": "Brunswick County",
    "state": "VA",
+   "lat": 36.784,
+   "lng": -77.8511,
    "sushi": 0,
    "japanese": 0
   },
@@ -309,6 +385,8 @@
    "geoid": "51027",
    "name": "Buchanan County",
    "state": "VA",
+   "lat": 37.2881,
+   "lng": -82.0271,
    "sushi": 0,
    "japanese": 0
   },
@@ -316,6 +394,8 @@
    "geoid": "51029",
    "name": "Buckingham County",
    "state": "VA",
+   "lat": 37.5632,
+   "lng": -78.5366,
    "sushi": 0,
    "japanese": 0
   },
@@ -323,6 +403,8 @@
    "geoid": "51031",
    "name": "Campbell County",
    "state": "VA",
+   "lat": 37.2281,
+   "lng": -79.1335,
    "sushi": 1,
    "japanese": 2
   },
@@ -330,6 +412,8 @@
    "geoid": "51033",
    "name": "Caroline County",
    "state": "VA",
+   "lat": 38.0145,
+   "lng": -77.3561,
    "sushi": 0,
    "japanese": 0
   },
@@ -337,6 +421,8 @@
    "geoid": "51035",
    "name": "Carroll County",
    "state": "VA",
+   "lat": 36.7448,
+   "lng": -80.7481,
    "sushi": 0,
    "japanese": 0
   },
@@ -344,6 +430,8 @@
    "geoid": "51036",
    "name": "Charles City County",
    "state": "VA",
+   "lat": 37.3568,
+   "lng": -77.0716,
    "sushi": 0,
    "japanese": 0
   },
@@ -351,6 +439,8 @@
    "geoid": "51037",
    "name": "Charlotte County",
    "state": "VA",
+   "lat": 36.9733,
+   "lng": -78.6741,
    "sushi": 0,
    "japanese": 0
   },
@@ -358,6 +448,8 @@
    "geoid": "51041",
    "name": "Chesterfield County",
    "state": "VA",
+   "lat": 37.3905,
+   "lng": -77.5612,
    "sushi": 34,
    "japanese": 8
   },
@@ -365,6 +457,8 @@
    "geoid": "51043",
    "name": "Clarke County",
    "state": "VA",
+   "lat": 39.122,
+   "lng": -77.99,
    "sushi": 1,
    "japanese": 0
   },
@@ -372,6 +466,8 @@
    "geoid": "51045",
    "name": "Craig County",
    "state": "VA",
+   "lat": 37.4883,
+   "lng": -80.2209,
    "sushi": 0,
    "japanese": 0
   },
@@ -379,6 +475,8 @@
    "geoid": "51047",
    "name": "Culpeper County",
    "state": "VA",
+   "lat": 38.5037,
+   "lng": -77.9253,
    "sushi": 2,
    "japanese": 2
   },
@@ -386,6 +484,8 @@
    "geoid": "51049",
    "name": "Cumberland County",
    "state": "VA",
+   "lat": 37.5254,
+   "lng": -78.2686,
    "sushi": 1,
    "japanese": 0
   },
@@ -393,6 +493,8 @@
    "geoid": "51051",
    "name": "Dickenson County",
    "state": "VA",
+   "lat": 37.131,
+   "lng": -82.345,
    "sushi": 0,
    "japanese": 0
   },
@@ -400,6 +502,8 @@
    "geoid": "51053",
    "name": "Dinwiddie County",
    "state": "VA",
+   "lat": 37.0726,
+   "lng": -77.6475,
    "sushi": 0,
    "japanese": 0
   },
@@ -407,6 +511,8 @@
    "geoid": "51057",
    "name": "Essex County",
    "state": "VA",
+   "lat": 37.9453,
+   "lng": -76.9189,
    "sushi": 0,
    "japanese": 0
   },
@@ -414,6 +520,8 @@
    "geoid": "51059",
    "name": "Fairfax County",
    "state": "VA",
+   "lat": 38.8311,
+   "lng": -77.2892,
    "sushi": 124,
    "japanese": 65
   },
@@ -421,6 +529,8 @@
    "geoid": "51061",
    "name": "Fauquier County",
    "state": "VA",
+   "lat": 38.7117,
+   "lng": -77.8312,
    "sushi": 2,
    "japanese": 2
   },
@@ -428,6 +538,8 @@
    "geoid": "51063",
    "name": "Floyd County",
    "state": "VA",
+   "lat": 36.916,
+   "lng": -80.3692,
    "sushi": 0,
    "japanese": 1
   },
@@ -435,6 +547,8 @@
    "geoid": "51065",
    "name": "Fluvanna County",
    "state": "VA",
+   "lat": 37.8483,
+   "lng": -78.2774,
    "sushi": 0,
    "japanese": 1
   },
@@ -442,6 +556,8 @@
    "geoid": "51067",
    "name": "Franklin County",
    "state": "VA",
+   "lat": 37.0069,
+   "lng": -79.9139,
    "sushi": 2,
    "japanese": 2
   },
@@ -449,6 +565,8 @@
    "geoid": "51069",
    "name": "Frederick County",
    "state": "VA",
+   "lat": 39.237,
+   "lng": -78.2887,
    "sushi": 3,
    "japanese": 3
   },
@@ -456,6 +574,8 @@
    "geoid": "51071",
    "name": "Giles County",
    "state": "VA",
+   "lat": 37.3146,
+   "lng": -80.7227,
    "sushi": 0,
    "japanese": 1
   },
@@ -463,6 +583,8 @@
    "geoid": "51073",
    "name": "Gloucester County",
    "state": "VA",
+   "lat": 37.4182,
+   "lng": -76.5084,
    "sushi": 1,
    "japanese": 0
   },
@@ -470,6 +592,8 @@
    "geoid": "51075",
    "name": "Goochland County",
    "state": "VA",
+   "lat": 37.7345,
+   "lng": -77.8879,
    "sushi": 0,
    "japanese": 0
   },
@@ -477,6 +601,8 @@
    "geoid": "51077",
    "name": "Grayson County",
    "state": "VA",
+   "lat": 36.6828,
+   "lng": -81.2577,
    "sushi": 0,
    "japanese": 0
   },
@@ -484,6 +610,8 @@
    "geoid": "51079",
    "name": "Greene County",
    "state": "VA",
+   "lat": 38.3298,
+   "lng": -78.4758,
    "sushi": 3,
    "japanese": 0
   },
@@ -491,6 +619,8 @@
    "geoid": "51081",
    "name": "Greensville County",
    "state": "VA",
+   "lat": 36.7216,
+   "lng": -77.532,
    "sushi": 0,
    "japanese": 0
   },
@@ -498,6 +628,8 @@
    "geoid": "51083",
    "name": "Halifax County",
    "state": "VA",
+   "lat": 36.8016,
+   "lng": -78.8838,
    "sushi": 0,
    "japanese": 1
   },
@@ -505,6 +637,8 @@
    "geoid": "51085",
    "name": "Hanover County",
    "state": "VA",
+   "lat": 37.7731,
+   "lng": -77.4526,
    "sushi": 5,
    "japanese": 1
   },
@@ -512,6 +646,8 @@
    "geoid": "51087",
    "name": "Henrico County",
    "state": "VA",
+   "lat": 37.5312,
+   "lng": -77.4162,
    "sushi": 43,
    "japanese": 13
   },
@@ -519,6 +655,8 @@
    "geoid": "51089",
    "name": "Henry County",
    "state": "VA",
+   "lat": 36.699,
+   "lng": -79.8679,
    "sushi": 1,
    "japanese": 1
   },
@@ -526,6 +664,8 @@
    "geoid": "51091",
    "name": "Highland County",
    "state": "VA",
+   "lat": 38.386,
+   "lng": -79.5592,
    "sushi": 0,
    "japanese": 0
   },
@@ -533,6 +673,8 @@
    "geoid": "51093",
    "name": "Isle of Wight County",
    "state": "VA",
+   "lat": 36.8989,
+   "lng": -76.6878,
    "sushi": 1,
    "japanese": 0
   },
@@ -540,6 +682,8 @@
    "geoid": "51095",
    "name": "James City County",
    "state": "VA",
+   "lat": 37.3105,
+   "lng": -76.7469,
    "sushi": 7,
    "japanese": 2
   },
@@ -547,6 +691,8 @@
    "geoid": "51097",
    "name": "King and Queen County",
    "state": "VA",
+   "lat": 37.7017,
+   "lng": -76.9162,
    "sushi": 0,
    "japanese": 0
   },
@@ -554,6 +700,8 @@
    "geoid": "51099",
    "name": "King George County",
    "state": "VA",
+   "lat": 38.2712,
+   "lng": -77.1726,
    "sushi": 0,
    "japanese": 1
   },
@@ -561,6 +709,8 @@
    "geoid": "51101",
    "name": "King William County",
    "state": "VA",
+   "lat": 37.7138,
+   "lng": -77.0614,
    "sushi": 0,
    "japanese": 0
   },
@@ -568,6 +718,8 @@
    "geoid": "51103",
    "name": "Lancaster County",
    "state": "VA",
+   "lat": 37.7132,
+   "lng": -76.4099,
    "sushi": 0,
    "japanese": 0
   },
@@ -575,6 +727,8 @@
    "geoid": "51105",
    "name": "Lee County",
    "state": "VA",
+   "lat": 36.7433,
+   "lng": -83.2235,
    "sushi": 0,
    "japanese": 0
   },
@@ -582,6 +736,8 @@
    "geoid": "51107",
    "name": "Loudoun County",
    "state": "VA",
+   "lat": 39.0854,
+   "lng": -77.6453,
    "sushi": 38,
    "japanese": 15
   },
@@ -589,6 +745,8 @@
    "geoid": "51109",
    "name": "Louisa County",
    "state": "VA",
+   "lat": 37.9409,
+   "lng": -77.997,
    "sushi": 0,
    "japanese": 1
   },
@@ -596,6 +754,8 @@
    "geoid": "51111",
    "name": "Lunenburg County",
    "state": "VA",
+   "lat": 36.9481,
+   "lng": -78.2483,
    "sushi": 0,
    "japanese": 0
   },
@@ -603,6 +763,8 @@
    "geoid": "51113",
    "name": "Madison County",
    "state": "VA",
+   "lat": 38.4287,
+   "lng": -78.2678,
    "sushi": 0,
    "japanese": 0
   },
@@ -610,6 +772,8 @@
    "geoid": "51115",
    "name": "Mathews County",
    "state": "VA",
+   "lat": 37.4103,
+   "lng": -76.2941,
    "sushi": 0,
    "japanese": 0
   },
@@ -617,6 +781,8 @@
    "geoid": "51117",
    "name": "Mecklenburg County",
    "state": "VA",
+   "lat": 36.7161,
+   "lng": -78.3838,
    "sushi": 0,
    "japanese": 0
   },
@@ -624,6 +790,8 @@
    "geoid": "51119",
    "name": "Middlesex County",
    "state": "VA",
+   "lat": 37.6443,
+   "lng": -76.446,
    "sushi": 0,
    "japanese": 0
   },
@@ -631,6 +799,8 @@
    "geoid": "51121",
    "name": "Montgomery County",
    "state": "VA",
+   "lat": 37.1752,
+   "lng": -80.3968,
    "sushi": 11,
    "japanese": 8
   },
@@ -638,6 +808,8 @@
    "geoid": "51125",
    "name": "Nelson County",
    "state": "VA",
+   "lat": 37.7915,
+   "lng": -78.9065,
    "sushi": 0,
    "japanese": 0
   },
@@ -645,6 +817,8 @@
    "geoid": "51127",
    "name": "New Kent County",
    "state": "VA",
+   "lat": 37.5023,
+   "lng": -76.9915,
    "sushi": 1,
    "japanese": 0
   },
@@ -652,6 +826,8 @@
    "geoid": "51131",
    "name": "Northampton County",
    "state": "VA",
+   "lat": 37.274,
+   "lng": -75.8691,
    "sushi": 0,
    "japanese": 0
   },
@@ -659,6 +835,8 @@
    "geoid": "51133",
    "name": "Northumberland County",
    "state": "VA",
+   "lat": 37.8524,
+   "lng": -76.4051,
    "sushi": 0,
    "japanese": 0
   },
@@ -666,6 +844,8 @@
    "geoid": "51135",
    "name": "Nottoway County",
    "state": "VA",
+   "lat": 37.1394,
+   "lng": -78.0177,
    "sushi": 0,
    "japanese": 0
   },
@@ -673,6 +853,8 @@
    "geoid": "51137",
    "name": "Orange County",
    "state": "VA",
+   "lat": 38.2553,
+   "lng": -78.0359,
    "sushi": 0,
    "japanese": 1
   },
@@ -680,6 +862,8 @@
    "geoid": "51139",
    "name": "Page County",
    "state": "VA",
+   "lat": 38.6222,
+   "lng": -78.4881,
    "sushi": 0,
    "japanese": 0
   },
@@ -687,6 +871,8 @@
    "geoid": "51141",
    "name": "Patrick County",
    "state": "VA",
+   "lat": 36.7073,
+   "lng": -80.3335,
    "sushi": 0,
    "japanese": 0
   },
@@ -694,6 +880,8 @@
    "geoid": "51143",
    "name": "Pittsylvania County",
    "state": "VA",
+   "lat": 36.8392,
+   "lng": -79.4036,
    "sushi": 2,
    "japanese": 0
   },
@@ -701,6 +889,8 @@
    "geoid": "51145",
    "name": "Powhatan County",
    "state": "VA",
+   "lat": 37.5532,
+   "lng": -77.8937,
    "sushi": 1,
    "japanese": 0
   },
@@ -708,6 +898,8 @@
    "geoid": "51147",
    "name": "Prince Edward County",
    "state": "VA",
+   "lat": 37.2381,
+   "lng": -78.4619,
    "sushi": 2,
    "japanese": 1
   },
@@ -715,6 +907,8 @@
    "geoid": "51149",
    "name": "Prince George County",
    "state": "VA",
+   "lat": 37.157,
+   "lng": -77.1858,
    "sushi": 0,
    "japanese": 2
   },
@@ -722,6 +916,8 @@
    "geoid": "51153",
    "name": "Prince William County",
    "state": "VA",
+   "lat": 38.7218,
+   "lng": -77.468,
    "sushi": 20,
    "japanese": 15
   },
@@ -729,6 +925,8 @@
    "geoid": "51155",
    "name": "Pulaski County",
    "state": "VA",
+   "lat": 37.0619,
+   "lng": -80.7229,
    "sushi": 1,
    "japanese": 0
   },
@@ -736,6 +934,8 @@
    "geoid": "51157",
    "name": "Rappahannock County",
    "state": "VA",
+   "lat": 38.6931,
+   "lng": -78.1368,
    "sushi": 0,
    "japanese": 0
   },
@@ -743,6 +943,8 @@
    "geoid": "51159",
    "name": "Richmond County",
    "state": "VA",
+   "lat": 37.9514,
+   "lng": -76.7236,
    "sushi": 0,
    "japanese": 0
   },
@@ -750,6 +952,8 @@
    "geoid": "51161",
    "name": "Roanoke County",
    "state": "VA",
+   "lat": 37.2658,
+   "lng": -80.0509,
    "sushi": 6,
    "japanese": 6
   },
@@ -757,6 +961,8 @@
    "geoid": "51163",
    "name": "Rockbridge County",
    "state": "VA",
+   "lat": 37.8094,
+   "lng": -79.4164,
    "sushi": 0,
    "japanese": 0
   },
@@ -764,6 +970,8 @@
    "geoid": "51165",
    "name": "Rockingham County",
    "state": "VA",
+   "lat": 38.5283,
+   "lng": -78.8552,
    "sushi": 0,
    "japanese": 1
   },
@@ -771,6 +979,8 @@
    "geoid": "51167",
    "name": "Russell County",
    "state": "VA",
+   "lat": 36.9258,
+   "lng": -82.0936,
    "sushi": 0,
    "japanese": 1
   },
@@ -778,6 +988,8 @@
    "geoid": "51169",
    "name": "Scott County",
    "state": "VA",
+   "lat": 36.7396,
+   "lng": -82.6396,
    "sushi": 0,
    "japanese": 0
   },
@@ -785,6 +997,8 @@
    "geoid": "51171",
    "name": "Shenandoah County",
    "state": "VA",
+   "lat": 38.8538,
+   "lng": -78.585,
    "sushi": 0,
    "japanese": 1
   },
@@ -792,6 +1006,8 @@
    "geoid": "51173",
    "name": "Smyth County",
    "state": "VA",
+   "lat": 36.8262,
+   "lng": -81.5495,
    "sushi": 0,
    "japanese": 1
   },
@@ -799,6 +1015,8 @@
    "geoid": "51175",
    "name": "Southampton County",
    "state": "VA",
+   "lat": 36.77,
+   "lng": -77.1585,
    "sushi": 0,
    "japanese": 0
   },
@@ -806,6 +1024,8 @@
    "geoid": "51177",
    "name": "Spotsylvania County",
    "state": "VA",
+   "lat": 38.1844,
+   "lng": -77.6587,
    "sushi": 4,
    "japanese": 2
   },
@@ -813,6 +1033,8 @@
    "geoid": "51179",
    "name": "Stafford County",
    "state": "VA",
+   "lat": 38.4175,
+   "lng": -77.4612,
    "sushi": 7,
    "japanese": 7
   },
@@ -820,6 +1042,8 @@
    "geoid": "51181",
    "name": "Surry County",
    "state": "VA",
+   "lat": 37.0965,
+   "lng": -76.8988,
    "sushi": 0,
    "japanese": 0
   },
@@ -827,6 +1051,8 @@
    "geoid": "51183",
    "name": "Sussex County",
    "state": "VA",
+   "lat": 36.9096,
+   "lng": -77.2863,
    "sushi": 1,
    "japanese": 0
   },
@@ -834,6 +1060,8 @@
    "geoid": "51185",
    "name": "Tazewell County",
    "state": "VA",
+   "lat": 37.1355,
+   "lng": -81.5635,
    "sushi": 0,
    "japanese": 0
   },
@@ -841,6 +1069,8 @@
    "geoid": "51187",
    "name": "Warren County",
    "state": "VA",
+   "lat": 38.8968,
+   "lng": -78.1995,
    "sushi": 1,
    "japanese": 1
   },
@@ -848,6 +1078,8 @@
    "geoid": "51191",
    "name": "Washington County",
    "state": "VA",
+   "lat": 36.7616,
+   "lng": -81.9687,
    "sushi": 1,
    "japanese": 2
   },
@@ -855,6 +1087,8 @@
    "geoid": "51193",
    "name": "Westmoreland County",
    "state": "VA",
+   "lat": 38.1218,
+   "lng": -76.7904,
    "sushi": 2,
    "japanese": 1
   },
@@ -862,6 +1096,8 @@
    "geoid": "51195",
    "name": "Wise County",
    "state": "VA",
+   "lat": 37.0009,
+   "lng": -82.5885,
    "sushi": 0,
    "japanese": 3
   },
@@ -869,6 +1105,8 @@
    "geoid": "51197",
    "name": "Wythe County",
    "state": "VA",
+   "lat": 36.9155,
+   "lng": -81.0599,
    "sushi": 1,
    "japanese": 0
   },
@@ -876,6 +1114,8 @@
    "geoid": "51199",
    "name": "York County",
    "state": "VA",
+   "lat": 37.236,
+   "lng": -76.4455,
    "sushi": 7,
    "japanese": 4
   },
@@ -883,6 +1123,8 @@
    "geoid": "51510",
    "name": "Alexandria city",
    "state": "VA",
+   "lat": 38.8151,
+   "lng": -77.0908,
    "sushi": 21,
    "japanese": 9
   },
@@ -890,6 +1132,8 @@
    "geoid": "51520",
    "name": "Bristol city",
    "state": "VA",
+   "lat": 36.6361,
+   "lng": -82.1731,
    "sushi": 0,
    "japanese": 1
   },
@@ -897,6 +1141,8 @@
    "geoid": "51530",
    "name": "Buena Vista city",
    "state": "VA",
+   "lat": 37.7289,
+   "lng": -79.3538,
    "sushi": 1,
    "japanese": 0
   },
@@ -904,6 +1150,8 @@
    "geoid": "51540",
    "name": "Charlottesville city",
    "state": "VA",
+   "lat": 38.0401,
+   "lng": -78.485,
    "sushi": 18,
    "japanese": 4
   },
@@ -911,6 +1159,8 @@
    "geoid": "51550",
    "name": "Chesapeake city",
    "state": "VA",
+   "lat": 36.7085,
+   "lng": -76.2785,
    "sushi": 27,
    "japanese": 11
   },
@@ -918,6 +1168,8 @@
    "geoid": "51570",
    "name": "Colonial Heights city",
    "state": "VA",
+   "lat": 37.2659,
+   "lng": -77.3969,
    "sushi": 3,
    "japanese": 3
   },
@@ -925,6 +1177,8 @@
    "geoid": "51580",
    "name": "Covington city",
    "state": "VA",
+   "lat": 37.7809,
+   "lng": -79.9875,
    "sushi": 1,
    "japanese": 1
   },
@@ -932,6 +1186,8 @@
    "geoid": "51590",
    "name": "Danville city",
    "state": "VA",
+   "lat": 36.5925,
+   "lng": -79.4109,
    "sushi": 0,
    "japanese": 7
   },
@@ -939,6 +1195,8 @@
    "geoid": "51595",
    "name": "Emporia city",
    "state": "VA",
+   "lat": 36.6963,
+   "lng": -77.5357,
    "sushi": 0,
    "japanese": 0
   },
@@ -946,6 +1204,8 @@
    "geoid": "51600",
    "name": "Fairfax city",
    "state": "VA",
+   "lat": 38.8523,
+   "lng": -77.3017,
    "sushi": 16,
    "japanese": 3
   },
@@ -953,6 +1213,8 @@
    "geoid": "51610",
    "name": "Falls Church city",
    "state": "VA",
+   "lat": 38.8862,
+   "lng": -77.1723,
    "sushi": 8,
    "japanese": 3
   },
@@ -960,6 +1222,8 @@
    "geoid": "51620",
    "name": "Franklin city",
    "state": "VA",
+   "lat": 36.6779,
+   "lng": -76.9395,
    "sushi": 0,
    "japanese": 0
   },
@@ -967,6 +1231,8 @@
    "geoid": "51630",
    "name": "Fredericksburg city",
    "state": "VA",
+   "lat": 38.2983,
+   "lng": -77.4899,
    "sushi": 11,
    "japanese": 1
   },
@@ -974,6 +1240,8 @@
    "geoid": "51640",
    "name": "Galax city",
    "state": "VA",
+   "lat": 36.6606,
+   "lng": -80.9136,
    "sushi": 0,
    "japanese": 1
   },
@@ -981,6 +1249,8 @@
    "geoid": "51650",
    "name": "Hampton city",
    "state": "VA",
+   "lat": 37.023,
+   "lng": -76.2925,
    "sushi": 7,
    "japanese": 6
   },
@@ -988,6 +1258,8 @@
    "geoid": "51660",
    "name": "Harrisonburg city",
    "state": "VA",
+   "lat": 38.4396,
+   "lng": -78.8711,
    "sushi": 3,
    "japanese": 9
   },
@@ -995,6 +1267,8 @@
    "geoid": "51670",
    "name": "Hopewell city",
    "state": "VA",
+   "lat": 37.2876,
+   "lng": -77.295,
    "sushi": 0,
    "japanese": 1
   },
@@ -1002,6 +1276,8 @@
    "geoid": "51678",
    "name": "Lexington city",
    "state": "VA",
+   "lat": 37.78,
+   "lng": -79.4383,
    "sushi": 2,
    "japanese": 0
   },
@@ -1009,6 +1285,8 @@
    "geoid": "51680",
    "name": "Lynchburg city",
    "state": "VA",
+   "lat": 37.401,
+   "lng": -79.1779,
    "sushi": 9,
    "japanese": 9
   },
@@ -1016,6 +1294,8 @@
    "geoid": "51683",
    "name": "Manassas city",
    "state": "VA",
+   "lat": 38.7436,
+   "lng": -77.4872,
    "sushi": 2,
    "japanese": 1
   },
@@ -1023,6 +1303,8 @@
    "geoid": "51685",
    "name": "Manassas Park city",
    "state": "VA",
+   "lat": 38.769,
+   "lng": -77.4493,
    "sushi": 0,
    "japanese": 1
   },
@@ -1030,6 +1312,8 @@
    "geoid": "51690",
    "name": "Martinsville city",
    "state": "VA",
+   "lat": 36.6797,
+   "lng": -79.8652,
    "sushi": 0,
    "japanese": 0
   },
@@ -1037,6 +1321,8 @@
    "geoid": "51700",
    "name": "Newport News city",
    "state": "VA",
+   "lat": 37.0757,
+   "lng": -76.5038,
    "sushi": 14,
    "japanese": 9
   },
@@ -1044,6 +1330,8 @@
    "geoid": "51710",
    "name": "Norfolk city",
    "state": "VA",
+   "lat": 36.9308,
+   "lng": -76.2397,
    "sushi": 25,
    "japanese": 11
   },
@@ -1051,6 +1339,8 @@
    "geoid": "51720",
    "name": "Norton city",
    "state": "VA",
+   "lat": 36.9299,
+   "lng": -82.6264,
    "sushi": 1,
    "japanese": 3
   },
@@ -1058,6 +1348,8 @@
    "geoid": "51730",
    "name": "Petersburg city",
    "state": "VA",
+   "lat": 37.205,
+   "lng": -77.3923,
    "sushi": 1,
    "japanese": 1
   },
@@ -1065,6 +1357,8 @@
    "geoid": "51735",
    "name": "Poquoson city",
    "state": "VA",
+   "lat": 37.1473,
+   "lng": -76.2742,
    "sushi": 0,
    "japanese": 0
   },
@@ -1072,6 +1366,8 @@
    "geoid": "51740",
    "name": "Portsmouth city",
    "state": "VA",
+   "lat": 36.8686,
+   "lng": -76.3552,
    "sushi": 2,
    "japanese": 0
   },
@@ -1079,6 +1375,8 @@
    "geoid": "51750",
    "name": "Radford city",
    "state": "VA",
+   "lat": 37.1203,
+   "lng": -80.5522,
    "sushi": 1,
    "japanese": 1
   },
@@ -1086,6 +1384,8 @@
    "geoid": "51760",
    "name": "Richmond city",
    "state": "VA",
+   "lat": 37.5247,
+   "lng": -77.4933,
    "sushi": 23,
    "japanese": 16
   },
@@ -1093,6 +1393,8 @@
    "geoid": "51770",
    "name": "Roanoke city",
    "state": "VA",
+   "lat": 37.2747,
+   "lng": -79.9581,
    "sushi": 6,
    "japanese": 10
   },
@@ -1100,6 +1402,8 @@
    "geoid": "51775",
    "name": "Salem city",
    "state": "VA",
+   "lat": 37.2882,
+   "lng": -80.067,
    "sushi": 1,
    "japanese": 4
   },
@@ -1107,6 +1411,8 @@
    "geoid": "51790",
    "name": "Staunton city",
    "state": "VA",
+   "lat": 38.1601,
+   "lng": -79.0626,
    "sushi": 2,
    "japanese": 2
   },
@@ -1114,6 +1420,8 @@
    "geoid": "51800",
    "name": "Suffolk city",
    "state": "VA",
+   "lat": 36.7463,
+   "lng": -76.6652,
    "sushi": 11,
    "japanese": 6
   },
@@ -1121,6 +1429,8 @@
    "geoid": "51810",
    "name": "Virginia Beach city",
    "state": "VA",
+   "lat": 36.7956,
+   "lng": -76.0128,
    "sushi": 73,
    "japanese": 28
   },
@@ -1128,6 +1438,8 @@
    "geoid": "51820",
    "name": "Waynesboro city",
    "state": "VA",
+   "lat": 38.0656,
+   "lng": -78.9033,
    "sushi": 1,
    "japanese": 2
   },
@@ -1135,6 +1447,8 @@
    "geoid": "51830",
    "name": "Williamsburg city",
    "state": "VA",
+   "lat": 37.2787,
+   "lng": -76.7036,
    "sushi": 3,
    "japanese": 5
   },
@@ -1142,6 +1456,8 @@
    "geoid": "51840",
    "name": "Winchester city",
    "state": "VA",
+   "lat": 39.168,
+   "lng": -78.1686,
    "sushi": 2,
    "japanese": 4
   }
@@ -1174,7 +1490,7 @@
   {
    "state": "VA",
    "city": "Arlington",
-   "sushi": 41,
+   "sushi": 40,
    "japanese": 17
   },
   {
@@ -2704,16 +3020,17 @@
  ],
  "overlap": {
   "openstreetmap": 783,
-  "overture": 1784,
+  "overture": 1783,
   "both": 591,
-  "estimatedTotal": 2364,
+  "estimatedTotal": 2362,
   "note": "Estimated from how often both sources know a place. They are not independent, so the real number is likely higher."
  },
  "leftOut": {
   "No source mentions sushi": 338,
   "Not listed as a place to eat": 12,
   "Outside Virginia, Maryland and D.C.": 3,
-  "The name points to another kind of business": 11
+  "The name points to another kind of business": 11,
+  "The name says it is closed or not real": 1
  },
  "knownGaps": [
   "Buffets and Asian restaurants with a sushi bar that no source mentions",

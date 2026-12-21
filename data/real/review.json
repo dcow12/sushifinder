@@ -26,6 +26,19 @@
   "city": "Washington"
  },
  {
+  "id": "471fd8038e",
+  "kind": "doubt",
+  "reason": "The name says it is closed or not real",
+  "names": [
+   "Failed Restaurant"
+  ],
+  "places": [],
+  "records": [
+   "overture:75b0e2de-6451-4f2c-b8f7-fc921905f6cd"
+  ],
+  "city": "Arlington"
+ },
+ {
   "id": "7006962434",
   "kind": "doubt",
   "reason": "The name says sushi, the category does not",

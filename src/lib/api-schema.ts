@@ -342,6 +342,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Restaurants whose own menu answers the craving, then those nobody has read yet.
+         */
+        get: operations["search_api_places_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggest
+         * @description Names of towns, areas and ZIP codes that start with these letters.
+         */
+        get: operations["suggest_api_places_suggest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coverage
+         * @description Counts by state, county and city, as the last import measured them.
+         */
+        get: operations["coverage_api_places_coverage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/{place_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Place */
+        get: operations["place_api_places__place_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -803,6 +880,23 @@ export interface components {
             /** Ingredients */
             ingredients?: string[];
         };
+        /** MenuSummary */
+        MenuSummary: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "no-site" | "unread";
+            /** Readon */
+            readOn?: string | null;
+            /**
+             * Lines
+             * @default 0
+             */
+            lines: number;
+            /** Note */
+            note?: string | null;
+        };
         /** Origin */
         Origin: {
             /** Label */
@@ -845,28 +939,292 @@ export interface components {
             /** Perpiece */
             perPiece: number;
         };
-        /** Place */
-        Place: {
-            restaurant: components["schemas"]["Restaurant"];
-            /** Onmenu */
-            onMenu: boolean;
+        /**
+         * PlaceCard
+         * @description A restaurant in a list.
+         */
+        PlaceCard: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** State */
+            state: string;
+            /** Countyname */
+            countyName: string;
+            /** City */
+            city?: string | null;
+            /** Street */
+            street?: string | null;
+            /** Postcode */
+            postcode?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Hours */
+            hours?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "sushi" | "japanese";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "unsure" | "closed";
+            /** Statusnote */
+            statusNote?: string | null;
+            /** Evidence */
+            evidence: string[];
+            /** Sourcecount */
+            sourceCount: number;
             /** Lastchecked */
             lastChecked: string;
-            /** Lastseen */
-            lastSeen: string;
-            /** Perpiece */
-            perPiece: number;
+            /** Distancemi */
+            distanceMi?: number | null;
+            menu: components["schemas"]["MenuSummary"];
+        };
+        /** PlaceFilters */
+        PlaceFilters: {
+            /** Maxdistance */
+            maxDistance?: number | null;
+            /** Maxpieceprice */
+            maxPiecePrice?: number | null;
+            /** Maxayceprice */
+            maxAycePrice?: number | null;
+            /**
+             * Mode
+             * @default any
+             * @enum {string}
+             */
+            mode: "any" | "alacarte" | "ayce";
+            /** Style */
+            style?: ("nigiri" | "sashimi" | "roll" | "handroll") | null;
+            /**
+             * Sort
+             * @default match
+             * @enum {string}
+             */
+            sort: "match" | "price" | "distance" | "verified";
+            /** Kind */
+            kind?: string | null;
+        };
+        /**
+         * PlaceLine
+         * @description One dish on a restaurant's own menu.
+         */
+        PlaceLine: {
+            /** Id */
+            id: string;
+            /** Place */
+            place: string;
+            /** Cut */
+            cut: string;
+            /** Name */
+            name: string;
+            /**
+             * Style
+             * @enum {string}
+             */
+            style: "nigiri" | "sashimi" | "roll" | "handroll";
+            /** Price */
+            price?: number | null;
+            /** Pieces */
+            pieces?: number | null;
             /** Menutext */
             menuText: string;
-            /** Checks */
-            checks: components["schemas"]["Check"][];
+            /** Url */
+            url: string;
+            /** Readon */
+            readOn: string;
+            /** Firstseen */
+            firstSeen: string;
+            /**
+             * Certainty
+             * @default machine
+             * @enum {string}
+             */
+            certainty: "machine" | "confirmed";
+            /**
+             * Seasonal
+             * @default false
+             */
+            seasonal: boolean;
+            /** Preparation */
+            preparation?: string | null;
+            /** Ingredients */
+            ingredients?: string[];
+        };
+        /**
+         * PlaceMenu
+         * @description The latest attempt to read a restaurant's own menu.
+         */
+        PlaceMenu: {
+            /** Place */
+            place: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "no-site" | "unread";
+            /** Note */
+            note?: string | null;
+            /** Urls */
+            urls?: string[];
+            /** Readon */
+            readOn?: string | null;
+            /** Lines */
+            lines?: components["schemas"]["PlaceLine"][];
+            /** Packages */
+            packages?: components["schemas"]["PlacePackage"][];
+        };
+        /**
+         * PlacePackage
+         * @description An all-you-can-eat offer on a restaurant's own menu.
+         */
+        PlacePackage: {
+            /** Id */
+            id: string;
+            /** Place */
+            place: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /** Timelimitminutes */
+            timeLimitMinutes?: number | null;
+            /** Meal */
+            meal?: string | null;
+            /** Includes */
+            includes?: string[];
+            /** Excludes */
+            excludes?: string[];
+            /** Menutext */
+            menuText: string;
+            /** Url */
+            url: string;
+            /** Readon */
+            readOn: string;
+            /** Firstseen */
+            firstSeen: string;
+            /**
+             * Certainty
+             * @default machine
+             * @enum {string}
+             */
+            certainty: "machine" | "confirmed";
+        };
+        /** PlacePage */
+        PlacePage: {
+            place: components["schemas"]["sushifinder__real__models__Place"];
+            menu: components["schemas"]["PlaceMenu"];
+            /** Prices */
+            prices: components["schemas"]["PricePoint"][];
+        };
+        /** PlaceResult */
+        PlaceResult: {
+            place: components["schemas"]["PlaceCard"];
+            /**
+             * Match
+             * @enum {string}
+             */
+            match: "direct" | "meaning" | "related" | "browse";
+            /** Reason */
+            reason?: string | null;
+            /** Lines */
+            lines?: components["schemas"]["PlaceLine"][];
+            /** Packages */
+            packages?: components["schemas"]["PlacePackage"][];
+            /** Perpiece */
+            perPiece?: number | null;
+        };
+        /** PlaceSearch */
+        PlaceSearch: {
+            /** Query */
+            query: string;
+            where?: components["schemas"]["Where"] | null;
+            filters: components["schemas"]["PlaceFilters"];
+            /** Craving */
+            craving: string[];
+            /**
+             * Allof
+             * @default false
+             */
+            allOf: boolean;
+            /** Unknown */
+            unknown: string[];
+            /** Excluded */
+            excluded: string[];
+            /** Absent */
+            absent: string[];
+            /** Answerable */
+            answerable: boolean;
+            /** Understood */
+            understood?: string[];
+            /** Results */
+            results: components["schemas"]["PlaceResult"][];
+            /** Total */
+            total: number;
+            /** Unread */
+            unread: components["schemas"]["PlaceCard"][];
+            /** Unreadtotal */
+            unreadTotal: number;
+            /** Without */
+            without: number;
+            /** Points */
+            points: components["schemas"]["Point"][];
+        };
+        /**
+         * Point
+         * @description A restaurant on the map.
+         */
+        Point: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "match" | "related" | "unread";
+            /** Perpiece */
+            perPiece?: number | null;
+        };
+        /**
+         * PricePoint
+         * @description What one line cost on the day it was read.
+         */
+        PricePoint: {
+            /** Line */
+            line: string;
+            /** Place */
+            place: string;
+            /** Seenon */
+            seenOn: string;
+            /** Price */
+            price: number;
+            /** Pieces */
+            pieces?: number | null;
         };
         /** RareCut */
         RareCut: {
             /** Cut */
             cut: string;
             /** Places */
-            places: components["schemas"]["Place"][];
+            places: components["schemas"]["sushifinder__routes__rare__Place"][];
         };
         /** ReadIn */
         ReadIn: {
@@ -1011,12 +1369,33 @@ export interface components {
             /** Url */
             url?: string | null;
         };
+        /** SourceRef */
+        SourceRef: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "osm" | "overture" | "dc-bbl";
+            /** Record */
+            record: string;
+            /** License */
+            license: string;
+            /** Updated */
+            updated?: string | null;
+            /** Checked */
+            checked: string;
+        };
         /** Started */
         Started: {
             /** Id */
             id: string;
             /** Jobid */
             jobId: string;
+        };
+        /** Suggestions */
+        Suggestions: {
+            /** Places */
+            places: string[];
         };
         /** TextIn */
         TextIn: {
@@ -1054,6 +1433,102 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * Where
+         * @description The place a search is about.
+         */
+        Where: {
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "point" | "area";
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
+        /** Place */
+        sushifinder__real__models__Place: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** State */
+            state: string;
+            /** County */
+            county: string;
+            /** Countyname */
+            countyName: string;
+            /** City */
+            city?: string | null;
+            /** Postcode */
+            postcode?: string | null;
+            /** Street */
+            street?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Menuurl */
+            menuUrl?: string | null;
+            /** Hours */
+            hours?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "sushi" | "japanese";
+            /** Evidence */
+            evidence: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "unsure" | "closed";
+            /** Statusnote */
+            statusNote?: string | null;
+            /** Dinein */
+            dineIn?: boolean | null;
+            /** Takeout */
+            takeout?: boolean | null;
+            /** Delivery */
+            delivery?: boolean | null;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
+            /** Facts */
+            facts: {
+                [key: string]: "osm" | "overture" | "dc-bbl";
+            };
+            /** Firstseen */
+            firstSeen: string;
+            /** Lastchecked */
+            lastChecked: string;
+        };
+        /** Place */
+        sushifinder__routes__rare__Place: {
+            restaurant: components["schemas"]["Restaurant"];
+            /** Onmenu */
+            onMenu: boolean;
+            /** Lastchecked */
+            lastChecked: string;
+            /** Lastseen */
+            lastSeen: string;
+            /** Perpiece */
+            perPiece: number;
+            /** Menutext */
+            menuText: string;
+            /** Checks */
+            checks: components["schemas"]["Check"][];
         };
     };
     responses: never;
@@ -1727,6 +2202,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RareCut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_places_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                /** @description A town, area or ZIP */
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+                /** @description Map view: south,north,west,east */
+                box?: string | null;
+                /** @description Miles, or 'any' */
+                mi?: string | null;
+                /** @description Most for one piece, or 'any' */
+                pc?: string | null;
+                /** @description Most for an AYCE package, or 'any' */
+                pp?: string | null;
+                mode?: string | null;
+                style?: string | null;
+                sort?: string | null;
+                kind?: string | null;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSearch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_places_suggest_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    coverage_api_places_coverage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    place_api_places__place_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacePage"];
                 };
             };
             /** @description Validation Error */

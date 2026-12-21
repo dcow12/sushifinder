@@ -12,7 +12,13 @@ from sushifinder.discovery.build import Place, build
 from sushifinder.discovery.classify import classify, kind_of
 from sushifinder.discovery.gazetteer import centers
 from sushifinder.discovery.match import compare, group, name_score, street_key
-from sushifinder.discovery.records import Record, clean_city, clean_phone, clean_website
+from sushifinder.discovery.records import (
+    Record,
+    clean_city,
+    clean_phone,
+    clean_street,
+    clean_website,
+)
 from sushifinder.discovery.regions import Regions
 from sushifinder.discovery.sources import dc_licenses, osm, overture
 
@@ -70,6 +76,7 @@ def test_a_city_inside_a_county_is_its_own_region() -> None:
         ("Poke Sushi Bowl", ["poke_restaurant"], "japanese"),
         ("Pho 75", ["vietnamese_restaurant"], None),
         ("Moto Sushi Cycles", ["restaurant"], None),
+        ("Failed Restaurant", ["sushi_restaurant"], None),
         ("Sakura Massage", ["massage_therapy"], None),
         ("Lotus Fusion", ["asian_fusion_restaurant"], None),
     ],
@@ -176,6 +183,9 @@ def test_contact_details_are_cleaned() -> None:
     assert clean_website("umi.example.com/?utm_source=x&a=1") == "https://umi.example.com/?a=1"
     assert clean_website("https://www.yelp.com/biz/umi") is None
     assert clean_website("http://https//broken") is None
+    full = "1025 North Fillmore Street, Arlington, VA 22201"
+    assert clean_street(full) == "1025 North Fillmore Street"
+    assert clean_street("10 Main St, Suite 4") == "10 Main St, Suite 4"
     assert clean_city("SILVER SPRING, MD") == "Silver Spring"
 
 

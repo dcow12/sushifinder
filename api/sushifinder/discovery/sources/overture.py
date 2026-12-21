@@ -11,7 +11,14 @@ import re
 from pathlib import Path
 from typing import Any
 
-from ..records import Record, clean_city, clean_phone, clean_postcode, clean_website
+from ..records import (
+    Record,
+    clean_city,
+    clean_phone,
+    clean_postcode,
+    clean_street,
+    clean_website,
+)
 from .download import get
 
 BUCKET = "https://overturemaps-us-west-2.s3.amazonaws.com"
@@ -80,7 +87,7 @@ def to_record(row: dict[str, Any]) -> Record | None:
         lng=round(row["lng"], 6),
         updated=updated,
         license=", ".join(sorted(filter(None, licenses))),
-        street=address.get("freeform") or None,
+        street=clean_street(address.get("freeform")),
         city=clean_city(address.get("locality")),
         postcode=clean_postcode(address.get("postcode")),
         phone=clean_phone((row.get("phones") or [None])[0]),
