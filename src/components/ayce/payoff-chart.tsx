@@ -48,7 +48,8 @@ export function PayoffChart({ plan }: { plan: PackagePlan }) {
         {running.map((total, index) => (
           <span
             key={index}
-            className={`min-w-0 flex-1 rounded-t-[3px] transition-colors duration-150 ${index < eaten ? "bg-akami" : "bg-chutoro"}`}
+            className={`payoff-bar min-w-0 flex-1 rounded-t-[3px] transition-colors duration-150 ${index < eaten ? "bg-akami" : "bg-chutoro"}`}
+            data-on={index < eaten}
             style={{ height: `${(total / top) * 100}%` }}
           />
         ))}
