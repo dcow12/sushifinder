@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 from sushifinder.config import REPO_DIR
-from sushifinder.discovery.build import Place, build
+from sushifinder.discovery.build import Place, ReviewItem, build
 from sushifinder.discovery.classify import classify, kind_of
+from sushifinder.discovery.decisions import Decided, Decisions, collect
 from sushifinder.discovery.gazetteer import centers
 from sushifinder.discovery.match import compare, group, name_score, street_key
 from sushifinder.discovery.records import (
@@ -21,6 +23,8 @@ from sushifinder.discovery.records import (
 )
 from sushifinder.discovery.regions import Regions
 from sushifinder.discovery.sources import dc_licenses, osm, overture
+from sushifinder.real.desk import Desk
+from sushifinder.store import open_store
 
 TODAY = date(2026, 12, 21)
 
@@ -57,8 +61,8 @@ def record(name: str = "Umi Sushi", source: str = "osm", **given) -> Record:
     return Record(**{"source": source, "name": name, **base, **given})  # type: ignore[arg-type]
 
 
-def run(*records: Record, licenses=(), previous=()):
-    return build(records, list(licenses), REGIONS, TODAY, previous)
+def run(*records: Record, licenses=(), previous=(), decided=()):
+    return build(records, list(licenses), REGIONS, TODAY, previous, Decisions(list(decided)))
 
 
 def test_a_city_inside_a_county_is_its_own_region() -> None:
@@ -124,6 +128,59 @@ def test_two_branches_of_a_chain_stay_apart() -> None:
 def test_a_near_miss_is_reported_and_not_merged() -> None:
     a, b = record("Hiro", street="5 Oak Rd"), record("Toro", street="5 Oak Road", id="x")
     assert compare(a, b) == (False, "Same address, different name")
+
+
+def said(item: ReviewItem, decision: str) -> Decided:
+    return Decided(
+        id=item.id, kind=item.kind, decision=decision, records=item.records, names=item.names
+    )
+
+
+def test_a_person_can_join_two_places_or_keep_them_apart() -> None:
+    pair = (
+        record("Hiro Sushi", street="5 Oak Rd"),
+        record("Hiro Sushi", source="overture", street="5 Oak Rd"),
+        record("Toro Sushi", source="overture", street="5 Oak Road"),
+    )
+    first = run(*pair)
+    [item] = [i for i in first.review if i.kind == "duplicate"]
+    joined = run(*pair, previous=first.places, decided=[said(item, "approved")])
+    assert [p.name for p in joined.places] == ["Hiro Sushi"]
+    assert len(joined.places[0].sources) == 3
+    assert not [i for i in joined.review if i.kind == "duplicate"]
+    # And again, when the list it starts from is already joined.
+    again = run(*pair, previous=joined.places, decided=[said(item, "approved")])
+    assert [p.id for p in again.places] == [p.id for p in joined.places]
+    apart = run(*pair, previous=first.places, decided=[said(item, "rejected")])
+    assert len(apart.places) == 2
+    assert not [i for i in apart.review if i.kind == "duplicate"]
+
+
+def test_a_person_settles_doubtful_names_and_closures() -> None:
+    doubtful = record("Hayashi Sushi", categories=["contractor"])
+    [item] = run(doubtful).review
+    yes = run(doubtful, decided=[said(item, "approved")])
+    assert (yes.places[0].level, yes.review) == ("sushi", [])
+    assert yes.places[0].evidence == ["A person confirmed it serves sushi"]
+    no = run(doubtful, previous=yes.places, decided=[said(item, "rejected")])
+    assert (no.places, no.review) == ([], [])
+
+    weak = record(source="overture", status="unknown", confidence=0.2)
+    [item] = run(weak).review
+    assert run(weak, decided=[said(item, "approved")]).places[0].status == "closed"
+    still = run(weak, decided=[said(item, "rejected")])
+    assert (still.places[0].status, still.review) == ("open", [])
+
+
+def test_clicks_are_kept_in_the_file(tmp_path: Path) -> None:
+    [item] = run(record(source="overture", status="unknown", confidence=0.2)).review
+    (tmp_path / "review.json").write_text(json.dumps([item.model_dump(by_alias=True)]))
+    with open_store(str(tmp_path / "a.db")) as store:
+        store.migrate()
+        assert collect(tmp_path, store) == []
+        Desk(store, tmp_path).settle(item.id, "approved")
+        [kept] = collect(tmp_path, store)
+    assert (kept.decision, kept.records) == ("approved", item.records)
 
 
 def test_closed_and_disputed_places() -> None:

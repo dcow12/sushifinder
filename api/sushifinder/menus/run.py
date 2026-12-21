@@ -145,6 +145,12 @@ def keep_history(menus: list[PlaceMenu], before: dict[str, PlaceMenu]) -> list[P
     return kept
 
 
+def own_sites_only(menus: list[PlaceMenu], places: list[Place]) -> list[PlaceMenu]:
+    """Drop menus of places without a site of their own, such as one on an ordering platform."""
+    with_site = {p.id for p in places if p.website}
+    return [m for m in menus if m.place in with_site]
+
+
 def add_prices(history: list[PricePoint], menus: list[PlaceMenu]) -> list[PricePoint]:
     """One entry for each line and day it was read, so a gap stays visible as a gap."""
     known = {(p.line, p.seen_on) for p in history}
@@ -241,13 +247,16 @@ def main() -> None:
     menus = keep_history(menus, before)
     visited = {m.place for m in menus}
     menus += [m for id, m in before.items() if id not in visited]
+    menus = own_sites_only(menus, places)
     menus.sort(key=lambda m: m.place)
     write_rows(path, menus)
     prices = options.out / "prices.jsonl"
-    write_rows(prices, add_prices(read_rows(prices, PricePoint), menus))
+    listed = {m.place for m in menus}
+    history = [p for p in read_rows(prices, PricePoint) if p.place in listed]
+    write_rows(prices, add_prices(history, menus))
     review = options.out / "menu-review.json"
     kept = json.loads(review.read_text(encoding="utf-8")) if review.exists() else []
-    write_json(review, [d for d in kept if d["place"] not in visited] + doubts)
+    write_json(review, [d for d in kept if d["place"] in listed - visited] + doubts)
     log.info("sites: %s", dict(Counter(m.status for m in menus)))
     log.info(
         "lines: %d, packages: %d",

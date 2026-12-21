@@ -25,8 +25,17 @@ const TABS: { kind: Kind; label: string; yes: string; no: string }[] = [
   { kind: "duplicate", label: "Possible duplicates", yes: "Same place", no: "Two places" },
   { kind: "status", label: "May have closed", yes: "Closed", no: "Still open" },
   { kind: "doubt", label: "Doubtful names", yes: "Serves sushi", no: "Leave out" },
-  { kind: "line", label: "Menu lines", yes: "Usable", no: "Skip" },
+  { kind: "line", label: "Menu lines", yes: "Reader was wrong", no: "Rightly held back" },
 ];
+
+const NEXT = "The next import acts on what you decide here.";
+const NOTES: Record<Kind, string> = {
+  submissions: "Reports show on the site as soon as you publish them.",
+  duplicate: NEXT,
+  status: NEXT,
+  doubt: NEXT,
+  line: "Deciding only clears the line from this list. It does not publish it.",
+};
 
 const pathOf = (kind: Kind) => (kind === "submissions" ? "/submissions" : `/queue?kind=${kind}`);
 
@@ -88,7 +97,7 @@ export function Queue({ secret, waiting, onChange }: { secret: string; waiting: 
         ))}
       </div>
       <p ref={status} tabIndex={-1} role="status" className="mt-4 text-sm text-muted outline-none">
-        {!shown ? "Loading" : shown.length ? "Reports from visitors show on the site once published. The other decisions are saved, but the import does not act on them yet." : "Nothing is waiting here."}
+        {!shown ? "Loading" : shown.length ? NOTES[kind] : "Nothing is waiting here."}
       </p>
       <ul className="mt-3 border-t border-soy empty:border-0">
         {shown?.map((row) => (

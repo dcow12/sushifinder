@@ -19,7 +19,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Compare | Up to four restaurants you kept, side by side, by the piece. | `src/components/compare` |
 | What's new | Rare cuts on menus now, and price changes, new dishes and new places since the first import. | `api/sushifinder/real/feed.py` |
 | Reports | Visitors can report prices, closures and mistakes. Nothing shows before a person approves it. | `api/sushifinder/real/desk.py` |
-| Admin | Coverage, menu failures, missing facts, costs and the review queues. Closed unless `SUSHI_ADMIN_SECRET` is set. | `api/sushifinder/routes/admin.py`, `src/components/admin` |
+| Admin | Coverage, menu failures, missing facts, costs and the review queues. Closed unless `SUSHI_ADMIN_SECRET` is set. The next import acts on decisions about duplicates, closures and doubtful names. | `api/sushifinder/routes/admin.py`, `src/components/admin` |
 
 Real menus were read by software and not checked by a person, and every page that shows one says so.
 
@@ -47,7 +47,6 @@ Real menus were read by software and not checked by a person, and every page tha
 
 - AYCE tools and rare finds on real menus
 - Menu checks on a schedule. The commands exist, nothing runs them yet
-- Review decisions that the next import acts on
 - Accounts, so alerts and taste follow you to another browser
 
 The site lists the same at `/roadmap`, from `src/lib/roadmap.ts`.

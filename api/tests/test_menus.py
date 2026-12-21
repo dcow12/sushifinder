@@ -212,3 +212,14 @@ def test_seasonal_is_said_about_the_dish_itself(reader: MenuReader) -> None:
     Order sashimi-grade Bluefin, never frozen $30.00"""
     lines = read(reader, text).lines
     assert {line.cut: line.seasonal for line in lines} == {"uni": True, "salmon": False}
+
+
+def test_a_menu_goes_when_its_place_has_no_site_of_its_own() -> None:
+    from sushifinder.menus.run import own_sites_only
+
+    menus = [PlaceMenu(place="own", status="read"), PlaceMenu(place="platform", status="read")]
+    places = [
+        SimpleNamespace(id="own", website="https://a.example"),
+        SimpleNamespace(id="platform", website=None),
+    ]
+    assert [m.place for m in own_sites_only(menus, places)] == ["own"]

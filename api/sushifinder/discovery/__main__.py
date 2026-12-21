@@ -14,8 +14,10 @@ import logging
 from datetime import date
 from pathlib import Path
 
-from ..config import API_DIR, REPO_DIR
+from ..config import API_DIR, REPO_DIR, get_settings
+from ..store import open_store
 from .build import Place, build
+from .decisions import Decisions, collect
 from .gazetteer import fetch as fetch_centers
 from .regions import Regions
 from .sources import dc_licenses, osm, overture
@@ -60,7 +62,15 @@ def main() -> None:
 
     options.out.mkdir(parents=True, exist_ok=True)
     path = options.out / "places.jsonl"
-    result = build(records, licenses, regions, date.today(), read_places(path))
+    with open_store(get_settings().database_url) as store:
+        store.migrate()
+        decided = collect(options.out, store)
+    write_json(
+        options.out / "decisions.json",
+        [d.model_dump(by_alias=True, exclude_none=True) for d in decided],
+    )
+    log.info("decisions by a person: %d", len(decided))
+    result = build(records, licenses, regions, date.today(), read_places(path), Decisions(decided))
     lines = [p.model_dump_json(by_alias=True, exclude_none=True) for p in result.places]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     review = [i.model_dump(by_alias=True, exclude_none=True) for i in result.review]

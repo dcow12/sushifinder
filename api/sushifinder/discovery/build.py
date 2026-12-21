@@ -13,7 +13,8 @@ from pydantic import Field
 
 from ..real.models import Place, SourceName, SourceRef
 from ..schemas import Model
-from .classify import Level, classify, kind_of
+from .classify import Level, Verdict, classify, kind_of
+from .decisions import Decisions
 from .match import group, name_score, street_key, words
 from .records import SOURCES, Record
 from .regions import STATE_NAMES, County, Regions
@@ -53,7 +54,9 @@ def build(
     regions: Regions,
     today: date,
     previous: Iterable[Place] = (),
+    decisions: Decisions | None = None,
 ) -> Result:
+    decisions = decisions or Decisions()
     dropped: Counter[str] = Counter()
     review: list[ReviewItem] = []
     kept: list[Record] = []
@@ -63,7 +66,10 @@ def build(
         if county is None:
             dropped["Outside Virginia, Maryland and D.C."] += 1
             continue
-        verdict = classify(record)
+        if record.key in decisions.left_out:
+            dropped["A person left it out"] += 1
+            continue
+        verdict = _verdict(record, decisions)
         if verdict.doubt:
             review.append(_doubt(record, verdict.doubt))
         if verdict.level is None:
@@ -73,13 +79,16 @@ def build(
         kept.append(record)
 
     groups, misses = group(kept)
+    groups = _join(groups, decisions.same)
     known = {key: place for place in previous for key in _keys(place)}
-    places = [_merge(g, counties, licenses, today, known) for g in groups]
+    places = [_merge(g, counties, licenses, today, known, decisions) for g in groups]
     places = _unique_ids(places)
     owner = {key: place.id for place in places for key in _keys(place)}
     by_id = {place.id: place for place in places}
     for miss in misses:
         ids = sorted({owner[miss.a.key], owner[miss.b.key]})
+        if len(ids) == 1 or decisions.settled(*(set(_keys(by_id[i])) for i in ids)):
+            continue
         if not _worth_asking(by_id[ids[0]], by_id[ids[-1]], miss.reason):
             continue
         review.append(
@@ -106,10 +115,28 @@ def build(
                     city=place.city,
                 )
             )
-    places += _missing(previous, places, today)
+    # Merged into another place, or left out by a person: not the same as vanished.
+    explained = {*owner, *decisions.left_out}
+    vanished = [p for p in previous if not set(_keys(p)) <= explained]
+    places += _missing(vanished, places, today)
     places.sort(key=lambda p: (p.state, p.county, p.name.lower(), p.id))
     review = sorted({item.id: item for item in review}.values(), key=lambda i: (i.kind, i.id))
     return Result(places, review, coverage(places, regions, today, dropped), dropped)
+
+
+def _verdict(record: Record, decisions: Decisions) -> Verdict:
+    if record.key in decisions.serves_sushi:
+        return Verdict("sushi", "A person confirmed it serves sushi")
+    return classify(record)
+
+
+def _join(groups: list[list[Record]], same: list[list[str]]) -> list[list[Record]]:
+    """Put groups together that a person said are one place."""
+    for keys in same:
+        found = [g for g in groups if any(r.key in keys for r in g)]
+        if len(found) > 1:
+            groups = [g for g in groups if g not in found] + [[r for g in found for r in g]]
+    return groups
 
 
 def _keys(place: Place) -> list[str]:
@@ -137,6 +164,7 @@ def _merge(
     licenses: list[License],
     today: date,
     known: dict[str, Place],
+    decisions: Decisions,
 ) -> Place:
     # OpenStreetMap is checked by people on the ground. The rest follows by confidence.
     order = sorted(records, key=lambda r: (r.source != "osm", -(r.confidence or 0), r.key))
@@ -153,7 +181,7 @@ def _merge(
     lead = order[0]
     county = counties[lead.key]
     facts["name"] = facts["location"] = lead.source
-    verdicts = [classify(r) for r in order]
+    verdicts = [_verdict(r, decisions) for r in order]
     level: Level = "sushi" if any(v.level == "sushi" for v in verdicts) else "japanese"
     evidence = list(dict.fromkeys(v.evidence for v in verdicts if v.level == level))
     categories = {c for r in order for c in r.categories}
@@ -183,6 +211,10 @@ def _merge(
         elif status == "open":
             status, note = "unsure", "Its D.C. food license is no longer active"
 
+    if any(r.key in decisions.closed for r in order):
+        status, note = "closed", "A person confirmed it closed"
+    elif status == "unsure" and any(r.key in decisions.still_open for r in order):
+        status, note = "open", None
     before = next((known[r.key] for r in order if r.key in known), None)
     return Place(
         id=before.id if before else "",
