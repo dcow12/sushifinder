@@ -75,6 +75,12 @@ PRICE_ONLY = re.compile(r"^\$?\s*\d{1,3}(?:\.\d{1,2})?$")
 GLUED = re.compile(r"^(\$?\d{1,3}(?:\.\d{2})?)(?=[A-Z*])")
 STUCK = re.compile(r"(?<=[A-Za-z)])(\$?\d{1,3}\.\d{2})(?!\d)")
 
+#: "7 pieces of nigiri with tuna roll", once the count is taken off.
+PART_OF = re.compile(r"^of\b.*\b(?:rolls?|sushi|nigiri|sashimi)\b")
+#: "Sushi Appetizer (Tuna, Tai, Shrimp)" is one price for all of them together.
+MIXED = re.compile(r"^(?:\d+ )?(?:sushi|sashimi) appetizers?\b")
+#: What is left at the ends of a name when a menu breaks its lines.
+LOOSE_ENDS = re.compile(r"^of\s+|(?:\s+(?:with|and|or|of|&|topped)|[\s,&])+$", re.I)
 DASH = re.compile(r"\s[–—-]\s")
 ROLL = re.compile(r"\b(?:rolls?|maki|futomaki|hosomaki|temaki)\b")
 
@@ -161,6 +167,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
                 if item.cut and item.price and why != "dish":
                     result.doubts.append(Doubt(item.source[:200], item.name, why, page.url))
                 continue
+            item.name = _tidy(item.name)
             line = _line(place.id, item, page.url, today)
             key = (line.cut, line.style, normalize(line.name))
             before = seen.get(key)
@@ -184,6 +191,8 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
     if any(p.search(item.source) for p in (PLATE, CALORIES, NOT_IT, PITCH)):
         return "dish"
     if not item.cut or DISH.search(plain) or len(plain.split()) > 7:
+        return "dish"
+    if PART_OF.search(plain) or MIXED.search(normalize(item.source)):
         return "dish"
     raw = item.style in ("nigiri", "sashimi")
     if raw and DASH.search(item.source) and not DASH.search(item.name) and DISH.search(item.source):
@@ -209,6 +218,11 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
 
 def _id(*parts: str) -> str:
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:12]
+
+
+def _tidy(name: str) -> str:
+    name = re.sub(r"\s+", " ", LOOSE_ENDS.sub("", name))
+    return name[:1].upper() + name[1:]
 
 
 def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:

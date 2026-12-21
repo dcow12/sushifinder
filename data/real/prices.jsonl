@@ -13,10 +13,8 @@
 {"line":"b07de5b3e820","place":"18-8-sushi-baltimore","seenOn":"2026-12-21","price":3.0}
 {"line":"df4839678d68","place":"18-8-sushi-baltimore","seenOn":"2026-12-21","price":5.0}
 {"line":"f3958266cfa9","place":"18-8-sushi-baltimore","seenOn":"2026-12-21","price":3.0}
-{"line":"1dd6e26efe93","place":"aka-sushi-bristow","seenOn":"2026-12-21","price":19.95,"pieces":10}
-{"line":"3cd992b6e9dd","place":"aka-sushi-bristow","seenOn":"2026-12-21","price":21.95,"pieces":10}
-{"line":"41fef2260251","place":"aka-sushi-bristow","seenOn":"2026-12-21","price":12.95,"pieces":5}
-{"line":"751c46726d4f","place":"aka-sushi-bristow","seenOn":"2026-12-21","price":13.95,"pieces":5}
+{"line":"1dd6e26efe93","place":"aka-sushi-bristow","seenOn":"2026-12-21","price":12.95,"pieces":5}
+{"line":"3cd992b6e9dd","place":"aka-sushi-bristow","seenOn":"2026-12-21","price":13.95,"pieces":5}
 {"line":"084c43065479","place":"asahi-arlington","seenOn":"2026-12-21","price":16.95}
 {"line":"2059121ed69b","place":"asahi-arlington","seenOn":"2026-12-21","price":5.95}
 {"line":"2974ba70d487","place":"asahi-arlington","seenOn":"2026-12-21","price":6.5}
@@ -155,7 +153,6 @@
 {"line":"e103a38ebcf2","place":"chen-asian-restruant-washington","seenOn":"2026-12-21","price":7.55}
 {"line":"e8cb59387972","place":"chen-asian-restruant-washington","seenOn":"2026-12-21","price":7.95}
 {"line":"0b9733420c96","place":"chiyo-sushi-baltimore","seenOn":"2026-12-21","price":20.0}
-{"line":"d8d205ccb28f","place":"chiyo-sushi-baltimore","seenOn":"2026-12-21","price":18.0,"pieces":7}
 {"line":"1acd9bb67b73","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
 {"line":"1d8cb232575a","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
 {"line":"286b75ae8334","place":"east-moon-asian-bistro-alexandria","seenOn":"2026-12-21","price":8.5}
@@ -553,7 +550,6 @@
 {"line":"52713370fc0f","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":7.5}
 {"line":"5900f60aa472","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":6.5}
 {"line":"5adb91d69ad4","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":7.5}
-{"line":"66dc723b845a","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":22.0,"pieces":6}
 {"line":"699e7159d699","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":8.0}
 {"line":"74748473f67d","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":6.5}
 {"line":"78bb36cd845e","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":27.0}
@@ -568,7 +564,7 @@
 {"line":"a8499ade4fd6","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":6.5}
 {"line":"aa76a3f794b5","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":6.5}
 {"line":"bfde98c3813d","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":7.5}
-{"line":"c198153c5ba0","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":35.0,"pieces":10}
+{"line":"cc6555127361","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":35.0,"pieces":10}
 {"line":"d3a5c5e75201","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":28.0}
 {"line":"db3b82df3e2d","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":8.5}
 {"line":"dfe15670bb42","place":"kims-yirasai-bethesda","seenOn":"2026-12-21","price":6.0}
@@ -721,7 +717,6 @@
 {"line":"e2113fd53a1f","place":"lin-hibachi-havre-de-grace","seenOn":"2026-12-21","price":5.95}
 {"line":"e5b9b3433f62","place":"lin-hibachi-havre-de-grace","seenOn":"2026-12-21","price":5.95}
 {"line":"a8bc61628a08","place":"matsutake-sushi-steak-frederick","seenOn":"2026-12-21","price":39.0,"pieces":18}
-{"line":"bda3c860d042","place":"matsutake-sushi-steak-frederick","seenOn":"2026-12-21","price":20.95,"pieces":10}
 {"line":"2acef551814b","place":"minato-baltimore","seenOn":"2026-12-21","price":3.75}
 {"line":"40b533a3fcc9","place":"minato-baltimore","seenOn":"2026-12-21","price":3.0}
 {"line":"4b0a221e0b1a","place":"minato-baltimore","seenOn":"2026-12-21","price":2.5}
@@ -1166,23 +1161,17 @@
 {"line":"fc58277b6287","place":"oishi-arnold","seenOn":"2026-12-21","price":9.5}
 {"line":"fcf7eac0a433","place":"oishi-arnold","seenOn":"2026-12-21","price":8.95,"pieces":2}
 {"line":"fdf5b29dd2a0","place":"oishi-arnold","seenOn":"2026-12-21","price":28.95}
-{"line":"10dd389ce9b2","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":15.95,"pieces":4}
 {"line":"1b796c5d965d","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":8.0}
-{"line":"28b8816f5b01","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":15.95,"pieces":4}
 {"line":"2edbf419ef1d","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
-{"line":"2f58ad928d0f","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
-{"line":"3539cf13b702","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":15.95,"pieces":4}
 {"line":"3828d727a950","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":17.95,"pieces":5}
 {"line":"3a9effa3a468","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":17.95,"pieces":5}
 {"line":"4b2f05a99d24","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
-{"line":"90dd0e88e70c","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":15.95,"pieces":4}
-{"line":"954597f62878","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
 {"line":"9d44b8a4c33e","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":17.95,"pieces":5}
 {"line":"b97f3a6a454e","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
 {"line":"bbb77e7ff500","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":14.0,"pieces":6}
-{"line":"cb1eb980ba4a","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
 {"line":"cfde0ac638c1","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":17.95,"pieces":5}
 {"line":"d2f90cf29c8a","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":17.95,"pieces":5}
+{"line":"deb318e4cd72","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
 {"line":"e2bdac8bf4eb","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":17.95,"pieces":5}
 {"line":"e88682ccc332","place":"okada-japanese-restaurant-sushi-bar-ashburn","seenOn":"2026-12-21","price":16.95}
 {"line":"14b416382abc","place":"osaka-hibachi-express-norfolk","seenOn":"2026-12-21","price":8.5}
@@ -1269,7 +1258,6 @@
 {"line":"2e9273ce782d","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":7.95}
 {"line":"315c4ebf1b58","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":5.5}
 {"line":"3e74638e87a5","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":7.5}
-{"line":"469a3d8ed3bc","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":17.5,"pieces":5}
 {"line":"4c3e0266fa66","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":5.95}
 {"line":"4ffa16f29513","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":8.5}
 {"line":"552353eb4c88","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":18.95}
@@ -1281,7 +1269,6 @@
 {"line":"af5bd03e523d","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":7.75}
 {"line":"d7c2b2691f39","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":4.95}
 {"line":"dff9500fcd1e","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":7.5}
-{"line":"f168a94142da","place":"passion-fin-ashburn","seenOn":"2026-12-21","price":19.95,"pieces":7}
 {"line":"2ef5a54ad89a","place":"ra-sushi-baltimore","seenOn":"2026-12-21","price":3.0}
 {"line":"9bcaff530fb0","place":"ra-sushi-baltimore","seenOn":"2026-12-21","price":3.0}
 {"line":"2f92302f071d","place":"ra-sushi-bar-restaurant-sterling","seenOn":"2026-12-21","price":3.0}
@@ -1852,7 +1839,6 @@
 {"line":"786236369007","place":"tokyo-one-lorton","seenOn":"2026-12-21","price":4.95}
 {"line":"8c82ad257fd0","place":"tokyo-one-lorton","seenOn":"2026-12-21","price":5.5}
 {"line":"a33900acbfab","place":"tokyo-one-lorton","seenOn":"2026-12-21","price":5.95}
-{"line":"a5f93539f5af","place":"tokyo-one-lorton","seenOn":"2026-12-21","price":24.95,"pieces":10}
 {"line":"c1424c7c86bb","place":"tokyo-one-lorton","seenOn":"2026-12-21","price":4.95}
 {"line":"c289e018ea49","place":"tokyo-one-lorton","seenOn":"2026-12-21","price":5.5}
 {"line":"c4b187119ba7","place":"tokyo-one-lorton","seenOn":"2026-12-21","price":5.95}
@@ -2054,6 +2040,7 @@
 {"line":"4e4c48eb453c","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":6.5}
 {"line":"5711c947575d","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":7.5}
 {"line":"5e097d344aaa","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":9.5}
+{"line":"78c9abc34b79","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":35.0,"pieces":10}
 {"line":"7adc055c2a06","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":8.5}
 {"line":"7bf1592fb475","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":6.5}
 {"line":"85ac011cffcb","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":6.5}
@@ -2068,8 +2055,6 @@
 {"line":"c1fa1cf10144","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":6.5}
 {"line":"c61a7cae26cc","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":15.0,"pieces":8}
 {"line":"d3bc56266eda","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":27.0}
-{"line":"d7f81ae562c3","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":22.0,"pieces":6}
-{"line":"df0356118ebd","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":35.0,"pieces":10}
 {"line":"e57d5d22c85e","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":8.5}
 {"line":"e704cd969e95","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":6.0}
 {"line":"ea6f6eccce8d","place":"yirasai-sushi-potomac","seenOn":"2026-12-21","price":6.5}

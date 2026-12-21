@@ -325,3 +325,10 @@ def test_reading_a_page_again_replaces_that_day(reader: MenuReader) -> None:
         ("2026-12-01", 5.0, None),
         ("2026-12-21", 6.0, 2),
     ]
+
+
+def test_a_plate_is_not_priced_by_its_fish(reader: MenuReader) -> None:
+    menu = "Nigiri\n7 pieces of nigiri with Tuna Roll $18\nSushi Appetizer (Tuna, Tai) $15\n"
+    menu += "10 pcs of fresh yellowtail $35"
+    lines = read(reader, menu).lines
+    assert [(x.name, x.price, x.pieces) for x in lines] == [("Fresh yellowtail", 35.0, 10)]
