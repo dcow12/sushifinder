@@ -13,6 +13,7 @@
     "api": "api/.venv/bin/python -m uvicorn sushifinder.main:app --port 8000"
   },
   "dependencies": {
+    "maplibre-gl": "^6.23.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

@@ -2,8 +2,9 @@
 
 import { useRef } from "react";
 import { cuts } from "@/lib/catalog";
-import { FAMILY_LABELS, leanOn, ratedAs, word, type Taste, type Trait, type TraitKind } from "@/lib/taste";
-import { useCatalog } from "@/lib/use-catalog";
+import type { components } from "@/lib/api-schema";
+import { cutsPath, FAMILY_LABELS, NO_TASTE, leanOn, ratedAs, word, type Taste, type Trait, type TraitKind } from "@/lib/taste";
+import { useApi } from "@/lib/use-api";
 import { setTaste } from "@/lib/use-taste";
 
 const unique = (words: string[]) => [...new Set(words)].sort();
@@ -17,7 +18,10 @@ const FAMILIES = of("family", cuts.map((c) => c.family));
 const FATTINESS = ["as lean as squid", "as lean as akami", "like amberjack", "like salmon", "like chutoro", "like otoro"];
 
 export function Traits({ taste }: { taste: Taste }) {
-  const extras = of("extra", useCatalog().items.flatMap((i) => i.ingredients ?? []));
+  const { data } = useApi<components["schemas"]["CutsOnMenus"]>(cutsPath(NO_TASTE, { maxDistance: null, maxPiecePrice: null }));
+  // What was asked for stays in view, also when menus stop using it.
+  const chosen = [...taste.wants, ...taste.never].filter((t) => t.startsWith("extra:")).map(word);
+  const extras = of("extra", [...(data?.extras ?? []), ...chosen]);
   const loved = ratedAs(taste, "love").map((id) => cuts.find((c) => c.id === id)!.fat);
   const guess = loved.length ? Math.round(loved.reduce((a, b) => a + b, 0) / loved.length) : 3;
   const fat = taste.fat ?? guess;

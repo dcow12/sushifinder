@@ -307,7 +307,7 @@
     },
     {
       "name": "Spicy Tuna",
-      "cut": null,
+      "cut": "spicy-tuna",
       "style": "roll",
       "price": 9.0,
       "pieces": 6,

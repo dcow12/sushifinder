@@ -16,6 +16,11 @@ from .ontology import Ontology
 from .reader import MenuReader
 from .reader.fetch import PageFetcher
 from .reader.vision import VisionReader
+from .real.desk import Desk
+from .real.search import PlaceSearchService
+from .real.store import RealData
+from .real.watch import Watches
+from .real.where import Places
 from .search import SearchService
 from .semantic import SemanticIndex
 from .store import Store, open_store
@@ -35,6 +40,12 @@ class Services:
     fetcher: PageFetcher
     vision: VisionReader | None
     settings: Settings
+    #: Real restaurants. Everything above that says "store" also holds the samples.
+    real: RealData
+    where: Places
+    places: PlaceSearchService
+    desk: Desk
+    watches: Watches
 
     def close(self) -> None:
         self.jobs.close()
@@ -55,17 +66,39 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
     if embedder is not None:
         semantic = SemanticIndex(store, ontology, embedder)
         semantic.refresh()
+    folder = settings.data_dir / "real"
+    real, where = RealData(store), Places(folder)
+    changed = real.load(folder)
+    desk = Desk(store, folder)
+    search = SearchService(store, ontology, semantic)
+    places = PlaceSearchService(real, where, search, ontology)
+    watches = Watches(store, real, places)
+    if changed:
+        # The menus were read again since the service last ran.
+        log.info("%d finds for saved alerts", watches.check())
     return Services(
         store=store,
         ontology=ontology,
-        search=SearchService(store, ontology, semantic),
+        search=search,
         semantic=semantic,
         model_name=embedder.name if embedder else None,
         jobs=open_runner(settings.redis_url),
         reader=MenuReader(ontology),
         fetcher=PageFetcher(),
-        vision=VisionReader(key.get_secret_value()) if (key := settings.vision_key) else None,
+        vision=VisionReader(
+            key.get_secret_value(),
+            on_call=lambda failed, cost: desk.count_call(
+                "Claude (menu photos)", failed=failed, cost_usd=cost
+            ),
+        )
+        if (key := settings.vision_key)
+        else None,
         settings=settings,
+        desk=desk,
+        watches=watches,
+        real=real,
+        where=where,
+        places=places,
     )
 
 

@@ -389,6 +389,60 @@
         }
       }
     },
+    "/api/alerts/{alert_id}/restore": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Restore Alert",
+        "description": "Undo a removal, with everything the alert had found.",
+        "operationId": "restore_alert_api_alerts__alert_id__restore_post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inbox": {
       "get": {
         "tags": [
@@ -1093,6 +1147,1617 @@
           }
         }
       }
+    },
+    "/api/places/search": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Search",
+        "description": "Restaurants whose own menu answers the craving, then those nobody has read yet.",
+        "operationId": "search_api_places_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A town, area or ZIP",
+              "title": "Near"
+            },
+            "description": "A town, area or ZIP"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          },
+          {
+            "name": "box",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Map view: south,north,west,east",
+              "title": "Box"
+            },
+            "description": "Map view: south,north,west,east"
+          },
+          {
+            "name": "mi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Miles, or 'any'",
+              "title": "Mi"
+            },
+            "description": "Miles, or 'any'"
+          },
+          {
+            "name": "pc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Most for one piece, or 'any'",
+              "title": "Pc"
+            },
+            "description": "Most for one piece, or 'any'"
+          },
+          {
+            "name": "pp",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Most for an AYCE package, or 'any'",
+              "title": "Pp"
+            },
+            "description": "Most for an AYCE package, or 'any'"
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "style",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Style"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSearch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/suggest": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Suggest",
+        "description": "Names of towns, areas and ZIP codes that start with these letters.",
+        "operationId": "suggest_api_places_suggest_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Suggestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/coverage": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Coverage",
+        "description": "Counts by state, county and city, as the last import measured them.",
+        "operationId": "coverage_api_places_coverage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Coverage Api Places Coverage Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/order": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Order",
+        "description": "The cost of the same order at each restaurant, as far as its menu tells.",
+        "operationId": "order_api_places_order_get",
+        "parameters": [
+          {
+            "name": "want",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 400,
+              "description": "Such as salmon:4,uni:2",
+              "title": "Want"
+            },
+            "description": "Such as salmon:4,uni:2"
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/crave": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Closest",
+        "description": "The menus that come closest to one exact craving, and what is off about each.",
+        "operationId": "closest_api_places_crave_get",
+        "parameters": [
+          {
+            "name": "cut",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 40,
+              "title": "Cut"
+            }
+          },
+          {
+            "name": "style",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nigiri",
+                    "sashimi",
+                    "roll",
+                    "handroll"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Style"
+            }
+          },
+          {
+            "name": "budget",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 500,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Most for one piece",
+              "title": "Budget"
+            },
+            "description": "Most for one piece"
+          },
+          {
+            "name": "mi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 200,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mi"
+            }
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CraveAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/cuts": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Cuts",
+        "description": "Every cut on a real menu in reach, with the best line for each.",
+        "operationId": "cuts_api_places_cuts_get",
+        "parameters": [
+          {
+            "name": "wanted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "Such as yuzu,torched",
+              "default": "",
+              "title": "Wanted"
+            },
+            "description": "Such as yuzu,torched"
+          },
+          {
+            "name": "without",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "Such as yuzu,torched",
+              "default": "",
+              "title": "Without"
+            },
+            "description": "Such as yuzu,torched"
+          },
+          {
+            "name": "pc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 500,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Most for one piece",
+              "title": "Pc"
+            },
+            "description": "Most for one piece"
+          },
+          {
+            "name": "mi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 200,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mi"
+            }
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CutsOnMenus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/rare": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Rare",
+        "description": "Which real menus list the cuts that are hard to find.",
+        "operationId": "rare_api_places_rare_get",
+        "parameters": [
+          {
+            "name": "mi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 200,
+              "exclusiveMinimum": 0,
+              "default": 25,
+              "title": "Mi"
+            }
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RareFinds"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/feed": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Feed",
+        "description": "New places, dishes and prices since the first import.",
+        "operationId": "feed_api_places_feed_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Feed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/{place_id}": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Place",
+        "operationId": "place_api_places__place_id__get",
+        "parameters": [
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Place Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches": {
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "List Watches",
+        "operationId": "list_watches_api_watches_get",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Watch"
+                  },
+                  "title": "Response List Watches Api Watches Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Add Watch",
+        "operationId": "add_watch_api_watches_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/{watch}": {
+      "delete": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Remove Watch",
+        "operationId": "remove_watch_api_watches__watch__delete",
+        "parameters": [
+          {
+            "name": "watch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/{watch}/restore": {
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Restore Watch",
+        "description": "Undo a removal, with everything the alert had found.",
+        "operationId": "restore_watch_api_watches__watch__restore_post",
+        "parameters": [
+          {
+            "name": "watch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watch"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/finds": {
+      "get": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Finds",
+        "operationId": "finds_api_watches_finds_get",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Finds"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watches/finds/read": {
+      "post": {
+        "tags": [
+          "watches"
+        ],
+        "summary": "Read Finds",
+        "operationId": "read_finds_api_watches_finds_read_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Finds"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contributions": {
+      "post": {
+        "tags": [
+          "contributions"
+        ],
+        "summary": "Contribute",
+        "operationId": "contribute_api_contributions_post",
+        "parameters": [
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContributionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Received"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contributions/{submission}": {
+      "delete": {
+        "tags": [
+          "contributions"
+        ],
+        "summary": "Withdraw",
+        "description": "Take back something that nobody has reviewed yet.",
+        "operationId": "withdraw_api_contributions__submission__delete",
+        "parameters": [
+          {
+            "name": "submission",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Submission"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/dashboard": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Dashboard",
+        "operationId": "dashboard_api_admin_dashboard_get",
+        "parameters": [
+          {
+            "name": "x-admin-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Secret"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/queue": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Queue",
+        "operationId": "queue_api_admin_queue_get",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "duplicate",
+                "status",
+                "doubt",
+                "line"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "done",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Done"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "x-admin-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Secret"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueueItem"
+                  },
+                  "title": "Response Queue Api Admin Queue Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/queue/{item}": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Settle",
+        "operationId": "settle_api_admin_queue__item__post",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item"
+            }
+          },
+          {
+            "name": "x-admin-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Secret"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemVerdict"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/submissions": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Submissions",
+        "operationId": "submissions_api_admin_submissions_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ],
+              "type": "string",
+              "default": "pending",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "x-admin-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Secret"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Submission"
+                  },
+                  "title": "Response Submissions Api Admin Submissions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/submissions/{submission}": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_api_admin_submissions__submission__post",
+        "parameters": [
+          {
+            "name": "submission",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Submission"
+            }
+          },
+          {
+            "name": "x-admin-secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Secret"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Verdict"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1412,6 +3077,82 @@
         "title": "Check",
         "description": "One look at one menu."
       },
+      "ContributionIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "outdated",
+              "closed",
+              "price",
+              "correction",
+              "missing"
+            ],
+            "title": "Kind"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ContributionIn"
+      },
+      "CraveAnswer": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/Nearest"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "exact": {
+            "type": "integer",
+            "title": "Exact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "total",
+          "exact"
+        ],
+        "title": "CraveAnswer"
+      },
       "Cut": {
         "properties": {
           "id": {
@@ -1493,6 +3234,11 @@
             "title": "Rare",
             "default": false
           },
+          "unspecified": {
+            "type": "boolean",
+            "title": "Unspecified",
+            "default": false
+          },
           "related": {
             "items": {
               "type": "string"
@@ -1518,6 +3264,177 @@
           "look"
         ],
         "title": "Cut"
+      },
+      "CutOnMenus": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "menus": {
+            "type": "integer",
+            "title": "Menus"
+          },
+          "best": {
+            "$ref": "#/components/schemas/FeedLine"
+          },
+          "perPiece": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perpiece"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "menus",
+          "best"
+        ],
+        "title": "CutOnMenus"
+      },
+      "CutsOnMenus": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menus": {
+            "type": "integer",
+            "title": "Menus"
+          },
+          "cuts": {
+            "items": {
+              "$ref": "#/components/schemas/CutOnMenus"
+            },
+            "type": "array",
+            "title": "Cuts"
+          },
+          "extras": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Extras"
+          }
+        },
+        "type": "object",
+        "required": [
+          "menus",
+          "cuts",
+          "extras"
+        ],
+        "title": "CutsOnMenus"
+      },
+      "Dashboard": {
+        "properties": {
+          "places": {
+            "type": "integer",
+            "title": "Places"
+          },
+          "menus": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Menus"
+          },
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          },
+          "priced": {
+            "type": "integer",
+            "title": "Priced"
+          },
+          "packages": {
+            "type": "integer",
+            "title": "Packages"
+          },
+          "readings": {
+            "type": "integer",
+            "title": "Readings"
+          },
+          "missing": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Missing"
+          },
+          "ages": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Ages"
+          },
+          "waiting": {
+            "$ref": "#/components/schemas/Waiting"
+          },
+          "failedJobs": {
+            "items": {
+              "$ref": "#/components/schemas/FailedJob"
+            },
+            "type": "array",
+            "title": "Failedjobs"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "type": "array",
+            "title": "Failures"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "usage": {
+            "items": {
+              "$ref": "#/components/schemas/Usage"
+            },
+            "type": "array",
+            "title": "Usage"
+          },
+          "coverage": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "places",
+          "menus",
+          "items",
+          "priced",
+          "packages",
+          "readings",
+          "missing",
+          "ages",
+          "waiting",
+          "failedJobs",
+          "failures",
+          "runs",
+          "usage",
+          "coverage"
+        ],
+        "title": "Dashboard"
       },
       "Draft": {
         "properties": {
@@ -1920,6 +3837,148 @@
         ],
         "title": "Exclusion"
       },
+      "FailedJob": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "error"
+        ],
+        "title": "FailedJob"
+      },
+      "Failure": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "title": "Failure"
+      },
+      "Feed": {
+        "properties": {
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceCard"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "dishes": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Dishes"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/PriceChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "seasonal": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Seasonal"
+          },
+          "rare": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Rare"
+          },
+          "menus": {
+            "type": "integer",
+            "title": "Menus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "since",
+          "places",
+          "dishes",
+          "changes",
+          "seasonal",
+          "rare",
+          "menus"
+        ],
+        "title": "Feed"
+      },
+      "FeedLine": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "line"
+        ],
+        "title": "FeedLine"
+      },
       "Filters": {
         "properties": {
           "maxDistance": {
@@ -1996,6 +4055,83 @@
         },
         "type": "object",
         "title": "Filters"
+      },
+      "Find": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "new",
+              "cheaper"
+            ],
+            "title": "Reason"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "foundAt": {
+            "type": "string",
+            "title": "Foundat"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          },
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "query",
+          "reason",
+          "foundAt",
+          "read",
+          "place",
+          "line"
+        ],
+        "title": "Find"
+      },
+      "Finds": {
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          },
+          "finds": {
+            "items": {
+              "$ref": "#/components/schemas/Find"
+            },
+            "type": "array",
+            "title": "Finds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unread",
+          "finds"
+        ],
+        "title": "Finds"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2254,6 +4390,34 @@
         "title": "InboxEntry",
         "description": "One menu line, with every alert it answers."
       },
+      "ItemVerdict": {
+        "properties": {
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "rejected",
+                  "nigiri",
+                  "sashimi",
+                  "roll"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "pending"
+              }
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "ItemVerdict"
+      },
       "JobOut": {
         "properties": {
           "id": {
@@ -2411,6 +4575,219 @@
         ],
         "title": "MenuItem"
       },
+      "MenuSummary": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "nothing",
+              "scripts",
+              "blocked",
+              "unreachable",
+              "elsewhere",
+              "gone",
+              "no-site",
+              "unread"
+            ],
+            "title": "Status"
+          },
+          "readOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readon"
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines",
+            "default": 0
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "MenuSummary"
+      },
+      "Nearest": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          },
+          "perPiece": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perpiece"
+          },
+          "wishes": {
+            "items": {
+              "$ref": "#/components/schemas/Wish"
+            },
+            "type": "array",
+            "title": "Wishes"
+          },
+          "allMet": {
+            "type": "boolean",
+            "title": "Allmet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "line",
+          "wishes",
+          "allMet"
+        ],
+        "title": "Nearest",
+        "description": "The line on one menu that comes closest."
+      },
+      "Offer": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "package": {
+            "$ref": "#/components/schemas/PlacePackage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "package"
+        ],
+        "title": "Offer"
+      },
+      "OrderAnswer": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/Quote"
+            },
+            "type": "array",
+            "title": "Quotes"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "complete": {
+            "type": "integer",
+            "title": "Complete"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            },
+            "type": "array",
+            "title": "Offers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quotes",
+          "total",
+          "complete",
+          "offers"
+        ],
+        "title": "OrderAnswer"
+      },
+      "OrderItem": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "priced",
+              "no-count",
+              "no-price",
+              "missing"
+            ],
+            "title": "State"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orders": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orders"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "pieces",
+          "state"
+        ],
+        "title": "OrderItem"
+      },
       "Origin": {
         "properties": {
           "label": {
@@ -2524,6 +4901,1369 @@
       },
       "Place": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "county": {
+            "type": "string",
+            "title": "County"
+          },
+          "countyName": {
+            "type": "string",
+            "title": "Countyname"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "postcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postcode"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          },
+          "menuUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menuurl"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "sushi",
+              "japanese"
+            ],
+            "title": "Level"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "unsure",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "statusNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statusnote"
+          },
+          "dineIn": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dinein"
+          },
+          "takeout": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Takeout"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "facts": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "osm",
+                "overture",
+                "dc-bbl"
+              ]
+            },
+            "type": "object",
+            "title": "Facts"
+          },
+          "firstSeen": {
+            "type": "string",
+            "title": "Firstseen"
+          },
+          "lastChecked": {
+            "type": "string",
+            "title": "Lastchecked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lng",
+          "state",
+          "county",
+          "countyName",
+          "level",
+          "evidence",
+          "status",
+          "sources",
+          "facts",
+          "firstSeen",
+          "lastChecked"
+        ],
+        "title": "Place"
+      },
+      "PlaceCard": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "countyName": {
+            "type": "string",
+            "title": "Countyname"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "postcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postcode"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "sushi",
+              "japanese"
+            ],
+            "title": "Level"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "unsure",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "statusNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statusnote"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "sourceCount": {
+            "type": "integer",
+            "title": "Sourcecount"
+          },
+          "lastChecked": {
+            "type": "string",
+            "title": "Lastchecked"
+          },
+          "distanceMi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distancemi"
+          },
+          "menu": {
+            "$ref": "#/components/schemas/MenuSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lng",
+          "state",
+          "countyName",
+          "level",
+          "status",
+          "evidence",
+          "sourceCount",
+          "lastChecked",
+          "menu"
+        ],
+        "title": "PlaceCard",
+        "description": "A restaurant in a list."
+      },
+      "PlaceFilters": {
+        "properties": {
+          "maxDistance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxdistance"
+          },
+          "maxPiecePrice": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxpieceprice"
+          },
+          "maxAycePrice": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxayceprice"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "alacarte",
+              "ayce"
+            ],
+            "title": "Mode",
+            "default": "any"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "nigiri",
+                  "sashimi",
+                  "roll",
+                  "handroll"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "match",
+              "price",
+              "distance",
+              "verified"
+            ],
+            "title": "Sort",
+            "default": "match"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "title": "PlaceFilters"
+      },
+      "PlaceLine": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "nigiri",
+              "sashimi",
+              "roll",
+              "handroll"
+            ],
+            "title": "Style"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "pieces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pieces"
+          },
+          "menuText": {
+            "type": "string",
+            "title": "Menutext"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "readOn": {
+            "type": "string",
+            "title": "Readon"
+          },
+          "firstSeen": {
+            "type": "string",
+            "title": "Firstseen"
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "confirmed"
+            ],
+            "title": "Certainty",
+            "default": "machine"
+          },
+          "seasonal": {
+            "type": "boolean",
+            "title": "Seasonal",
+            "default": false
+          },
+          "preparation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ingredients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "place",
+          "cut",
+          "name",
+          "style",
+          "menuText",
+          "url",
+          "readOn",
+          "firstSeen"
+        ],
+        "title": "PlaceLine",
+        "description": "One dish on a restaurant's own menu."
+      },
+      "PlaceMenu": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "nothing",
+              "scripts",
+              "blocked",
+              "unreachable",
+              "elsewhere",
+              "gone",
+              "no-site",
+              "unread"
+            ],
+            "title": "Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "urls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Urls"
+          },
+          "readOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readon"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "packages": {
+            "items": {
+              "$ref": "#/components/schemas/PlacePackage"
+            },
+            "type": "array",
+            "title": "Packages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "status"
+        ],
+        "title": "PlaceMenu",
+        "description": "The latest attempt to read a restaurant's own menu."
+      },
+      "PlacePackage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "timeLimitMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timelimitminutes"
+          },
+          "meal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal"
+          },
+          "includes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Includes"
+          },
+          "excludes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excludes"
+          },
+          "menuText": {
+            "type": "string",
+            "title": "Menutext"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "readOn": {
+            "type": "string",
+            "title": "Readon"
+          },
+          "firstSeen": {
+            "type": "string",
+            "title": "Firstseen"
+          },
+          "certainty": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "confirmed"
+            ],
+            "title": "Certainty",
+            "default": "machine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "place",
+          "name",
+          "price",
+          "menuText",
+          "url",
+          "readOn",
+          "firstSeen"
+        ],
+        "title": "PlacePackage",
+        "description": "An all-you-can-eat offer on a restaurant's own menu."
+      },
+      "PlacePage": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "menu": {
+            "$ref": "#/components/schemas/PlaceMenu"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PricePoint"
+            },
+            "type": "array",
+            "title": "Prices"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/Report"
+            },
+            "type": "array",
+            "title": "Reports"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "menu",
+          "prices",
+          "reports"
+        ],
+        "title": "PlacePage"
+      },
+      "PlaceResult": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "meaning",
+              "related",
+              "browse"
+            ],
+            "title": "Match"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "packages": {
+            "items": {
+              "$ref": "#/components/schemas/PlacePackage"
+            },
+            "type": "array",
+            "title": "Packages"
+          },
+          "inferred": {
+            "type": "boolean",
+            "title": "Inferred",
+            "default": false
+          },
+          "perPiece": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perpiece"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "match"
+        ],
+        "title": "PlaceResult"
+      },
+      "PlaceSearch": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filters": {
+            "$ref": "#/components/schemas/PlaceFilters"
+          },
+          "craving": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Craving"
+          },
+          "allOf": {
+            "type": "boolean",
+            "title": "Allof",
+            "default": false
+          },
+          "unknown": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unknown"
+          },
+          "excluded": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded"
+          },
+          "preparation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation"
+          },
+          "absent": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Absent"
+          },
+          "answerable": {
+            "type": "boolean",
+            "title": "Answerable"
+          },
+          "understood": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Understood"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unread": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceCard"
+            },
+            "type": "array",
+            "title": "Unread"
+          },
+          "unreadTotal": {
+            "type": "integer",
+            "title": "Unreadtotal"
+          },
+          "without": {
+            "type": "integer",
+            "title": "Without"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/Spread"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "filters",
+          "craving",
+          "unknown",
+          "excluded",
+          "absent",
+          "answerable",
+          "results",
+          "total",
+          "unread",
+          "unreadTotal",
+          "without",
+          "points",
+          "spread"
+        ],
+        "title": "PlaceSearch"
+      },
+      "Point": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "match",
+              "related",
+              "unread"
+            ],
+            "title": "Kind"
+          },
+          "perPiece": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perpiece"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lng",
+          "kind"
+        ],
+        "title": "Point",
+        "description": "A restaurant on the map."
+      },
+      "PriceChange": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "beforeOn": {
+            "type": "string",
+            "title": "Beforeon"
+          },
+          "now": {
+            "type": "number",
+            "title": "Now"
+          },
+          "nowOn": {
+            "type": "string",
+            "title": "Nowon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "line",
+          "before",
+          "beforeOn",
+          "now",
+          "nowOn"
+        ],
+        "title": "PriceChange"
+      },
+      "PricePoint": {
+        "properties": {
+          "line": {
+            "type": "string",
+            "title": "Line"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "seenOn": {
+            "type": "string",
+            "title": "Seenon"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "pieces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pieces"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "place",
+          "seenOn",
+          "price"
+        ],
+        "title": "PricePoint",
+        "description": "What one line cost on the day it was read."
+      },
+      "QueueItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "import",
+              "menu"
+            ],
+            "title": "Source"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "cut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "pieces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pieces"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "rejected",
+                  "nigiri",
+                  "sashimi",
+                  "roll"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "kind",
+          "title",
+          "why"
+        ],
+        "title": "QueueItem"
+      },
+      "Quote": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "package": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacePackage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "items",
+          "total",
+          "complete"
+        ],
+        "title": "Quote"
+      },
+      "RareCut": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/RarePlace"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "places"
+        ],
+        "title": "RareCut"
+      },
+      "RareFinds": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menus": {
+            "type": "integer",
+            "title": "Menus"
+          },
+          "cuts": {
+            "items": {
+              "$ref": "#/components/schemas/RareOnMenus"
+            },
+            "type": "array",
+            "title": "Cuts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "menus",
+          "cuts"
+        ],
+        "title": "RareFinds"
+      },
+      "RareOnMenus": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "found": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Found"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "found"
+        ],
+        "title": "RareOnMenus"
+      },
+      "RarePlace": {
+        "properties": {
           "restaurant": {
             "$ref": "#/components/schemas/Restaurant"
           },
@@ -2565,28 +6305,7 @@
           "menuText",
           "checks"
         ],
-        "title": "Place"
-      },
-      "RareCut": {
-        "properties": {
-          "cut": {
-            "type": "string",
-            "title": "Cut"
-          },
-          "places": {
-            "items": {
-              "$ref": "#/components/schemas/Place"
-            },
-            "type": "array",
-            "title": "Places"
-          }
-        },
-        "type": "object",
-        "required": [
-          "cut",
-          "places"
-        ],
-        "title": "RareCut"
+        "title": "RarePlace"
       },
       "ReadIn": {
         "properties": {
@@ -2607,6 +6326,53 @@
         },
         "type": "object",
         "title": "ReadIn"
+      },
+      "Received": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Received"
+      },
+      "Report": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "outdated",
+              "closed",
+              "price",
+              "correction",
+              "missing"
+            ],
+            "title": "Kind"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Details"
+          },
+          "sentOn": {
+            "type": "string",
+            "title": "Senton"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "details",
+          "sentOn"
+        ],
+        "title": "Report",
+        "description": "An approved submission as visitors see it: nothing about who sent it."
       },
       "Restaurant": {
         "properties": {
@@ -2821,6 +6587,43 @@
           "includes"
         ],
         "title": "ReviewedTier"
+      },
+      "Run": {
+        "properties": {
+          "on": {
+            "type": "string",
+            "title": "On"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "sites": {
+            "type": "integer",
+            "title": "Sites"
+          },
+          "minutes": {
+            "type": "number",
+            "title": "Minutes"
+          },
+          "results": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on",
+          "kind",
+          "sites",
+          "minutes",
+          "results"
+        ],
+        "title": "Run",
+        "description": "One run of the menu reader."
       },
       "SampleIn": {
         "properties": {
@@ -3048,6 +6851,78 @@
         "title": "Source",
         "description": "Where an imported menu came from."
       },
+      "SourceRef": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "osm",
+              "overture",
+              "dc-bbl"
+            ],
+            "title": "Source"
+          },
+          "record": {
+            "type": "string",
+            "title": "Record"
+          },
+          "license": {
+            "type": "string",
+            "title": "License"
+          },
+          "updated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated"
+          },
+          "checked": {
+            "type": "string",
+            "title": "Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "record",
+          "license",
+          "checked"
+        ],
+        "title": "SourceRef"
+      },
+      "Spread": {
+        "properties": {
+          "pieces": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Pieces"
+          },
+          "packages": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Packages"
+          },
+          "miles": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Miles"
+          }
+        },
+        "type": "object",
+        "title": "Spread",
+        "description": "Where the answers lie before any price limit, for the grains above the sliders."
+      },
       "Started": {
         "properties": {
           "id": {
@@ -3065,6 +6940,92 @@
           "jobId"
         ],
         "title": "Started"
+      },
+      "Submission": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "outdated",
+              "closed",
+              "price",
+              "correction",
+              "missing"
+            ],
+            "title": "Kind"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Details"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decidedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "details",
+          "status",
+          "createdAt"
+        ],
+        "title": "Submission"
+      },
+      "Suggestions": {
+        "properties": {
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "places"
+        ],
+        "title": "Suggestions"
       },
       "TextIn": {
         "properties": {
@@ -3149,6 +7110,46 @@
         "title": "TierRules",
         "description": "House rules that change whether a package is worth it."
       },
+      "Usage": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls",
+            "default": 0
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "default": 0
+          },
+          "costUsd": {
+            "type": "number",
+            "title": "Costusd",
+            "default": 0
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since",
+            "description": "First day with a count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service"
+        ],
+        "title": "Usage"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -3188,6 +7189,173 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Verdict": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected",
+              "pending"
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "Verdict"
+      },
+      "Waiting": {
+        "properties": {
+          "submissions": {
+            "type": "integer",
+            "title": "Submissions"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "doubts": {
+            "type": "integer",
+            "title": "Doubts"
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "submissions",
+          "duplicates",
+          "doubts",
+          "lines"
+        ],
+        "title": "Waiting"
+      },
+      "Watch": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "matchingNow": {
+            "type": "integer",
+            "title": "Matchingnow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "query",
+          "params",
+          "createdAt",
+          "matchingNow"
+        ],
+        "title": "Watch"
+      },
+      "WatchIn": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "WatchIn"
+      },
+      "Where": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "point",
+              "area"
+            ],
+            "title": "Kind"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "kind",
+          "lat",
+          "lng"
+        ],
+        "title": "Where",
+        "description": "The place a search is about."
+      },
+      "Wish": {
+        "properties": {
+          "wish": {
+            "type": "string",
+            "enum": [
+              "fish",
+              "style",
+              "budget",
+              "distance"
+            ],
+            "title": "Wish"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "met",
+              "close",
+              "unknown",
+              "missed"
+            ],
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wish",
+          "state"
+        ],
+        "title": "Wish"
       }
     }
   }

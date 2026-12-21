@@ -14,7 +14,7 @@ import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
 from contextlib import AbstractContextManager
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, NamedTuple, Self
 
@@ -105,8 +105,19 @@ def now_iso() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
-def _text(value: Any) -> str:
-    return value.isoformat() if isinstance(value, date | datetime) else str(value)
+#: How long a removed alert can be brought back.
+UNDO_FOR = timedelta(days=1)
+
+
+def iso_before(age: timedelta) -> str:
+    return (datetime.now(UTC) - age).isoformat(timespec="milliseconds")
+
+
+def text_of(value: Any) -> str:
+    """A date or time as this service writes it, whichever database it comes from."""
+    if isinstance(value, datetime):
+        return value.astimezone(UTC).isoformat(timespec="milliseconds")
+    return value.isoformat() if isinstance(value, date) else str(value)
 
 
 def _json(value: Any) -> Any:
@@ -194,6 +205,14 @@ class Store(ABC):
             )
             return [self._item(row) for row in rows]
 
+    def cuts_on_menus(self) -> set[str]:
+        """Every cut that some menu line or package lists."""
+        with self.transaction() as db:
+            cuts = {r["cut"] for r in db.execute("SELECT DISTINCT cut FROM menu_items")}
+            for row in db.execute("SELECT includes FROM ayce_tiers"):
+                cuts |= {i["cut"] for i in _json(row["includes"])}
+        return cuts
+
     def tiers(self, restaurant_ids: list[str] | None = None) -> list[AyceTier]:
         with self.transaction() as db:
             tiers = [
@@ -208,7 +227,7 @@ class Store(ABC):
                     rules=_json(r["rules"]),
                     styles=_json(r["styles"]),
                     menu_text=r["menu_text"],
-                    last_verified=_text(r["last_verified"]),
+                    last_verified=text_of(r["last_verified"]),
                 )
                 for r in db.execute("SELECT * FROM ayce_tiers ORDER BY id")
             ]
@@ -228,7 +247,7 @@ class Store(ABC):
             price=row["price"],
             pieces=row["pieces"],
             menu_text=row["menu_text"],
-            last_verified=_text(row["last_verified"]),
+            last_verified=text_of(row["last_verified"]),
             seasonal=bool(row["seasonal"]),
             preparation=row["preparation"],
             ingredients=_json(row["ingredients"]),
@@ -328,7 +347,7 @@ class Store(ABC):
                 Sighting(
                     r["restaurant_id"],
                     r["cut"],
-                    _text(r["seen_on"]),
+                    text_of(r["seen_on"]),
                     bool(r["on_menu"]),
                     r["per_piece"],
                     r["menu_text"],
@@ -366,7 +385,7 @@ class Store(ABC):
             rows = db.execute(
                 f"SELECT id, first_seen FROM menu_items WHERE id IN ({marks})", item_ids
             )
-            return {r["id"]: _text(r["first_seen"]) for r in rows}
+            return {r["id"]: text_of(r["first_seen"]) for r in rows}
 
     def remove_items(self, item_ids: list[str]) -> None:
         with self.transaction() as db:
@@ -388,9 +407,13 @@ class Store(ABC):
         return alert
 
     def alerts(self, visitor: str | None = None) -> list[StoredAlert]:
-        where, params = ("WHERE visitor = ?", [visitor]) if visitor else ("", [])
+        where, params = ("AND visitor = ?", [visitor]) if visitor else ("", [])
         with self.transaction() as db:
-            rows = db.execute(f"SELECT * FROM alerts {where} ORDER BY created_at DESC, id", params)
+            rows = db.execute(
+                f"SELECT * FROM alerts WHERE removed_at IS NULL {where} "
+                "ORDER BY created_at DESC, id",
+                params,
+            )
             return [
                 StoredAlert(
                     r["id"],
@@ -398,15 +421,31 @@ class Store(ABC):
                     r["query"],
                     _json(r["params"]),
                     bool(r["seasonal_only"]),
-                    _text(r["created_at"]),
+                    text_of(r["created_at"]),
                 )
                 for r in rows
             ]
 
     def delete_alert(self, visitor: str, alert_id: str) -> bool:
+        """Hide an alert. It and its matches are gone for good a day later."""
+        with self.transaction() as db:
+            db.run("DELETE FROM alerts WHERE removed_at < ?", [iso_before(UNDO_FOR)])
+            return bool(
+                db.run(
+                    "UPDATE alerts SET removed_at = ? "
+                    "WHERE id = ? AND visitor = ? AND removed_at IS NULL",
+                    [now_iso(), alert_id, visitor],
+                )
+            )
+
+    def restore_alert(self, visitor: str, alert_id: str) -> bool:
         with self.transaction() as db:
             return bool(
-                db.run("DELETE FROM alerts WHERE id = ? AND visitor = ?", [alert_id, visitor])
+                db.run(
+                    "UPDATE alerts SET removed_at = NULL "
+                    "WHERE id = ? AND visitor = ? AND removed_at IS NOT NULL",
+                    [alert_id, visitor],
+                )
             )
 
     def add_matches(self, alert_id: str, item_ids: Iterable[str]) -> int:
@@ -424,7 +463,7 @@ class Store(ABC):
         with self.transaction() as db:
             rows = db.execute(
                 "SELECT m.* FROM alert_matches m JOIN alerts a ON a.id = m.alert_id "
-                "WHERE a.visitor = ? ORDER BY m.created_at DESC, m.id",
+                "WHERE a.visitor = ? AND a.removed_at IS NULL ORDER BY m.created_at DESC, m.id",
                 [visitor],
             )
             return [
@@ -432,8 +471,8 @@ class Store(ABC):
                     r["id"],
                     r["alert_id"],
                     r["item_id"],
-                    _text(r["created_at"]),
-                    _text(r["read_at"]) if r["read_at"] else None,
+                    text_of(r["created_at"]),
+                    text_of(r["read_at"]) if r["read_at"] else None,
                 )
                 for r in rows
             ]
@@ -486,7 +525,7 @@ class Store(ABC):
                     r["url"],
                     _json(r["draft"]),
                     r["restaurant_id"],
-                    _text(r["created_at"]),
+                    text_of(r["created_at"]),
                 )
                 for r in db.execute(f"SELECT {columns} FROM imports WHERE {where}", params)
             ]

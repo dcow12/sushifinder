@@ -77,7 +77,7 @@ def test_names_after_a_negation_are_left_out(client: TestClient) -> None:
 
 def test_names_no_menu_lists(client: TestClient) -> None:
     body = get(client, q="california roll")
-    assert body["absent"] == ["Crab"]
+    assert body["absent"] == ["California roll"]
     assert {r["match"] for r in body["results"]} <= {"related"}
 
 

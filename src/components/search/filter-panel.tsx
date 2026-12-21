@@ -82,7 +82,7 @@ export function FilterPanel({ filters, facets, open, neta, onChange }: Props) {
   );
 }
 
-function Choice<T extends string>({
+export function Choice<T extends string>({
   legend,
   name,
   value,
@@ -95,7 +95,8 @@ function Choice<T extends string>({
   name: string;
   value: T;
   options: [T, string][];
-  counts: Record<T, number>;
+  /** Left out when the list does not count what each choice leaves. */
+  counts?: Record<T, number>;
   onChange: (value: T) => void;
   picture?: (value: T) => React.ReactNode;
 }) {
@@ -116,10 +117,12 @@ function Choice<T extends string>({
             {label}
             <span className="ml-auto flex items-center gap-3">
               {picture?.(option)}
-              <span className={`tabular w-6 text-right text-base font-normal ${counts[option] ? "" : "opacity-50"}`}>
-                {counts[option]}
-                <span className="sr-only"> menu lines</span>
-              </span>
+              {counts && (
+                <span className={`tabular w-6 text-right text-base font-normal ${counts[option] ? "" : "opacity-50"}`}>
+                  {counts[option]}
+                  <span className="sr-only"> menu lines</span>
+                </span>
+              )}
             </span>
           </label>
         ))}
@@ -128,7 +131,7 @@ function Choice<T extends string>({
   );
 }
 
-function Slider({
+export function Slider({
   label,
   value,
   min,

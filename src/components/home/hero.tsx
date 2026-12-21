@@ -4,37 +4,40 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
-import type { ApiSearchResponse } from "@/lib/api";
-import { describeFilters, listCuts, netaFor, summarizeResults } from "@/lib/describe";
+import { describeFilters, listCuts, netaFor } from "@/lib/describe";
 import { parseQuery } from "@/lib/parse-query";
-import { lowerFirst } from "@/lib/format";
-import { DEFAULT_FILTERS, search } from "@/lib/search";
+import { formatPrice, lowerFirst, plural } from "@/lib/format";
+import type { PlaceSearch } from "@/lib/places";
+import { DEFAULT_FILTERS } from "@/lib/search";
 import { useApi } from "@/lib/use-api";
 
 const EXAMPLE = "Bluefin fatty tuna";
-const SUGGESTIONS = ["Creamy but not briny", "Uni under $10", "Unlimited bluefin within 20 miles"];
+const SUGGESTIONS = ["Otoro in DC", "Uni in Northern Virginia", "AYCE sushi under $40"];
+
+function outcomeOf({ total, points, spread, where }: PlaceSearch): string {
+  const direct = points.filter((point) => point.kind === "match").length;
+  const place = where ? ` ${where.kind === "point" ? "near" : "in"} ${where.label}` : "";
+  if (!direct) return total ? `Only close matches${place}` : `On no menu we have read${place}`;
+  const least = Math.min(...(spread.pieces ?? []));
+  return `On ${plural(direct, "real menu")}${place}${Number.isFinite(least) ? `, from ${formatPrice(least)} a piece` : ""}`;
+}
 
 export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const query = useDeferredValue(text.trim() || EXAMPLE);
 
-  const { parsed, filters, local } = useMemo(() => {
+  const { parsed, filters } = useMemo(() => {
     const parsed = parseQuery(query);
-    const filters = { ...DEFAULT_FILTERS, ...parsed.filters };
-    return { parsed, filters, local: search(parsed, filters) };
+    return { parsed, filters: { ...DEFAULT_FILTERS, ...parsed.filters } };
   }, [query]);
 
-  // Words the craving map does not know go to the service, which searches by meaning.
-  const remote = useApi<ApiSearchResponse>(
-    parsed.unknown.length ? `/search?q=${encodeURIComponent(query)}` : null,
-    220,
-  );
-  const byMeaning = !remote.loading && !parsed.cuts.length ? remote.data?.meaning.cuts : undefined;
-  const { results } = (!remote.loading && remote.data) || local;
-  const cuts = byMeaning?.length ? byMeaning : parsed.cuts;
+  // The fish shows at once. What real menus have follows from the service.
+  const { data, loading, offline } = useApi<PlaceSearch>(`/places/search?q=${encodeURIComponent(query)}`, 220);
+  const found = loading ? null : data;
+  const cuts = parsed.cuts.length ? parsed.cuts : ((found?.craving ?? []) as typeof parsed.cuts);
   const reading = [listCuts(cuts), ...describeFilters(filters).map((c) => lowerFirst(c.label))].filter(Boolean);
-  const outcome = summarizeResults(results);
+  const outcome = found && outcomeOf(found);
   const neta = netaFor({ cuts });
 
   return (
@@ -78,15 +81,13 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
             </button>
           </form>
           <p className="mt-4 min-h-[3.25rem] text-pretty text-base leading-relaxed" aria-live="polite">
-            {outcome ? (
-              <>
-                Reads as {reading.join(", ") || "everything on the menu"}.{" "}
-                <span className="text-akami">{outcome}.</span>
-              </>
-            ) : remote.loading ? (
-              <>Looking by meaning</>
+            {found && !found.answerable ? (
+              <>That is not a fish, a cut or a place we know. Try how it should taste.</>
             ) : (
-              <>Nothing on the sample menus matches that. Try a fish, a cut, or how it should taste.</>
+              <>
+                {reading.length > 0 && `Reads as ${reading.join(", ")}. `}
+                <span className="text-akami">{outcome ?? (loading ? "Asking real menus" : offline ? "The menus cannot be reached right now" : "")}</span>
+              </>
             )}
           </p>
         </div>
@@ -112,7 +113,7 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="text-sm text-muted">{stat.label}</dt>
-                <dd className="display tabular text-[2.5rem] text-akami">{stat.value}</dd>
+                <dd className="display tabular text-[2.5rem] text-akami">{stat.value.toLocaleString("en-US")}</dd>
               </div>
             ))}
           </dl>

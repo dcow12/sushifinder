@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { SearchView } from "@/components/search/search-view";
+import { PlacesView } from "@/components/places/places-view";
 
 export const metadata: Metadata = {
   title: "Search",
-  description: "Search sample sushi menus by cut, distance, price per piece, style and AYCE coverage.",
+  description: "Search real sushi restaurants in Virginia, Maryland and Washington, D.C. by cut, place and price.",
 };
 
 export default function SearchPage() {
@@ -16,8 +16,8 @@ export default function SearchPage() {
   );
 }
 
-/** Rendered per request, so the first results arrive with the page instead of after its scripts. */
+/** Rendered per request, because the address says what to look for. */
 async function Answer() {
   await connection();
-  return <SearchView />;
+  return <PlacesView />;
 }

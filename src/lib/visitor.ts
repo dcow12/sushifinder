@@ -21,11 +21,13 @@ function visitorId(): string {
 }
 
 /** A request on behalf of this browser. The body is sent as JSON, or as it is for a form. */
-export function visitorApi<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<T> {
+export function visitorApi<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal, keepalive?: boolean): Promise<T> {
   const json = body !== undefined && !(body instanceof FormData);
   return api<T>(path, {
     method,
     signal,
+    // Lets a request finish after the page is gone.
+    keepalive,
     headers: { "X-Visitor": visitorId(), ...(json && { "Content-Type": "application/json" }) },
     body: json ? JSON.stringify(body) : (body as FormData | undefined),
   });

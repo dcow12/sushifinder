@@ -102,7 +102,7 @@ def test_a_sideways_photo_is_shown_upright(client: TestClient) -> None:
     board, sideways = Image.open(PHOTO), io.BytesIO()
     board.rotate(90, expand=True).save(sideways, "JPEG")
     found = read(client, "photo", files={"file": ("b.jpg", sideways.getvalue(), "image/jpeg")})
-    assert len(reviewed(found["draft"])) == 9
+    assert len(reviewed(found["draft"])) == 10
     shown = client.get(f"/api/imports/{found['id']}/image", headers=ME)
     assert shown.headers["cache-control"] == "private, no-store"
     width, height = Image.open(io.BytesIO(shown.content)).size
@@ -114,7 +114,7 @@ def test_photo_to_search_result(client: TestClient) -> None:
         found = read(client, "photo", files={"file": ("../board <1>.jpg", file, "image/jpeg")})
     assert found["label"] == "board 1.jpg"
     rows = reviewed(found["draft"])
-    assert len(rows) == 9
+    assert len(rows) == 10
     rows[1]["price"] = 7
     rows[1]["menuText"] = "made up by the browser"
     saved = client.post(
@@ -122,7 +122,7 @@ def test_photo_to_search_result(client: TestClient) -> None:
         json={"name": "Corner board", "distanceMi": 3.4, "items": rows},
         headers=ME,
     ).json()
-    assert saved["lines"] == 9
+    assert saved["lines"] == 10
     assert saved["restaurant"]["distanceMi"] == 3.4
 
     def board(headers: dict) -> list[dict]:
@@ -136,7 +136,7 @@ def test_photo_to_search_result(client: TestClient) -> None:
     assert board(SOMEONE_ELSE) == board({}) == []
     near = client.get("/api/search", params={"q": "chutoro", "mi": "3"}, headers=ME).json()
     assert "Corner board" not in {r["restaurant"]["name"] for r in near["results"]}
-    assert len(client.get("/api/catalog", headers=ME).json()["items"]) == 90
+    assert len(client.get("/api/catalog", headers=ME).json()["items"]) == 91
     assert len(client.get("/api/catalog").json()["items"]) == 81
 
     again = client.post(

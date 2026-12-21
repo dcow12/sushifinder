@@ -6,11 +6,13 @@ python -m sushifinder.fetch_model
 from __future__ import annotations
 
 import hashlib
+import shutil
 import sys
 import urllib.request
 from pathlib import Path
 
 from .config import get_settings
+from .tls import trusted_context
 
 REPO = "Xenova/gte-small"
 REVISION = "5927d1727bb12db490052a1b33265ad78058de08"
@@ -43,7 +45,11 @@ def fetch(folder: Path) -> None:
             continue
         url = f"https://huggingface.co/{REPO}/resolve/{REVISION}/{source}"
         partial = target.with_suffix(".part")
-        urllib.request.urlretrieve(url, partial)
+        with (
+            urllib.request.urlopen(url, timeout=60, context=trusted_context()) as response,
+            partial.open("wb") as file,
+        ):
+            shutil.copyfileobj(response, file)
         if sha256(partial) != expected:
             partial.unlink()
             sys.exit(f"{name}: the download does not match the expected hash")

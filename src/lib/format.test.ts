@@ -12,6 +12,9 @@ describe("format", () => {
     expect(formatPriceShort(65)).toBe("$65");
     expect(formatPriceShort(65.5)).toBe("$65.50");
   });
+  it("rounds half a cent up, whatever the binary fraction", () => {
+    expect([6.95, 8.95, 6.45, 9.95].map((price) => formatPriceShort(price / 2))).toEqual(["$3.48", "$4.48", "$3.23", "$4.98"]);
+  });
   it("wraps seasons around the new year", () => {
     expect(formatMonths([12, 1, 2])).toBe("Dec to Feb");
     expect(formatMonths([6, 7, 8])).toBe("Jun to Aug");

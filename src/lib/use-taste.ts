@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { cuts } from "./catalog";
+import { undoable } from "./toast";
 import { NO_TASTE, type Taste, type Trait, type Verdict } from "./taste";
 import type { CutId } from "./types";
 
@@ -49,9 +50,17 @@ export function setTaste(next: Taste) {
 export function rate(id: CutId, verdict: Verdict) {
   const taste = read();
   const ratings = { ...taste.ratings };
-  if (ratings[id] === verdict) delete ratings[id];
+  const before = ratings[id];
+  if (before === verdict) delete ratings[id];
   else ratings[id] = verdict;
   setTaste({ ...taste, ratings });
+  if (!before) return;
+  const name = cuts.find((c) => c.id === id)?.label ?? id;
+  undoable(before === verdict ? `Took back your rating of ${name}` : `Changed your rating of ${name}`, () => {
+    // Only this rating goes back, so what was rated since stays.
+    const now = read();
+    setTaste({ ...now, ratings: { ...now.ratings, [id]: before } });
+  });
 }
 
 const subscribe = (listener: () => void) => {

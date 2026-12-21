@@ -21,7 +21,7 @@ class Check(Model):
     per_piece: float | None
 
 
-class Place(Model):
+class RarePlace(Model):
     restaurant: Restaurant
     #: Whether the latest check found it.
     on_menu: bool
@@ -37,7 +37,7 @@ class Place(Model):
 class RareCut(Model):
     cut: str
     #: On the menu first, then by the latest sighting, then by distance.
-    places: list[Place]
+    places: list[RarePlace]
 
 
 @router.get("/rare")
@@ -46,7 +46,7 @@ def rare(services: ServicesDep, visitor: MaybeVisitorDep) -> list[RareCut]:
     origin = store.origin()
     restaurants = {r.id: r for r in store.restaurants_near(origin.lat, origin.lng, None, visitor)}
     cuts = [c.id for c in services.ontology.cuts if c.rare]
-    found: dict[str, list[Place]] = {cut: [] for cut in cuts}
+    found: dict[str, list[RarePlace]] = {cut: [] for cut in cuts}
     sightings = store.sightings(cuts, list(restaurants))
     for (cut, place), group in groupby(sightings, key=lambda s: (s.cut, s.restaurant_id)):
         checks = list(group)
@@ -54,7 +54,7 @@ def rare(services: ServicesDep, visitor: MaybeVisitorDep) -> list[RareCut]:
         if not seen:
             continue
         found[cut].append(
-            Place(
+            RarePlace(
                 restaurant=restaurants[place],
                 on_menu=checks[-1].on_menu,
                 last_checked=checks[-1].seen_on,

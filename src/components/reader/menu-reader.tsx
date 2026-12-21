@@ -6,6 +6,7 @@ import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { refreshInbox } from "@/lib/inbox";
 import { waitForJob } from "@/lib/jobs";
+import { removeLater } from "@/lib/toast";
 import { useApi } from "@/lib/use-api";
 import { visitorApi } from "@/lib/visitor";
 import { MyMenus } from "./my-menus";
@@ -43,7 +44,10 @@ function start(source: Source): Promise<Started> {
 export function MenuReader() {
   const [stage, setStage] = useState<Stage>({ step: "choose" });
   const [problem, setProblem] = useState<string | null>(null);
-  const [menus, setMenus] = useState<ImportSummary[]>([]);
+  const [saved, setMenus] = useState<ImportSummary[]>([]);
+  /** Removed, but still there to be brought back. */
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const menus = saved.filter((menu) => !hidden.has(menu.id));
 
   const health = useApi<components["schemas"]["Health"]>("/health");
   const sentToClaude = health.data?.photoReader === "claude";
@@ -87,10 +91,16 @@ export function MenuReader() {
   }
 
   async function remove(id: string) {
-    await visitorApi(`/imports/${id}`, "DELETE").catch(() => undefined);
     if (stage.step === "review" && stage.detail.id === id) setStage({ step: "choose" });
-    void loadMenus();
-    void refreshInbox();
+    const name = menus.find((menu) => menu.id === id)?.label ?? "the menu";
+    setHidden((current) => new Set(current).add(id));
+    const show = () => setHidden((current) => new Set([...current].filter((other) => other !== id)));
+    removeLater(`Removed ${name}`, show, async (leaving) => {
+      await visitorApi(`/imports/${id}`, "DELETE", undefined, undefined, leaving);
+      if (leaving) return;
+      await loadMenus();
+      void refreshInbox();
+    });
   }
 
   async function finish(saved: Saved) {
@@ -154,7 +164,7 @@ export function MenuReader() {
             {stage.saved.lines + stage.saved.packages === 1 ? "is" : "are"} in your search now, next to the sample menus.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/search" className="btn">
+            <Link href="/demo/search" className="btn">
               Search the menus
             </Link>
             <button type="button" className="btn btn-pale" onClick={() => setStage({ step: "choose" })}>

@@ -20,6 +20,7 @@ export function RareTeaser() {
     <section className="wrap grid gap-x-20 gap-y-16 py-24 md:py-36 lg:grid-cols-[1fr_20rem]">
       <div>
         <Reveal>
+          <p className="mb-3 font-medium">Demo on sample menus</p>
           <h2 className="display text-section">Gone and back again</h2>
         </Reveal>
         <p className="mt-6 max-w-xl text-lg font-light">
@@ -29,7 +30,7 @@ export function RareTeaser() {
         <div className="mt-12">
           <Sightings places={tracked[0].places} axis={timeAxis(tracked, today)} today={today} />
         </div>
-        <Link href="/rare" className="btn mt-10">
+        <Link href="/demo/rare" className="btn mt-10">
           Track the rare ones
         </Link>
       </div>
@@ -49,7 +50,7 @@ export function RareTeaser() {
           Save a craving and a plate goes up on your wall when a new menu line answers it.
         </p>
         <p className="mt-3">
-          <Link href="/alerts" className="link font-medium">
+          <Link href="/demo/alerts" className="link font-medium">
             Set an alert
           </Link>
         </p>
