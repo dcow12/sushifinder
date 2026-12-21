@@ -4,6 +4,7 @@ import { getCut } from "@/lib/catalog";
 import { formatDate, formatPriceShort, isStale, STALE_AFTER_DAYS } from "@/lib/format";
 import { formatPhone, linePrice, MENU_GAPS, priceTag, quote, safeUrl, townOf, type PlaceCard, type PlaceResult } from "@/lib/places";
 import { useToday } from "@/lib/use-today";
+import { KeepButton } from "./keep-button";
 
 const LINES = 3;
 
@@ -102,6 +103,11 @@ export function PlaceRow({
             </p>
           )}
           <Proof place={place} url={lines[0]?.url ?? packages[0]?.url} />
+          {!compact && (
+            <div className="mt-3">
+              <KeepButton id={place.id} name={place.name} short />
+            </div>
+          )}
         </div>
       </div>
     </li>
