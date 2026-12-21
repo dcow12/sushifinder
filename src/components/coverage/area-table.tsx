@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useState } from "react";
+import { areas, type AreaKind, type Coverage } from "@/lib/coverage";
+import { plural } from "@/lib/format";
+
+const FIRST = 25;
+
+/** Counts by county or city, to look a place up in. */
+export function AreaTable({ coverage }: { coverage: Coverage }) {
+  const id = useId();
+  const [kind, setKind] = useState<AreaKind>("counties");
+  const [state, setState] = useState("");
+  const [text, setText] = useState("");
+  const [all, setAll] = useState(false);
+  const found = areas(coverage, kind, state, text);
+  const shown = all ? found : found.slice(0, FIRST);
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+        <div role="group" aria-label="Count by" className="flex gap-2">
+          {(["counties", "cities"] as const).map((k) => (
+            <button key={k} type="button" className="chip min-h-11" data-on={kind === k} aria-pressed={kind === k} onClick={() => setKind(k)}>
+              {k === "counties" ? "Counties" : "Cities"}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="State" className="flex gap-2">
+          {coverage.states.map((s) => (
+            <button
+              key={s.state}
+              type="button"
+              className="chip min-h-11"
+              data-on={state === s.state}
+              aria-pressed={state === s.state}
+              aria-label={s.name}
+              onClick={() => setState(state === s.state ? "" : s.state)}
+            >
+              {s.state}
+            </button>
+          ))}
+        </div>
+        <div className="min-w-48 flex-1">
+          <label htmlFor={id} className="text-sm text-muted">
+            Name
+          </label>
+          <input
+            id={id}
+            value={text}
+            autoComplete="off"
+            onChange={(event) => setText(event.target.value)}
+            className="block min-h-11 w-full border-b-2 border-soy bg-transparent text-lg outline-none focus:border-glaze"
+          />
+        </div>
+      </div>
+      <p className="mt-4 text-sm text-muted" aria-live="polite">
+        {plural(found.length, "area")}, {found.filter((a) => !a.sushi).length} with no sushi place found
+      </p>
+      <table className="mt-3 w-full border-t border-soy text-left">
+        <thead>
+          <tr className="text-sm text-muted">
+            <th scope="col" className="py-2 font-normal">{kind === "counties" ? "County or independent city" : "Postal city"}</th>
+            <th scope="col" className="py-2 pl-4 text-right font-normal">Sushi</th>
+            <th scope="col" className="py-2 pl-4 text-right font-normal">Other Japanese</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shown.map((area) => (
+            <tr key={`${area.state}${area.name}`} className="border-t border-line">
+              <th scope="row" className="py-2.5 font-normal">
+                <Link href={`/search?near=${encodeURIComponent(`${area.name}, ${area.state}`)}`} className="link">
+                  {area.name}
+                </Link>
+                , {area.state}
+              </th>
+              <td className={`tabular py-2.5 pl-4 text-right font-medium ${area.sushi ? "" : "text-muted"}`}>{area.sushi || "None found"}</td>
+              <td className="tabular py-2.5 pl-4 text-right text-muted">{area.japanese}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {found.length > shown.length && (
+        <button type="button" className="chip mt-5 min-h-11" onClick={() => setAll(true)}>
+          Show all {found.length}
+        </button>
+      )}
+    </div>
+  );
+}

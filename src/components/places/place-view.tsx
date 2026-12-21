@@ -10,6 +10,7 @@ import type { Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useToday } from "@/lib/use-today";
 import { PriceTimeline } from "./price-timeline";
+import { Reports } from "./reports";
 
 const SOURCES: Record<string, { name: string; url: string }> = {
   osm: { name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
@@ -103,6 +104,7 @@ function Page({ data }: { data: PlacePage }) {
               </p>
             </section>
           )}
+          <Reports page={data} />
         </div>
 
         <aside aria-label="About the restaurant" className="lg:border-l lg:border-line lg:pl-8">
