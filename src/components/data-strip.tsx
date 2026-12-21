@@ -24,6 +24,6 @@ function Text() {
   const real = REAL.some((start) => path === start || path.startsWith(`${start}/`));
   if (real) return REAL_TEXT;
   return path === "/"
-    ? "Search covers real restaurants. The examples on this page are sample data"
+    ? "Search and prices are real. The demos further down use sample data"
     : "Demo page: restaurants, prices and dates here are sample data";
 }

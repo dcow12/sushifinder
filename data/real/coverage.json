@@ -7,7 +7,7 @@
   "city": "City in the postal address, not always the city around it"
  },
  "totals": {
-  "sushi": 1301,
+  "sushi": 1298,
   "japanese": 674,
   "unsure": 86,
   "closed": 44
@@ -16,7 +16,7 @@
   {
    "state": "VA",
    "name": "Virginia",
-   "sushi": 686,
+   "sushi": 684,
    "japanese": 383,
    "counties": 133,
    "countiesWithNone": 65
@@ -24,7 +24,7 @@
   {
    "state": "MD",
    "name": "Maryland",
-   "sushi": 505,
+   "sushi": 504,
    "japanese": 237,
    "counties": 24,
    "countiesWithNone": 4
@@ -135,7 +135,7 @@
    "state": "MD",
    "lat": 39.4701,
    "lng": -77.392,
-   "sushi": 21,
+   "sushi": 20,
    "japanese": 9
   },
   {
@@ -324,7 +324,7 @@
    "state": "VA",
    "lat": 38.8809,
    "lng": -77.1023,
-   "sushi": 41,
+   "sushi": 40,
    "japanese": 17
   },
   {
@@ -1431,7 +1431,7 @@
    "state": "VA",
    "lat": 36.7956,
    "lng": -76.0128,
-   "sushi": 73,
+   "sushi": 72,
    "japanese": 28
   },
   {
@@ -1472,7 +1472,7 @@
   {
    "state": "VA",
    "city": "Virginia Beach",
-   "sushi": 73,
+   "sushi": 72,
    "japanese": 28
   },
   {
@@ -2377,12 +2377,6 @@
   },
   {
    "state": "MD",
-   "city": "Ijamsville",
-   "sushi": 1,
-   "japanese": 0
-  },
-  {
-   "state": "MD",
    "city": "Jessup",
    "sushi": 1,
    "japanese": 0
@@ -2707,12 +2701,6 @@
   },
   {
    "state": "VA",
-   "city": "San francisco",
-   "sushi": 1,
-   "japanese": 0
-  },
-  {
-   "state": "VA",
    "city": "Stephens City",
    "sushi": 1,
    "japanese": 0
@@ -3020,12 +3008,13 @@
  ],
  "overlap": {
   "openstreetmap": 783,
-  "overture": 1783,
+  "overture": 1780,
   "both": 591,
-  "estimatedTotal": 2362,
+  "estimatedTotal": 2358,
   "note": "Estimated from how often both sources know a place. They are not independent, so the real number is likely higher."
  },
  "leftOut": {
+  "Its address is somewhere else": 3,
   "No source mentions sushi": 338,
   "Not listed as a place to eat": 12,
   "Outside Virginia, Maryland and D.C.": 3,

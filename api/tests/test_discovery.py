@@ -172,6 +172,21 @@ def test_a_person_settles_doubtful_names_and_closures() -> None:
     assert (still.places[0].status, still.review) == ("open", [])
 
 
+def test_an_address_from_elsewhere_goes_to_a_person() -> None:
+    centers = {"towns": [["Fairfax", "VA", 38.2, -77.8]]}
+
+    def listed(**given):
+        records = [record(**given)]
+        return build(records, [], REGIONS, TODAY, [], Decisions(), centers)
+
+    far = listed(city="San Francisco", postcode="22203", phone="+14155550100")
+    assert (far.places, [i.kind for i in far.review]) == ([], ["doubt"])
+    assert not listed(city="Fairfax", postcode="33908").places
+    # A phone kept from another state is common, and so is a village no list has.
+    assert listed(city="Fairfax", phone="+14155550100").places
+    assert listed(city="Nowhere", phone="+17035550100").places
+
+
 def test_clicks_are_kept_in_the_file(tmp_path: Path) -> None:
     [item] = run(record(source="overture", status="unknown", confidence=0.2)).review
     (tmp_path / "review.json").write_text(json.dumps([item.model_dump(by_alias=True)]))

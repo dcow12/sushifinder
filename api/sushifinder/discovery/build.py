@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -17,11 +18,13 @@ from .classify import Level, Verdict, classify, kind_of
 from .decisions import Decisions
 from .match import group, name_score, street_key, words
 from .records import SOURCES, Record
-from .regions import STATE_NAMES, County, Regions
+from .regions import LOCAL_CODES, STATE_NAMES, County, Regions
 from .sources.dc_licenses import License
 
 #: Below this, a listing that only one pooled source knows is not shown as open.
 SURE = 0.5
+#: Every ZIP code in Virginia, Maryland and D.C. starts with one of these.
+REGION_ZIPS = ("20", "21", "22", "23", "24")
 #: Lists change names and split entries, so a place gets this long to come back.
 GONE_AFTER_DAYS = 60
 
@@ -55,12 +58,14 @@ def build(
     today: date,
     previous: Iterable[Place] = (),
     decisions: Decisions | None = None,
+    centers: dict[str, Any] | None = None,
 ) -> Result:
     decisions = decisions or Decisions()
     dropped: Counter[str] = Counter()
     review: list[ReviewItem] = []
     kept: list[Record] = []
     counties: dict[str, County] = {}
+    misplaced: set[str] = set()
     for record in records:
         county = regions.county_at(record.lat, record.lng)
         if county is None:
@@ -68,6 +73,12 @@ def build(
             continue
         if record.key in decisions.left_out:
             dropped["A person left it out"] += 1
+            continue
+        elsewhere = _elsewhere(record, centers) if centers else None
+        if elsewhere and record.key not in decisions.serves_sushi:
+            review.append(_doubt(record, elsewhere))
+            misplaced.add(record.key)
+            dropped["Its address is somewhere else"] += 1
             continue
         verdict = _verdict(record, decisions)
         if verdict.doubt:
@@ -116,12 +127,24 @@ def build(
                 )
             )
     # Merged into another place, or left out by a person: not the same as vanished.
-    explained = {*owner, *decisions.left_out}
+    explained = {*owner, *decisions.left_out, *misplaced}
     vanished = [p for p in previous if not set(_keys(p)) <= explained]
     places += _missing(vanished, places, today)
     places.sort(key=lambda p: (p.state, p.county, p.name.lower(), p.id))
     review = sorted({item.id: item for item in review}.values(), key=lambda i: (i.kind, i.id))
     return Result(places, review, coverage(places, regions, today, dropped), dropped)
+
+
+def _elsewhere(record: Record, centers: dict[str, Any]) -> str | None:
+    """What is wrong when an address is from another part of the country than its point."""
+    code = (record.postcode or "")[:5]
+    if code.isdigit() and len(code) == 5 and not code.startswith(REGION_ZIPS):
+        return "It is on the map here, but its ZIP code is outside the region"
+    towns = {town[0].lower() for town in centers["towns"]}
+    area = re.sub(r"\D", "", record.phone or "")[-10:][:3]
+    if record.city and record.city.lower() not in towns and area and area not in LOCAL_CODES:
+        return "It is on the map here, but its town and phone number are from somewhere else"
+    return None
 
 
 def _verdict(record: Record, decisions: Decisions) -> Verdict:

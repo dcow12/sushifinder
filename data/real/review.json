@@ -13,6 +13,32 @@
   "city": "Glen Burnie"
  },
  {
+  "id": "2bf0db3a63",
+  "kind": "doubt",
+  "reason": "It is on the map here, but its ZIP code is outside the region",
+  "names": [
+   "Mahi Sushi Thai Cuisine & Pho"
+  ],
+  "places": [],
+  "records": [
+   "overture:58d5c576-f9a2-4b59-a938-79c18cca49f2"
+  ],
+  "city": "Virginia Beach"
+ },
+ {
+  "id": "419ccd2e57",
+  "kind": "doubt",
+  "reason": "It is on the map here, but its town and phone number are from somewhere else",
+  "names": [
+   "Zen Daddy T Productions"
+  ],
+  "places": [],
+  "records": [
+   "overture:7028cf1d-1378-44e3-9123-53491659074e"
+  ],
+  "city": "Ijamsville"
+ },
+ {
   "id": "42068e45c0",
   "kind": "doubt",
   "reason": "The name says sushi, the category does not",
@@ -37,6 +63,19 @@
    "overture:75b0e2de-6451-4f2c-b8f7-fc921905f6cd"
   ],
   "city": "Arlington"
+ },
+ {
+  "id": "6aec95a5fc",
+  "kind": "doubt",
+  "reason": "It is on the map here, but its town and phone number are from somewhere else",
+  "names": [
+   "Okoze Sushi (Russian Hills)"
+  ],
+  "places": [],
+  "records": [
+   "overture:5eecdb75-cb69-40bd-9ee5-218453602c03"
+  ],
+  "city": "San francisco"
  },
  {
   "id": "7006962434",

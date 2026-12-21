@@ -15,6 +15,13 @@ STATE_NAMES = {"VA": "Virginia", "MD": "Maryland", "DC": "Washington, D.C."}
 
 Ring = list[tuple[float, float]]
 
+#: Virginia, Maryland and D.C., with the toll-free ones, which say nothing.
+LOCAL_CODES = frozenset(
+    "276 434 540 571 686 703 757 804 826 948 "
+    "227 240 301 410 443 667 202 771 "
+    "800 833 844 855 866 877 888".split()
+)
+
 
 @dataclass(frozen=True)
 class County:

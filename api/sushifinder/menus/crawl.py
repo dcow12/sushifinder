@@ -20,6 +20,7 @@ from urllib.parse import urldefrag, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
+from ..discovery.regions import LOCAL_CODES
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.models import MenuStatus, Place
 
@@ -77,12 +78,6 @@ class Pace:
 
 
 PHONE = re.compile(r"(?<!\d)\(?([2-9]\d{2})\)?[-. ]\s?[2-9]\d{2}[-. ]\d{4}(?!\d)")
-#: Virginia, Maryland and D.C., with the toll-free ones, which say nothing.
-LOCAL_CODES = frozenset(
-    "276 434 540 571 686 703 757 804 826 948 "
-    "227 240 301 410 443 667 202 771 "
-    "800 833 844 855 866 877 888".split()
-)
 
 
 class Cache:

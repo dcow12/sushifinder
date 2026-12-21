@@ -62,6 +62,7 @@ def main() -> None:
 
     options.out.mkdir(parents=True, exist_ok=True)
     path = options.out / "places.jsonl"
+    centers = fetch_centers(options.cache, regions)
     with open_store(get_settings().database_url) as store:
         store.migrate()
         decided = collect(options.out, store)
@@ -70,13 +71,14 @@ def main() -> None:
         [d.model_dump(by_alias=True, exclude_none=True) for d in decided],
     )
     log.info("decisions by a person: %d", len(decided))
-    result = build(records, licenses, regions, date.today(), read_places(path), Decisions(decided))
+    result = build(
+        records, licenses, regions, date.today(), read_places(path), Decisions(decided), centers
+    )
     lines = [p.model_dump_json(by_alias=True, exclude_none=True) for p in result.places]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     review = [i.model_dump(by_alias=True, exclude_none=True) for i in result.review]
     write_json(options.out / "review.json", review)
     write_json(options.out / "coverage.json", result.coverage)
-    centers = fetch_centers(options.cache, regions)
     text = json.dumps(centers, separators=(",", ":"), ensure_ascii=False)
     (options.out / "centers.json").write_text(text + "\n", encoding="utf-8")
 
