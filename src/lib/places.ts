@@ -90,7 +90,7 @@ export const MENU_GAPS: Record<Exclude<MenuStatus, "read">, string> = {
   blocked: "Its site asks software not to read it",
   unreachable: "Its site did not answer",
   elsewhere: "The site linked to it only gives phone numbers from outside this area",
-  gone: "Its web address no longer exists, so it may have closed",
+  gone: "Its web address no longer works, so it may have closed",
   "no-site": "No site of its own is known",
   unread: "Menu not read yet",
 };

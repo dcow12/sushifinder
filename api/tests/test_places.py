@@ -338,6 +338,16 @@ def test_each_cut_with_its_best_line_on_a_real_menu(real: RealData) -> None:
     assert [c.best.place.id for c in cuts_on_menus(real, dc).cuts] == ["chou"]
 
 
+def test_nobody_is_sent_to_a_dead_or_wrong_address(real: RealData) -> None:
+    spots = {"fine": "read", "lapsed": "gone", "namesake": "elsewhere"}
+    real.replace(
+        [place(id, DC, "11001", website=f"https://{id}.example") for id in spots],
+        [PlaceMenu(place=id, status=status) for id, status in spots.items()],
+    )
+    assert [c.id for c in real.cards() if c.website] == ["fine"]
+    assert real.place("lapsed").website is None
+
+
 def states(result) -> dict[str, str]:
     return {w.wish: w.state for w in result.wishes}
 

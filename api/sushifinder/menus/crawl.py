@@ -20,6 +20,8 @@ from urllib.parse import urldefrag, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
+from ..discovery.match import words
+from ..discovery.records import NOT_OWN_SITES
 from ..discovery.regions import LOCAL_CODES
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.models import MenuStatus, Place
@@ -77,6 +79,7 @@ class Pace:
         self._sleep(start - now)
 
 
+GAMBLING = re.compile(r"\b(?:slot (?:gacor|online)|slot\s?88|casino|togel|judi|sportsbook)\b")
 PHONE = re.compile(r"(?<!\d)\(?([2-9]\d{2})\)?[-. ]\s?[2-9]\d{2}[-. ]\d{4}(?!\d)")
 
 
@@ -111,6 +114,25 @@ class Cache:
         known = {"asked": url, "url": page.url, "type": page.content_type}
         about.write_text(json.dumps(known), encoding="utf-8")
         return page
+
+
+def taken_over(place: Place, site: Site) -> bool:
+    """Whether the address now shows something that has nothing to do with the restaurant.
+
+    Lapsed addresses get bought, often for gambling pages, and visitors must not be sent there.
+    """
+    html = [page for page in site.pages if "pdf" not in page.content_type]
+    if not html:
+        return False
+    text = " ".join(_text(page) for page in html).lower()
+    name = [word for word in words(place.name) if len(word) > 2]
+    phone = re.sub(r"\D", "", place.phone or "")[-10:]
+    if any(word in text for word in name) or (place.city and place.city.lower() in text):
+        return False
+    if phone and phone in re.sub(r"\D", "", text):
+        return False
+    moved = _host(html[0].url) != _host(place.website or "")
+    return moved or GAMBLING.search(text) is not None
 
 
 def elsewhere(place: Place, site: Site) -> bool:
@@ -158,7 +180,7 @@ def visit(start: str, fetcher: PageFetcher, cache: Cache) -> Site:
             page = cache.get(url, fetcher.fetch)
         except FetchRefused:
             continue
-        if _host(page.url) != site:
+        if _host(page.url) != site and "pdf" not in page.content_type:
             continue
         seen.add(_same(page.url))
         pages.append(page)
@@ -200,12 +222,24 @@ def _links(page: Page) -> list[tuple[str, str]]:
     return found
 
 
+def _own_file(url: str, text: str) -> bool:
+    """A menu PDF that the site links to, kept on its builder's file server."""
+    path, host = urlsplit(url).path, _host(url)
+    if not path.lower().endswith(".pdf"):
+        return False
+    if any(host == other or host.endswith(f".{other}") for other in NOT_OWN_SITES):
+        return False
+    return MENU_LINK.search(f"{text} {path.rsplit('/', 1)[-1]}") is not None
+
+
 def _menu_links(links: list[tuple[str, str]], site: str) -> list[str]:
     """Links to menu pages of the same site, the most telling first."""
     scored: dict[str, int] = {}
     for url, text in links:
         path = urlsplit(url).path
-        if _host(url) != site or OTHER_LINK.search(url) or OTHER_LINK.search(text):
+        if _host(url) != site and not _own_file(url, text):
+            continue
+        if OTHER_LINK.search(url) or OTHER_LINK.search(text):
             continue
         score = 2 * bool(MENU_LINK.search(text)) + bool(MENU_LINK.search(path))
         score += 2 * bool(re.search(r"sushi|sashimi|nigiri|a la carte", f"{text} {path}", re.I))

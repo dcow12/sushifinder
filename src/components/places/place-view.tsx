@@ -108,7 +108,11 @@ function Page({ data }: { data: PlacePage }) {
               <p className="mt-2 max-w-xl text-muted">
                 {menu.status !== "read" && `${MENU_GAPS[menu.status]}. `}
                 {place.level === "japanese" && "No source says it serves sushi. "}
-                Its own site or a phone call will tell you what is on today.
+                {site
+                  ? "Its own site or a phone call will tell you what is on today."
+                  : place.phone
+                    ? "A phone call will tell you what is on today."
+                    : "We have no working site or phone number for it."}
               </p>
             </section>
           )}

@@ -249,3 +249,37 @@ def test_a_site_of_a_namesake_elsewhere_is_not_its_menu() -> None:
     assert not says("Another branch: (571) 555-0123")
     # A site without any number is no proof of anything.
     assert not says("Tuna roll 8.00")
+
+
+def test_an_address_that_was_taken_over_is_not_its_site() -> None:
+    from sushifinder.menus.crawl import Site, taken_over
+
+    here = SimpleNamespace(
+        name="Takohachi",
+        phone="+17035550100",
+        city="Arlington",
+        website="https://takohachi.example",
+    )
+
+    def shows(text: str, url: str = "https://limo.example/about") -> bool:
+        return taken_over(here, Site("read", None, [Page(url, "text/html", text.encode())]))
+
+    assert shows("Daftar situs slot gacor hari ini")
+    assert shows("Best limousines in town")
+    assert not shows("Takohachi has a new address on the web")
+    assert not shows("Call (703) 555-0100")
+    # On its own address, a page without the name is only suspect when it is about gambling.
+    assert not shows("Welcome", "https://www.takohachi.example/")
+    assert shows("Best online casino", "https://takohachi.example/")
+
+
+def test_a_menu_pdf_on_a_file_server_is_followed() -> None:
+    from sushifinder.menus.crawl import _menu_links
+
+    links = [
+        ("https://cdn.example/files/Dinner-Menu.pdf", "Dinner"),
+        ("https://cdn.example/files/terms.pdf", "Terms"),
+        ("https://other.example/menu", "Menu"),
+        ("https://www.yelp.com/menu.pdf", "Menu"),
+    ]
+    assert _menu_links(links, "sushi.example") == ["https://cdn.example/files/Dinner-Menu.pdf"]

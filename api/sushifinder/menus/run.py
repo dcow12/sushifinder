@@ -29,7 +29,7 @@ from ..ontology import Ontology
 from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.models import Place, PlaceMenu, PricePoint
-from .crawl import USER_AGENT, Cache, Pace, Site, elsewhere, visit
+from .crawl import USER_AGENT, Cache, Pace, Site, elsewhere, taken_over, visit
 from .extract import Doubt, extract, page_lines
 from .render import Renderer, find_browser
 
@@ -106,6 +106,10 @@ def read_site(
         return [PlaceMenu(place=p.id, status=site.status, note=site.note) for p in places], []
     menus, doubts = [], []
     for place in places:
+        if taken_over(place, site):
+            note = "Its web address now leads to a site that does not mention it."
+            menus.append(PlaceMenu(place=place.id, status="gone", note=note, read_on=today))
+            continue
         if elsewhere(place, site):
             note = "The site linked to it only gives numbers from somewhere else."
             urls = [site.pages[0].url]

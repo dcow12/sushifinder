@@ -19,6 +19,9 @@ from .models import MenuSummary, Place, PlaceCard, PlaceLine, PlaceMenu, PlacePa
 
 FILES = ("places.jsonl", "menus.jsonl", "prices.jsonl")
 
+#: The address is dead, was taken over, or belongs to a restaurant somewhere else.
+NO_LINK = ("gone", "elsewhere")
+
 
 class RealData:
     def __init__(self, store: Store) -> None:
@@ -53,6 +56,9 @@ class RealData:
             for place in places:
                 menu = by_place.get(place.id)
                 unread = "unread" if place.website else "no-site"
+                if menu and menu.status in NO_LINK:
+                    # The file keeps the address. Visitors are not sent there.
+                    place = place.model_copy(update={"website": None, "menu_url": None})
                 db.run(
                     "INSERT INTO places (id, name, lat, lng, state, county, level, status, kind, "
                     "menu_status, menu_read_on, menu_note, data) "
