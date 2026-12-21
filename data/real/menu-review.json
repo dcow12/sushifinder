@@ -4590,6 +4590,26 @@
   "pieces": null
  },
  {
+  "place": "matsutake-sushi-arlington",
+  "text": "Kani / imitation crab",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://matsutakesushi.com/menu",
+  "cut": "kani",
+  "price": null,
+  "pieces": null
+ },
+ {
+  "place": "matsutake-sushi-arlington",
+  "text": "Kani / imitation crab",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://matsutakesushi.com/menu",
+  "cut": "kani",
+  "price": null,
+  "pieces": null
+ },
+ {
   "place": "oasis-the-listening-bar-arlington",
   "text": "SALMON & IKURA  $18",
   "name": "Salmon & Ikura",
@@ -4961,6 +4981,26 @@
  },
  {
   "place": "ariake-japanese-reston",
+  "text": "Kani / (imitation crab meat) / (scallop) / (surf clam)",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://ariakerestaurant.com/reston-menu",
+  "cut": "kani",
+  "price": null,
+  "pieces": 1
+ },
+ {
+  "place": "ariake-japanese-reston",
+  "text": "Kani / (imitation crab meat) / (scallop) / (surf clam)",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://ariakerestaurant.com/reston-menu",
+  "cut": "kani",
+  "price": null,
+  "pieces": 1
+ },
+ {
+  "place": "ariake-japanese-reston",
   "text": "+ Sashimi (3 Tuna & 2 Salmon)*",
   "name": "Tuna & Salmon",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -4968,6 +5008,26 @@
   "cut": "maguro",
   "price": 2.0,
   "pieces": null
+ },
+ {
+  "place": "ariake-japanese-reston",
+  "text": "Kani / (imitation crab meat) / (scallop) / (surf clam)",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://ariakerestaurant.com/fairfax-location",
+  "cut": "kani",
+  "price": null,
+  "pieces": 1
+ },
+ {
+  "place": "ariake-japanese-reston",
+  "text": "Kani / (imitation crab meat) / (scallop) / (surf clam)",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://ariakerestaurant.com/fairfax-location",
+  "cut": "kani",
+  "price": null,
+  "pieces": 1
  },
  {
   "place": "cafe-ile-mclean",
@@ -5547,6 +5607,26 @@
   "url": "https://gomatsu.com/wp-content/uploads/2025/09/Matsu-Dinner-Menuupdated.pdf",
   "cut": "ika",
   "price": 8.99,
+  "pieces": null
+ },
+ {
+  "place": "matsutake-sushi-and-sake-bar-reston",
+  "text": "Kani / imitation crab",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://matsutakesushi.com/menu",
+  "cut": "kani",
+  "price": null,
+  "pieces": null
+ },
+ {
+  "place": "matsutake-sushi-and-sake-bar-reston",
+  "text": "Kani / imitation crab",
+  "name": "Kani",
+  "why": "The description names imitation crab; confirm the item",
+  "url": "https://matsutakesushi.com/menu",
+  "cut": "kani",
+  "price": null,
   "pieces": null
  },
  {

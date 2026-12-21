@@ -23,6 +23,7 @@ from .ayce import Offer, read_offers, sold_at
 UNSURE_COUNT = "The menu does not say how many pieces"
 NO_PRICE = "No price found"
 MARKET = "Market price"
+CRAB_CONFLICT = "The description names imitation crab; confirm the item"
 #: Most a single order of nigiri, sashimi or one roll plausibly costs.
 MOST = 75.0
 #: Above this, a price without a piece count is more often a dish number or calories.
@@ -210,7 +211,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
             if fish[item.source] > 1 and _one_plate(item):
                 why = "One price for several fish, which may be a plate"
             if why:
-                if item.cut and item.price and why != "dish":
+                if item.cut and why != "dish" and (item.price is not None or why == CRAB_CONFLICT):
                     pieces = item.pieces if item.pieces_stated else None
                     guess = (_tidy(item.name), why, page.url, item.cut, item.price, pieces)
                     result.doubts.append(Doubt(item.source[:200], *guess))
@@ -252,7 +253,7 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
         and item.cut == "kani"
         and re.search(r"\b(?:imitation crab|surimi|kanikama)\b", normalize(item.source))
     ):
-        return "The description names imitation crab; confirm the item"
+        return CRAB_CONFLICT
     if raw and (KITCHEN.search(plain) or FRIED.search(item.source)):
         return "dish"
     if raw and DASH.search(item.source) and not DASH.search(item.name) and DISH.search(item.source):

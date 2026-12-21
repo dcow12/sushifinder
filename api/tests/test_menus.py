@@ -533,3 +533,10 @@ def test_crab_with_a_conflicting_description_waits_for_review(reader: MenuReader
     assert found(reader, "Nigiri (2 pcs)\nImitation crab $6") == [
         ("kanikama", "nigiri", 6, 2),
     ]
+
+
+def test_an_unpriced_crab_conflict_is_still_sent_to_review(reader: MenuReader) -> None:
+    result = read(reader, "Nigiri\nKani\nimitation crab")
+    assert result.lines == []
+    assert len(result.doubts) == 1
+    assert result.doubts[0].price is None
