@@ -2932,6 +2932,239 @@
         ],
         "title": "PieceResult"
       },
+      "Place": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "county": {
+            "type": "string",
+            "title": "County"
+          },
+          "countyName": {
+            "type": "string",
+            "title": "Countyname"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "postcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postcode"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          },
+          "menuUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menuurl"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "sushi",
+              "japanese"
+            ],
+            "title": "Level"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "unsure",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "statusNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statusnote"
+          },
+          "dineIn": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dinein"
+          },
+          "takeout": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Takeout"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "facts": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "osm",
+                "overture",
+                "dc-bbl"
+              ]
+            },
+            "type": "object",
+            "title": "Facts"
+          },
+          "firstSeen": {
+            "type": "string",
+            "title": "Firstseen"
+          },
+          "lastChecked": {
+            "type": "string",
+            "title": "Lastchecked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lng",
+          "state",
+          "county",
+          "countyName",
+          "level",
+          "evidence",
+          "status",
+          "sources",
+          "facts",
+          "firstSeen",
+          "lastChecked"
+        ],
+        "title": "Place"
+      },
       "PlaceCard": {
         "properties": {
           "id": {
@@ -3481,7 +3714,7 @@
       "PlacePage": {
         "properties": {
           "place": {
-            "$ref": "#/components/schemas/sushifinder__real__models__Place"
+            "$ref": "#/components/schemas/Place"
           },
           "menu": {
             "$ref": "#/components/schemas/PlaceMenu"
@@ -3774,7 +4007,7 @@
           },
           "places": {
             "items": {
-              "$ref": "#/components/schemas/sushifinder__routes__rare__Place"
+              "$ref": "#/components/schemas/RarePlace"
             },
             "type": "array",
             "title": "Places"
@@ -3786,6 +4019,51 @@
           "places"
         ],
         "title": "RareCut"
+      },
+      "RarePlace": {
+        "properties": {
+          "restaurant": {
+            "$ref": "#/components/schemas/Restaurant"
+          },
+          "onMenu": {
+            "type": "boolean",
+            "title": "Onmenu"
+          },
+          "lastChecked": {
+            "type": "string",
+            "title": "Lastchecked"
+          },
+          "lastSeen": {
+            "type": "string",
+            "title": "Lastseen"
+          },
+          "perPiece": {
+            "type": "number",
+            "title": "Perpiece"
+          },
+          "menuText": {
+            "type": "string",
+            "title": "Menutext"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "restaurant",
+          "onMenu",
+          "lastChecked",
+          "lastSeen",
+          "perPiece",
+          "menuText",
+          "checks"
+        ],
+        "title": "RarePlace"
       },
       "ReadIn": {
         "properties": {
@@ -4480,284 +4758,6 @@
         ],
         "title": "Where",
         "description": "The place a search is about."
-      },
-      "sushifinder__real__models__Place": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "lat": {
-            "type": "number",
-            "title": "Lat"
-          },
-          "lng": {
-            "type": "number",
-            "title": "Lng"
-          },
-          "state": {
-            "type": "string",
-            "title": "State"
-          },
-          "county": {
-            "type": "string",
-            "title": "County"
-          },
-          "countyName": {
-            "type": "string",
-            "title": "Countyname"
-          },
-          "city": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "City"
-          },
-          "postcode": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Postcode"
-          },
-          "street": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Street"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone"
-          },
-          "website": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Website"
-          },
-          "menuUrl": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Menuurl"
-          },
-          "hours": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hours"
-          },
-          "kind": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kind"
-          },
-          "level": {
-            "type": "string",
-            "enum": [
-              "sushi",
-              "japanese"
-            ],
-            "title": "Level"
-          },
-          "evidence": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Evidence"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "open",
-              "unsure",
-              "closed"
-            ],
-            "title": "Status"
-          },
-          "statusNote": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Statusnote"
-          },
-          "dineIn": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dinein"
-          },
-          "takeout": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Takeout"
-          },
-          "delivery": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Delivery"
-          },
-          "sources": {
-            "items": {
-              "$ref": "#/components/schemas/SourceRef"
-            },
-            "type": "array",
-            "title": "Sources"
-          },
-          "facts": {
-            "additionalProperties": {
-              "type": "string",
-              "enum": [
-                "osm",
-                "overture",
-                "dc-bbl"
-              ]
-            },
-            "type": "object",
-            "title": "Facts"
-          },
-          "firstSeen": {
-            "type": "string",
-            "title": "Firstseen"
-          },
-          "lastChecked": {
-            "type": "string",
-            "title": "Lastchecked"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "lat",
-          "lng",
-          "state",
-          "county",
-          "countyName",
-          "level",
-          "evidence",
-          "status",
-          "sources",
-          "facts",
-          "firstSeen",
-          "lastChecked"
-        ],
-        "title": "Place"
-      },
-      "sushifinder__routes__rare__Place": {
-        "properties": {
-          "restaurant": {
-            "$ref": "#/components/schemas/Restaurant"
-          },
-          "onMenu": {
-            "type": "boolean",
-            "title": "Onmenu"
-          },
-          "lastChecked": {
-            "type": "string",
-            "title": "Lastchecked"
-          },
-          "lastSeen": {
-            "type": "string",
-            "title": "Lastseen"
-          },
-          "perPiece": {
-            "type": "number",
-            "title": "Perpiece"
-          },
-          "menuText": {
-            "type": "string",
-            "title": "Menutext"
-          },
-          "checks": {
-            "items": {
-              "$ref": "#/components/schemas/Check"
-            },
-            "type": "array",
-            "title": "Checks"
-          }
-        },
-        "type": "object",
-        "required": [
-          "restaurant",
-          "onMenu",
-          "lastChecked",
-          "lastSeen",
-          "perPiece",
-          "menuText",
-          "checks"
-        ],
-        "title": "Place"
       }
     }
   }

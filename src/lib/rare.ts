@@ -5,7 +5,7 @@ import { daysBetween, formatMonths, MONTHS } from "./format";
 import type { Catalog, Cut } from "./types";
 
 export type RareCut = components["schemas"]["RareCut"];
-export type Place = components["schemas"]["Place"];
+export type Place = components["schemas"]["RarePlace"];
 export type Check = components["schemas"]["Check"];
 
 interface Sighting extends Check {

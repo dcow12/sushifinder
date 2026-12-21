@@ -939,6 +939,69 @@ export interface components {
             /** Perpiece */
             perPiece: number;
         };
+        /** Place */
+        Place: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** State */
+            state: string;
+            /** County */
+            county: string;
+            /** Countyname */
+            countyName: string;
+            /** City */
+            city?: string | null;
+            /** Postcode */
+            postcode?: string | null;
+            /** Street */
+            street?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Menuurl */
+            menuUrl?: string | null;
+            /** Hours */
+            hours?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "sushi" | "japanese";
+            /** Evidence */
+            evidence: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "unsure" | "closed";
+            /** Statusnote */
+            statusNote?: string | null;
+            /** Dinein */
+            dineIn?: boolean | null;
+            /** Takeout */
+            takeout?: boolean | null;
+            /** Delivery */
+            delivery?: boolean | null;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
+            /** Facts */
+            facts: {
+                [key: string]: "osm" | "overture" | "dc-bbl";
+            };
+            /** Firstseen */
+            firstSeen: string;
+            /** Lastchecked */
+            lastChecked: string;
+        };
         /**
          * PlaceCard
          * @description A restaurant in a list.
@@ -1124,7 +1187,7 @@ export interface components {
         };
         /** PlacePage */
         PlacePage: {
-            place: components["schemas"]["sushifinder__real__models__Place"];
+            place: components["schemas"]["Place"];
             menu: components["schemas"]["PlaceMenu"];
             /** Prices */
             prices: components["schemas"]["PricePoint"][];
@@ -1224,7 +1287,23 @@ export interface components {
             /** Cut */
             cut: string;
             /** Places */
-            places: components["schemas"]["sushifinder__routes__rare__Place"][];
+            places: components["schemas"]["RarePlace"][];
+        };
+        /** RarePlace */
+        RarePlace: {
+            restaurant: components["schemas"]["Restaurant"];
+            /** Onmenu */
+            onMenu: boolean;
+            /** Lastchecked */
+            lastChecked: string;
+            /** Lastseen */
+            lastSeen: string;
+            /** Perpiece */
+            perPiece: number;
+            /** Menutext */
+            menuText: string;
+            /** Checks */
+            checks: components["schemas"]["Check"][];
         };
         /** ReadIn */
         ReadIn: {
@@ -1450,85 +1529,6 @@ export interface components {
             lat: number;
             /** Lng */
             lng: number;
-        };
-        /** Place */
-        sushifinder__real__models__Place: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Lat */
-            lat: number;
-            /** Lng */
-            lng: number;
-            /** State */
-            state: string;
-            /** County */
-            county: string;
-            /** Countyname */
-            countyName: string;
-            /** City */
-            city?: string | null;
-            /** Postcode */
-            postcode?: string | null;
-            /** Street */
-            street?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Website */
-            website?: string | null;
-            /** Menuurl */
-            menuUrl?: string | null;
-            /** Hours */
-            hours?: string | null;
-            /** Kind */
-            kind?: string | null;
-            /**
-             * Level
-             * @enum {string}
-             */
-            level: "sushi" | "japanese";
-            /** Evidence */
-            evidence: string[];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "open" | "unsure" | "closed";
-            /** Statusnote */
-            statusNote?: string | null;
-            /** Dinein */
-            dineIn?: boolean | null;
-            /** Takeout */
-            takeout?: boolean | null;
-            /** Delivery */
-            delivery?: boolean | null;
-            /** Sources */
-            sources: components["schemas"]["SourceRef"][];
-            /** Facts */
-            facts: {
-                [key: string]: "osm" | "overture" | "dc-bbl";
-            };
-            /** Firstseen */
-            firstSeen: string;
-            /** Lastchecked */
-            lastChecked: string;
-        };
-        /** Place */
-        sushifinder__routes__rare__Place: {
-            restaurant: components["schemas"]["Restaurant"];
-            /** Onmenu */
-            onMenu: boolean;
-            /** Lastchecked */
-            lastChecked: string;
-            /** Lastseen */
-            lastSeen: string;
-            /** Perpiece */
-            perPiece: number;
-            /** Menutext */
-            menuText: string;
-            /** Checks */
-            checks: components["schemas"]["Check"][];
         };
     };
     responses: never;
