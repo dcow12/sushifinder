@@ -40,8 +40,9 @@ WORDS: dict[str, tuple[str, str]] = {
         ("preparation", "raw"): "raw uncooked",
         ("preparation", "cooked"): "cooked",
         ("preparation", "torched"): "torched aburi seared flamed",
-        ("preparation", "cured"): "cured pickled",
-        ("preparation", "grilled"): "grilled broiled",
+        ("preparation", "cured"): "cured pickled marinated",
+        ("preparation", "grilled"): "grilled broiled barbecue barbecued bbq",
+        ("preparation", "smoked"): "smoked",
     }.items()
     for word in words.split()
 }

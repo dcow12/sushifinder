@@ -6,7 +6,7 @@ export type CutId = string;
 export type Neta =
   | "otoro" | "chutoro" | "akami" | "negitoro" | "albacore" | "salmon" | "hamachi"
   | "uni" | "ikura" | "hotate" | "amaebi" | "ebi" | "unagi" | "saba" | "whitefish"
-  | "kinmedai" | "nodoguro" | "wagyu" | "tamago" | "tako" | "ika";
+  | "kinmedai" | "nodoguro" | "wagyu" | "tamago" | "tako" | "ika" | "kani";
 
 export interface Season {
   /** Calendar months, 1 to 12. */
@@ -32,6 +32,8 @@ export interface Cut {
   look: string;
   season?: Season | null;
   rare?: boolean;
+  /** Stands for a menu that says only "tuna" or "toro". */
+  unspecified?: boolean;
   related: CutId[];
 }
 
@@ -42,6 +44,8 @@ export interface CutGroup {
   cuts: CutId[];
   related: CutId[];
   note: string;
+  /** The cut a menu means when it gives only the name of the group. */
+  plain?: CutId | null;
   /** Qualifiers narrow the other words: "bluefin" in "bluefin fatty tuna". */
   qualifier?: boolean;
 }

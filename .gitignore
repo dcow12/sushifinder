@@ -48,3 +48,4 @@ __pycache__/
 /api/.venv/
 /api/.data/
 /api/.models/
+/api/.cache/

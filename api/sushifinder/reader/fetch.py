@@ -21,10 +21,14 @@ from string import punctuation
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
+from ..tls import trusted_context
+
 AGENT = "SushiFinder"
 USER_AGENT = f"{AGENT}/0.1 (reads one menu page when a visitor asks)"
 MAX_BYTES = 2_000_000
+MAX_PDF_BYTES = 8_000_000
 MAX_ROBOTS_BYTES = 500_000
+PAGES = ("text/html", "application/xhtml", "text/plain")
 TOTAL_SECONDS = 15.0
 STEP_SECONDS = 6.0
 MAX_REDIRECTS = 4
@@ -44,6 +48,8 @@ class Page:
     url: str
     content_type: str
     body: bytes
+    #: Actual fetch day when loaded from the menu crawler cache.
+    fetched_on: str | None = None
 
     @property
     def text(self) -> str:
@@ -83,15 +89,24 @@ class PageFetcher:
         resolver: Resolver = resolve,
         allowed: Callable[[str], bool] = is_public,
         ports: dict[str, int] | None = None,
+        user_agent: str = USER_AGENT,
+        pdf: bool = False,
+        crawl_delay: Callable[[str, float], None] | None = None,
     ) -> None:
         # Tests replace these to reach a server on this machine. Nothing else should.
         self._resolve = resolver
         self._allowed = allowed
         self._ports = ports or PORTS
+        self._user_agent = user_agent
+        self._kinds = PAGES + (("application/pdf",) if pdf else ())
+        self._limit = MAX_PDF_BYTES if pdf else MAX_BYTES
+        self._robots_seen: dict[str, RobotFileParser] = {}
+        self._crawl_delay = crawl_delay
 
     def fetch(self, url: str) -> Page:
         deadline = time.monotonic() + TOTAL_SECONDS
-        robots: dict[str, RobotFileParser] = {}
+        # A visitor's single request reads the rules fresh. A crawl reads them once per site.
+        robots = self._robots_seen if self._crawl_delay else {}
         for _ in range(MAX_REDIRECTS + 1):
             url = self._check(url)
             parts = urlsplit(url)
@@ -100,14 +115,17 @@ class PageFetcher:
                 robots[site] = self._robots(site, deadline)
             if not robots[site].can_fetch(AGENT, url):
                 raise FetchRefused("This site asks automated readers to stay out (robots.txt).")
-            status, headers, body = self._get(url, deadline, MAX_BYTES)
+            if self._crawl_delay:
+                self._crawl_delay(parts.netloc, float(robots[site].crawl_delay(AGENT) or 0))
+                deadline = time.monotonic() + TOTAL_SECONDS
+            status, headers, body = self._get(url, deadline, self._limit)
             if status in (301, 302, 303, 307, 308) and headers.get("location"):
                 url = urljoin(url, headers["location"])
                 continue
             if status != 200:
                 raise FetchRefused(f"The page answered with status {status}.")
             kind = headers.get("content-type", "").lower()
-            if not kind.startswith(("text/html", "application/xhtml", "text/plain")):
+            if not kind.startswith(self._kinds):
                 raise FetchRefused(
                     "This link is not a web page. For a PDF or image, take a screenshot "
                     "and use it as a photo."
@@ -181,8 +199,8 @@ class PageFetcher:
                 path,
                 headers={
                     "Host": parts.netloc,
-                    "User-Agent": USER_AGENT,
-                    "Accept": "text/html,text/plain;q=0.8",
+                    "User-Agent": self._user_agent,
+                    "Accept": ",".join(self._kinds) + ";q=0.9",
                     "Accept-Encoding": "identity",
                     "Connection": "close",
                 },
@@ -221,7 +239,7 @@ class PageFetcher:
             if not secure:
                 return raw
             try:
-                return ssl.create_default_context().wrap_socket(raw, server_hostname=host)
+                return trusted_context().wrap_socket(raw, server_hostname=host)
             except OSError as error:
                 raw.close()
                 if isinstance(error, ssl.SSLCertVerificationError):

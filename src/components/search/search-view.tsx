@@ -60,7 +60,7 @@ export function SearchView() {
 
   // The tab, the history list and a bookmark then say what was searched for.
   useEffect(() => {
-    document.title = query ? `${query} | Search | SushiFinder` : "Search | SushiFinder";
+    document.title = query ? `${query} | Search | SushiFinder` : "Sample search | SushiFinder";
   }, [query]);
 
   const [draft, setDraft] = useState(query);
@@ -101,16 +101,16 @@ export function SearchView() {
 
   return (
     <div className="wrap pb-28 pt-8 md:pt-12">
-      <h1 className="sr-only">Search sushi by craving</h1>
+      <h1 className="font-medium text-muted">Sample search, on invented menus. <Link href="/search" className="link">Search real restaurants</Link></h1>
       <form
         role="search"
-        action="/search"
+        action="/demo/search"
         onSubmit={(event) => {
           event.preventDefault();
           (document.activeElement as HTMLElement | null)?.blur();
         }}
       >
-        <label htmlFor="q" className="text-muted">
+        <label htmlFor="q" className="mt-6 block text-muted">
           What are you craving?
         </label>
         <div className="relative">
@@ -277,7 +277,7 @@ export function SearchView() {
           {query && answerable && filters.mode !== "ayce" && !(waiting && needsMeaning) && (
             <p className="mt-8 text-lg font-light">
               Not what you hoped for?{" "}
-              <Link href={`/alerts?${writeSearchParams(query, filters)}`} className="link font-medium">
+              <Link href={`/demo/alerts?${writeSearchParams(query, filters)}`} className="link font-medium">
                 Get an alert when a new line answers this
               </Link>
             </p>
@@ -344,7 +344,7 @@ function Empty({
           <ul className="mt-3 flex flex-wrap gap-2">
             {TRY_INSTEAD.map((example) => (
               <li key={example}>
-                <Link href={`/search?q=${encodeURIComponent(example)}`} className="chip">
+                <Link href={`/demo/search?q=${encodeURIComponent(example)}`} className="chip">
                   {example}
                 </Link>
               </li>

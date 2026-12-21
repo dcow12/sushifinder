@@ -66,7 +66,12 @@ class OnnxEmbedder:
     def embed(self, texts: list[str]) -> Vector:
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
-        batch = self._tokenizer.encode_batch(texts)
+        # The quantized model takes its number ranges from the whole batch, so texts that
+        # share one move each other's vectors. Alone, a text always gives the same one.
+        return np.concatenate([self._embed(text) for text in texts])
+
+    def _embed(self, text: str) -> Vector:
+        batch = [self._tokenizer.encode(text)]
         mask = np.array([e.attention_mask for e in batch], dtype=np.int64)
         feed = {
             "input_ids": np.array([e.ids for e in batch], dtype=np.int64),

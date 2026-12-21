@@ -1,3 +1,4 @@
+import type { components } from "./api-schema";
 import { cuts, getCut, pricePerPiece } from "./catalog";
 import { isStale } from "./format";
 import type { Catalog, Cut, CutId, MenuItem, Restaurant } from "./types";
@@ -29,8 +30,14 @@ const PER_FAMILY = 2;
 export const word = (trait: Trait) => trait.slice(trait.indexOf(":") + 1);
 const trait = (kind: TraitKind, value: string): Trait => `${kind}:${value}`;
 
+/** What a menu line adds to what its cut says. */
+export interface Served {
+  preparation?: string | null;
+  ingredients?: string[];
+}
+
 /** What can be said about a cut, or about one menu line when it says more. */
-export function traitsOf(cut: Cut, item?: MenuItem): Trait[] {
+export function traitsOf(cut: Cut, item?: Served): Trait[] {
   return [
     ...cut.texture.map((t) => trait("texture", t)),
     ...cut.flavor.map((t) => trait("flavor", t)),
@@ -100,7 +107,7 @@ export interface Pick {
   lines: number;
 }
 
-function judge(taste: Taste, cut: Cut, item: MenuItem): { score: number; reasons: Reason[] } {
+function judge(taste: Taste, cut: Cut, item: Served): { score: number; reasons: Reason[] } {
   const leans = traitsOf(cut, item).map((t) => leanOn(taste, t));
   let sum = 0;
   for (const kind of ["texture", "flavor", "preparation", "family", "extra"] as const) {
@@ -179,17 +186,59 @@ export function recommend(
     if (!other || compareLines(pick, other, today) < 0) best.set(cut.id, pick);
   }
 
-  const ranked = [...best.values()]
+  return shortlist([...best.values()], taste, count);
+}
+
+type Judged = { cut: Cut; score: number; reasons: Reason[]; perPiece: number | null };
+
+function shortlist<T extends Judged>(judged: T[], taste: Taste, count: number): T[] {
+  const price = (p: T) => p.perPiece ?? Number.MAX_VALUE;
+  const ranked = judged
     // Being as fatty as something you love is not enough on its own, unless you asked for it.
     .filter((p) => p.score >= MIN_SCORE && p.reasons.some((r) => !r.against && (!r.fat || taste.fat !== null)))
-    .sort((a, b) => b.score - a.score || a.perPiece - b.perPiece);
-  const first: Pick[] = [];
-  const later: Pick[] = [];
+    .sort((a, b) => b.score - a.score || price(a) - price(b));
+  const first: T[] = [];
+  const later: T[] = [];
   for (const pick of ranked) {
     const family = first.filter((p) => p.cut.family === pick.cut.family).length;
     (family < PER_FAMILY ? first : later).push(pick);
   }
   return [...first, ...later].slice(0, count);
+}
+
+export type OnMenus = components["schemas"]["CutOnMenus"];
+
+export interface RealPick extends OnMenus {
+  of: Cut;
+  score: number;
+  reasons: Reason[];
+}
+
+/** The same picks from real menus. Cuts that a menu leaves vague, such as plain tuna, are no advice. */
+export function recommendReal(onMenus: OnMenus[], taste: Taste, count = 6): RealPick[] {
+  if (!hasTaste(taste)) return [];
+  const judged = onMenus.flatMap((entry) => {
+    const cut = getCut(entry.cut);
+    if (cut.unspecified || taste.ratings[entry.cut] || traitsOf(cut, entry.best.line).some((t) => taste.never.includes(t))) return [];
+    return [{ entry, cut, perPiece: entry.perPiece ?? null, ...judge(taste, cut, entry.best.line) }];
+  });
+  return shortlist(judged, taste, count).map(({ entry, cut, score, reasons }) => ({ ...entry, of: cut, score, reasons }));
+}
+
+/** The request for picks: limits, and the words about how it is served that a menu line can settle. */
+export function cutsPath(taste: Taste, limits: Limits, place: { near?: string | null; lat?: number; lng?: number } = {}): string {
+  const words = (traits: Trait[]) => traits.filter((t) => /^(extra|preparation):/.test(t)).map(word).join(",");
+  const query = new URLSearchParams();
+  if (words(taste.wants)) query.set("wanted", words(taste.wants));
+  if (words(taste.never)) query.set("without", words(taste.never));
+  if (limits.maxPiecePrice !== null) query.set("pc", String(limits.maxPiecePrice));
+  if (place.near) query.set("near", place.near);
+  else if (place.lat !== undefined && place.lng !== undefined) {
+    query.set("lat", place.lat.toFixed(3));
+    query.set("lng", place.lng.toFixed(3));
+  }
+  if (limits.maxDistance !== null && (query.has("near") || query.has("lat"))) query.set("mi", String(limits.maxDistance));
+  return `/places/cuts?${query}`;
 }
 
 export const listWords = (words: string[]) =>

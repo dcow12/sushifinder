@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     redis_url: str | None = None
     #: An Anthropic API key. Set it to have Claude read menu photos instead of the local reader.
     vision_key: SecretStr | None = None
+    #: Opens the admin page. Without it the page and its routes stay closed.
+    admin_secret: SecretStr | None = None
     data_dir: Path = REPO_DIR / "data"
     model_dir: Path = API_DIR / ".models" / "gte-small"
 

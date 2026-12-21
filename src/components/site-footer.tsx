@@ -25,8 +25,16 @@ export function SiteFooter() {
             </ul>
           </nav>
           <p className="mt-8 text-pretty text-chutoro">
-            SushiFinder is a demo. Restaurants are placeholders, and menus, prices and dates were written for testing.
-            The sample set was last edited {formatDate(AS_OF)}.
+            Restaurants in search come from{" "}
+            <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-4 hover:text-shari">
+              OpenStreetMap contributors
+            </a>{" "}
+            (ODbL), the{" "}
+            <a href="https://overturemaps.org" className="underline underline-offset-4 hover:text-shari">
+              Overture Maps Foundation
+            </a>{" "}
+            and the D.C. government (CC BY 4.0). Menus are read from each restaurant’s own site. Pages marked demo use
+            invented menus, last edited {formatDate(AS_OF)}.
           </p>
         </div>
       </div>

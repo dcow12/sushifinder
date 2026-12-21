@@ -74,7 +74,7 @@ describe("search", () => {
   });
 
   it("offers only close cousins for a name no menu lists", () => {
-    const { results } = run("crab");
+    const { results } = run("philadelphia roll");
     expect(results.length).toBeGreaterThan(0);
     expect(results.every((r) => r.match === "related")).toBe(true);
   });

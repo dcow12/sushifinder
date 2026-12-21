@@ -1,7 +1,8 @@
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function formatPrice(value: number): string {
-  return `$${value.toFixed(2)}`;
+  // Half a cent goes up. 8.95 / 2 is stored as a little less than 4.475.
+  return `$${(Math.round(value * 100 + 1e-6) / 100).toFixed(2)}`;
 }
 
 /** "$65" for round menu prices, "$65.50" otherwise. */

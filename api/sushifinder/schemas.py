@@ -42,6 +42,8 @@ class Cut(Model):
     look: str
     season: Season | None = None
     rare: bool = False
+    #: Stands for menus that name the fish but not the cut or kind, such as plain "Tuna".
+    unspecified: bool = False
     related: list[str] = Field(default_factory=list)
 
 
@@ -53,6 +55,8 @@ class CutGroup(Model):
     related: list[str]
     note: str
     qualifier: bool = False
+    #: What a menu line that uses only this word is filed under.
+    plain: str | None = None
 
 
 class AbsentName(Model):

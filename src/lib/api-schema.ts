@@ -98,6 +98,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/alerts/{alert_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Alert
+         * @description Undo a removal, with everything the alert had found.
+         */
+        post: operations["restore_alert_api_alerts__alert_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/inbox": {
         parameters: {
             query?: never;
@@ -342,6 +362,394 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Restaurants whose own menu answers the craving, then those nobody has read yet.
+         */
+        get: operations["search_api_places_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggest
+         * @description Names of towns, areas and ZIP codes that start with these letters.
+         */
+        get: operations["suggest_api_places_suggest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coverage
+         * @description Counts by state, county and city, as the last import measured them.
+         */
+        get: operations["coverage_api_places_coverage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order
+         * @description The cost of the same order at each restaurant, as far as its menu tells.
+         */
+        get: operations["order_api_places_order_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/crave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Closest
+         * @description The menus that come closest to one exact craving, and what is off about each.
+         */
+        get: operations["closest_api_places_crave_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/cuts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cuts
+         * @description Every cut on a real menu in reach, with the best line for each.
+         */
+        get: operations["cuts_api_places_cuts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/rare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rare
+         * @description Which real menus list the cuts that are hard to find.
+         */
+        get: operations["rare_api_places_rare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feed
+         * @description New places, dishes and prices since the first import.
+         */
+        get: operations["feed_api_places_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/{place_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Place */
+        get: operations["place_api_places__place_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Watches */
+        get: operations["list_watches_api_watches_get"];
+        put?: never;
+        /** Add Watch */
+        post: operations["add_watch_api_watches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/{watch}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Watch */
+        delete: operations["remove_watch_api_watches__watch__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/{watch}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Watch
+         * @description Undo a removal, with everything the alert had found.
+         */
+        post: operations["restore_watch_api_watches__watch__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/finds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finds */
+        get: operations["finds_api_watches_finds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/watches/finds/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Finds */
+        post: operations["read_finds_api_watches_finds_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Contribute */
+        post: operations["contribute_api_contributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contributions/{submission}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Withdraw
+         * @description Take back something that nobody has reviewed yet.
+         */
+        delete: operations["withdraw_api_contributions__submission__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard */
+        get: operations["dashboard_api_admin_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Queue */
+        get: operations["queue_api_admin_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/queue/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Settle */
+        post: operations["settle_api_admin_queue__item__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Submissions */
+        get: operations["submissions_api_admin_submissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/submissions/{submission}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_admin_submissions__submission__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -461,6 +869,30 @@ export interface components {
             /** Perpiece */
             perPiece: number | null;
         };
+        /** ContributionIn */
+        ContributionIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "outdated" | "closed" | "price" | "correction" | "missing";
+            /** Place */
+            place?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: string;
+            };
+        };
+        /** CraveAnswer */
+        CraveAnswer: {
+            where?: components["schemas"]["Where"] | null;
+            /** Results */
+            results: components["schemas"]["Nearest"][];
+            /** Total */
+            total: number;
+            /** Exact */
+            exact: number;
+        };
         /** Cut */
         Cut: {
             /** Id */
@@ -495,8 +927,71 @@ export interface components {
              * @default false
              */
             rare: boolean;
+            /**
+             * Unspecified
+             * @default false
+             */
+            unspecified: boolean;
             /** Related */
             related?: string[];
+        };
+        /** CutOnMenus */
+        CutOnMenus: {
+            /** Cut */
+            cut: string;
+            /** Menus */
+            menus: number;
+            best: components["schemas"]["FeedLine"];
+            /** Perpiece */
+            perPiece?: number | null;
+        };
+        /** CutsOnMenus */
+        CutsOnMenus: {
+            where?: components["schemas"]["Where"] | null;
+            /** Menus */
+            menus: number;
+            /** Cuts */
+            cuts: components["schemas"]["CutOnMenus"][];
+            /** Extras */
+            extras: string[];
+        };
+        /** Dashboard */
+        Dashboard: {
+            /** Places */
+            places: number;
+            /** Menus */
+            menus: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: number;
+            /** Priced */
+            priced: number;
+            /** Packages */
+            packages: number;
+            /** Readings */
+            readings: number;
+            /** Missing */
+            missing: {
+                [key: string]: number;
+            };
+            /** Ages */
+            ages: {
+                [key: string]: number;
+            };
+            waiting: components["schemas"]["Waiting"];
+            /** Failedjobs */
+            failedJobs: components["schemas"]["FailedJob"][];
+            /** Failures */
+            failures: components["schemas"]["Failure"][];
+            /** Runs */
+            runs: components["schemas"]["Run"][];
+            /** Usage */
+            usage: components["schemas"]["Usage"][];
+            /** Coverage */
+            coverage: {
+                [key: string]: unknown;
+            };
         };
         /** Draft */
         Draft: {
@@ -624,6 +1119,50 @@ export interface components {
             /** Cuts */
             cuts: components["schemas"]["Cut"][];
         };
+        /** FailedJob */
+        FailedJob: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Error */
+            error: string;
+            /** Finishedat */
+            finishedAt?: string | null;
+        };
+        /** Failure */
+        Failure: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** Feed */
+        Feed: {
+            /** Since */
+            since: string;
+            /** Places */
+            places: components["schemas"]["PlaceCard"][];
+            /** Dishes */
+            dishes: components["schemas"]["FeedLine"][];
+            /** Changes */
+            changes: components["schemas"]["PriceChange"][];
+            /** Seasonal */
+            seasonal: components["schemas"]["FeedLine"][];
+            /** Rare */
+            rare: components["schemas"]["FeedLine"][];
+            /** Menus */
+            menus: number;
+        };
+        /** FeedLine */
+        FeedLine: {
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+        };
         /** Filters */
         Filters: {
             /** Maxdistance */
@@ -646,6 +1185,33 @@ export interface components {
              * @enum {string}
              */
             sort: "match" | "price" | "distance" | "verified";
+        };
+        /** Find */
+        Find: {
+            /** Id */
+            id: string;
+            /** Query */
+            query: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "new" | "cheaper";
+            /** Before */
+            before?: number | null;
+            /** Foundat */
+            foundAt: string;
+            /** Read */
+            read: boolean;
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+        };
+        /** Finds */
+        Finds: {
+            /** Unread */
+            unread: number;
+            /** Finds */
+            finds: components["schemas"]["Find"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -733,6 +1299,11 @@ export interface components {
             read: boolean;
             result: components["schemas"]["PieceResult"];
         };
+        /** ItemVerdict */
+        ItemVerdict: {
+            /** Decision */
+            decision: ("approved" | "rejected" | "nigiri" | "sashimi" | "roll") | "pending";
+        };
         /** JobOut */
         JobOut: {
             /** Id */
@@ -803,6 +1374,71 @@ export interface components {
             /** Ingredients */
             ingredients?: string[];
         };
+        /** MenuSummary */
+        MenuSummary: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "elsewhere" | "gone" | "no-site" | "unread";
+            /** Readon */
+            readOn?: string | null;
+            /**
+             * Lines
+             * @default 0
+             */
+            lines: number;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * Nearest
+         * @description The line on one menu that comes closest.
+         */
+        Nearest: {
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+            /** Perpiece */
+            perPiece?: number | null;
+            /** Wishes */
+            wishes: components["schemas"]["Wish"][];
+            /** Allmet */
+            allMet: boolean;
+        };
+        /** Offer */
+        Offer: {
+            place: components["schemas"]["PlaceCard"];
+            package: components["schemas"]["PlacePackage"];
+        };
+        /** OrderAnswer */
+        OrderAnswer: {
+            where?: components["schemas"]["Where"] | null;
+            /** Quotes */
+            quotes: components["schemas"]["Quote"][];
+            /** Total */
+            total: number;
+            /** Complete */
+            complete: number;
+            /** Offers */
+            offers: components["schemas"]["Offer"][];
+        };
+        /** OrderItem */
+        OrderItem: {
+            /** Cut */
+            cut: string;
+            /** Pieces */
+            pieces: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "priced" | "no-count" | "no-price" | "missing";
+            line?: components["schemas"]["PlaceLine"] | null;
+            /** Orders */
+            orders?: number | null;
+            /** Cost */
+            cost?: number | null;
+        };
         /** Origin */
         Origin: {
             /** Label */
@@ -847,6 +1483,433 @@ export interface components {
         };
         /** Place */
         Place: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** State */
+            state: string;
+            /** County */
+            county: string;
+            /** Countyname */
+            countyName: string;
+            /** City */
+            city?: string | null;
+            /** Postcode */
+            postcode?: string | null;
+            /** Street */
+            street?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Menuurl */
+            menuUrl?: string | null;
+            /** Hours */
+            hours?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "sushi" | "japanese";
+            /** Evidence */
+            evidence: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "unsure" | "closed";
+            /** Statusnote */
+            statusNote?: string | null;
+            /** Dinein */
+            dineIn?: boolean | null;
+            /** Takeout */
+            takeout?: boolean | null;
+            /** Delivery */
+            delivery?: boolean | null;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
+            /** Facts */
+            facts: {
+                [key: string]: "osm" | "overture" | "dc-bbl";
+            };
+            /** Firstseen */
+            firstSeen: string;
+            /** Lastchecked */
+            lastChecked: string;
+        };
+        /**
+         * PlaceCard
+         * @description A restaurant in a list.
+         */
+        PlaceCard: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** State */
+            state: string;
+            /** Countyname */
+            countyName: string;
+            /** City */
+            city?: string | null;
+            /** Street */
+            street?: string | null;
+            /** Postcode */
+            postcode?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Hours */
+            hours?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "sushi" | "japanese";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "unsure" | "closed";
+            /** Statusnote */
+            statusNote?: string | null;
+            /** Evidence */
+            evidence: string[];
+            /** Sourcecount */
+            sourceCount: number;
+            /** Lastchecked */
+            lastChecked: string;
+            /** Distancemi */
+            distanceMi?: number | null;
+            menu: components["schemas"]["MenuSummary"];
+        };
+        /** PlaceFilters */
+        PlaceFilters: {
+            /** Maxdistance */
+            maxDistance?: number | null;
+            /** Maxpieceprice */
+            maxPiecePrice?: number | null;
+            /** Maxayceprice */
+            maxAycePrice?: number | null;
+            /**
+             * Mode
+             * @default any
+             * @enum {string}
+             */
+            mode: "any" | "alacarte" | "ayce";
+            /** Style */
+            style?: ("nigiri" | "sashimi" | "roll" | "handroll") | null;
+            /**
+             * Sort
+             * @default match
+             * @enum {string}
+             */
+            sort: "match" | "price" | "distance" | "verified";
+            /** Kind */
+            kind?: string | null;
+        };
+        /**
+         * PlaceLine
+         * @description One dish on a restaurant's own menu.
+         */
+        PlaceLine: {
+            /** Id */
+            id: string;
+            /** Place */
+            place: string;
+            /** Cut */
+            cut: string;
+            /** Name */
+            name: string;
+            /**
+             * Style
+             * @enum {string}
+             */
+            style: "nigiri" | "sashimi" | "roll" | "handroll";
+            /** Price */
+            price?: number | null;
+            /** Pieces */
+            pieces?: number | null;
+            /** Menutext */
+            menuText: string;
+            /** Url */
+            url: string;
+            /** Readon */
+            readOn: string;
+            /** Firstseen */
+            firstSeen: string;
+            /**
+             * Certainty
+             * @default machine
+             * @enum {string}
+             */
+            certainty: "machine" | "confirmed";
+            /**
+             * Seasonal
+             * @default false
+             */
+            seasonal: boolean;
+            /** Preparation */
+            preparation?: string | null;
+            /** Ingredients */
+            ingredients?: string[];
+        };
+        /**
+         * PlaceMenu
+         * @description The latest attempt to read a restaurant's own menu.
+         */
+        PlaceMenu: {
+            /** Place */
+            place: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "nothing" | "scripts" | "blocked" | "unreachable" | "elsewhere" | "gone" | "no-site" | "unread";
+            /** Note */
+            note?: string | null;
+            /** Urls */
+            urls?: string[];
+            /** Readon */
+            readOn?: string | null;
+            /** Lines */
+            lines?: components["schemas"]["PlaceLine"][];
+            /** Packages */
+            packages?: components["schemas"]["PlacePackage"][];
+        };
+        /**
+         * PlacePackage
+         * @description An all-you-can-eat offer on a restaurant's own menu.
+         */
+        PlacePackage: {
+            /** Id */
+            id: string;
+            /** Place */
+            place: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /** Timelimitminutes */
+            timeLimitMinutes?: number | null;
+            /** Meal */
+            meal?: string | null;
+            /** Includes */
+            includes?: string[];
+            /** Excludes */
+            excludes?: string[];
+            /** Menutext */
+            menuText: string;
+            /** Url */
+            url: string;
+            /** Readon */
+            readOn: string;
+            /** Firstseen */
+            firstSeen: string;
+            /**
+             * Certainty
+             * @default machine
+             * @enum {string}
+             */
+            certainty: "machine" | "confirmed";
+        };
+        /** PlacePage */
+        PlacePage: {
+            place: components["schemas"]["Place"];
+            menu: components["schemas"]["PlaceMenu"];
+            /** Prices */
+            prices: components["schemas"]["PricePoint"][];
+            /** Reports */
+            reports: components["schemas"]["Report"][];
+        };
+        /** PlaceResult */
+        PlaceResult: {
+            place: components["schemas"]["PlaceCard"];
+            /**
+             * Match
+             * @enum {string}
+             */
+            match: "direct" | "meaning" | "related" | "browse";
+            /** Reason */
+            reason?: string | null;
+            /** Lines */
+            lines?: components["schemas"]["PlaceLine"][];
+            /** Packages */
+            packages?: components["schemas"]["PlacePackage"][];
+            /**
+             * Inferred
+             * @default false
+             */
+            inferred: boolean;
+            /** Perpiece */
+            perPiece?: number | null;
+        };
+        /** PlaceSearch */
+        PlaceSearch: {
+            /** Query */
+            query: string;
+            where?: components["schemas"]["Where"] | null;
+            filters: components["schemas"]["PlaceFilters"];
+            /** Craving */
+            craving: string[];
+            /**
+             * Allof
+             * @default false
+             */
+            allOf: boolean;
+            /** Unknown */
+            unknown: string[];
+            /** Excluded */
+            excluded: string[];
+            /** Preparation */
+            preparation?: string | null;
+            /** Absent */
+            absent: string[];
+            /** Answerable */
+            answerable: boolean;
+            /** Understood */
+            understood?: string[];
+            /** Results */
+            results: components["schemas"]["PlaceResult"][];
+            /** Total */
+            total: number;
+            /** Unread */
+            unread: components["schemas"]["PlaceCard"][];
+            /** Unreadtotal */
+            unreadTotal: number;
+            /** Without */
+            without: number;
+            /** Points */
+            points: components["schemas"]["Point"][];
+            spread: components["schemas"]["Spread"];
+        };
+        /**
+         * Point
+         * @description A restaurant on the map.
+         */
+        Point: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "match" | "related" | "unread";
+            /** Perpiece */
+            perPiece?: number | null;
+        };
+        /** PriceChange */
+        PriceChange: {
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+            /** Before */
+            before: number;
+            /** Beforeon */
+            beforeOn: string;
+            /** Now */
+            now: number;
+            /** Nowon */
+            nowOn: string;
+        };
+        /**
+         * PricePoint
+         * @description What one line cost on the day it was read.
+         */
+        PricePoint: {
+            /** Line */
+            line: string;
+            /** Place */
+            place: string;
+            /** Seenon */
+            seenOn: string;
+            /** Price */
+            price: number;
+            /** Pieces */
+            pieces?: number | null;
+        };
+        /** QueueItem */
+        QueueItem: {
+            /** Id */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "import" | "menu";
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+            /** Place */
+            place?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Cut */
+            cut?: string | null;
+            /** Price */
+            price?: number | null;
+            /** Pieces */
+            pieces?: number | null;
+            /** Decision */
+            decision?: ("approved" | "rejected" | "nigiri" | "sashimi" | "roll") | null;
+        };
+        /** Quote */
+        Quote: {
+            place: components["schemas"]["PlaceCard"];
+            /** Items */
+            items: components["schemas"]["OrderItem"][];
+            /** Total */
+            total: number | null;
+            /** Complete */
+            complete: boolean;
+            package?: components["schemas"]["PlacePackage"] | null;
+        };
+        /** RareCut */
+        RareCut: {
+            /** Cut */
+            cut: string;
+            /** Places */
+            places: components["schemas"]["RarePlace"][];
+        };
+        /** RareFinds */
+        RareFinds: {
+            where?: components["schemas"]["Where"] | null;
+            /** Menus */
+            menus: number;
+            /** Cuts */
+            cuts: components["schemas"]["RareOnMenus"][];
+        };
+        /** RareOnMenus */
+        RareOnMenus: {
+            /** Cut */
+            cut: string;
+            /** Found */
+            found: components["schemas"]["FeedLine"][];
+        };
+        /** RarePlace */
+        RarePlace: {
             restaurant: components["schemas"]["Restaurant"];
             /** Onmenu */
             onMenu: boolean;
@@ -861,17 +1924,32 @@ export interface components {
             /** Checks */
             checks: components["schemas"]["Check"][];
         };
-        /** RareCut */
-        RareCut: {
-            /** Cut */
-            cut: string;
-            /** Places */
-            places: components["schemas"]["Place"][];
-        };
         /** ReadIn */
         ReadIn: {
             /** Ids */
             ids?: string[] | null;
+        };
+        /** Received */
+        Received: {
+            /** Id */
+            id: string;
+        };
+        /**
+         * Report
+         * @description An approved submission as visitors see it: nothing about who sent it.
+         */
+        Report: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "outdated" | "closed" | "price" | "correction" | "missing";
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Senton */
+            sentOn: string;
         };
         /** Restaurant */
         Restaurant: {
@@ -940,6 +2018,24 @@ export interface components {
             includes: components["schemas"]["ReviewedInclusion"][];
             /** Excludes */
             excludes?: string[];
+        };
+        /**
+         * Run
+         * @description One run of the menu reader.
+         */
+        Run: {
+            /** On */
+            on: string;
+            /** Kind */
+            kind: string;
+            /** Sites */
+            sites: number;
+            /** Minutes */
+            minutes: number;
+            /** Results */
+            results: {
+                [key: string]: number;
+            };
         };
         /** SampleIn */
         SampleIn: {
@@ -1011,12 +2107,70 @@ export interface components {
             /** Url */
             url?: string | null;
         };
+        /** SourceRef */
+        SourceRef: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "osm" | "overture" | "dc-bbl";
+            /** Record */
+            record: string;
+            /** License */
+            license: string;
+            /** Updated */
+            updated?: string | null;
+            /** Checked */
+            checked: string;
+        };
+        /**
+         * Spread
+         * @description Where the answers lie before any price limit, for the grains above the sliders.
+         */
+        Spread: {
+            /** Pieces */
+            pieces?: number[];
+            /** Packages */
+            packages?: number[];
+            /** Miles */
+            miles?: number[];
+        };
         /** Started */
         Started: {
             /** Id */
             id: string;
             /** Jobid */
             jobId: string;
+        };
+        /** Submission */
+        Submission: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "outdated" | "closed" | "price" | "correction" | "missing";
+            /** Place */
+            place?: string | null;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /** Createdat */
+            createdAt: string;
+            /** Decidedat */
+            decidedAt?: string | null;
+        };
+        /** Suggestions */
+        Suggestions: {
+            /** Places */
+            places: string[];
         };
         /** TextIn */
         TextIn: {
@@ -1042,6 +2196,31 @@ export interface components {
             /** Wholetable */
             wholeTable?: boolean | null;
         };
+        /** Usage */
+        Usage: {
+            /** Service */
+            service: string;
+            /**
+             * Calls
+             * @default 0
+             */
+            calls: number;
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+            /**
+             * Costusd
+             * @default 0
+             */
+            costUsd: number;
+            /**
+             * Since
+             * @description First day with a count
+             */
+            since?: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1054,6 +2233,79 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Verdict */
+        Verdict: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "rejected" | "pending";
+        };
+        /** Waiting */
+        Waiting: {
+            /** Submissions */
+            submissions: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Doubts */
+            doubts: number;
+            /** Lines */
+            lines: number;
+        };
+        /** Watch */
+        Watch: {
+            /** Id */
+            id: string;
+            /** Query */
+            query: string;
+            /** Params */
+            params: {
+                [key: string]: string;
+            };
+            /** Createdat */
+            createdAt: string;
+            /** Matchingnow */
+            matchingNow: number;
+        };
+        /** WatchIn */
+        WatchIn: {
+            /** Query */
+            query: string;
+            /** Params */
+            params?: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * Where
+         * @description The place a search is about.
+         */
+        Where: {
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "point" | "area";
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
+        /** Wish */
+        Wish: {
+            /**
+             * Wish
+             * @enum {string}
+             */
+            wish: "fish" | "style" | "budget" | "distance";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "met" | "close" | "unknown" | "missed";
         };
     };
     responses: never;
@@ -1247,6 +2499,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_alert_api_alerts__alert_id__restore_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alert"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -1728,6 +3014,740 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RareCut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_places_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                /** @description A town, area or ZIP */
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+                /** @description Map view: south,north,west,east */
+                box?: string | null;
+                /** @description Miles, or 'any' */
+                mi?: string | null;
+                /** @description Most for one piece, or 'any' */
+                pc?: string | null;
+                /** @description Most for an AYCE package, or 'any' */
+                pp?: string | null;
+                mode?: string | null;
+                style?: string | null;
+                sort?: string | null;
+                kind?: string | null;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSearch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_places_suggest_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    coverage_api_places_coverage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    order_api_places_order_get: {
+        parameters: {
+            query: {
+                /** @description Such as salmon:4,uni:2 */
+                want: string;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    closest_api_places_crave_get: {
+        parameters: {
+            query: {
+                cut: string;
+                style?: ("nigiri" | "sashimi" | "roll" | "handroll") | null;
+                /** @description Most for one piece */
+                budget?: number | null;
+                mi?: number | null;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CraveAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cuts_api_places_cuts_get: {
+        parameters: {
+            query?: {
+                /** @description Such as yuzu,torched */
+                wanted?: string;
+                /** @description Such as yuzu,torched */
+                without?: string;
+                /** @description Most for one piece */
+                pc?: number | null;
+                mi?: number | null;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CutsOnMenus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rare_api_places_rare_get: {
+        parameters: {
+            query?: {
+                mi?: number;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RareFinds"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    feed_api_places_feed_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feed"];
+                };
+            };
+        };
+    };
+    place_api_places__place_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_watches_api_watches_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watch"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_watch_api_watches_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_watch_api_watches__watch__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                watch: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_watch_api_watches__watch__restore_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                watch: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Watch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finds_api_watches_finds_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finds"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_finds_api_watches_finds_read_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finds"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contribute_api_contributions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContributionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Received"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_api_contributions__submission__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Random id kept by the browser */
+                "x-visitor": string;
+            };
+            path: {
+                submission: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_api_admin_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    queue_api_admin_queue_get: {
+        parameters: {
+            query: {
+                kind: "duplicate" | "status" | "doubt" | "line";
+                done?: boolean;
+                offset?: number;
+            };
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    settle_api_admin_queue__item__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path: {
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemVerdict"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submissions_api_admin_submissions_get: {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected";
+            };
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_admin_submissions__submission__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-secret"?: string | null;
+            };
+            path: {
+                submission: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Verdict"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

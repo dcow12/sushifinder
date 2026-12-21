@@ -115,6 +115,14 @@ def delete_alert(services: ServicesDep, visitor: VisitorDep, alert_id: str) -> N
         raise HTTPException(404, "This alert no longer exists.")
 
 
+@router.post("/alerts/{alert_id}/restore")
+def restore_alert(services: ServicesDep, visitor: VisitorDep, alert_id: str) -> Alert:
+    """Undo a removal, with everything the alert had found."""
+    if not services.store.restore_alert(visitor, alert_id):
+        raise HTTPException(404, "This alert can no longer be brought back.")
+    return next(a for a in list_alerts(services, visitor) if a.id == alert_id)
+
+
 @router.get("/inbox")
 def inbox(services: ServicesDep, visitor: VisitorDep) -> Inbox:
     queries = {a.id: a.query for a in services.store.alerts(visitor)}

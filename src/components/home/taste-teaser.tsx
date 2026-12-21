@@ -23,6 +23,7 @@ export function TasteTeaser() {
     <section className="on-dark overflow-hidden bg-soy text-blush">
       <div className="wrap py-24 md:py-32">
         <Reveal>
+          <p className="mb-3 font-medium">Demo on sample menus</p>
           <h2 className="display max-w-[14ch] text-page">Name two you love</h2>
         </Reveal>
         <div className="mt-14 grid items-center gap-x-12 gap-y-14 lg:mt-20 lg:grid-cols-[1.1fr_1fr]">

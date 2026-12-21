@@ -42,8 +42,8 @@ describe("parseQuery", () => {
   });
 
   it("knows names that no menu lists", () => {
-    expect(parseQuery("crab").absent).toEqual(["Crab"]);
-    expect(parseQuery("crab or uni").cuts).toEqual(["uni"]);
+    expect(parseQuery("california roll").absent).toEqual(["California roll"]);
+    expect(parseQuery("omakase or uni").cuts).toEqual(["uni"]);
   });
 
   it("reports words it does not know next to words it does", () => {

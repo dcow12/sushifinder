@@ -15,6 +15,8 @@ from ..geo import bounding_box, haversine_miles
 from ..schemas import Restaurant
 from .base import VISIBLE, Connection, Store, as_float32
 
+#: Columns that came after the first release. Each is text and may be empty.
+ADDED = [("alerts", "removed_at")]
 SCHEMA = Path(__file__).with_name("sqlite.sql")
 
 
@@ -53,6 +55,12 @@ class SqliteStore(Store):
         try:
             raw.execute("PRAGMA journal_mode = WAL")
             raw.executescript(SCHEMA.read_text(encoding="utf-8"))
+            # Databases from before a column existed. SQLite has no "add if missing".
+            for table, column in ADDED:
+                known = {row[1] for row in raw.execute(f"PRAGMA table_info({table})")}
+                if column not in known:
+                    raw.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT")
+            raw.commit()
         finally:
             raw.close()
 

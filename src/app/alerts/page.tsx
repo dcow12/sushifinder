@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AlertsView } from "@/components/alerts/alerts-view";
-import { PlateWall } from "@/components/alerts/plate-wall";
+import { WatchView } from "@/components/watch/watch-view";
 
 export const metadata: Metadata = {
   title: "Alerts",
-  description: "Save a craving and see when a new or seasonal menu line answers it.",
+  description: "Save a craving, a price and an area, and see when a real menu lists it or drops its price.",
 };
 
 export default function AlertsPage() {
   return (
-    <>
-      <div className="wrap pb-20 pt-10 md:pb-28 md:pt-16">
-        <Suspense fallback={<h1 className="display min-h-dvh max-w-[12ch] text-page">Know when it lands</h1>}>
-          <AlertsView />
-        </Suspense>
-      </div>
-      <PlateWall />
-    </>
+    <Suspense fallback={<h1 className="wrap display min-h-dvh pt-16 text-page">Know when it lands</h1>}>
+      <WatchView />
+    </Suspense>
   );
 }

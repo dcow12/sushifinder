@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import { Intro } from "@/components/intro";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Toasts } from "@/components/toasts";
+import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 
 /**
@@ -29,7 +31,12 @@ export const metadata: Metadata = {
     "Search sushi by craving. Compare the price of one piece, check what an all-you-can-eat package leaves out, and read the menu line behind every result.",
 };
 
-export const viewport: Viewport = { themeColor: "#f7d9d4" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7d9d4" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a090e" },
+  ],
+};
 
 /** Runs before paint so the opening animation plays once per browser session. */
 const bootScript = `(function(d){d.classList.add("js");try{if(!sessionStorage.getItem("sf-intro")){sessionStorage.setItem("sf-intro","1");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("first-visit")}}catch(e){}})(document.documentElement)`;
@@ -38,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${truculenta.variable} ${albert.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + bootScript }} />
       </head>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="btn fixed left-4 top-2 z-50 -translate-y-24 focus:translate-y-0">
@@ -50,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <Toasts />
       </body>
     </html>
   );

@@ -34,6 +34,14 @@ class DraftItem(Model):
     #: Other cuts the name could mean, for the review step.
     options: list[str] = Field(default_factory=list)
     style: Style
+    #: Whether the dish or its heading names the style. Otherwise it is an assumption.
+    style_stated: bool = Field(default=True, exclude=True)
+    #: The same fish named again on the next line: "Egg", then "Tamago".
+    also: str | None = Field(default=None, exclude=True)
+    #: Other ways the same line is sold, under a heading such as "Sushi or Sashimi".
+    either: list[tuple[Style, int | None]] = Field(default_factory=list, exclude=True)
+    #: Whether the menu gives the piece count.
+    pieces_stated: bool = Field(default=True, exclude=True)
     price: float | None
     pieces: int
     #: Only what the menu says. The review step shows the usual one next to it.

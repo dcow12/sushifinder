@@ -26,6 +26,7 @@ OFF_TOPIC = [
     "Travel, cars and insurance",
     "Weather, news and sports",
     "Events, parties and venues",
+    "Opening hours, time limits and reservations",
     "Random letters and typing",
 ]
 
@@ -63,9 +64,18 @@ class SemanticIndex:
             self._store.save_cut_vector(self._embedder.name, cut, text_hash(texts[cut]), vector)
         return len(stale)
 
-    def match(self, query: str) -> MeaningMatch:
+    def match(
+        self, query: str, on_menus: set[str] | None = None, without: set[str] | None = None
+    ) -> MeaningMatch:
+        """The cuts that fit best, out of those some menu has and nobody ruled out."""
         facets = read_facets(query)
-        allowed = {c.id for c in self._ontology.cuts if facets.allows(c)}
+        allowed = {
+            c.id
+            for c in self._ontology.cuts
+            if facets.allows(c)
+            and (not on_menus or c.id in on_menus)
+            and c.id not in (without or ())
+        }
         match = MeaningMatch(facets=facets)
         text = facets.remainder
         if not text:

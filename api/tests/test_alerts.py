@@ -110,7 +110,9 @@ def test_limits(client: TestClient) -> None:
 
 
 @pytest.mark.redis
-@pytest.mark.parametrize("query", ["crab", "omakase", "vegan", "こんにちは", "pepperoni pizza"])
+@pytest.mark.parametrize(
+    "query", ["california roll", "omakase", "vegan", "こんにちは", "pepperoni pizza"]
+)
 def test_alerts_that_could_never_match_are_refused(client: TestClient, query: str) -> None:
     assert client.get("/api/search", params={"q": query}).json()["answerable"] is False
     response = client.post("/api/alerts", json={"query": query}, headers=ME)
@@ -119,7 +121,7 @@ def test_alerts_that_could_never_match_are_refused(client: TestClient, query: st
 
 
 @pytest.mark.parametrize(
-    "query", ["otoro under $1", "mackerel, not cured", "no shellfish", "crab or uni"]
+    "query", ["otoro under $1", "mackerel, not cured", "no shellfish", "crab", "omakase or uni"]
 )
 def test_alerts_that_wait_for_something_are_kept(client: TestClient, query: str) -> None:
     save(client, query)
@@ -146,3 +148,42 @@ def test_the_same_flow_through_celery_and_redis(tmp_path: Path, embedder: OnnxEm
         finally:
             worker.terminate()
             worker.wait(15)
+
+
+@pytest.mark.redis
+def test_a_removed_alert_comes_back_with_what_it_found(client: TestClient) -> None:
+    alert = save(client, "otoro")
+    while not inbox(client)["entries"]:
+        assert deliver(client)["jobId"], "no delivery had otoro"
+    before = inbox(client)
+    url = f"/api/alerts/{alert['id']}"
+    assert client.delete(url, headers=ME).status_code == 204
+    assert client.get("/api/alerts", headers=ME).json() == []
+    assert inbox(client)["entries"] == []
+    assert client.delete(url, headers=ME).status_code == 404
+    assert client.post(f"{url}/restore", headers=SOMEONE_ELSE).status_code == 404
+    back = client.post(f"{url}/restore", headers=ME)
+    assert back.status_code == 200
+    assert (back.json()["id"], back.json()["createdAt"]) == (alert["id"], alert["createdAt"])
+    assert inbox(client) == before
+    assert client.post(f"{url}/restore", headers=ME).status_code == 404
+
+
+def test_a_database_from_before_undo_gets_the_new_column(tmp_path: Path) -> None:
+    import sqlite3
+
+    from sushifinder.store.sqlite import SqliteStore
+
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as old:
+        old.execute(
+            "CREATE TABLE alerts (id TEXT PRIMARY KEY, visitor TEXT, query TEXT, params TEXT,"
+            " seasonal_only INTEGER, created_at TEXT)"
+        )
+        old.execute("INSERT INTO alerts VALUES ('a', 'v', 'uni', '{}', 0, '2026-01-01')")
+    store = SqliteStore(path)
+    store.migrate()
+    store.migrate()
+    assert [a.query for a in store.alerts("v")] == ["uni"]
+    assert store.delete_alert("v", "a") and store.alerts("v") == []
+    assert store.restore_alert("v", "a") and len(store.alerts("v")) == 1

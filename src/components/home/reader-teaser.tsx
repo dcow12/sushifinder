@@ -32,6 +32,7 @@ export function ReaderTeaser() {
       </div>
       <div>
         <Reveal>
+          <p className="mb-3 font-medium">Demo on sample menus</p>
           <h2 className="display text-section">Bring your own menu</h2>
         </Reveal>
         <p className="mt-6 max-w-md text-lg font-light">

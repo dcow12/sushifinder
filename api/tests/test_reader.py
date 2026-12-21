@@ -54,13 +54,14 @@ def test_printed_menu_photographed_at_an_angle(reader: MenuReader) -> None:
         ("otoro", "sashimi", 38, 5),
         ("negitoro", "roll", 12, 6),
         ("salmon", "roll", 9.5, 6),
+        ("spicy-tuna", "roll", 9, 6),
     ]
     by_name = {i.name: i for i in draft.items}
     aburi = by_name["Salmon Belly Aburi"]
     assert (aburi.preparation, aburi.ingredients) == ("torched", ["sea salt", "yuzu kosho"])
     assert by_name["Kinmedai"].seasonal and not by_name["Salmon"].seasonal
     assert by_name["Nodoguro"].preparation is None
-    assert by_name["Bluefin Toro"].options == ["otoro", "chutoro"]
+    assert by_name["Bluefin Toro"].options == ["otoro", "chutoro", "toro-any"]
     assert all(i.box and 0 <= i.box[0] < 1 for i in draft.items)
 
 
@@ -164,6 +165,7 @@ def test_chalkboard(reader: MenuReader) -> None:
         ("a5-wagyu", "nigiri", 12, 1),
         ("negitoro", "handroll", 8, 1),
         ("unagi", "handroll", 7, 1),
+        ("kani", "handroll", 9, 1),
     ]
 
 
@@ -334,14 +336,14 @@ def test_price_on_the_next_line(reader: MenuReader) -> None:
 def test_doubts_are_shown_and_not_kept(reader: MenuReader) -> None:
     draft = read(
         reader,
-        "Counter\nUni  MP\nChicken katsu 14\nSpicy tuna roll 8\nShima aji 12\nSake 9\n"
+        "Counter\nUni  MP\nChicken katsu 14\nDragon roll 8\nPhiladelphia roll 12\nSake 9\n"
         "NIGIRI 2 pc\nSake 6",
     )
     by_source = {i.source: i for i in draft.items}
     assert "Market price" in by_source["Uni  MP"].issues
     assert not by_source["Uni  MP"].keep
     assert not by_source["Chicken katsu 14"].keep
-    assert "Striped jack" in by_source["Shima aji 12"].issues[0]
+    assert "Philadelphia" in by_source["Philadelphia roll 12"].issues[0]
     assert not by_source["Sake 9"].keep
     assert by_source["Sake 6"].cut == "salmon"
     assert by_source["Sake 6"].issues == ["Sake can also be rice wine"]

@@ -1,17 +1,19 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { Nigiri } from "@/components/art/nigiri";
-import { cuts, pricePerPiece } from "@/lib/catalog";
+import type { components } from "@/lib/api-schema";
+import { cuts } from "@/lib/catalog";
 import { formatPriceShort } from "@/lib/format";
-import type { Taste } from "@/lib/taste";
+import { cutsPath, NO_TASTE, type Taste } from "@/lib/taste";
 import type { CutId } from "@/lib/types";
-import { useCatalog } from "@/lib/use-catalog";
+import { useApi } from "@/lib/use-api";
 import { rate } from "@/lib/use-taste";
 
 /** Plates people know come round first, spread over the kinds of fish. */
 const FIRST: CutId[] = ["salmon", "akami", "otoro", "unagi", "hamachi", "ebi", "uni", "salmon-belly", "ikura", "tai", "tamago", "hotate"];
-const ORDER = [...cuts].sort((a, b) => {
+/** A vague word such as plain tuna is on menus, but it is no plate of its own. */
+const ORDER = cuts.filter((cut) => !cut.unspecified).sort((a, b) => {
   const at = (id: CutId) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length);
   return at(a.id) - at(b.id);
 });
@@ -22,15 +24,12 @@ const RIMS = [
   { upTo: 8, name: "red", color: "var(--color-akami)" },
   { upTo: Infinity, name: "gold", color: "#c9973f" },
 ];
+const UNKNOWN = "var(--color-line)";
 
 export function Belt({ taste }: { taste: Taste }) {
-  const { items } = useCatalog();
+  const { data } = useApi<components["schemas"]["CutsOnMenus"]>(cutsPath(NO_TASTE, { maxDistance: null, maxPiecePrice: null }));
   const belt = useRef<HTMLUListElement>(null);
-  const from = useMemo(() => {
-    const lowest = new Map<CutId, number>();
-    for (const item of items) lowest.set(item.cut, Math.min(lowest.get(item.cut) ?? Infinity, pricePerPiece(item)));
-    return lowest;
-  }, [items]);
+  const from = new Map(data?.cuts.map((entry) => [entry.cut, entry.perPiece]));
 
   const turn = (direction: 1 | -1) =>
     belt.current?.scrollBy({ left: direction * belt.current.clientWidth * 0.8 });
@@ -40,11 +39,11 @@ export function Belt({ taste }: { taste: Taste }) {
       <ul ref={belt} className="belt" tabIndex={-1}>
         {ORDER.map((cut) => {
           const price = from.get(cut.id);
-          const rim = RIMS.find((r) => (price ?? 0) < r.upTo)!;
+          const rim = price == null ? UNKNOWN : RIMS.find((r) => price < r.upTo)!.color;
           const verdict = taste.ratings[cut.id];
           return (
             <li key={cut.id} className="belt-slot" data-verdict={verdict}>
-              <div className="belt-plate" style={{ "--rim": rim.color } as React.CSSProperties}>
+              <div className="belt-plate" style={{ "--rim": rim } as React.CSSProperties}>
                 <Nigiri neta={cut.neta} simple className="relative w-[86%]" />
               </div>
               <h2 className="mt-5 text-xl font-medium">{cut.label}</h2>
@@ -77,7 +76,7 @@ export function Belt({ taste }: { taste: Taste }) {
       </ul>
       <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-6">
         <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-chutoro">
-          Lowest price a piece:
+          Lowest price a piece on real menus:
           {RIMS.map((rim, index) => (
             <span key={rim.name} className="flex items-center gap-2">
               <span
@@ -90,6 +89,10 @@ export function Belt({ taste }: { taste: Taste }) {
                 : `under ${formatPriceShort(rim.upTo)}`}
             </span>
           ))}
+          <span className="flex items-center gap-2">
+            <span className="size-4 rounded-full border-4 bg-shari" style={{ borderColor: UNKNOWN }} aria-hidden="true" />
+            not known
+          </span>
         </p>
         <div className="flex gap-1.5 max-sm:hidden">
           {([-1, 1] as const).map((direction) => (

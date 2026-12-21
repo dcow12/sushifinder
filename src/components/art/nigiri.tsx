@@ -275,6 +275,15 @@ export const SLABS: Partial<Record<Neta, SlabSpec>> = {
     base: "#fdebe6", lip: "#a8405a",
     bands: [{ d: band(0.74, 1.1, 0.14, 25), fill: "#b24a64" }, { d: band(-0.2, 0.1, 0.12, 26), fill: "#b24a64" }],
   },
+  kani: {
+    base: "#fff4ec", lip: "#e6b9a8",
+    bands: [
+      { d: band(-0.2, 0.24, 0.04, 45), fill: "#dc3f34" },
+      { d: band(0.2, 0.27, 0.04, 46), fill: "#f39a86", opacity: 0.8 },
+    ],
+    marks: [{ seed: 47, count: 20, width: [0.003, 0.007], lean: 0.03, bow: 0, color: "#e9cdbf", opacity: 0.9 }],
+    belt: true,
+  },
   ika: {
     base: "#fdf4ee", lip: "#e7cfc6",
     marks: [
