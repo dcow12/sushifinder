@@ -51,6 +51,8 @@ KITCHEN = re.compile(
     r"\b(?:gyozas?|yakisoba|shioyaki|deopbap|gohan|volcano|baked|sundae|tower|necks?|jaw|veggies?|"
     r"mushrooms?|sunomono|glazed|diner|cup|flakes|tartar|minor|rol|yaki|icon|\d+ ?oz)\b"
 )
+#: The line under "Ika Geso" says "Fried Calamari Legs".
+FRIED = re.compile(r"/ (?:deep[- ])?fried\b", re.I)
 PLATE = re.compile(
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi)\b.*"
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi|\w+ (?:\w+ )?rolls?)\b"
@@ -230,7 +232,7 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
     if PART_OF.search(plain) or MIXED.search(normalize(item.source)):
         return "dish"
     raw = item.style in ("nigiri", "sashimi")
-    if raw and KITCHEN.search(plain):
+    if raw and (KITCHEN.search(plain) or FRIED.search(item.source)):
         return "dish"
     if raw and DASH.search(item.source) and not DASH.search(item.name) and DISH.search(item.source):
         return "dish"  # The part after the dash says it is one: "Unagi – eel over rice".

@@ -385,7 +385,7 @@ def test_only_a_passing_failure_is_asked_again(tmp_path: Path) -> None:
 
 def test_kitchen_dishes_are_not_nigiri(reader: MenuReader) -> None:
     menu = "Nigiri\nShrimp Gyozas $13\nKing Oyster Mushrooms $6\nSquid* Menu Item $5\nRolls\n"
-    menu += "Volcano Salmon Roll $12"
+    menu += "Volcano Salmon Roll $12\nNigiri\nIka Geso $9.95\nFried Calamari Legs"
     lines = read(reader, menu).lines
     assert [(x.name, x.style) for x in lines] == [
         ("Squid*", "nigiri"),

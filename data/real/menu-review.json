@@ -22,13 +22,6 @@
  },
  {
   "place": "gtown-sushi-poke-washington",
-  "text": "Red Snapper Izumi Dal  6 / Fried Tofu \tman",
-  "name": "Red Snapper Izumi Dal",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://gtownsushipoke.com/wp-content/uploads/2024/06/Gtown-Sushi-Menu-0424.pdf"
- },
- {
-  "place": "gtown-sushi-poke-washington",
   "text": "Hamachi  7",
   "name": "Hamachi",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -45,13 +38,6 @@
   "place": "izakaya-washington",
   "text": "TAKO WASABI   $8.00 / diced raw octopus, wasabi stems, soy sauce",
   "name": "Tako Wasabi",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.daikaya.com/menus/"
- },
- {
-  "place": "izakaya-washington",
-  "text": "OCTOPUS BON BON FRY (hokuriku-style)   $12.00 / baby octopus, flour, curry power / deep fried, topped w/Kewpie mayo, okonomiyaki sauce, bonito flakes, aonori The traditional street food, Okonomiyaki, ",
-  "name": "OCTOPUS BON BON FRY (hokuriku-style)",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.daikaya.com/menus/"
  },
@@ -568,13 +554,6 @@
  },
  {
   "place": "the-hamilton-washington",
-  "text": "Eggs Benedict*   $20.99 / two poached eggs, english muffin, brunch potatoes / kale, goat cheese, crostini rustico,\narugula, lemon vinaigrette / fried chicken breast, bacon, buttermilk biscuit, sausage",
-  "name": "Eggs Benedict",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.thehamiltondc.com/menu/"
- },
- {
-  "place": "the-hamilton-washington",
   "text": "North Carolina Shrimp & Grits   $25.99 / creamy white corn grits, andouille sausage, shallots, white wine tomato broth",
   "name": "North Carolina Shrimp & Grits",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -610,22 +589,8 @@
  },
  {
   "place": "tokyo-pearl-washington",
-  "text": "Salmon Lolipop   $16.00 / teriyaki glazed / none / Fried Chicken",
-  "name": "Salmon Lolipop",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.tokyopearldc.com/restaurant/"
- },
- {
-  "place": "tokyo-pearl-washington",
   "text": "Citrus Salmon   $18.50 / radishes, cherry tomatoes, yuzu ponzu citrus soy",
   "name": "Citrus Salmon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.tokyopearldc.com/restaurant/"
- },
- {
-  "place": "tokyo-pearl-washington",
-  "text": "Citrus Hamachi   $19.00 / ponzu sauce, cherry tomatoes, radishes & jalapeño / fried rice with chili garlic sauce",
-  "name": "Citrus Hamachi",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.tokyopearldc.com/restaurant/"
  },
@@ -1555,13 +1520,6 @@
  },
  {
   "place": "sushi-q5-westminster",
-  "text": "Tuna Tsunami  12 / diced tuna, avocado, sweet & spicy sauce / deep-fried, spicy tuna, cream cheese, chef sauce",
-  "name": "Tuna Tsunami",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
- },
- {
-  "place": "sushi-q5-westminster",
   "text": "Tuna Tataki  10 / lightly seared-tuna seasoned with homemade ponzu sauce / 2 salmon avocado rolls, 2 spicy salmon rolls",
   "name": "Tuna Tataki",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -1604,13 +1562,6 @@
  },
  {
   "place": "lazy-fish-frederick",
-  "text": "Tofu $14.00 | Chicken $14.00 | Shrimp $16.00 / Vietnamese style grilled pork loin, rice vermicelli noodle, petit salad, Asian pickles, spring roll. / With rice & spring roll. / Pork cutlet, egg, onion",
-  "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu"
- },
- {
-  "place": "lazy-fish-frederick",
   "text": "Sweet Shrimp (Boten Ebi) (GF)  $10.00",
   "name": "Sweet Shrimp (Boten Ebi) (GF)",
   "why": "Names more than one fish",
@@ -1636,13 +1587,6 @@
   "name": "Avocado, Inside Out, Fish Roe, Soy Sheet",
   "why": "Could be more than one cut",
   "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu"
- },
- {
-  "place": "lazy-fish-frederick",
-  "text": "Tofu $14.00 | Chicken $14.00 | Shrimp $16.00 / Vietnamese style grilled pork loin, rice vermicelli noodle, petit salad, Asian pickles, spring roll. / With rice & spring roll. / Pork cutlet, egg, onion",
-  "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978644"
  },
  {
   "place": "lazy-fish-frederick",
@@ -1674,13 +1618,6 @@
  },
  {
   "place": "lazy-fish-frederick",
-  "text": "Tofu $14.00 | Chicken $14.00 | Shrimp $16.00 / Vietnamese style grilled pork loin, rice vermicelli noodle, petit salad, Asian pickles, spring roll. / With rice & spring roll. / Pork cutlet, egg, onion",
-  "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978645"
- },
- {
-  "place": "lazy-fish-frederick",
   "text": "Sweet Shrimp (Boten Ebi) (GF)  $10.00",
   "name": "Sweet Shrimp (Boten Ebi) (GF)",
   "why": "Names more than one fish",
@@ -1706,13 +1643,6 @@
   "name": "Avocado, Inside Out, Fish Roe, Soy Sheet",
   "why": "Could be more than one cut",
   "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978645"
- },
- {
-  "place": "lazy-fish-frederick",
-  "text": "Tofu $14.00 | Chicken $14.00 | Shrimp $16.00 / Vietnamese style grilled pork loin, rice vermicelli noodle, petit salad, Asian pickles, spring roll. / With rice & spring roll. / Pork cutlet, egg, onion",
-  "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lazyfishsushi.com/frederick-lazy-fish-food-menu?menu_id=978646"
  },
  {
   "place": "lazy-fish-frederick",
@@ -1786,13 +1716,6 @@
  },
  {
   "place": "gyu-kaku-japanese-bbq-columbia",
-  "text": "Shrimp Garlic* ×2  $612 / Miso / Slice*  Sweet Soy Tare / Harami Skirt Steak* Miso / Garlic Edamame / Fried Pork Gyoza Dumplings",
-  "name": "Shrimp Garlic* ×",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.gyu-kaku.com/wp-content/uploads/2026/11/sk_holiday2611.pdf"
- },
- {
-  "place": "gyu-kaku-japanese-bbq-columbia",
   "text": "Shrimp Garlic* ×2 / with Wafu Ponzu / with the Gyu-Kaku App. Specifics of the randomized reward will be indicated in the App and will / expire 90 days following receipt date. Other rules and restricti",
   "name": "Shrimp Garlic* ×",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -1823,13 +1746,6 @@
   "place": "katana-sushi-elkridge",
   "text": "$16.95  LH14 Garlic Shrimp  $15.95",
   "name": "LH14 Garlic Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf"
- },
- {
-  "place": "katana-sushi-elkridge",
-  "text": "LH15 Hunan Shrimp  $15.95 / (V*). = Vegetarian / Fried Rice or Lo Mein",
-  "name": "LH15 Hunan Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf"
  },
@@ -2236,13 +2152,6 @@
   "place": "sushi-q-elkridge-elkridge",
   "text": "Salmon Tsunami  12 / diced salmon, avocado, sweet & spicy sauce",
   "name": "Salmon Tsunami",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
- },
- {
-  "place": "sushi-q-elkridge-elkridge",
-  "text": "Tuna Tsunami  12 / diced tuna, avocado, sweet & spicy sauce / deep-fried, spicy tuna, cream cheese, chef sauce",
-  "name": "Tuna Tsunami",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf"
  },
@@ -2948,13 +2857,6 @@
  },
  {
   "place": "gyu-kaku-arlington",
-  "text": "Shrimp Garlic* ×2  $612 / Miso / Slice*  Sweet Soy Tare / Harami Skirt Steak* Miso / Garlic Edamame / Fried Pork Gyoza Dumplings",
-  "name": "Shrimp Garlic* ×",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.gyu-kaku.com/wp-content/uploads/2026/11/sk_holiday2611.pdf"
- },
- {
-  "place": "gyu-kaku-arlington",
   "text": "Shrimp Garlic* ×2 / with Wafu Ponzu / with the Gyu-Kaku App. Specifics of the randomized reward will be indicated in the App and will / expire 90 days following receipt date. Other rules and restricti",
   "name": "Shrimp Garlic* ×",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -2990,24 +2892,10 @@
  },
  {
   "place": "rien-tong-thai-asian-restaurant-arlington",
-  "text": "Soft Shell Crab $15.00 / Fried Rice",
-  "name": "Soft Shell Crab",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.rientongrestaurant.com/"
- },
- {
-  "place": "rien-tong-thai-asian-restaurant-arlington",
   "text": "Shrimp Ka Pow $18.95",
   "name": "Shrimp Ka Pow",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.rientongrestaurant.com/"
- },
- {
-  "place": "ryu-izakaya-arlington",
-  "text": "Soft Shell Crab Bao Bun   $14.50 / jalapenos l Bell Peper l Mix Green Salad l Spicy Mayo l Eel Sauce . / japanese fried octopus ball, mayo sauce, sweet sauce. / pork belly, pickled jalapeño, scallion,",
-  "name": "Soft Shell Crab Bao Bun",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://food.orders.co/ryuizakaya"
  },
  {
   "place": "ryu-izakaya-arlington",
@@ -3095,13 +2983,6 @@
  },
  {
   "place": "osaka-japanese-steak-house-sushi-culpeper",
-  "text": "Mai Tai $7.95 / (Budweiser, Bud Light, Michelob Ultra, Coors Light, Miller Lite) / (Sapporo, Kirin (ichiban, Asahi, Heniken, Corona) / (Fuji Apple, White Peach, Lychee) / Steamed young soy bean, light",
-  "name": "Mai Tai",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://osakava.com/menu.html"
- },
- {
-  "place": "osaka-japanese-steak-house-sushi-culpeper",
   "text": "Tako Su 9.50 / Octopus, red snapper, white tuna, yellowtail shrimp cucumber in ponzu sauce.",
   "name": "Tako Su",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -3132,13 +3013,6 @@
   "place": "osaka-japanese-steak-house-sushi-culpeper",
   "text": "Mango Pepper Tuna 11.25 / 6pcs sliced seared tuna with mango, mango salsa sauce",
   "name": "Mango Pepper Tuna",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://osakava.com/menu.html"
- },
- {
-  "place": "osaka-japanese-steak-house-sushi-culpeper",
-  "text": "Salmon Tataki 9.25 / Deep fried & coated with sweet & hot tangy bang bang sauce",
-  "name": "Salmon Tataki",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://osakava.com/menu.html"
  },
@@ -4782,13 +4656,6 @@
  },
  {
   "place": "noku-leesburg",
-  "text": "SOFT SHELL CRAB  15 / Deep fried w/ponzu sauce",
-  "name": "Soft Shell Crab",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://nokusushi.com/assets/noku%20menu%20leesburg%202026.pdf"
- },
- {
-  "place": "noku-leesburg",
   "text": "SHRIMP 28",
   "name": "Shrimp",
   "why": "The number may not be a price",
@@ -4848,13 +4715,6 @@
   "text": "NEW STYLE YELLOWTAIL SASHIMI* 20 / Lightly battered and fried w/tempura sauce",
   "name": "New Style Yellowtail Sashimi",
   "why": "Listed under another kind of food",
-  "url": "https://nokusushi.com/assets/noku%20menu%20leesburg%202026.pdf"
- },
- {
-  "place": "noku-sushi-leesburg",
-  "text": "SOFT SHELL CRAB  15 / Deep fried w/ponzu sauce",
-  "name": "Soft Shell Crab",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://nokusushi.com/assets/noku%20menu%20leesburg%202026.pdf"
  },
  {
@@ -5496,13 +5356,6 @@
  },
  {
   "place": "geisha-japanese-chesapeake",
-  "text": "Shrimp  $ 18.99 / Geisha Fried Rice Lovers / Fried Rice with choice of topping",
-  "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://static1.squarespace.com/static/656e4217fe32d15550a99761/t/6a7a19b7ab645e3868714d11/1786386871037/geisha-menu-2026.pdf"
- },
- {
-  "place": "geisha-japanese-chesapeake",
   "text": "Shrimp  $ 18.95 / when ordering and feel free to ask any of our staff members any questions you may have regarding our menu items / **These items are served raw or undercooked, or contain/may contain ",
   "name": "Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -6140,13 +5993,6 @@
  },
  {
   "place": "saisaki-asian-bistro-newport-news",
-  "text": "Grilled Squid  11 / Deep fried with house dipping sauce",
-  "name": "Grilled Squid",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in"
- },
- {
-  "place": "saisaki-asian-bistro-newport-news",
   "text": "Salt & Pepper Shrimp (6 pcs)  11 / Lightly batter w. crispy garlic & onion",
   "name": "Salt & Pepper Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -6758,13 +6604,6 @@
   "place": "sushi-king-norfolk",
   "text": "Tuna Martini 8.00",
   "name": "Tuna Martini",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html"
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Black Pepper Tuna 7.00 / Deep fried: Jalapeno, cream cheese, spicy tuna, with eel sauce and spicy mayo and masago",
-  "name": "Black Pepper Tuna",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://sushikinglc.com/menu.html"
  },
