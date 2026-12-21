@@ -94,14 +94,14 @@ export function Calculator() {
               return (
                 <li
                   key={cut}
-                  className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 border-t border-line py-2.5"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line py-2.5 sm:gap-x-4"
                 >
-                  <Nigiri neta={neta} simple />
-                  <span className="min-w-0">
+                  <Nigiri neta={neta} simple className="w-[clamp(2.5rem,100vw-17.5rem,4.5rem)] shrink-0" />
+                  <span className="min-w-0 flex-1 basis-20">
                     <span className="block text-lg leading-tight">{label}</span>
                     <span className="tabular text-sm text-muted">{formatPrice(price)} a piece</span>
                   </span>
-                  <span className="flex items-center">
+                  <span className="ml-auto flex items-center">
                     <StepButton label={`One less ${label}`} disabled={count === 0} onClick={() => set(cut, count - 1)}>
                       &minus;
                     </StepButton>
@@ -136,9 +136,9 @@ export function Calculator() {
             // On a phone the comparison is below the whole list, so the answer follows along.
             <a
               href="#comparison"
-              className="sticky bottom-0 -mx-[var(--gutter)] mt-6 flex items-baseline justify-between gap-4 bg-soy px-[var(--gutter)] pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 text-shari lg:hidden"
+              className="sticky bottom-0 -mx-[var(--gutter)] mt-6 flex flex-wrap items-baseline justify-between gap-x-4 bg-soy px-[var(--gutter)] pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 text-shari lg:hidden"
             >
-              <span className="display text-2xl">{result.best ? `${result.best.tier.name} wins` : "Order by the piece"}</span>
+              <span className="display text-2xl wrap-anywhere">{result.best ? `${result.best.tier.name} wins` : "Order by the piece"}</span>
               <span className="tabular whitespace-nowrap">
                 {formatPrice(result.best?.ayceTotal ?? result.alaCarteTotal)} for {plural(ordered.length, "piece")}
               </span>

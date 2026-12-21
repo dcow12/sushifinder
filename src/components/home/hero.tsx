@@ -73,7 +73,7 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
               onChange={(event) => setText(event.target.value)}
               className="min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-muted sm:px-4 sm:text-xl"
             />
-            <button type="submit" className="btn max-xs:px-5">
+            <button type="submit" className="btn max-sm:px-[min(1.75rem,5vw)]">
               Search
             </button>
           </form>
@@ -108,7 +108,7 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
               </Link>
             ))}
           </div>
-          <dl className="flex gap-8 lg:text-right">
+          <dl className="flex flex-wrap gap-x-[min(2rem,5vw)] gap-y-3 lg:text-right">
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="text-sm text-muted">{stat.label}</dt>
