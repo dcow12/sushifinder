@@ -7,6 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
 
+from ..real.crave import CraveAnswer, crave
 from ..real.desk import Report
 from ..real.feed import Feed, read_feed
 from ..real.models import (
@@ -21,8 +22,8 @@ from ..real.models import (
 from ..real.order import MOST_CUTS, MOST_PIECES, OrderAnswer, price_order
 from ..real.search import Asked
 from ..real.where import Found
-from ..schemas import Model
-from ..services import ServicesDep
+from ..schemas import Model, Style
+from ..services import Services, ServicesDep
 
 router = APIRouter(prefix="/places", tags=["places"])
 
@@ -104,12 +105,45 @@ def order(
 ) -> OrderAnswer:
     """The cost of the same order at each restaurant, as far as its menu tells."""
     items = _items(want, set(services.ontology.by_id))
-    found = services.where.named(near) if near else None
-    if near and not found:
+    return price_order(services.real, items, _found(services, near, lat, lng))
+
+
+@router.get("/crave")
+def closest(
+    services: ServicesDep,
+    cut: Annotated[str, Query(max_length=40)],
+    style: Style | None = None,
+    budget: Annotated[float | None, Query(gt=0, le=500, description="Most for one piece")] = None,
+    mi: Annotated[float | None, Query(gt=0, le=200)] = None,
+    near: Annotated[str | None, Query(max_length=80)] = None,
+    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+) -> CraveAnswer:
+    """The menus that come closest to one exact craving, and what is off about each."""
+    if cut not in services.ontology.by_id:
+        raise HTTPException(422, "That is not a cut we know.")
+    found = _found(services, near, lat, lng)
+    return crave(
+        services.real,
+        services.ontology,
+        cut,
+        style=style,
+        budget=budget,
+        found=found,
+        miles=mi,
+    )
+
+
+def _found(
+    services: Services, near: str | None, lat: float | None, lng: float | None
+) -> Found | None:
+    if near:
+        if found := services.where.named(near):
+            return found
         raise HTTPException(404, "That place is not one we know. Try a town, county or ZIP code.")
-    if not found and lat is not None and lng is not None:
-        found = Found(Where(label="your location", kind="point", lat=lat, lng=lng), None, "")
-    return price_order(services.real, items, found)
+    if lat is not None and lng is not None:
+        return Found(Where(label="your location", kind="point", lat=lat, lng=lng), None, "")
+    return None
 
 
 def _items(raw: str, known: set[str]) -> dict[str, int]:

@@ -8,6 +8,7 @@ import pytest
 
 from sushifinder.config import REPO_DIR
 from sushifinder.ontology import Ontology
+from sushifinder.real.crave import crave
 from sushifinder.real.feed import read_feed
 from sushifinder.real.models import Place, PlaceLine, PlaceMenu, PlacePackage, PricePoint, SourceRef
 from sushifinder.real.order import price_order
@@ -261,6 +262,50 @@ def test_the_order_and_feed_routes(client) -> None:
     assert lost.status_code == 404
     feed = client.get("/api/places/feed").json()
     assert feed["menus"] > 0 and feed["rare"]
+
+
+def states(result) -> dict[str, str]:
+    return {w.wish: w.state for w in result.wishes}
+
+
+def test_a_craving_keeps_near_misses_and_says_what_is_off(real: RealData, ontology) -> None:
+    answer = crave(real, ontology, "otoro", style="nigiri", budget=12)
+    # $24 a pair is $12 a piece. The other menu asks 14 and never says for how many.
+    assert [r.place.id for r in answer.results] == ["aki", "chou"]
+    assert (answer.exact, answer.results[0].per_piece) == (1, 12)
+    assert states(answer.results[1]) == {"fish": "met", "style": "met", "budget": "unknown"}
+    assert not answer.results[1].all_met
+
+    over = crave(real, ontology, "otoro", budget=10).results[0]
+    assert states(over)["budget"] == "close"
+    assert states(crave(real, ontology, "otoro", budget=5).results[0])["budget"] == "unknown"
+
+
+def test_a_craving_knows_related_fish_and_other_ways_to_serve_it(real: RealData, ontology) -> None:
+    # Lean bluefin answers plain tuna, but plain tuna never answers lean bluefin.
+    assert crave(real, ontology, "maguro").results[0].all_met
+    chutoro = crave(real, ontology, "chutoro").results
+    assert {states(r)["fish"] for r in chutoro} == {"close"}
+    [salmon] = crave(real, ontology, "salmon", style="nigiri").results
+    assert states(salmon)["style"] == "close"
+    [roll] = crave(real, ontology, "salmon", style="roll").results
+    assert states(roll)["style"] == "missed"
+
+
+def test_a_craving_reaches_past_the_distance_but_marks_it(real: RealData, ontology) -> None:
+    from_dc = Places(REPO_DIR / "data" / "real").named("20001")
+    near = crave(real, ontology, "otoro", found=from_dc, miles=10).results
+    assert [r.place.id for r in near] == ["chou", "aki"]
+    assert [states(r)["distance"] for r in near] == ["met", "close"]
+    assert len(crave(real, ontology, "otoro", found=from_dc, miles=5).results) == 1
+
+
+def test_the_craving_route(client) -> None:
+    got = client.get("/api/places/crave", params={"cut": "salmon", "near": "22030", "budget": 4})
+    assert got.json()["results"][0]["allMet"]
+    assert client.get("/api/places/crave", params={"cut": "dragon"}).status_code == 422
+    params = {"cut": "salmon", "near": "Atlantis"}
+    assert client.get("/api/places/crave", params=params).status_code == 404
 
 
 def test_the_feed_only_calls_later_things_new(real: RealData, ontology: Ontology) -> None:

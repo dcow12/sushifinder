@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Pick } from "@/components/places/pick";
 import { WhereField } from "@/components/places/where-field";
 import { ApiError } from "@/lib/api";
 import { formatAgo, formatPrice, plural } from "@/lib/format";
@@ -40,13 +41,16 @@ export function WatchView() {
   const today = useApi<PlaceSearch>(written ? `/places/search?${new URLSearchParams({ q: written, mode: "alacarte", ...params })}` : null, 250);
   const matching = today.data?.results.filter((r) => r.match !== "related").length ?? 0;
 
+  // An area like a county is watched as a whole, so there is nothing to measure from.
+  const area = today.data?.where?.kind === "area";
+
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (saving) return;
     setSaving(true);
     setProblem(null);
     try {
-      const watch = await visitorApi<Watch>("/watches", "POST", { query: written, params });
+      const watch = await visitorApi<Watch>("/watches", "POST", { query: written, params: area ? { ...params, mi: undefined } : params });
       setWatches([watch, ...(watches ?? [])]);
       heading.current?.focus({ preventScroll: true });
       setQuery("");
@@ -121,7 +125,7 @@ export function WatchView() {
         <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-[1fr_auto_auto] sm:items-end">
           {/* Only a named place is saved. Where the visitor is stays in the browser. */}
           <WhereField near={params.near ?? ""} label={today.data?.where?.label ?? null} located={false} onNear={(near) => change({ near, mi: near ? (params.mi ?? "10") : null })} named />
-          <Pick label="Distance" value={params.mi ?? ""} disabled={!params.near} none="Any" options={MILES.map((mi) => [mi, `${mi} miles`])} onPick={(mi) => change({ mi })} />
+          <Pick label="Distance" value={area ? "" : (params.mi ?? "")} disabled={!params.near || area} none={area ? "Whole area" : "Any"} options={MILES.map((mi) => [mi, `${mi} miles`])} onPick={(mi) => change({ mi })} />
           <Pick label="Most for a piece" value={params.pc ?? ""} none="Any price" options={PRICES.map((pc) => [pc, `$${pc}`])} onPick={(pc) => change({ pc })} />
         </div>
         <p role="status" className="mt-4 font-medium text-akami empty:hidden">
@@ -217,25 +221,5 @@ function FindRow({ find: { place, line, reason, before, query, foundAt, read } }
         <span className="block text-sm text-muted">{reason === "cheaper" && before != null ? `Was ${formatPrice(before)}` : "New on the menu"}</span>
       </p>
     </li>
-  );
-}
-
-function Pick({ label, value, none, options, disabled, onPick }: { label: string; value: string; none: string; options: [string, string][]; disabled?: boolean; onPick: (value: string) => void }) {
-  // A limit that came along from a search can be one that is not offered here.
-  const all = value && !options.some(([v]) => v === value) ? [...options, [value, value] as [string, string]] : options;
-  return (
-    <label className={disabled ? "opacity-60" : ""}>
-      <span className="block text-sm text-muted">{label}</span>
-      <select value={value} disabled={disabled} onChange={(event) => onPick(event.target.value)} className="min-h-11 border-b-2 border-soy bg-transparent pr-2 text-lg outline-none focus:border-glaze">
-        <option value="" className="bg-shari text-soy">
-          {none}
-        </option>
-        {all.map(([v, text]) => (
-          <option key={v} value={v} className="bg-shari text-soy">
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

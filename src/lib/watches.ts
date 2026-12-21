@@ -16,7 +16,7 @@ export const PRICES = ["5", "8", "10", "15", "20"];
 export function watchNote(params: Record<string, string>): string {
   const { near, mi, pc, style } = params;
   const parts = [
-    near ? (mi ? `within ${mi} mi of ${near}` : `near ${near}`) : "anywhere in Virginia, Maryland and D.C.",
+    near ? (mi ? `within ${mi} mi of ${near}` : `in ${near}`) : "anywhere in Virginia, Maryland and D.C.",
     pc && `up to ${formatPrice(Number(pc)).replace(/\.00$/, "")} a piece`,
     style && `only ${style}`,
   ].filter(Boolean);

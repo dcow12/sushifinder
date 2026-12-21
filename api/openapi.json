@@ -1566,6 +1566,163 @@
         }
       }
     },
+    "/api/places/crave": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Closest",
+        "description": "The menus that come closest to one exact craving, and what is off about each.",
+        "operationId": "closest_api_places_crave_get",
+        "parameters": [
+          {
+            "name": "cut",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 40,
+              "title": "Cut"
+            }
+          },
+          {
+            "name": "style",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nigiri",
+                    "sashimi",
+                    "roll",
+                    "handroll"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Style"
+            }
+          },
+          {
+            "name": "budget",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 500,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Most for one piece",
+              "title": "Budget"
+            },
+            "description": "Most for one piece"
+          },
+          {
+            "name": "mi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 200,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mi"
+            }
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CraveAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/places/feed": {
       "get": {
         "tags": [
@@ -2709,6 +2866,42 @@
           "kind"
         ],
         "title": "ContributionIn"
+      },
+      "CraveAnswer": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/Nearest"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "exact": {
+            "type": "integer",
+            "title": "Exact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "total",
+          "exact"
+        ],
+        "title": "CraveAnswer"
       },
       "Cut": {
         "properties": {
@@ -4082,6 +4275,47 @@
           "status"
         ],
         "title": "MenuSummary"
+      },
+      "Nearest": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          },
+          "perPiece": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perpiece"
+          },
+          "wishes": {
+            "items": {
+              "$ref": "#/components/schemas/Wish"
+            },
+            "type": "array",
+            "title": "Wishes"
+          },
+          "allMet": {
+            "type": "boolean",
+            "title": "Allmet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "line",
+          "wishes",
+          "allMet"
+        ],
+        "title": "Nearest",
+        "description": "The line on one menu that comes closest."
       },
       "OrderAnswer": {
         "properties": {
@@ -6630,6 +6864,36 @@
         ],
         "title": "Where",
         "description": "The place a search is about."
+      },
+      "Wish": {
+        "properties": {
+          "wish": {
+            "type": "string",
+            "enum": [
+              "fish",
+              "style",
+              "budget",
+              "distance"
+            ],
+            "title": "Wish"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "met",
+              "close",
+              "unknown",
+              "missed"
+            ],
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wish",
+          "state"
+        ],
+        "title": "Wish"
       }
     }
   }

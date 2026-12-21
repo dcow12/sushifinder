@@ -58,13 +58,13 @@ export function WhereField({
 
   return (
     <form
-      className="flex w-full items-end gap-x-3 sm:w-auto"
+      className="flex w-full max-w-md items-end gap-x-3"
       onSubmit={(event) => {
         event.preventDefault();
         commit(draft);
       }}
     >
-      <div className="min-w-0 flex-1 sm:flex-none">
+      <div className="min-w-0 flex-1">
         <label htmlFor={id} className="block text-muted">
           Where
         </label>
@@ -82,7 +82,7 @@ export function WhereField({
             if (suggestions.includes(event.target.value)) commit(event.target.value);
           }}
           onBlur={() => commit(draft)}
-          className="field mt-1 w-full sm:w-64"
+          className="field mt-1 w-full"
         />
         <datalist id={`${id}-list`}>
           {suggestions.map((name) => (

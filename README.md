@@ -15,6 +15,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
 | Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `api/sushifinder/real/order.py`, `src/components/order` |
+| Exact craving | One fish, how it is served, a budget and a distance. Near misses stay in, with what is off about each. | `api/sushifinder/real/crave.py`, `src/components/crave` |
 | Alerts | A craving, a price limit and an area. When menus are read again, new dishes and lower prices show up as finds. | `api/sushifinder/real/watch.py`, `src/components/watch` |
 | Compare | Up to four restaurants you kept, side by side, by the piece. | `src/components/compare` |
 | What's new | Rare cuts on menus now, and price changes, new dishes and new places since the first import. | `api/sushifinder/real/feed.py` |

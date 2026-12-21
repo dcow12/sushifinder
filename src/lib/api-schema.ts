@@ -442,6 +442,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/crave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Closest
+         * @description The menus that come closest to one exact craving, and what is off about each.
+         */
+        get: operations["closest_api_places_crave_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/places/feed": {
         parameters: {
             query?: never;
@@ -822,6 +842,16 @@ export interface components {
             details?: {
                 [key: string]: string;
             };
+        };
+        /** CraveAnswer */
+        CraveAnswer: {
+            where?: components["schemas"]["Where"] | null;
+            /** Results */
+            results: components["schemas"]["Nearest"][];
+            /** Total */
+            total: number;
+            /** Exact */
+            exact: number;
         };
         /** Cut */
         Cut: {
@@ -1295,6 +1325,20 @@ export interface components {
             lines: number;
             /** Note */
             note?: string | null;
+        };
+        /**
+         * Nearest
+         * @description The line on one menu that comes closest.
+         */
+        Nearest: {
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+            /** Perpiece */
+            perPiece?: number | null;
+            /** Wishes */
+            wishes: components["schemas"]["Wish"][];
+            /** Allmet */
+            allMet: boolean;
         };
         /** OrderAnswer */
         OrderAnswer: {
@@ -2157,6 +2201,19 @@ export interface components {
             /** Lng */
             lng: number;
         };
+        /** Wish */
+        Wish: {
+            /**
+             * Wish
+             * @enum {string}
+             */
+            wish: "fish" | "style" | "budget" | "distance";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "met" | "close" | "unknown" | "missed";
+        };
     };
     responses: never;
     parameters: never;
@@ -2999,6 +3056,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    closest_api_places_crave_get: {
+        parameters: {
+            query: {
+                cut: string;
+                style?: ("nigiri" | "sashimi" | "roll" | "handroll") | null;
+                /** @description Most for one piece */
+                budget?: number | null;
+                mi?: number | null;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CraveAnswer"];
                 };
             };
             /** @description Validation Error */
