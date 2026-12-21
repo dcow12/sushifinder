@@ -36,6 +36,8 @@ class DraftItem(Model):
     style: Style
     #: Whether the dish or its heading names the style. Otherwise it is an assumption.
     style_stated: bool = Field(default=True, exclude=True)
+    #: Other ways the same line is sold, under a heading such as "Sushi or Sashimi".
+    either: list[tuple[Style, int | None]] = Field(default_factory=list, exclude=True)
     #: Whether the menu gives the piece count.
     pieces_stated: bool = Field(default=True, exclude=True)
     price: float | None

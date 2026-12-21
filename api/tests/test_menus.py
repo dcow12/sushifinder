@@ -438,3 +438,56 @@ def test_an_allergen_legend_is_not_a_menu(reader: MenuReader) -> None:
     names = [x.name for x in read(reader, menu).lines]
     assert "Tamago" in names
     assert "Eggs" not in names
+
+
+@pytest.mark.parametrize(
+    ("heading", "counts"),
+    [
+        ("Sushi or Sashimi", (None, None)),
+        ("SUSHI/SASHIMI A La Carte", (None, None)),
+        ("Sushi or Sashimi (3pcs per order)", (3, 3)),
+        ("1 pc. of Sushi or Sashimi", (1, 1)),
+        ("Sushi (1 pc.) or Sashimi (2 pcs.)", (1, 2)),
+        ("Sushi (Nigiri or Sashimi) 2pcs per order", (2, 2)),
+        ("Sushi & Sashimi\n2 pieces per order.", (2, 2)),
+        ("Sushi: 2 Pcs. per Order\nSashimi: 3 Pcs. per Order", (2, 3)),
+        ("Nigiri / Sashimi\n2 pieces\n3 pieces", (2, 3)),
+    ],
+)
+def test_a_dish_sold_either_way_is_listed_both_ways(
+    reader: MenuReader, heading: str, counts: tuple[int | None, int | None]
+) -> None:
+    assert found(reader, f"{heading}\nSalmon $6.50\nTuna Roll $7") == [
+        ("salmon", "nigiri", 6.5, counts[0]),
+        ("salmon", "sashimi", 6.5, counts[1]),
+        ("maguro", "roll", 7.0, None),
+    ]
+
+
+def test_a_heading_with_one_style_stays_one(reader: MenuReader) -> None:
+    menu = "Sushi or Sashimi (2 pcs)\nSalmon $6\nSashimi (3 pcs)\nTuna $9"
+    assert found(reader, menu) == [
+        ("salmon", "nigiri", 6.0, 2),
+        ("salmon", "sashimi", 6.0, 2),
+        ("maguro", "sashimi", 9.0, 3),
+    ]
+
+
+def test_a_platter_is_not_a_heading_and_tataki_is_sliced(reader: MenuReader) -> None:
+    for platter in (
+        "108pcs (Nigiri, Sashimi & 6 Rolls)",
+        "Sushi & Sashimi Combo",
+        "Sushi, Sashimi & Roll",
+    ):
+        assert found(reader, f"{platter}\nSalmon $6") == []
+    assert found(reader, "Sushi or Sashimi\nTuna Tataki $12") == [("maguro", "sashimi", 12.0, None)]
+
+
+def test_a_sentence_about_one_dish_is_not_a_heading(reader: MenuReader) -> None:
+    menu = "Sashimi (3 pcs)\nEscolar $12\navailable as nigiri or sashimi.\nSalmon $15"
+    assert found(reader, menu)[-1] == ("salmon", "sashimi", 15.0, 3)
+
+
+def test_a_plate_count_does_not_reach_the_next_heading(reader: MenuReader) -> None:
+    menu = "Nigiri sushi (5 pcs)\nSashimi\nSalmon $13.95"
+    assert found(reader, menu) == [("salmon", "sashimi", 13.95, None)]

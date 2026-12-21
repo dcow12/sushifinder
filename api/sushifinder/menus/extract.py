@@ -94,6 +94,8 @@ PART_OF = re.compile(r"^of\b.*\b(?:rolls?|sushi|nigiri|sashimi)\b")
 #: "Sushi Appetizer (Tuna, Tai, Shrimp)" is one price for all of them together.
 MIXED = re.compile(r"^(?:\d+ )?(?:sushi|sashimi) appetizers?\b")
 #: What is left at the ends of a name when a menu breaks its lines.
+#: Never on rice, whatever the heading offers.
+SLICED = re.compile(r"\b(?:tatak[iy]|usuzukuri|carpaccio|crudo|jalape\w*|slice[sd]?)\b")
 SUSHI_ONLY = re.compile(r"\bsushi only\b", re.I)
 LOOSE_ENDS = re.compile(
     r"^of\s+|\s+only(?:/\s*sushi only)?$|(?:\s+(?:with|and|or|of|&|topped)|[\s,&])+$", re.I
@@ -202,7 +204,8 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
         draft = reader.read(lines)
         named = {item.cut for item in draft.items if item.cut}
         fish = Counter(source for source, _ in {(i.source, i.cut) for i in draft.items if i.cut})
-        for item in draft.items:
+        ways = [way for item in draft.items for way in _ways(item)]
+        for item in ways:
             why = _refusal(item, len(named) >= MENU_NAMES)
             if fish[item.source] > 1 and _one_plate(item):
                 why = "One price for several fish, which may be a plate"
@@ -269,6 +272,19 @@ def _refusal(item: DraftItem, menu: bool) -> str | None:
 
 def line_id(*parts: str) -> str:
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:12]
+
+
+def _ways(item: DraftItem) -> list[DraftItem]:
+    """One line for each way a dish is sold: "Salmon 6" under "Sushi or Sashimi" is two."""
+    if item.either and SLICED.search(normalize(item.name)):
+        return [item.model_copy(update={"style": "sashimi"})]
+    others = [
+        item.model_copy(
+            update={"style": style, "pieces": pieces or 1, "pieces_stated": bool(pieces)}
+        )
+        for style, pieces in item.either
+    ]
+    return [item, *others]
 
 
 def _one_plate(item: DraftItem) -> bool:

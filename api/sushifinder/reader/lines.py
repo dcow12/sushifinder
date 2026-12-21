@@ -54,11 +54,19 @@ STYLE_WORDS: list[tuple[re.Pattern[str], Style]] = [
     (re.compile(r"\bsashimi\b"), "sashimi"),
     (re.compile(r"\b(?:nigiri|gunkan|sushi by the piece|by the piece|a la carte)\b"), "nigiri"),
 ]
+#: "108 pcs (Nigiri, Sashimi & 6 Rolls)" says nothing about the dishes after it.
+PLATTER = re.compile(
+    r"\b(?:comb(?:os?|inations?)?|platters?|boats?|party|assort\w*|sets?|entrees?|deluxe|dinners?|"
+    r"lunch(?:es)?|bowls?|bed|over|\d{2,}\s?(?:pcs?|pieces?))\b"
+)
+#: "Available as nigiri or sashimi" describes the dish above it.
+ABOUT_ONE = re.compile(r"\b(?:available|served?|form|choice|choose|between|comes?|atop|with)\b")
 HEADING_WORDS = re.compile(
     r"\b(?:nigiri|gunkan|sashimi|sushi|hand ?rolls?|temaki|rolls?|maki|makimono|hosomaki|bar|menu|"
     r"and|our|the|classic|signature|specials?|chef s|today s|seasonal|winter|spring|summer|autumn|"
     r"a la carte|by the piece|per order|order|orders|selection|from|fish|raw|pieces?|pcs?|slices?|"
-    r"each|of|per|in|items?|dish|names?|prices?|season|market|weekly|daily|limited|\d+(?:pcs?)?)\b"
+    r"each|of|per|in|items?|dish|names?|prices?|season|market|weekly|daily|limited|or|a|for|"
+    r"\d+(?:pcs?)?)\b"
 )
 
 NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "a pair of": 2}
@@ -108,10 +116,37 @@ class _Section:
     sushi: bool = True
     #: One (style, pieces) per price column, when the heading names several.
     columns: list[tuple[Style, int | None]] = field(default_factory=list)
+    #: Nigiri and sashimi with their piece counts, when one price stands for either.
+    either: list[tuple[Style, int | None]] = field(default_factory=list)
+    #: No dish has followed the last heading yet.
+    fresh: bool = False
     #: The lines of the all-you-can-eat package that is being described.
     package: Block | None = None
     #: How many separate places on the menu described packages so far.
     packages: int = 0
+
+
+def _either(text: str) -> list[tuple[Style, int | None]]:
+    """The piece counts of "Sushi (1 pc) or Sashimi (2 pcs)", or nothing for one style."""
+    kinds: list[tuple[Style, str]] = [
+        ("nigiri", r"\b(?:sushi|nigiri)\b"),
+        ("sashimi", r"\bsashimi\b"),
+    ]
+    places = [m.start() for _, word in kinds for m in re.finditer(word, text, re.I)]
+    if not all(re.search(word, text, re.I) for _, word in kinds):
+        return []
+    parts = re.split(r"[/|&,]|\bor\b|\band\b", text, flags=re.I)
+    counts = [next((p.search(text) for p in PIECES if p.search(text)), None)]
+    found: list[tuple[Style, int | None]] = []
+    for style, word in kinds:
+        own = [_take_pieces(part)[1] for part in parts if re.search(word, part, re.I)]
+        found.append((style, next(filter(None, own), None)))
+    alone = [count for _, count in found if count]
+    if len(alone) == 1 and counts[0]:
+        at = counts[0].start()
+        if at < min(places) or at > max(places):  # Said once, for both.
+            found = [(style, alone[0]) for style, _ in found]
+    return found
 
 
 @dataclass
@@ -372,18 +407,49 @@ class MenuReader:
             styles = [(at, s) for at, s in styles if s != "roll"] if "hand" in words else styles
         if OTHER_SECTIONS.search(words) and len(words.split()) <= 4:
             section.sushi, section.style, section.columns = False, None, []
+            section.either = []
             return True
         left_over = HEADING_WORDS.sub(" ", words).split()
         if not styles and not left_over and _take_pieces(text)[1] and "sushi" in words.split():
             styles = [(0, "nigiri")]  # "Sushi (2 pieces per order)". A plain "Sushi" can be all.
+        count = _take_pieces(text)[1]
+        if section.fresh and section.style and not styles and not left_over and count:
+            if section.either and section.pieces:
+                # "Nigiri / Sashimi", then "2 pieces", then "3 pieces": in the same order.
+                section.either[1] = (section.either[1][0], count)
+                return True
+            section.pieces = count  # "2 pieces per order" under the heading.
+            section.either = [(style, count) for style, _ in section.either]
+            return True
+        either = _either(text)
+        if either and ABOUT_ONE.search(words):
+            return False
+        with_rolls = any(style not in ("nigiri", "sashimi") for _, style in styles)
+        if either and (with_rolls or PLATTER.search(words)):
+            section.style, section.pieces, section.columns, section.either = None, None, [], []
+            return True
         if len(left_over) > 1 or not (styles or SEASONAL.search(words)):
             return False
+        before = (section.style, section.pieces) if section.fresh else None
+        section.fresh = True
         section.sushi = True
         section.seasonal = bool(SEASONAL.search(words))
         section.columns = []
+        section.either = either
         if styles:
             section.style = styles[0][1]
             section.pieces = _take_pieces(text)[1]
+            if section.either:
+                section.style, section.pieces = section.either[0]
+            elif (
+                before
+                and (before[0], section.style) == ("nigiri", "sashimi")
+                and before[1] in (1, 2, 3)
+                and section.pieces in (1, 2, 3, 4)
+            ):
+                # "Sushi: 2 pcs per order", and on the next line "Sashimi: 3 pcs per order".
+                section.either = [("nigiri", before[1]), ("sashimi", section.pieces)]
+                section.style, section.pieces = section.either[0]
             if len(styles) > 1:
                 parts = re.split(r"[/|&]|\band\b|\s{3,}", text, flags=re.I)
                 if sum(self._style(normalize(p)) is not None for p in parts) < len(styles):
@@ -441,9 +507,14 @@ class MenuReader:
         plain = normalize(name)
         dish = self._dish(plain, section)
         columns = section.columns if len(prices) > 1 else []
+        section.fresh = False
+        either = [] if columns or self._style(plain) else section.either[1:]
         for index, price in enumerate(prices or [None]):
-            style, default_pieces = self._style(plain) or section.style or "nigiri", section.pieces
-            if index < len(columns):
+            own = self._style(plain)
+            style, default_pieces = own or section.style or "nigiri", section.pieces
+            if own and own != section.style:  # A roll among nigiri has no count from there.
+                default_pieces = dict(section.either).get(own)
+            if index < len(columns) and not self._style(plain):
                 style, default_pieces = columns[index]
             elif index > 0:
                 continue
@@ -471,6 +542,7 @@ class MenuReader:
                     options=dish.options,
                     style=style,
                     style_stated=bool(self._style(plain) or section.style or columns),
+                    either=either,
                     price=price.value if price else None,
                     pieces=pieces or default_pieces or 0,
                     preparation=read_preparation(plain),
