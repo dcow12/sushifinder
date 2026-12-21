@@ -354,3 +354,30 @@ def test_marks_for_raw_and_cooked_are_not_names(reader: MenuReader) -> None:
     lines = read(reader, menu).lines
     assert [x.name for x in lines] == ["Tuna", "Eel", "Salmon", "Spicy Scallop Sushi"]
     assert (lines[-1].style, lines[-1].pieces) == ("nigiri", 2)
+
+
+def test_only_a_passing_failure_is_asked_again(tmp_path: Path) -> None:
+    from sushifinder.menus.crawl import Cache
+    from sushifinder.reader.fetch import FetchRefused
+
+    answers = {"https://busy.example": 429, "https://no.example": 403}
+
+    def refuse(url: str) -> Page:
+        raise FetchRefused(f"The page answered with status {answers[url]}.")
+
+    for url in answers:
+        with pytest.raises(FetchRefused):
+            Cache(tmp_path, 7).get(url, refuse)
+    asked: list[str] = []
+
+    def answer(url: str) -> Page:
+        asked.append(url)
+        return Page(url, "text/html", b"Hello")
+
+    with pytest.raises(FetchRefused):
+        Cache(tmp_path, 7).get("https://busy.example", answer)
+    again = Cache(tmp_path, 7, ask_again=True)
+    assert again.get("https://busy.example", answer).text == "Hello"
+    with pytest.raises(FetchRefused):
+        again.get("https://no.example", answer)
+    assert asked == ["https://busy.example"]

@@ -2,7 +2,7 @@
 
     pip install -e "api[menus]"
     python -m sushifinder.menus                  # sites not read in the last week
-    python -m sushifinder.menus --retry          # only sites that did not answer
+    python -m sushifinder.menus --retry          # only sites that failed for now
     python -m sushifinder.menus --stale 30       # only menus read over 30 days ago
     python -m sushifinder.menus --render         # load the empty ones in a browser
     python -m sushifinder.menus --offline        # go over the cached pages again
@@ -29,7 +29,7 @@ from ..ontology import Ontology
 from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.models import Place, PlaceMenu, PricePoint
-from .crawl import USER_AGENT, Cache, Pace, Site, elsewhere, taken_over, visit
+from .crawl import TEMPORARY, USER_AGENT, Cache, Pace, Site, elsewhere, taken_over, visit
 from .extract import Doubt, extract, page_lines
 from .render import Renderer, find_browser
 
@@ -49,10 +49,18 @@ def the_reader() -> MenuReader:
     return MenuReader(Ontology.load(REPO_DIR / "data"), settle=True)
 
 
-def fetch_all(sites: list[str], folder: Path, browser: str | None = None) -> None:
+def fetch_all(
+    sites: list[str], folder: Path, browser: str | None = None, ask_again: bool = False
+) -> None:
     """Fill the cache. Slow on purpose: see crawl.py for the pauses."""
     fetcher = PageFetcher(user_agent=USER_AGENT, pdf=True, crawl_delay=Pace())
-    cached = Cache(folder, max_age_days=CACHE_DAYS)
+    cached = Cache(folder, max_age_days=CACHE_DAYS, ask_again=ask_again)
+    if ask_again:
+        # Many small sites share one host, which counts all requests together.
+        pace = Pace()
+        fetcher = PageFetcher(
+            user_agent=USER_AGENT, pdf=True, crawl_delay=lambda _, asked: pace("all", asked)
+        )
     if browser:
         # What is in the cache is the empty page, so it is asked for again.
         cached = Cache(folder, max_age_days=0)
@@ -65,7 +73,7 @@ def fetch_all(sites: list[str], folder: Path, browser: str | None = None) -> Non
         except Exception:
             log.exception("%s failed", url)
 
-    with ThreadPoolExecutor(SITES_AT_ONCE) as pool:
+    with ThreadPoolExecutor(1 if ask_again else SITES_AT_ONCE) as pool:
         for count, _ in enumerate(pool.map(work, sites), 1):
             if count % 50 == 0:
                 log.info("fetched %d of %d sites", count, len(sites))
@@ -226,7 +234,7 @@ def main() -> None:
     parser.add_argument(
         "--render", action="store_true", help="only sites that were empty without a browser"
     )
-    parser.add_argument("--retry", action="store_true", help="only sites that did not answer")
+    parser.add_argument("--retry", action="store_true", help="only sites that failed for now")
     parser.add_argument("--stale", type=int, metavar="DAYS", help="only menus older than this")
     parser.add_argument("--limit", type=int, help="read only this many sites")
     options = parser.parse_args()
@@ -244,14 +252,21 @@ def main() -> None:
             parser.error("No Chrome or Chromium found. Set CHROME_PATH.")
         wanted = {m.place for m in before.values() if m.status == "scripts"}
     elif options.retry:
-        kind, wanted = "another try", {p for p, m in before.items() if m.status == "unreachable"}
+        kind, wanted = (
+            "another try",
+            {
+                p
+                for p, m in before.items()
+                if m.status == "unreachable" and TEMPORARY.search(m.note or "")
+            },
+        )
     elif options.stale is not None:
         kind, wanted = "old menus", stale(places, before, options.stale)
     if wanted is not None:
         chosen = [url for url in chosen if any(p.id in wanted for p in sites[url])]
     chosen = chosen[: options.limit]
     if not options.offline:
-        fetch_all(chosen, options.cache, browser)
+        fetch_all(chosen, options.cache, browser, options.retry)
     today = date.today().isoformat()
     jobs = [(url, sites[url], options.cache, today) for url in chosen]
     menus: list[PlaceMenu] = []

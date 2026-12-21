@@ -83,11 +83,16 @@ GAMBLING = re.compile(r"\b(?:slot (?:gacor|online)|slot\s?88|casino|togel|judi|s
 PHONE = re.compile(r"(?<!\d)\(?([2-9]\d{2})\)?[-. ]\s?[2-9]\d{2}[-. ]\d{4}(?!\d)")
 
 
+#: Worth another visit. A 403 is an answer, and it is respected.
+TEMPORARY = re.compile(r"status (?:429|5\d\d)|took too long|could not be reached")
+
+
 class Cache:
     """Raw pages, outside git, so a better reader can go over them again without a new visit."""
 
-    def __init__(self, folder: Path, max_age_days: float) -> None:
+    def __init__(self, folder: Path, max_age_days: float, ask_again: bool = False) -> None:
         self._folder, self._age = folder, max_age_days * 86_400
+        self._ask_again = ask_again
 
     def fetched_on(self, url: str) -> str | None:
         """The day this page was fetched, which is what a price was true on."""
@@ -101,9 +106,11 @@ class Cache:
         about, body = self._folder / f"{name}.json", self._folder / f"{name}.body"
         if about.exists() and time.time() - about.stat().st_mtime < self._age:
             known = json.loads(about.read_text(encoding="utf-8"))
-            if refused := known.get("refused"):
+            refused = known.get("refused")
+            if refused and not (self._ask_again and TEMPORARY.search(refused)):
                 raise FetchRefused(refused)
-            return Page(known["url"], known["type"], body.read_bytes())
+            if not refused:
+                return Page(known["url"], known["type"], body.read_bytes())
         self._folder.mkdir(parents=True, exist_ok=True)
         try:
             page = fetch(url)
