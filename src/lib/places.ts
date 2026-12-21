@@ -1,5 +1,5 @@
 import type { components } from "./api-schema";
-import { formatPriceShort, plural } from "./format";
+import { formatPrice, formatPriceShort, plural } from "./format";
 import type { FilterChip } from "./describe";
 import { STYLE_LABELS } from "./describe";
 import type { Style } from "./types";
@@ -104,7 +104,7 @@ export interface PriceTag {
 /** The price that leads a result. Never a guess: without a piece count it is the price of the order. */
 export function priceTag(result: PlaceResult): PriceTag | null {
   const [first] = result.lines ?? [];
-  if (result.perPiece != null) return { amount: `$${result.perPiece.toFixed(2)}`, unit: "a piece" };
+  if (result.perPiece != null) return { amount: formatPrice(result.perPiece), unit: "a piece" };
   const priced = (result.lines ?? []).filter((line) => line.price != null);
   const [offer] = result.packages ?? [];
   if (offer && (!first || !priced.length || result.inferred))
