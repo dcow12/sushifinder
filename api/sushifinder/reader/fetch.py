@@ -21,6 +21,8 @@ from string import punctuation
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
+from ..tls import trusted_context
+
 AGENT = "SushiFinder"
 USER_AGENT = f"{AGENT}/0.1 (reads one menu page when a visitor asks)"
 MAX_BYTES = 2_000_000
@@ -221,7 +223,7 @@ class PageFetcher:
             if not secure:
                 return raw
             try:
-                return ssl.create_default_context().wrap_socket(raw, server_hostname=host)
+                return trusted_context().wrap_socket(raw, server_hostname=host)
             except OSError as error:
                 raw.close()
                 if isinstance(error, ssl.SSLCertVerificationError):
