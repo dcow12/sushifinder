@@ -52,7 +52,7 @@ KITCHEN = re.compile(
     r"mushrooms?|sunomono|glazed|diner|cup|flakes|tartar|minor|rol|yaki|icon|\d+ ?oz)\b"
 )
 #: The line under "Ika Geso" says "Fried Calamari Legs".
-FRIED = re.compile(r"/ (?:deep[- ])?fried\b", re.I)
+FRIED = re.compile(r"^[^/]*/ (?:deep[- ])?fried\b(?!.*\b(?:roll|rice|tofu)\b)", re.I)
 PLATE = re.compile(
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi)\b.*"
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi|\w+ (?:\w+ )?rolls?)\b"
