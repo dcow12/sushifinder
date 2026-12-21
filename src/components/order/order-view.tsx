@@ -96,6 +96,7 @@ export function OrderView() {
           )}
           <ol>{data && chosen.length > 0 && data.quotes.map((quote) => <QuoteRow key={quote.place.id} quote={quote} />)}</ol>
           {data && data.total > data.quotes.length && <p className="mt-5 text-muted">These are the {data.quotes.length} that answer the most. Name a town to see others.</p>}
+          {data && chosen.length > 0 && data.offers.length > 0 && <Offers answer={data} order={order} />}
         </section>
       </div>
     </div>
@@ -146,6 +147,47 @@ function QuoteRow({ quote: { place, items, total, complete, package: offer } }: 
         </p>
       )}
     </li>
+  );
+}
+
+/** Real set prices next to the order. What a package covers is rarely stated, so that is left to the reader. */
+function Offers({ answer: { offers, quotes }, order }: { answer: OrderAnswer; order: Order }) {
+  const pieces = Object.values(order).reduce<number>((sum, count) => sum + (count ?? 0), 0);
+  const full = quotes.flatMap((quote) => (quote.complete && quote.total !== null ? [quote.total] : []));
+  const least = full.length ? Math.min(...full) : null;
+  const below = least === null ? 0 : offers.filter((offer) => offer.package.price < least).length;
+  return (
+    <section aria-labelledby="offers" className="mt-14">
+      <h2 id="offers" className="border-b border-glaze pb-3 text-xl font-light">
+        Or all you can eat
+      </h2>
+      <p className="mt-3 max-w-2xl text-muted">
+        {least === null
+          ? `You planned ${plural(pieces, "piece")}. These are the set prices we read around here.`
+          : below
+            ? `${below === offers.length ? "All of these cost" : `${below} of these ${below === 1 ? "costs" : "cost"}`} less than your ${plural(pieces, "piece")} at the cheapest place above, ${formatPrice(least)}.`
+            : `Your ${plural(pieces, "piece")} cost less one by one: ${formatPrice(least)} at the cheapest place above.`}{" "}
+        None of them says which fish it covers unless noted, so ask first.
+      </p>
+      <ul>
+        {offers.map(({ place, package: offer }) => (
+          <li key={place.id} className="flex items-baseline justify-between gap-6 border-b border-line py-4">
+            <div className="min-w-0 wrap-anywhere">
+              <Link href={`/places/${place.id}`} className="link text-lg">
+                {place.name}
+              </Link>
+              <p className="mt-1 text-muted">
+                {townOf(place)}
+                {place.distanceMi != null && `, ${place.distanceMi} mi`}. {offer.name}
+                {offer.timeLimitMinutes != null && `, ${offer.timeLimitMinutes} minutes`}
+                {offer.includes?.length ? `, with ${offer.includes.slice(0, 4).map((cut) => getCut(cut as CutId).label.toLowerCase()).join(", ")}` : ""}
+              </p>
+            </div>
+            <p className="tabular shrink-0 font-medium text-glaze">{formatPriceShort(offer.price)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

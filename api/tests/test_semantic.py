@@ -54,6 +54,14 @@ def test_off_topic_queries_find_nothing(index: SemanticIndex, query: str) -> Non
     assert match.cuts == []
 
 
+@pytest.mark.parametrize(
+    ("query", "first"),
+    [("marinated silver fish", "saba"), ("bbq fish", "unagi"), ("smoked fish", "smoked-salmon")],
+)
+def test_everyday_words_for_how_it_is_made(index: SemanticIndex, query: str, first: str) -> None:
+    assert first in index.match(query).cuts[:3]
+
+
 def test_negation_is_applied_to_attributes(index: SemanticIndex, ontology: Ontology) -> None:
     match = index.match("creamy but not briny")
     assert match.cuts

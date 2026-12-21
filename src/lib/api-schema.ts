@@ -1400,6 +1400,11 @@ export interface components {
             /** Allmet */
             allMet: boolean;
         };
+        /** Offer */
+        Offer: {
+            place: components["schemas"]["PlaceCard"];
+            package: components["schemas"]["PlacePackage"];
+        };
         /** OrderAnswer */
         OrderAnswer: {
             where?: components["schemas"]["Where"] | null;
@@ -1409,6 +1414,8 @@ export interface components {
             total: number;
             /** Complete */
             complete: number;
+            /** Offers */
+            offers: components["schemas"]["Offer"][];
         };
         /** OrderItem */
         OrderItem: {

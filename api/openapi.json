@@ -4639,6 +4639,22 @@
         "title": "Nearest",
         "description": "The line on one menu that comes closest."
       },
+      "Offer": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "package": {
+            "$ref": "#/components/schemas/PlacePackage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "package"
+        ],
+        "title": "Offer"
+      },
       "OrderAnswer": {
         "properties": {
           "where": {
@@ -4665,13 +4681,21 @@
           "complete": {
             "type": "integer",
             "title": "Complete"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            },
+            "type": "array",
+            "title": "Offers"
           }
         },
         "type": "object",
         "required": [
           "quotes",
           "total",
-          "complete"
+          "complete",
+          "offers"
         ],
         "title": "OrderAnswer"
       },

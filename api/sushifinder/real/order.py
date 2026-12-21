@@ -18,6 +18,7 @@ from .where import NEARBY, Found
 MOST_CUTS = 12
 MOST_PIECES = 60
 PAGE = 25
+MOST_OFFERS = 8
 
 #: What a menu's plain word also answers. "Tuna" is not a promise of lean bluefin,
 #: so these only go from the plain word to the exact cut, and never the other way.
@@ -53,12 +54,19 @@ class Quote(Model):
     package: PlacePackage | None = None
 
 
+class Offer(Model):
+    place: PlaceCard
+    package: PlacePackage
+
+
 class OrderAnswer(Model):
     where: Where | None = None
     quotes: list[Quote]
     #: Restaurants in reach whose menu lists at least one of the items.
     total: int
     complete: int
+    #: Set prices in reach, the lowest for each restaurant. Few say what they cover.
+    offers: list[Offer]
 
 
 def price_order(data: RealData, want: dict[str, int], found: Found | None) -> OrderAnswer:
@@ -75,7 +83,7 @@ def price_order(data: RealData, want: dict[str, int], found: Found | None) -> Or
     cuts = {c for cut in want for c in (cut, *ALSO.get(cut, ()))}
     lines = data.lines(cuts) if want else {}
     listed = {place: rows for place, rows in lines.items() if place in cards}
-    packages = data.packages(listed)
+    packages = data.packages(cards)
     quotes = []
     for place, rows in listed.items():
         items = [_item(cut, pieces, rows) for cut, pieces in want.items()]
@@ -97,7 +105,18 @@ def price_order(data: RealData, want: dict[str, int], found: Found | None) -> Or
         quotes=quotes[:PAGE],
         total=len(quotes),
         complete=sum(q.complete for q in quotes),
+        offers=_offers(cards, packages),
     )
+
+
+def _offers(cards: dict[str, PlaceCard], packages: dict[str, list[PlacePackage]]) -> list[Offer]:
+    offers = [
+        Offer(place=cards[place], package=min(found, key=lambda p: (p.price, p.id)))
+        for place, found in packages.items()
+        if found and cards[place].status == "open"
+    ]
+    offers.sort(key=lambda o: (o.package.price, o.place.distance_mi or 0.0, o.place.id))
+    return offers[:MOST_OFFERS]
 
 
 def _item(cut: str, pieces: int, rows: list[PlaceLine]) -> OrderItem:

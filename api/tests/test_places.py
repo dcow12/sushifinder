@@ -245,6 +245,10 @@ def test_an_order_near_a_place_and_its_package(real: RealData) -> None:
     assert (gama.place.id, gama.total, gama.complete) == ("gama", 12.0, True)
     assert gama.package and gama.package.price == 34.95
     assert price_order(real, {"toro-any": 2}, dc).total == 1
+    # The set price shows for any order in reach, also when that menu lists none of it.
+    assert [o.place.id for o in price_order(real, {"kohada": 2}, dc).offers] == ["gama"]
+    fairfax = Places(REPO_DIR / "data" / "real").named("22030")
+    assert price_order(real, {"otoro": 2}, fairfax).offers == []
     assert price_order(real, {"kohada": 2}, None).quotes == []
 
 
