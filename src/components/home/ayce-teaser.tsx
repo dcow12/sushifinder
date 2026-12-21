@@ -19,6 +19,7 @@ export function AyceTeaser() {
     <section className="on-dark bg-glaze text-blush">
       <div className="wrap py-24 md:py-36">
         <Reveal>
+          <p className="mb-3 font-medium">Demo on sample menus</p>
           <h2 className="display max-w-[12ch] text-page">Is all you can eat worth it?</h2>
         </Reveal>
         <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-[1fr_1fr_1.1fr] md:items-end">

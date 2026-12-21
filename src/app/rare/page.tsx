@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { RareView } from "@/components/rare/rare-view";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { RareOnMenus } from "@/components/rare/on-menus";
 
 export const metadata: Metadata = {
-  title: "Rare sushi tracker",
-  description: "Where Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu were last seen, at what price, and when they are in season.",
+  title: "Rare finds",
+  description: "Real menus in Virginia, Maryland and D.C. that list Hokkaido uni, kinmedai, nodoguro or Japanese A5 wagyu, and when each is in season.",
 };
 
 export default function RarePage() {
   return (
-    <div className="wrap pb-28 pt-10 md:pt-16">
-      <RareView />
-    </div>
+    <Suspense fallback={<div className="min-h-dvh" />}>
+      <Answer />
+    </Suspense>
   );
+}
+
+async function Answer() {
+  await connection();
+  return <RareOnMenus />;
 }

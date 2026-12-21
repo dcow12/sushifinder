@@ -4,7 +4,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ![SushiFinder home page with the search field and a drawn piece of otoro nigiri](docs/home.png)
 
-> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. The AYCE tools, taste profile, rare finds and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". A strip on every page says which one you are looking at.
+> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. The AYCE tools, taste profile and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". A strip on every page says which one you are looking at.
 
 ## Real restaurants
 
@@ -46,7 +46,7 @@ Real menus were read by software and not checked by a person, and every page tha
 
 ## Planned
 
-- AYCE tools and rare finds on real menus
+- AYCE tools and taste picks on real menus
 - Menu checks on a schedule. The commands exist, nothing runs them yet
 - Accounts, so alerts and taste follow you to another browser
 

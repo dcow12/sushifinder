@@ -57,7 +57,8 @@ def test_the_packages_of_restaurant_h(reader: MenuReader) -> None:
         "otoro": 2,
         "uni": 2,
     }
-    assert reserve.excludes == ["a5-wagyu"]
+    # "Wagyu" alone rules out every kind.
+    assert reserve.excludes == ["a5-wagyu", "wagyu"]
 
 
 def test_a_limit_and_a_weekend(reader: MenuReader) -> None:

@@ -41,6 +41,12 @@ def test_descriptions_find_the_right_cut(index: SemanticIndex) -> None:
     assert hit_rate(index, "held_out") >= 0.9
 
 
+def test_a_vector_does_not_depend_on_its_neighbors(embedder: OnnxEmbedder) -> None:
+    texts = ["fatty tuna", "Marbled beef, seared on top, rich and smoky", "eel"]
+    alone = [embedder.embed([text])[0] for text in texts]
+    assert (embedder.embed(texts) == alone).all()
+
+
 @pytest.mark.parametrize("query", CASES["off_topic"])
 def test_off_topic_queries_find_nothing(index: SemanticIndex, query: str) -> None:
     match = index.match(query)

@@ -1723,6 +1723,105 @@
         }
       }
     },
+    "/api/places/rare": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Rare",
+        "description": "Which real menus list the cuts that are hard to find.",
+        "operationId": "rare_api_places_rare_get",
+        "parameters": [
+          {
+            "name": "mi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 200,
+              "exclusiveMinimum": 0,
+              "default": 25,
+              "title": "Mi"
+            }
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RareFinds"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/places/feed": {
       "get": {
         "tags": [
@@ -5799,6 +5898,58 @@
           "places"
         ],
         "title": "RareCut"
+      },
+      "RareFinds": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menus": {
+            "type": "integer",
+            "title": "Menus"
+          },
+          "cuts": {
+            "items": {
+              "$ref": "#/components/schemas/RareOnMenus"
+            },
+            "type": "array",
+            "title": "Cuts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "menus",
+          "cuts"
+        ],
+        "title": "RareFinds"
+      },
+      "RareOnMenus": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "found": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Found"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "found"
+        ],
+        "title": "RareOnMenus"
       },
       "RarePlace": {
         "properties": {

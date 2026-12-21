@@ -881,8 +881,10 @@
         "a5 wagyu",
         "japanese a5 wagyu",
         "japanese a5",
-        "wagyu",
-        "wagyu beef",
+        "a5 japanese wagyu",
+        "a5 miyazaki wagyu",
+        "a5 kagoshima wagyu",
+        "miyazaki a5",
         "a5 beef",
         "a5"
       ],
@@ -901,8 +903,39 @@
       ],
       "note": "Top-grade Japanese beef, seared for a moment",
       "rare": true,
-      "related": [],
+      "related": [
+        "wagyu"
+      ],
       "look": "Densely marbled red beef, seared like steak"
+    },
+    {
+      "id": "wagyu",
+      "label": "Wagyu",
+      "species": "Beef",
+      "family": "beef",
+      "neta": "wagyu",
+      "aliases": [
+        "american wagyu",
+        "wagyu nigiri"
+      ],
+      "fat": 4,
+      "texture": [
+        "tender"
+      ],
+      "flavor": [
+        "rich",
+        "smoky"
+      ],
+      "preparation": "torched",
+      "ingredients": [
+        "beef"
+      ],
+      "note": "Marbled beef, and the menu does not say it is Japanese A5",
+      "related": [
+        "a5-wagyu"
+      ],
+      "look": "Marbled red beef, seared on top",
+      "unspecified": true
     },
     {
       "id": "tamago",
@@ -1795,6 +1828,21 @@
       ],
       "note": "Fatty tuna, toro, otoro and chutoro all come from the belly side of the same fish",
       "plain": "toro-any"
+    },
+    {
+      "id": "wagyu-any",
+      "label": "Wagyu",
+      "aliases": [
+        "wagyu",
+        "wagyu beef"
+      ],
+      "cuts": [
+        "a5-wagyu",
+        "wagyu"
+      ],
+      "related": [],
+      "note": "Marbled beef, Japanese A5 or not",
+      "plain": "wagyu"
     },
     {
       "id": "bluefin",

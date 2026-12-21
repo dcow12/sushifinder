@@ -200,6 +200,15 @@ def test_snacks_and_trays_are_not_one_roll(reader: MenuReader, text: str) -> Non
     assert found(reader, f"SUSHI ROLLS\n{text}") == []
 
 
+@pytest.mark.parametrize(
+    ("name", "cut"),
+    [("American Wagyu", "wagyu"), ("Wagyu Roll", "wagyu"), ("A5 Miyazaki Wagyu", "a5-wagyu")],
+)
+def test_only_a5_is_called_a5(reader: MenuReader, name: str, cut: str) -> None:
+    found = read(reader, f"NIGIRI\n{name} $12.00")
+    assert [line.cut for line in found.lines] == [cut]
+
+
 def test_a_dish_number_is_not_wagyu(reader: MenuReader) -> None:
     lines = read(reader, "SUSHI ROLLS\nA5) Cucumber Roll $4.95\nA6) Eel Roll $6.95").lines
     assert [line.cut for line in lines] == ["unagi"]

@@ -462,6 +462,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/rare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rare
+         * @description Which real menus list the cuts that are hard to find.
+         */
+        get: operations["rare_api_places_rare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/places/feed": {
         parameters: {
             query?: never;
@@ -1815,6 +1835,21 @@ export interface components {
             /** Places */
             places: components["schemas"]["RarePlace"][];
         };
+        /** RareFinds */
+        RareFinds: {
+            where?: components["schemas"]["Where"] | null;
+            /** Menus */
+            menus: number;
+            /** Cuts */
+            cuts: components["schemas"]["RareOnMenus"][];
+        };
+        /** RareOnMenus */
+        RareOnMenus: {
+            /** Cut */
+            cut: string;
+            /** Found */
+            found: components["schemas"]["FeedLine"][];
+        };
         /** RarePlace */
         RarePlace: {
             restaurant: components["schemas"]["Restaurant"];
@@ -3094,6 +3129,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CraveAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rare_api_places_rare_get: {
+        parameters: {
+            query?: {
+                mi?: number;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RareFinds"];
                 };
             };
             /** @description Validation Error */

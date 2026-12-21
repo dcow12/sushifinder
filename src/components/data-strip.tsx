@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
-const REAL = ["/search", "/places", "/coverage", "/feed", "/compare", "/order", "/crave", "/alerts", "/admin"];
+const REAL = ["/search", "/places", "/coverage", "/feed", "/compare", "/order", "/crave", "/rare", "/alerts", "/admin"];
 
 const REAL_TEXT = "Real restaurants in Virginia, Maryland and D.C., from open data";
 

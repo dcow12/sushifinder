@@ -20,6 +20,7 @@ from ..real.models import (
     Where,
 )
 from ..real.order import MOST_CUTS, MOST_PIECES, OrderAnswer, price_order
+from ..real.rare import RareFinds, find_rare
 from ..real.search import Asked
 from ..real.where import Found
 from ..schemas import Model, Style
@@ -132,6 +133,18 @@ def closest(
         found=found,
         miles=mi,
     )
+
+
+@router.get("/rare")
+def rare(
+    services: ServicesDep,
+    mi: Annotated[float, Query(gt=0, le=200)] = 25,
+    near: Annotated[str | None, Query(max_length=80)] = None,
+    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+) -> RareFinds:
+    """Which real menus list the cuts that are hard to find."""
+    return find_rare(services.real, services.ontology, _found(services, near, lat, lng), mi)
 
 
 def _found(

@@ -15,11 +15,12 @@ export const NAV: NavItem[] = [
   { href: "/ayce", label: "AYCE or à la carte", note: "See which is cheaper for your order", primary: true },
   { href: "/ayce/optimizer", label: "AYCE optimizer", note: "Find the package that pays off" },
   { href: "/taste", label: "Taste profile", note: "Love a few plates, get picks with reasons", primary: true },
-  { href: "/rare", label: "Rare finds", note: "Where the hard-to-find cuts were last seen" },
+  { href: "/rare", label: "Rare finds", note: "Real menus with the hard-to-find cuts" },
   { href: "/menu-reader", label: "Menu reader", note: "Turn a photo or a link into prices", primary: true },
   { href: "/alerts", label: "Alerts", note: "Hear when a real menu adds it or drops its price" },
   { href: "/coverage", label: "Coverage", note: "Where we have looked, and what is missing" },
   { href: "/demo/search", label: "Sample search", note: "The search demo on invented menus" },
   { href: "/demo/alerts", label: "Sample alerts", note: "See an alert go off on invented menus" },
+  { href: "/demo/rare", label: "Sample rare finds", note: "Sightings over time, on invented menus" },
   { href: "/roadmap", label: "Roadmap", note: "What works and what comes next" },
 ];

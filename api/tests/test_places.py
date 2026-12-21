@@ -12,6 +12,7 @@ from sushifinder.real.crave import crave
 from sushifinder.real.feed import read_feed
 from sushifinder.real.models import Place, PlaceLine, PlaceMenu, PlacePackage, PricePoint, SourceRef
 from sushifinder.real.order import price_order
+from sushifinder.real.rare import find_rare
 from sushifinder.real.search import Asked, PlaceSearchService
 from sushifinder.real.store import RealData
 from sushifinder.real.where import Places
@@ -274,6 +275,33 @@ def test_a_slice_of_a_roll_is_not_a_piece(real: RealData, search: PlaceSearchSer
     assert ([x.style for x in found.lines], found.per_piece) == (["nigiri", "roll"], 4.5)
     # A limit goes by the whole roll.
     assert [x.style for x in search.search(Asked("mackerel roll under $5")).results] == []
+
+
+def test_rare_finds_come_from_real_menus(real: RealData, ontology: Ontology) -> None:
+    real.replace(
+        [place("aki", FAIRFAX, "51600"), place("chou", DC, "11001"), place("deshi", DC, "11001")],
+        [
+            menu("aki", line("aki", "kinmedai", 9, 1)),
+            menu("chou", line("chou", "kinmedai", 7, 1), line("chou", "salmon", 3, 1)),
+            menu(
+                "deshi",
+                line("deshi", "kinmedai", None),
+                line("deshi", "kinmedai", 6, 8, style="roll"),
+            ),
+        ],
+    )
+
+    def found(near: str | None, miles: float = 10) -> list[tuple[str, str]]:
+        spot = Places(REPO_DIR / "data" / "real").named(near) if near else None
+        finds = find_rare(real, ontology, spot, miles)
+        assert {c.cut for c in finds.cuts} == {c.id for c in ontology.cuts if c.rare}
+        [kinmedai] = [c for c in finds.cuts if c.cut == "kinmedai"]
+        return [(e.place.id, e.line.style) for e in kinmedai.found]
+
+    # Cheapest first, and a roll never stands in for the fish itself.
+    assert found(None) == [("chou", "nigiri"), ("aki", "nigiri"), ("deshi", "nigiri")]
+    assert found("22030") == [("aki", "nigiri")]
+    assert found("Washington, DC") == [("chou", "nigiri"), ("deshi", "nigiri")]
 
 
 def states(result) -> dict[str, str]:
