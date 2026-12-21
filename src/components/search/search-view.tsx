@@ -64,6 +64,7 @@ export function SearchView() {
   const [panelOpen, setPanelOpen] = useState(false);
   const chipRow = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   /** These buttons go away when pressed, so focus stays with the row of filters. */
   const swap = (change: () => void) => {
     chipRow.current?.focus({ preventScroll: true });
@@ -107,22 +108,39 @@ export function SearchView() {
         <label htmlFor="q" className="text-muted">
           What are you craving?
         </label>
-        <input
-          id="q"
-          name="q"
-          type="search"
-          autoComplete="off"
-          enterKeyHint="search"
-          maxLength={200}
-          placeholder="Bluefin fatty tuna"
-          value={draft}
-          onChange={(event) => {
-            const text = event.target.value;
-            setDraft(text);
-            go(text, { ...DEFAULT_FILTERS, ...parseFilters(text), ...setByHand(filters, parsed.filters) });
-          }}
-          className="display w-full border-b-2 border-soy bg-transparent py-2 text-section leading-none outline-none placeholder:text-example focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)]"
-        />
+        <div className="relative">
+          <input
+            ref={field}
+            id="q"
+            name="q"
+            type="search"
+            autoComplete="off"
+            enterKeyHint="search"
+            maxLength={200}
+            placeholder="Bluefin fatty tuna"
+            value={draft}
+            onChange={(event) => {
+              const text = event.target.value;
+              setDraft(text);
+              go(text, { ...DEFAULT_FILTERS, ...parseFilters(text), ...setByHand(filters, parsed.filters) });
+            }}
+            className="display w-full border-b-2 border-soy bg-transparent py-2 pr-14 text-section leading-none outline-none placeholder:text-example focus:border-glaze focus:shadow-[0_4px_0_var(--color-glaze)] [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          {draft && (
+            <button
+              type="button"
+              aria-label="Clear the search"
+              onClick={() => {
+                setDraft("");
+                go("", { ...DEFAULT_FILTERS, ...setByHand(filters, parsed.filters) });
+                field.current?.focus();
+              }}
+              className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-3xl leading-none text-muted transition-colors hover:bg-blush hover:text-soy"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+        </div>
       </form>
 
       <div
