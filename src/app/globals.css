@@ -81,7 +81,7 @@
     width: 100%;
     max-width: 88rem;
     margin-inline: auto;
-    --gutter: clamp(1rem, 4.4vw, 4rem);
+    --gutter: clamp(min(1rem, 5vw), 4.4vw, 4rem);
     padding-inline: var(--gutter);
   }
 
@@ -132,7 +132,12 @@
     color: var(--color-shari);
     font-size: 1rem;
     font-weight: 600;
+    text-align: center;
     white-space: nowrap;
+    /* A long label may wrap on a small phone or with enlarged text. */
+    @media (width < 26rem) {
+      white-space: normal;
+    }
   }
   .btn::before {
     content: "";

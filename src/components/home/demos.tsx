@@ -35,7 +35,7 @@ export function PiecePriceDemo() {
               {formatPriceShort(item.price)} for {item.pieces}
               <span className="block text-sm text-muted">{getRestaurant(item.restaurantId).name}</span>
             </td>
-            <td className="display tabular py-5 text-right text-6xl text-akami">{formatPrice(pricePerPiece(item))}</td>
+            <td className="display tabular py-5 text-right text-[min(3.75rem,18.75vw)] text-akami">{formatPrice(pricePerPiece(item))}</td>
           </tr>
         ))}
       </tbody>
@@ -54,18 +54,18 @@ export function FinePrintDemo() {
       <p className="display mt-2 text-7xl text-glaze">{formatPriceShort(premium.price)}</p>
       <ul className="mt-6">
         {premium.includes.slice(0, 5).map(({ cut, limit }) => (
-          <li key={cut} className="flex items-center justify-between gap-4 border-t border-line py-2">
-            <span className="flex items-center gap-4 text-lg">
-              <Nigiri neta={getCut(cut).neta} simple className="w-16" />
+          <li key={cut} className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line py-2">
+            <span className="flex min-w-0 flex-1 basis-36 items-center gap-4 text-lg">
+              <Nigiri neta={getCut(cut).neta} simple className="w-16 shrink-0" />
               {getCut(cut).label}
             </span>
-            <span className="text-glaze">{limit ? `${limit} pieces each` : "Unlimited"}</span>
+            <span className="ml-auto text-glaze">{limit ? `${limit} pieces each` : "Unlimited"}</span>
           </li>
         ))}
         {premium.excludes.map((cut) => (
-          <li key={cut} className="flex items-center justify-between gap-4 border-y border-line py-2 text-muted">
-            <span className="flex items-center gap-4 text-lg">
-              <Nigiri neta={getCut(cut).neta} simple className="w-16 opacity-50 grayscale" />
+          <li key={cut} className="flex flex-wrap items-center justify-between gap-x-4 border-y border-line py-2 text-muted">
+            <span className="flex min-w-0 flex-1 basis-36 items-center gap-4 text-lg">
+              <Nigiri neta={getCut(cut).neta} simple className="w-16 shrink-0 opacity-50 grayscale" />
               {getCut(cut).label}
             </span>
             <span>Not included</span>
