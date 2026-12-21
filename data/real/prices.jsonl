@@ -1988,10 +1988,10 @@
 {"line":"e01177578749","place":"sapporo-east-virginia-beach","seenOn":"2026-12-21","price":8.0}
 {"line":"f0fa14d489ca","place":"sapporo-east-virginia-beach","seenOn":"2026-12-21","price":6.0}
 {"line":"fd42aa803e48","place":"sapporo-east-virginia-beach","seenOn":"2026-12-21","price":8.0}
-{"line":"1c2454c64f9b","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":62.0,"pieces":15}
-{"line":"63633c848a14","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":70.0,"pieces":20}
-{"line":"73c2fdeb6c52","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":72.0,"pieces":15}
-{"line":"c38103c43cad","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":57.0,"pieces":15}
+{"line":"1c2454c64f9b","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":62.0}
+{"line":"63633c848a14","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":70.0}
+{"line":"73c2fdeb6c52","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":72.0}
+{"line":"c38103c43cad","place":"sashimi-dc-washington","seenOn":"2026-12-21","price":57.0}
 {"line":"0cea4619a6af","place":"shoyou-sushi-baltimore","seenOn":"2026-12-21","price":19.0}
 {"line":"0d42f948673c","place":"shoyou-sushi-baltimore","seenOn":"2026-12-21","price":11.0}
 {"line":"32626c0f22ad","place":"shoyou-sushi-baltimore","seenOn":"2026-12-21","price":18.0,"pieces":4}

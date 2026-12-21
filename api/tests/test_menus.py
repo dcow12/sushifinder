@@ -540,3 +540,12 @@ def test_an_unpriced_crab_conflict_is_still_sent_to_review(reader: MenuReader) -
     assert result.lines == []
     assert len(result.doubts) == 1
     assert result.doubts[0].price is None
+
+
+@pytest.mark.parametrize("count", ["~15 slices", "≈15 slices", "about 15 pieces", "approx. 15 pcs"])
+def test_approximate_portions_do_not_get_exact_piece_prices(reader: MenuReader, count: str) -> None:
+    result = read(reader, f"Sashimi\nBluefin Otoro $72 - 8 oz - {count}")
+    assert len(result.lines) == 1
+    assert result.lines[0].price == 72
+    assert result.lines[0].pieces is None
+    assert result.lines[0].per_piece is None

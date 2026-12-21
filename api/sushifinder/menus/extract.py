@@ -20,6 +20,12 @@ from ..reader.page import read_page
 from ..real.models import Place, PlaceLine, PlacePackage
 from .ayce import Offer, read_offers, sold_at
 
+#: An approximate portion cannot justify an exact per-piece price.
+APPROX_COUNT = re.compile(
+    r"(?:[~≈]|\b(?:about|approximately|approx\.?))\s*\d{1,2}\s*(?:pcs?|pieces?|slices?)\b",
+    re.I,
+)
+
 UNSURE_COUNT = "The menu does not say how many pieces"
 NO_PRICE = "No price found"
 MARKET = "Market price"
@@ -319,7 +325,11 @@ def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
         name=item.name,
         style=item.style,
         price=item.price,
-        pieces=item.pieces if item.pieces_stated and not whole else None,
+        pieces=(
+            item.pieces
+            if item.pieces_stated and not whole and not APPROX_COUNT.search(item.source)
+            else None
+        ),
         menu_text=item.source[:240],
         url=url,
         read_on=today,
