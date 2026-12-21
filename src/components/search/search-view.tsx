@@ -136,6 +136,15 @@ export function SearchView() {
             <span className="sr-only">, remove filter</span>
           </button>
         ))}
+        {chips.length > 1 && (
+          <button
+            type="button"
+            className="link min-h-10 px-2 font-medium"
+            onClick={() => swap(() => go(query, { ...DEFAULT_FILTERS, sort: filters.sort }))}
+          >
+            Clear all<span className="sr-only"> {chips.length} filters</span>
+          </button>
+        )}
         {SUGGESTED.filter((s) => s.off(filters)).map((s) => (
           <button key={s.label} type="button" className="chip" onClick={() => swap(() => update(s.patch))}>
             <span aria-hidden="true">+</span>
