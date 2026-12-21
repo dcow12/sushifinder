@@ -26,6 +26,7 @@ OFF_TOPIC = [
     "Travel, cars and insurance",
     "Weather, news and sports",
     "Events, parties and venues",
+    "Opening hours, time limits and reservations",
     "Random letters and typing",
 ]
 

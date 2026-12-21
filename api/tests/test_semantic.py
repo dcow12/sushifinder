@@ -11,7 +11,7 @@ import pytest
 from sushifinder.config import REPO_DIR
 from sushifinder.embeddings import OnnxEmbedder
 from sushifinder.ontology import Ontology
-from sushifinder.semantic import SemanticIndex
+from sushifinder.semantic import OFF_TOPIC, SemanticIndex
 from sushifinder.store import open_store
 
 CASES = json.loads((REPO_DIR / "data" / "semantic-cases.json").read_text())
@@ -60,3 +60,14 @@ def test_nothing_raw(index: SemanticIndex) -> None:
         *("ebi", "unagi", "anago", "tako", "tamago"),
         *("kani", "kanikama", "hokkigai", "lobster", "ankimo"),
     }
+
+
+@pytest.mark.parametrize("query", ["with no time limit", "no time limit", "open late"])
+def test_house_rules_are_clearly_not_a_fish(
+    ontology: Ontology, embedder: OnnxEmbedder, query: str
+) -> None:
+    """Scores move by about 0.003 between machines, so the lead has to be much larger."""
+    vector = embedder.embed_query(query)
+    cuts = embedder.embed([ontology.describe(c) for c in ontology.cuts])
+    lead = float((embedder.embed(OFF_TOPIC) @ vector).max() - (cuts @ vector).max())
+    assert lead > 0.03
