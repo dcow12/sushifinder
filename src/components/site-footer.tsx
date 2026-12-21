@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { AS_OF } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
 import { NAV } from "@/lib/nav";
 import { FooterCall } from "./footer-call";
+import { NavLink } from "./nav-link";
 
 export function SiteFooter() {
   return (
@@ -14,9 +14,12 @@ export function SiteFooter() {
             <ul className="flex flex-wrap gap-x-8 gap-y-2">
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="inline-block py-1 font-medium transition-colors hover:text-chutoro">
+                  <NavLink
+                    href={item.href}
+                    className="inline-block py-1 font-medium underline-offset-4 transition-colors hover:text-chutoro data-current:underline"
+                  >
                     {item.label}
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
             </ul>
