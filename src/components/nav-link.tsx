@@ -1,0 +1,24 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/**
+ * A link that knows when it points at the page being read. It then carries
+ * aria-current, so screen readers say "current page", and data-current, so the
+ * page can mark it. "/ayce" is not current on "/ayce/optimizer", which has a link of its own.
+ */
+export function NavLink({ href, className, children, onClick }: React.ComponentProps<typeof Link> & { href: string }) {
+  const current = usePathname() === href;
+  return (
+    <Link
+      href={href}
+      className={className}
+      onClick={onClick}
+      aria-current={current ? "page" : undefined}
+      data-current={current || undefined}
+    >
+      {children}
+    </Link>
+  );
+}

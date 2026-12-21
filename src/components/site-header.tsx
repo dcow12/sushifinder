@@ -3,6 +3,7 @@ import { NAV } from "@/lib/nav";
 import { AlertsLink, InboxSync } from "./alerts-link";
 import { Maki } from "./art/maki";
 import { MenuDrawer } from "./menu-drawer";
+import { NavLink } from "./nav-link";
 
 export function SiteHeader() {
   return (
@@ -21,9 +22,13 @@ export function SiteHeader() {
             <AlertsLink onlyUnread className="min-h-11 min-w-11 lg:hidden" />
             <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
               {NAV.filter((item) => item.primary).map((item) => (
-                <Link key={item.href} href={item.href} className="font-medium transition-colors hover:text-akami">
+                <NavLink
+                  key={item.href}
+                  href={item.href}
+                  className="font-medium decoration-2 underline-offset-8 transition-colors hover:text-akami data-current:text-akami data-current:underline"
+                >
                   {item.label}
-                </Link>
+                </NavLink>
               ))}
               <AlertsLink />
             </nav>

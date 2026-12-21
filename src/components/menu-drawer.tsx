@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { NAV } from "@/lib/nav";
+import { NavLink } from "./nav-link";
 
 const LINKS = [{ href: "/", label: "Home", note: "Start with a craving" }, ...NAV];
 
@@ -53,12 +53,15 @@ export function MenuDrawer() {
             <ul className="dim-list flex flex-col gap-5">
               {LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} onClick={close} className="group block">
-                    <span className="display block text-[2.75rem] transition-colors group-hover:text-chutoro">
+                  <NavLink href={item.href} onClick={close} className="group block">
+                    <span className="display block text-[2.75rem] decoration-[0.06em] underline-offset-[0.14em] transition-colors group-hover:text-chutoro group-data-current:underline">
                       {item.label}
                     </span>
-                    <span className="mt-1 block text-chutoro">{item.note}</span>
-                  </Link>
+                    <span className="mt-1 block text-chutoro">
+                      {item.note}
+                      <span aria-hidden="true" className="hidden group-data-current:inline">. You are here</span>
+                    </span>
+                  </NavLink>
                 </li>
               ))}
             </ul>
