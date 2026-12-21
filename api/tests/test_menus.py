@@ -81,6 +81,7 @@ def test_two_printed_columns_are_two_dishes() -> None:
         "California Roll (No Masago) $6.50",
         "Lobster, Duo Combination: Select Any Two Items",
         "Shrimp Summer Roll $7",
+        "White Toro with wasabi leaf $11.50",
     ],
 )
 def test_plates_and_cooked_mains_are_left_out(reader: MenuReader, line: str) -> None:

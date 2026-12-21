@@ -48,12 +48,18 @@ class Offers:
     unsure: list[tuple[str, str]]
 
 
-def read_offers(lines: list[str], name: str, city: str | None) -> Offers:
+def sold_at(lines: list[str]) -> set[str]:
+    """Towns the site names as the ones that sell it: "only at our Norfolk location"."""
+    return {match.group(1).lower() for line in lines for match in ELSEWHERE.finditer(line)}
+
+
+def read_offers(
+    lines: list[str], name: str, city: str | None, towns: set[str] | None = None
+) -> Offers:
     """The adult price of each meal, and offers a person should look at."""
-    whole = "\n".join(lines)
+    towns = sold_at(lines) if towns is None else towns
     unsure: list[tuple[str, str]] = []
-    towns = {match.group(1).lower() for match in ELSEWHERE.finditer(whole)}
-    sold_elsewhere = towns and (city or "").lower() not in towns
+    sold_elsewhere = bool(towns) and (city or "").lower() not in towns
     found: dict[str | None, Offer] = {}
     for index, line in enumerate(lines):
         if not OFFER.search(line) or NUMBERED.search(line) or VISITOR.search(line):

@@ -5272,6 +5272,13 @@
  },
  {
   "place": "ocean-samurai-blacksburg",
+  "text": "Christiansburg AYCE: Lunch $17.99 (Mon–Fri 11AM–3PM)| Dinner $25.99 (Nights & Weekends) / Christiansburg StoreGreensboro Express MenuAYCE Rules / All 119 Appetizers 11 Soup 1 Salads 5 Special Rolls 15 Classic Rolls 25 Nigiri 13 Sashimi 10 Hibachi 5 Teriyaki 4 Noodles 4 Rice 6 Dessert 1 Add-ons 9 Con",
+  "name": "AYCE",
+  "why": "The site says this is sold at another branch",
+  "url": "https://www.oceansam.net/menu"
+ },
+ {
+  "place": "ocean-samurai-blacksburg",
   "text": "Lunch and Dinner AYCE pricing, round limits, add-ons, and sushi fundamentals — everything you need to know before starting. / Browse AYCE MenuCheck Store Availability / All You Can Eat / Mon – Fri / Lunch / Monday – Friday · 11:00 AM – 3:00 PM / Adult $17.99",
   "name": "AYCE",
   "why": "The site says this is sold at another branch",
@@ -5318,6 +5325,13 @@
   "name": "Aburi Eel",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.oceansam.net/locations/greensboro"
+ },
+ {
+  "place": "ocean-samurai-montgomery-county",
+  "text": "Christiansburg AYCE: Lunch $17.99 (Mon–Fri 11AM–3PM)| Dinner $25.99 (Nights & Weekends) / Christiansburg StoreGreensboro Express MenuAYCE Rules / All 119 Appetizers 11 Soup 1 Salads 5 Special Rolls 15 Classic Rolls 25 Nigiri 13 Sashimi 10 Hibachi 5 Teriyaki 4 Noodles 4 Rice 6 Dessert 1 Add-ons 9 Con",
+  "name": "AYCE",
+  "why": "The site says this is sold at another branch",
+  "url": "https://www.oceansam.net/menu"
  },
  {
   "place": "ocean-samurai-montgomery-county",

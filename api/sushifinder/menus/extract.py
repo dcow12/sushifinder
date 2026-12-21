@@ -17,7 +17,7 @@ from ..reader import DraftItem, MenuReader, SourceLine
 from ..reader.fetch import Page
 from ..reader.page import read_page
 from ..real.models import Place, PlaceLine, PlacePackage
-from .ayce import Offer, read_offers
+from .ayce import Offer, read_offers, sold_at
 
 UNSURE_COUNT = "The menu does not say how many pieces"
 NO_PRICE = "No price found"
@@ -55,7 +55,8 @@ PLATE = re.compile(
 )
 #: "California Roll (No Masago)" and "Duo combination: select any two".
 NOT_IT = re.compile(
-    r"\b(?:no|without|w/o) \w+|\b(?:select|choose|pick) \w+|\bsummer rolls?\b|\bcombination\b",
+    r"\b(?:no|without|w/o) \w+|"
+    r"\b(?:select|choose|pick) \w+|\bsummer rolls?\b|\bcombination\b|\bwhite toro\b",
     re.I,
 )
 CALORIES = re.compile(r"\b\d+ ?cal\b", re.I)
@@ -127,8 +128,9 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
     result = Extract()
     seen: dict[tuple[str, str, str], PlaceLine] = {}
     offers: dict[str | None, PlacePackage] = {}
-    for page in pages:
-        lines = page_lines(page)
+    read_pages = [(page, page_lines(page)) for page in pages]
+    towns = sold_at([line.text for _, lines in read_pages for line in lines])
+    for page, lines in read_pages:
         result.text_lines += len(lines)
         draft = reader.read(lines)
         named = {item.cut for item in draft.items if item.cut}
@@ -144,7 +146,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
             # The same dish on a second page: keep the one that says more.
             if before is None or (before.price is None and line.price is not None):
                 seen[key] = line
-        read = read_offers([line.text for line in lines], place.name, place.city)
+        read = read_offers([line.text for line in lines], place.name, place.city, towns)
         for offer in read.found:
             offers.setdefault(offer.meal, _package(place.id, offer, page.url, today))
         result.doubts += [Doubt(text, "AYCE", why, page.url) for text, why in read.unsure[:2]]
