@@ -221,7 +221,7 @@ export function SearchView() {
           </div>
 
           {results.length === 0 && waiting && needsMeaning ? (
-            <div className="min-h-64" />
+            <Placeholder />
           ) : results.length === 0 ? (
             <Empty
               unknown={parsed.cuts.length ? [] : parsed.unknown}
@@ -301,6 +301,28 @@ function Empty({
           Clear filters
         </button>
       )}
+    </div>
+  );
+}
+
+/** Stand-ins for result rows while the service searches by meaning. The summary above says so in words. */
+function Placeholder() {
+  return (
+    <div aria-hidden="true" className="min-h-64 animate-pulse">
+      {[0, 1, 2].map((row) => (
+        <div
+          key={row}
+          className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-3 border-b border-line py-7 sm:grid-cols-[2.25rem_7.5rem_1fr_auto] sm:gap-x-6"
+        >
+          <span className="hidden sm:block" />
+          <span className="aspect-[3/2] rounded-full bg-blush" />
+          <span>
+            <span className="block h-9 w-3/4 max-w-80 rounded bg-blush" />
+            <span className="mt-3 block h-4 w-1/2 max-w-48 rounded bg-blush" />
+          </span>
+          <span className="block h-9 w-16 rounded bg-blush" />
+        </div>
+      ))}
     </div>
   );
 }
