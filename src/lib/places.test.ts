@@ -4,6 +4,7 @@ import {
   countDishes,
   formatPhone,
   linePrice,
+  menuQuotes,
   placeChips,
   priceTag,
   quote,
@@ -104,4 +105,18 @@ it("counts a dish sold as nigiri or sashimi once", () => {
   const url = "https://example.com/menu";
   const both = { name: "Salmon", menuText: "Salmon $6 Tuna $7", url };
   expect(countDishes([both, { ...both }, { ...both, name: "Tuna" }])).toBe(2);
+});
+
+
+describe("menu evidence in search previews", () => {
+  it("quotes a shared nigiri/sashimi source once without removing serving options", () => {
+    const nigiri = line({ id: "n", price: 12, pieces: 2 });
+    const sashimi = line({ id: "s", price: 12, pieces: 3, style: "sashimi" });
+    const otherPrice = line({ id: "p", price: 15 });
+    const otherSource = line({ id: "u", price: 12, url: "https://b.example" });
+    const variants = [nigiri, sashimi, otherPrice, otherSource];
+    expect(menuQuotes(variants)).toEqual([nigiri, otherPrice, otherSource]);
+    expect(variants).toHaveLength(4);
+    expect(variants[1].pieces).toBe(3);
+  });
 });

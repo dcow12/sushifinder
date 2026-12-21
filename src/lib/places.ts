@@ -17,6 +17,17 @@ export type PlacePoint = Schemas["Point"];
 export type PlacePage = Schemas["PlacePage"];
 export type MenuStatus = Schemas["MenuSummary"]["status"];
 
+/** One quote per source and price; serving variants still stay in the full menu. */
+export function menuQuotes(lines: PlaceLine[]): PlaceLine[] {
+  const seen = new Set<string>();
+  return lines.filter((line) => {
+    const key = JSON.stringify([line.url, line.menuText, line.price]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 /** How many dishes a menu lists. One sold as nigiri or as sashimi is two lines, but one dish. */
 export function countDishes(lines: Pick<PlaceLine, "name" | "menuText" | "url">[]): number {
   return new Set(lines.map((line) => JSON.stringify([line.url, line.menuText, line.name]))).size;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Sushi } from "@/components/art/sushi";
 import { getCut } from "@/lib/catalog";
 import { formatDate, formatPriceShort, isStale, STALE_AFTER_DAYS } from "@/lib/format";
-import { formatPhone, linePrice, MENU_GAPS, priceTag, quote, safeUrl, townOf, type PlaceCard, type PlaceResult } from "@/lib/places";
+import { formatPhone, linePrice, menuQuotes, MENU_GAPS, priceTag, quote, safeUrl, townOf, type PlaceCard, type PlaceResult } from "@/lib/places";
 import { useToday } from "@/lib/use-today";
 import { KeepButton } from "./keep-button";
 
@@ -28,6 +28,7 @@ export function PlaceRow({
   const { place } = result;
   const lines = result.lines ?? [];
   const packages = result.packages ?? [];
+  const quotes = menuQuotes(lines);
   const tag = priceTag(result);
   const art = lines[0];
   const picture = !compact && (art || packages.length > 0);
@@ -77,16 +78,16 @@ export function PlaceRow({
         <div className={`min-w-0 ${picture ? "col-span-full sm:col-start-3" : compact ? "col-span-full" : "col-span-full sm:col-start-2"}`}>
           {lines.length > 0 && (
             <ul className="grid gap-2">
-              {lines.slice(0, LINES).map((line) => (
+              {quotes.slice(0, LINES).map((line) => (
                 <li key={line.id} className="border-l-2 border-chutoro pl-3 wrap-anywhere">
                   {quote(line.menuText)}
                   {line.price != null && !line.menuText.includes(String(line.price)) && <span className="text-muted">, {linePrice(line)}</span>}
                 </li>
               ))}
-              {lines.length > LINES && (
+              {quotes.length > LINES && (
                 <li className="pl-3.5">
                   <Link href={`/places/${place.id}`} className="link">
-                    {lines.length - LINES} more on this menu
+                    {quotes.length - LINES} more on this menu
                   </Link>
                 </li>
               )}
