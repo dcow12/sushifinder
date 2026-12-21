@@ -31,6 +31,8 @@ export function Citation({ restaurant, lastVerified }: { restaurant: Restaurant;
       {source.url ? (
         <a href={source.url} target="_blank" rel="noopener noreferrer nofollow" className="link">
           {source.label}
+          <span aria-hidden="true">&nbsp;↗</span>
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       ) : (
         nameSource(source)
