@@ -14,6 +14,8 @@ import { search as searchMenus } from "@/lib/search";
 import { readSearchState, writeSearchParams } from "@/lib/search-params";
 import type { Filters } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+import { refreshInbox } from "@/lib/inbox";
+import { undoable } from "@/lib/toast";
 import { visitorApi } from "@/lib/visitor";
 import { Deliveries } from "./deliveries";
 import { PreviewPlate } from "./preview-plate";
@@ -117,6 +119,13 @@ export function AlertsView() {
       // The row is about to go, and focus should not go with it.
       heading.current?.focus({ preventScroll: true });
       setAlerts((current) => current?.filter((a) => a.id !== alert.id) ?? null);
+      void refreshInbox();
+      undoable(`Removed the alert for “${alert.query}”`, async () => {
+        const back = await visitorApi<Alert>(`/alerts/${alert.id}/restore`, "POST");
+        // It returns to its old place in the list.
+        setAlerts((current) => [...(current ?? []), back].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+        void refreshInbox();
+      });
     } catch (error) {
       setProblem(messageOf(error));
     }

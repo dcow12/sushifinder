@@ -68,7 +68,9 @@ CREATE TABLE IF NOT EXISTS alerts (
     query         TEXT NOT NULL,
     params        TEXT NOT NULL,
     seasonal_only INTEGER NOT NULL DEFAULT 0,
-    created_at    TEXT NOT NULL
+    created_at    TEXT NOT NULL,
+    -- Set when the visitor removes it. It can be brought back for a day.
+    removed_at    TEXT
 );
 CREATE INDEX IF NOT EXISTS alerts_visitor ON alerts (visitor);
 

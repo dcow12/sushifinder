@@ -49,7 +49,7 @@ function Item({ toast }: { toast: Toast }) {
           type="button"
           className="min-h-11 shrink-0 rounded px-3 font-semibold text-chutoro underline underline-offset-4 transition-colors hover:text-shari"
           onClick={() => {
-            dismiss(toast.id);
+            dismiss(toast.id, true);
             void toast.action!.run();
           }}
         >

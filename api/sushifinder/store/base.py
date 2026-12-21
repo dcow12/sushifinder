@@ -14,7 +14,7 @@ import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
 from contextlib import AbstractContextManager
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, NamedTuple, Self
 
@@ -103,6 +103,14 @@ def new_id() -> str:
 
 def now_iso() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
+
+
+#: How long a removed alert can be brought back.
+UNDO_FOR = timedelta(days=1)
+
+
+def iso_before(age: timedelta) -> str:
+    return (datetime.now(UTC) - age).isoformat(timespec="milliseconds")
 
 
 def _text(value: Any) -> str:
@@ -396,9 +404,13 @@ class Store(ABC):
         return alert
 
     def alerts(self, visitor: str | None = None) -> list[StoredAlert]:
-        where, params = ("WHERE visitor = ?", [visitor]) if visitor else ("", [])
+        where, params = ("AND visitor = ?", [visitor]) if visitor else ("", [])
         with self.transaction() as db:
-            rows = db.execute(f"SELECT * FROM alerts {where} ORDER BY created_at DESC, id", params)
+            rows = db.execute(
+                f"SELECT * FROM alerts WHERE removed_at IS NULL {where} "
+                "ORDER BY created_at DESC, id",
+                params,
+            )
             return [
                 StoredAlert(
                     r["id"],
@@ -412,9 +424,25 @@ class Store(ABC):
             ]
 
     def delete_alert(self, visitor: str, alert_id: str) -> bool:
+        """Hide an alert. It and its matches are gone for good a day later."""
+        with self.transaction() as db:
+            db.run("DELETE FROM alerts WHERE removed_at < ?", [iso_before(UNDO_FOR)])
+            return bool(
+                db.run(
+                    "UPDATE alerts SET removed_at = ? "
+                    "WHERE id = ? AND visitor = ? AND removed_at IS NULL",
+                    [now_iso(), alert_id, visitor],
+                )
+            )
+
+    def restore_alert(self, visitor: str, alert_id: str) -> bool:
         with self.transaction() as db:
             return bool(
-                db.run("DELETE FROM alerts WHERE id = ? AND visitor = ?", [alert_id, visitor])
+                db.run(
+                    "UPDATE alerts SET removed_at = NULL "
+                    "WHERE id = ? AND visitor = ? AND removed_at IS NOT NULL",
+                    [alert_id, visitor],
+                )
             )
 
     def add_matches(self, alert_id: str, item_ids: Iterable[str]) -> int:
@@ -432,7 +460,7 @@ class Store(ABC):
         with self.transaction() as db:
             rows = db.execute(
                 "SELECT m.* FROM alert_matches m JOIN alerts a ON a.id = m.alert_id "
-                "WHERE a.visitor = ? ORDER BY m.created_at DESC, m.id",
+                "WHERE a.visitor = ? AND a.removed_at IS NULL ORDER BY m.created_at DESC, m.id",
                 [visitor],
             )
             return [

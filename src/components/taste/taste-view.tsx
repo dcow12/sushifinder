@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { FAMILY_LABELS, hasTaste, listWords, NO_TASTE, strongest, word, type Limits, type Taste } from "@/lib/taste";
+import { undoable } from "@/lib/toast";
 import { setTaste, useTaste } from "@/lib/use-taste";
 import { Belt } from "./belt";
 import { Picks } from "./picks";
@@ -69,7 +70,10 @@ export function TasteView() {
         <p className="mt-12 max-w-[60ch] text-muted">
           Kept in this browser only.{" "}
           {touched && (
-            <button type="button" className="link text-soy" onClick={() => replace(NO_TASTE)}>
+            <button type="button" className="link text-soy" onClick={() => {
+                replace(NO_TASTE);
+                undoable("Forgot your taste profile", () => setTaste(taste));
+              }}>
               Forget everything
             </button>
           )}

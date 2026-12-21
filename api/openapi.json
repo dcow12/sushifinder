@@ -389,6 +389,60 @@
         }
       }
     },
+    "/api/alerts/{alert_id}/restore": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Restore Alert",
+        "description": "Undo a removal, with everything the alert had found.",
+        "operationId": "restore_alert_api_alerts__alert_id__restore_post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "x-visitor",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Random id kept by the browser",
+              "title": "X-Visitor"
+            },
+            "description": "Random id kept by the browser"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inbox": {
       "get": {
         "tags": [

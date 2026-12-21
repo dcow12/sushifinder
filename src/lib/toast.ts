@@ -21,14 +21,21 @@ function set(next: Toast[]) {
   listeners.forEach((listener) => listener());
 }
 
-export function dismiss(id: number) {
+/** Runs when a message goes away without its button having been pressed. */
+const whenGone = new Map<number, () => void>();
+
+export function dismiss(id: number, pressed = false) {
+  const gone = whenGone.get(id);
+  whenGone.delete(id);
   set(toasts.filter((toast) => toast.id !== id));
+  if (!pressed) gone?.();
 }
 
 /** Says what just happened, with a way to take it back when there is one. */
 export function toast(message: string, action?: Toast["action"]): number {
   const id = nextId++;
-  set([...toasts, { id, message, action }].slice(-MOST));
+  set([...toasts, { id, message, action }]);
+  if (toasts.length > MOST) dismiss(toasts[0].id);
   return id;
 }
 
@@ -44,6 +51,34 @@ export function undoable(message: string, undo: () => void | Promise<void>, fail
       }
     },
   });
+}
+
+/**
+ * For things the service cannot bring back: they are hidden now, and only
+ * removed once the message is gone or the page is left.
+ */
+export function removeLater(message: string, show: () => void, remove: (leaving: boolean) => Promise<void>) {
+  let done = false;
+  const finish = (leaving: boolean) => {
+    if (done) return;
+    done = true;
+    removeEventListener("pagehide", onLeave);
+    remove(leaving).catch(() => {
+      show();
+      toast("That could not be removed. Try again in a moment.");
+    });
+  };
+  const onLeave = () => finish(true);
+  addEventListener("pagehide", onLeave);
+  const id = toast(message, {
+    label: "Undo",
+    run: () => {
+      done = true;
+      removeEventListener("pagehide", onLeave);
+      show();
+    },
+  });
+  whenGone.set(id, () => finish(false));
 }
 
 export const useToasts = (): Toast[] =>

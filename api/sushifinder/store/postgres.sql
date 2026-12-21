@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS alerts (
     seasonal_only boolean NOT NULL DEFAULT false,
     created_at    timestamptz NOT NULL
 );
+-- Set when the visitor removes it. It can be brought back for a day.
+ALTER TABLE alerts ADD COLUMN IF NOT EXISTS removed_at timestamptz;
 CREATE INDEX IF NOT EXISTS alerts_visitor ON alerts (visitor);
 
 -- One row per alert and menu line, so nothing is announced twice.
