@@ -28,7 +28,7 @@ export function PlaceView({ id }: { id: string }) {
 
   if (!data)
     return (
-      <div className="wrap min-h-[60dvh] py-20">
+      <div className="wrap min-h-dvh py-20">
         {error ? (
           <>
             <h1 className="display text-section">{offline ? "Kitchen’s closed" : "Not on the list"}</h1>
