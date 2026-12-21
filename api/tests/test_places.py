@@ -8,7 +8,9 @@ import pytest
 
 from sushifinder.config import REPO_DIR
 from sushifinder.ontology import Ontology
+from sushifinder.real.feed import read_feed
 from sushifinder.real.models import Place, PlaceLine, PlaceMenu, PlacePackage, PricePoint, SourceRef
+from sushifinder.real.order import price_order
 from sushifinder.real.search import Asked, PlaceSearchService
 from sushifinder.real.store import RealData
 from sushifinder.real.where import Places
@@ -44,7 +46,12 @@ def place(id: str, spot: tuple[float, float], county: str, **given) -> Place:
 
 
 def line(place: str, cut: str, price: float | None, pieces: int | None = None, **given):
-    base = {"name": cut.title(), "style": "nigiri", "menu_text": f"{cut} {price}"}
+    base = {
+        "name": cut.title(),
+        "style": "nigiri",
+        "menu_text": f"{cut} {price}",
+        "first_seen": DAY,
+    }
     return PlaceLine(
         id=f"{place}-{cut}-{price}",
         place=place,
@@ -53,7 +60,6 @@ def line(place: str, cut: str, price: float | None, pieces: int | None = None, *
         pieces=pieces,
         url=f"https://{place}.example/menu",
         read_on=DAY,
-        first_seen=DAY,
         **{**base, **given},
     )
 
@@ -211,3 +217,77 @@ def test_loading_again_changes_nothing(store: Store) -> None:
     data = RealData(store)
     assert data.load(REPO_DIR / "data" / "real") is True
     assert data.load(REPO_DIR / "data" / "real") is False
+
+
+def test_an_order_only_counts_what_the_menu_settles(real: RealData) -> None:
+    answer = price_order(real, {"otoro": 3, "hamachi": 2, "uni": 1}, None)
+    aki, chou = answer.quotes
+    # Three pieces of a pair of otoro means ordering it twice.
+    assert [(i.state, i.orders, i.cost) for i in aki.items] == [
+        ("priced", 2, 48.0),
+        ("priced", 1, 8.0),
+        ("missing", None, None),
+    ]
+    assert (aki.total, aki.complete) == (56.0, False)
+    assert [i.state for i in chou.items] == ["no-count", "missing", "no-price"]
+    assert (chou.total, chou.complete) == (None, False)
+    assert answer.complete == 0
+
+
+def test_an_order_near_a_place_and_its_package(real: RealData) -> None:
+    dc = Places(REPO_DIR / "data" / "real").named("Washington, DC")
+    answer = price_order(real, {"maguro": 4}, dc)
+    # Plain "tuna" is answered by lean bluefin, but not the other way around.
+    [gama] = answer.quotes
+    assert (gama.place.id, gama.total, gama.complete) == ("gama", 12.0, True)
+    assert gama.package and gama.package.price == 34.95
+    assert price_order(real, {"toro-any": 2}, dc).total == 1
+    assert price_order(real, {"kohada": 2}, None).quotes == []
+
+
+@pytest.mark.parametrize(
+    "want", ["", "salmon", "salmon:0", "salmon:61", "salmon:-1", "dragon:2", "salmon:2;uni:1"]
+)
+def test_an_order_it_cannot_read(client, want: str) -> None:
+    assert client.get("/api/places/order", params={"want": want}).status_code == 422
+
+
+def test_the_order_and_feed_routes(client) -> None:
+    order = client.get("/api/places/order", params={"want": "salmon:4,hamachi:2"}).json()
+    assert order["total"] >= len(order["quotes"]) > 0
+    first = order["quotes"][0]
+    assert first["complete"] and first["total"] == sum(i["cost"] for i in first["items"])
+    lost = client.get("/api/places/order", params={"want": "salmon:1", "near": "Atlantis"})
+    assert lost.status_code == 404
+    feed = client.get("/api/places/feed").json()
+    assert feed["menus"] > 0 and feed["rare"]
+
+
+def test_the_feed_only_calls_later_things_new(real: RealData, ontology: Ontology) -> None:
+    feed = read_feed(real, ontology)
+    assert (feed.places, feed.dishes, feed.changes) == ([], [], [])
+    later = "2026-12-28"
+    real.replace(
+        [
+            place("aki", FAIRFAX, "51600"),
+            place("nori", DC, "11001").model_copy(update={"first_seen": later}),
+        ],
+        [
+            menu(
+                "aki",
+                line("aki", "otoro", 24, 2),
+                line("aki", "uni", 9, 1, first_seen=later, seasonal=True),
+            )
+        ],
+        [
+            PricePoint(line="aki-otoro-24", place="aki", seen_on=DAY, price=20, pieces=2),
+            PricePoint(line="aki-otoro-24", place="aki", seen_on=later, price=24, pieces=2),
+            PricePoint(line="aki-uni-9", place="aki", seen_on=DAY, price=9, pieces=2),
+            PricePoint(line="aki-uni-9", place="aki", seen_on=later, price=5, pieces=1),
+        ],
+    )
+    feed = read_feed(real, ontology)
+    assert [p.id for p in feed.places] == ["nori"]
+    assert [d.line.cut for d in feed.dishes] == ["uni"] == [d.line.cut for d in feed.seasonal]
+    [change] = feed.changes
+    assert (change.before, change.now, change.now_on) == (20, 24, later)

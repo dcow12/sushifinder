@@ -422,6 +422,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order
+         * @description The cost of the same order at each restaurant, as far as its menu tells.
+         */
+        get: operations["order_api_places_order_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/places/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feed
+         * @description New places, dishes and prices since the first import.
+         */
+        get: operations["feed_api_places_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/places/{place_id}": {
         parameters: {
             query?: never;
@@ -922,6 +962,28 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** Feed */
+        Feed: {
+            /** Since */
+            since: string;
+            /** Places */
+            places: components["schemas"]["PlaceCard"][];
+            /** Dishes */
+            dishes: components["schemas"]["FeedLine"][];
+            /** Changes */
+            changes: components["schemas"]["PriceChange"][];
+            /** Seasonal */
+            seasonal: components["schemas"]["FeedLine"][];
+            /** Rare */
+            rare: components["schemas"]["FeedLine"][];
+            /** Menus */
+            menus: number;
+        };
+        /** FeedLine */
+        FeedLine: {
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+        };
         /** Filters */
         Filters: {
             /** Maxdistance */
@@ -1117,6 +1179,33 @@ export interface components {
             lines: number;
             /** Note */
             note?: string | null;
+        };
+        /** OrderAnswer */
+        OrderAnswer: {
+            where?: components["schemas"]["Where"] | null;
+            /** Quotes */
+            quotes: components["schemas"]["Quote"][];
+            /** Total */
+            total: number;
+            /** Complete */
+            complete: number;
+        };
+        /** OrderItem */
+        OrderItem: {
+            /** Cut */
+            cut: string;
+            /** Pieces */
+            pieces: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "priced" | "no-count" | "no-price" | "missing";
+            line?: components["schemas"]["PlaceLine"] | null;
+            /** Orders */
+            orders?: number | null;
+            /** Cost */
+            cost?: number | null;
         };
         /** Origin */
         Origin: {
@@ -1497,6 +1586,19 @@ export interface components {
             /** Perpiece */
             perPiece?: number | null;
         };
+        /** PriceChange */
+        PriceChange: {
+            place: components["schemas"]["PlaceCard"];
+            line: components["schemas"]["PlaceLine"];
+            /** Before */
+            before: number;
+            /** Beforeon */
+            beforeOn: string;
+            /** Now */
+            now: number;
+            /** Nowon */
+            nowOn: string;
+        };
         /**
          * PricePoint
          * @description What one line cost on the day it was read.
@@ -1534,6 +1636,17 @@ export interface components {
             url?: string | null;
             /** Decision */
             decision?: ("approved" | "rejected") | null;
+        };
+        /** Quote */
+        Quote: {
+            place: components["schemas"]["PlaceCard"];
+            /** Items */
+            items: components["schemas"]["OrderItem"][];
+            /** Total */
+            total: number | null;
+            /** Complete */
+            complete: boolean;
+            package?: components["schemas"]["PlacePackage"] | null;
         };
         /** RareCut */
         RareCut: {
@@ -2720,6 +2833,61 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    order_api_places_order_get: {
+        parameters: {
+            query: {
+                /** @description Such as salmon:4,uni:2 */
+                want: string;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    feed_api_places_feed_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feed"];
                 };
             };
         };

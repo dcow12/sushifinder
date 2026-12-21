@@ -1467,6 +1467,127 @@
         }
       }
     },
+    "/api/places/order": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Order",
+        "description": "The cost of the same order at each restaurant, as far as its menu tells.",
+        "operationId": "order_api_places_order_get",
+        "parameters": [
+          {
+            "name": "want",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 400,
+              "description": "Such as salmon:4,uni:2",
+              "title": "Want"
+            },
+            "description": "Such as salmon:4,uni:2"
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/places/feed": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Feed",
+        "description": "New places, dishes and prices since the first import.",
+        "operationId": "feed_api_places_feed_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Feed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/places/{place_id}": {
       "get": {
         "tags": [
@@ -2981,6 +3102,80 @@
         ],
         "title": "Failure"
       },
+      "Feed": {
+        "properties": {
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceCard"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "dishes": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Dishes"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/PriceChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "seasonal": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Seasonal"
+          },
+          "rare": {
+            "items": {
+              "$ref": "#/components/schemas/FeedLine"
+            },
+            "type": "array",
+            "title": "Rare"
+          },
+          "menus": {
+            "type": "integer",
+            "title": "Menus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "since",
+          "places",
+          "dishes",
+          "changes",
+          "seasonal",
+          "rare",
+          "menus"
+        ],
+        "title": "Feed"
+      },
+      "FeedLine": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "line"
+        ],
+        "title": "FeedLine"
+      },
       "Filters": {
         "properties": {
           "maxDistance": {
@@ -3521,6 +3716,103 @@
           "status"
         ],
         "title": "MenuSummary"
+      },
+      "OrderAnswer": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/Quote"
+            },
+            "type": "array",
+            "title": "Quotes"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "complete": {
+            "type": "integer",
+            "title": "Complete"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quotes",
+          "total",
+          "complete"
+        ],
+        "title": "OrderAnswer"
+      },
+      "OrderItem": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "priced",
+              "no-count",
+              "no-price",
+              "missing"
+            ],
+            "title": "State"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orders": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orders"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "pieces",
+          "state"
+        ],
+        "title": "OrderItem"
       },
       "Origin": {
         "properties": {
@@ -4689,6 +4981,42 @@
         "title": "Point",
         "description": "A restaurant on the map."
       },
+      "PriceChange": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "line": {
+            "$ref": "#/components/schemas/PlaceLine"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "beforeOn": {
+            "type": "string",
+            "title": "Beforeon"
+          },
+          "now": {
+            "type": "number",
+            "title": "Now"
+          },
+          "nowOn": {
+            "type": "string",
+            "title": "Nowon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "line",
+          "before",
+          "beforeOn",
+          "now",
+          "nowOn"
+        ],
+        "title": "PriceChange"
+      },
       "PricePoint": {
         "properties": {
           "line": {
@@ -4802,6 +5130,53 @@
           "why"
         ],
         "title": "QueueItem"
+      },
+      "Quote": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "package": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacePackage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "items",
+          "total",
+          "complete"
+        ],
+        "title": "Quote"
       },
       "RareCut": {
         "properties": {

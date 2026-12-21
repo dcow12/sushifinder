@@ -42,7 +42,7 @@ DISH = re.compile(
     r"teriyaki|lovers?|love|"
     r"boat|platter|bowl|don|donburi|chirashi|vegetables?|salad|soup|tartare|ceviche|poke|tacos?|"
     r"burger|katsu|set|jumbo|omakase|flight|tasting|"
-    r"bacon|carpaccio|legs?|tails?|one item|soft shell crab app\w*)\b"
+    r"bacon|carpaccio|rangoons?|legs?|tails?|one item|soft shell crab app\w*)\b"
 )
 #: Two counts in one line describe a plate: "8 pcs nigiri, 15 pcs sashimi", "Tuna (3), Salmon (2)".
 PLATE = re.compile(
@@ -50,7 +50,7 @@ PLATE = re.compile(
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi|\w+ (?:\w+ )?rolls?)\b"
     r"|^\d{1,2} \w+ (?:\w+ )?roll, \d"
     r"|\brolls?, ?\d{1,2} ?(?:pcs?|pieces?)\b"
-    r"|\(\d\).*\(\d\)",
+    r"|\(\d{1,2}\).*\(\d{1,2}\)",
     re.I,
 )
 #: "California Roll (No Masago)" and "Duo combination: select any two".
@@ -59,9 +59,17 @@ NOT_IT = re.compile(
     r"\b(?:select|choose|pick) \w+|\bsummer rolls?\b|\bcombination\b|\bwhite toro\b",
     re.I,
 )
+#: Said about the dish itself, which "chef's special sauce" and a "Specials" heading are not.
+SEASONAL = re.compile(
+    r"\b(?:seasonal|in season|limited(?: quantity| time)?|market fresh|this (?:week|month)|"
+    r"(?:winter|spring|summer|autumn|fall) (?:special|only))\b",
+    re.I,
+)
+#: "Order sashimi-grade Bluefin, never frozen" sells, it does not list.
+PITCH = re.compile(r"^\W*(?:order|try|enjoy|discover|visit|join)\b", re.I)
 CALORIES = re.compile(r"\b\d+ ?cal\b", re.I)
-#: "10. SEA SCALLOP" and "104) Crab": the number of the dish.
-ORDINAL = re.compile(r"^\W{0,3}\d{1,3}\s*[.):]\s*(?=[^\d\s])")
+#: "10. SEA SCALLOP", "104) Crab" and "A5) Cucumber Roll": the number of the dish.
+ORDINAL = re.compile(r"^\W{0,3}[A-Z]?\d{1,3}\s*[.):]\s*(?=[^\d\s])")
 PRICE_ONLY = re.compile(r"^\$?\s*\d{1,3}(?:\.\d{1,2})?$")
 GLUED = re.compile(r"^(\$?\d{1,3}(?:\.\d{2})?)(?=[A-Z*])")
 STUCK = re.compile(r"(?<=[A-Za-z)])(\$?\d{1,3}\.\d{2})(?!\d)")
@@ -160,7 +168,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
 def _refusal(item: DraftItem, menu: bool) -> str | None:
     """Why a line is not published. "dish" means it is simply not sushi."""
     plain = normalize(item.name)
-    if any(p.search(item.source) for p in (PLATE, CALORIES, NOT_IT)):
+    if any(p.search(item.source) for p in (PLATE, CALORIES, NOT_IT, PITCH)):
         return "dish"
     if not item.cut or DISH.search(plain) or len(plain.split()) > 7:
         return "dish"
@@ -201,7 +209,7 @@ def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
         url=url,
         read_on=today,
         first_seen=today,
-        seasonal=item.seasonal,
+        seasonal=bool(SEASONAL.search(item.source)),
         preparation=item.preparation,
         ingredients=item.ingredients,
     )

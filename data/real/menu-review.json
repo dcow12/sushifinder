@@ -400,13 +400,6 @@
  },
  {
   "place": "sashimi-dc-washington",
-  "text": "Order sashimi-grade fish Home Sushi Kit — $50",
-  "name": "Order sashimi-grade fish Home Sushi Kit",
-  "why": "“grade fish” was read as rare fish",
-  "url": "https://www.sashimidc.com/how-to-make-sushi-at-home"
- },
- {
-  "place": "sashimi-dc-washington",
   "text": "For nigiri: 7–8mm, pulled at 10–15° from vertical against the grain. For sashimi: 10–12mm for lean fish. For fatty cuts like Otoro or Jabara, do not go below 8mm — the fat architecture needs substance",
   "name": "For nigiri",
   "why": "“for nigiri” was read as toro nigiri",
@@ -2269,13 +2262,6 @@
  },
  {
   "place": "kin-da-takoma-park",
-  "text": "CRAB RANGOON   $6.95 / deep fried served w/a tangy sauce / grilled chicken on the skewer served w/a peanut sauce & cucumber sauce (4PCS) / duck, cucumber & scallions wrapped w/roti & served w/plum sau",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://kindatakoma.com/menu"
- },
- {
-  "place": "kin-da-takoma-park",
   "text": "KAPOW SOFT SHELL CRAB   $21.00 / chicken drumstick with coconut milk curry broth served with egg noodles, sour mustard, red onion, and crispy noodles on top / w/sweet basil leaves & chili garlic sauce",
   "name": "Kapow Soft Shell Crab",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -2997,13 +2983,6 @@
  },
  {
   "place": "rien-tong-thai-asian-restaurant-arlington",
-  "text": "Crab Rangoon $8.50",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://www.rientongrestaurant.com/"
- },
- {
-  "place": "rien-tong-thai-asian-restaurant-arlington",
   "text": "Soft Shell Crab $15.00 / Fried Rice",
   "name": "Soft Shell Crab",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -3246,13 +3225,6 @@
   "name": "Tuna, Salmon, Yellowtail",
   "why": "Names more than one fish",
   "url": "https://geobukseons.com/menu-restaurant/"
- },
- {
-  "place": "hama-sushi-herndon",
-  "text": "California Roll(16), Spicy Tuna Roll(16), Eel Roll(16), Salmon Avocado Roll(16), and Tiger roll(10).",
-  "name": "), Salmon Avocado Roll(16), and Tiger roll(",
-  "why": "The price is unusually low",
-  "url": "https://www.hama-sushi.com/dinner/"
  },
  {
   "place": "izumi-sushi-great-falls",
@@ -4124,13 +4096,6 @@
  },
  {
   "place": "red-bowl-winchester",
-  "text": "Crab Rangoon   $6.99",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://redbowl888.com/menu"
- },
- {
-  "place": "red-bowl-winchester",
   "text": "Hamachi Jalapeno   $10.99",
   "name": "Hamachi Jalapeno",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -4201,13 +4166,6 @@
  },
  {
   "place": "yamato-steak-house-of-japan-pearisburg",
-  "text": "Crab Rangoon (6)   $6.25",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://yamatosteakhouse806.kwickmenu.com/"
- },
- {
-  "place": "yamato-steak-house-of-japan-pearisburg",
   "text": "Volcano Shrimp (6)   $8.95 / (Crispy shrimp tossed in a spicy sauce and served on a bed of lettuce)",
   "name": "Volcano Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -4231,13 +4189,6 @@
   "place": "yamato-steak-house-of-japan-pearisburg",
   "text": "Yellowtail Jalapeno   $9.55 / (Thinly sliced yellowtail with jalapeno and served with ponzu sauce)",
   "name": "Yellowtail Jalapeno",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://yamatosteakhouse806.kwickmenu.com/"
- },
- {
-  "place": "yamato-steak-house-of-japan-pearisburg",
-  "text": "2 crab Rangoon, 2 Gyoza, 1 Egg Roll, 1 spring Roll",
-  "name": "2 crab Rangoon",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://yamatosteakhouse806.kwickmenu.com/"
  },
@@ -4383,13 +4334,6 @@
  },
  {
   "place": "yamato-steak-house-of-japan-pearisburg",
-  "text": "Crab Rangoon (6)   $6.25",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://yamatosteakhouse806.kwickmenu.com/index.php"
- },
- {
-  "place": "yamato-steak-house-of-japan-pearisburg",
   "text": "Volcano Shrimp (6)   $8.95 / (Crispy shrimp tossed in a spicy sauce and served on a bed of lettuce)",
   "name": "Volcano Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -4413,13 +4357,6 @@
   "place": "yamato-steak-house-of-japan-pearisburg",
   "text": "Yellowtail Jalapeno   $9.55 / (Thinly sliced yellowtail with jalapeno and served with ponzu sauce)",
   "name": "Yellowtail Jalapeno",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://yamatosteakhouse806.kwickmenu.com/index.php"
- },
- {
-  "place": "yamato-steak-house-of-japan-pearisburg",
-  "text": "2 crab Rangoon, 2 Gyoza, 1 Egg Roll, 1 spring Roll",
-  "name": "2 crab Rangoon",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://yamatosteakhouse806.kwickmenu.com/index.php"
  },
@@ -5902,13 +5839,6 @@
  },
  {
   "place": "m-sushi-charlottesville",
-  "text": "Crab Rangoon (4)   $4.00",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://msushi.kwickmenu.com/"
- },
- {
-  "place": "m-sushi-charlottesville",
   "text": "Tobiko Sushi (1pc)   $1.50",
   "name": "Tobiko Sushi",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -5997,13 +5927,6 @@
   "name": "Kani Sashimi (Crab Stick)",
   "why": "Names more than one fish",
   "url": "https://msushi.kwickmenu.com/"
- },
- {
-  "place": "m-sushi-charlottesville",
-  "text": "Crab Rangoon (4)   $4.00",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://msushi.kwickmenu.com/index.php"
  },
  {
   "place": "m-sushi-charlottesville",
@@ -6130,13 +6053,6 @@
   "name": "T . Bonsai Scallop",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.kyotochesapeakeva.com/hibachi-grill-dinner"
- },
- {
-  "place": "yamato-steak-house-of-japan-covington",
-  "text": "(A) Crab Rangoon(6)   $6.25",
-  "name": "(A) Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://yamatosteakhouse1310.kwickmenu.com/index.php"
  },
  {
   "place": "yamato-steak-house-of-japan-covington",
@@ -6860,13 +6776,6 @@
   "url": "https://hhufo.com/seafoodhibachi/Menu.html"
  },
  {
-  "place": "seafood-hibachi-hampton",
-  "text": "Crab Rangoon (8) 4.50",
-  "name": "Crab Rangoon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://hhufo.com/seafoodhibachi/Menu.html"
- },
- {
   "place": "kanpai-hopewell",
   "text": "Teppanyaki Shrimp  $26.95",
   "name": "Teppanyaki Shrimp",
@@ -6968,13 +6877,6 @@
   "place": "lil-bowl-thai-and-japanese-manassas-park",
   "text": "Salmon and Tuna Ponzu — $12 / Golden brown crispy calamari served with spicy Mae Ploy sauce. / Marinated grilled beef served with spicy rice powder and lime sauce. / Crispy wonton skins served with sp",
   "name": "Salmon and Tuna Ponzu",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://lilbowlthai.com/menu/"
- },
- {
-  "place": "lil-bowl-thai-and-japanese-manassas-park",
-  "text": "Crab Rangoon — $8",
-  "name": "Crab Rangoon",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://lilbowlthai.com/menu/"
  },
@@ -7304,13 +7206,6 @@
   "place": "sushi-king-norfolk",
   "text": "Yellowtail Jalapeno 7.00",
   "name": "Yellowtail Jalapeno",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html"
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Crab Rangoon (6) 5.95 / All Hibachi and Teriyaki Dishes are served with white rice or fried rice.",
-  "name": "Crab Rangoon",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://sushikinglc.com/menu.html"
  },

@@ -172,7 +172,6 @@ def _merge(
                 source="dc-bbl",
                 record=found.id,
                 license=SOURCES["dc-bbl"].license,
-                updated=found.ends,
                 checked=today.isoformat(),
             )
         )

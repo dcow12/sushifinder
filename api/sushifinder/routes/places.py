@@ -8,6 +8,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, HTTPException, Query
 
 from ..real.desk import Report
+from ..real.feed import Feed, read_feed
 from ..real.models import (
     Place,
     PlaceLine,
@@ -15,8 +16,11 @@ from ..real.models import (
     PlacePackage,
     PlaceSearch,
     PricePoint,
+    Where,
 )
+from ..real.order import MOST_CUTS, MOST_PIECES, OrderAnswer, price_order
 from ..real.search import Asked
+from ..real.where import Found
 from ..schemas import Model
 from ..services import ServicesDep
 
@@ -88,6 +92,42 @@ def coverage(services: ServicesDep) -> dict[str, Any]:
     """Counts by state, county and city, as the last import measured them."""
     path = services.settings.data_dir / "real" / "coverage.json"
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+@router.get("/order")
+def order(
+    services: ServicesDep,
+    want: Annotated[str, Query(max_length=400, description="Such as salmon:4,uni:2")],
+    near: Annotated[str | None, Query(max_length=80)] = None,
+    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+) -> OrderAnswer:
+    """The cost of the same order at each restaurant, as far as its menu tells."""
+    items = _items(want, set(services.ontology.by_id))
+    found = services.where.named(near) if near else None
+    if near and not found:
+        raise HTTPException(404, "That place is not one we know. Try a town, county or ZIP code.")
+    if not found and lat is not None and lng is not None:
+        found = Found(Where(label="your location", kind="point", lat=lat, lng=lng), None, "")
+    return price_order(services.real, items, found)
+
+
+def _items(raw: str, known: set[str]) -> dict[str, int]:
+    items: dict[str, int] = {}
+    for part in filter(None, raw.split(",")):
+        cut, _, count = part.partition(":")
+        if cut not in known or not count.isdecimal() or not 1 <= int(count) <= MOST_PIECES:
+            raise HTTPException(422, "An order is a list like salmon:4,uni:2.")
+        items[cut] = int(count)
+    if not 1 <= len(items) <= MOST_CUTS:
+        raise HTTPException(422, f"An order has 1 to {MOST_CUTS} kinds of fish.")
+    return items
+
+
+@router.get("/feed")
+def feed(services: ServicesDep) -> Feed:
+    """New places, dishes and prices since the first import."""
+    return read_feed(services.real, services.ontology)
 
 
 @router.get("/{place_id}")

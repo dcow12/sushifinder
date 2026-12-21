@@ -122,7 +122,7 @@ export function linePrice({ price, pieces }: Pick<PlaceLine, "price" | "pieces">
 
 /** "Arlington, VA", or the county when the address names no town. */
 export const townOf = (place: Pick<PlaceCard, "city" | "countyName" | "state">) =>
-  `${place.city ?? place.countyName}, ${place.state}`;
+  `${place.city ?? (place.state === "DC" ? "Washington" : place.countyName)}, ${place.state}`;
 
 /** The first part of a menu line, which holds the dish and its price. */
 export function quote(text: string, most = 110): string {

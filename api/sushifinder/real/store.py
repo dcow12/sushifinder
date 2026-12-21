@@ -152,6 +152,12 @@ class RealData:
             rows = list(db.execute("SELECT data FROM places WHERE id = ?", [place_id]))
         return Place.model_validate(_data(rows[0])) if rows else None
 
+    def first_seen(self) -> dict[str, str]:
+        """The day each place came onto the list."""
+        with self._store.transaction() as db:
+            rows = db.execute("SELECT id, data FROM places")
+            return {r["id"]: _data(r)["first_seen"] for r in rows}
+
     def cuts_on_menus(self) -> set[str]:
         with self._store.transaction() as db:
             return {r["cut"] for r in db.execute("SELECT DISTINCT cut FROM place_lines")}

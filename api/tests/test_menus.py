@@ -187,3 +187,28 @@ def test_a_browser_only_starts_for_an_empty_page(tmp_path: Path, asked: str) -> 
     render = Renderer(str(browser), "Test/1", lambda url: plain, lambda page: asked == "empty")
     page = render("https://a.example/")
     assert (b"Otoro 12 at https://a.example/" in page.body) == (asked == "empty")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Crab Rangoon (6) $6.50",
+        "California Roll(16), Spicy Tuna Roll(16), Eel Roll(16) $16.00",
+    ],
+)
+def test_snacks_and_trays_are_not_one_roll(reader: MenuReader, text: str) -> None:
+    assert found(reader, f"SUSHI ROLLS\n{text}") == []
+
+
+def test_a_dish_number_is_not_wagyu(reader: MenuReader) -> None:
+    lines = read(reader, "SUSHI ROLLS\nA5) Cucumber Roll $4.95\nA6) Eel Roll $6.95").lines
+    assert [line.cut for line in lines] == ["unagi"]
+
+
+def test_seasonal_is_said_about_the_dish_itself(reader: MenuReader) -> None:
+    text = """SPECIALS NIGIRI
+    Sea Urchin (Uni) - Seasonal $12.00
+    Salmon $4.00
+    Order sashimi-grade Bluefin, never frozen $30.00"""
+    lines = read(reader, text).lines
+    assert {line.cut: line.seasonal for line in lines} == {"uni": True, "salmon": False}
