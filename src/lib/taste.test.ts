@@ -91,25 +91,24 @@ describe("recommend", () => {
 
 describe("reasons", () => {
   // Every pair of loved and disliked cuts, so no combination can invent a reason.
-  it("only cite rated cuts that have the trait", () => {
-    for (const love of cuts)
-      for (const no of cuts) {
-        if (love === no) continue;
-        const t = taste([love.id], [no.id]);
-        for (const pick of picks(t)) {
-          expect(pick.reasons.some((r) => !r.against && !r.fat)).toBe(true);
-          for (const reason of pick.reasons) {
-            expect(reason.because.length).toBeGreaterThan(0);
-            for (const id of reason.because) {
-              if (!reason.fat) expect(t.ratings[id]).toBe(reason.against ? "no" : "love");
-              for (const shared of reason.traits) {
-                expect(traitsOf(getCut(id))).toContain(shared);
-                expect(traitsOf(pick.cut, pick.item)).toContain(shared);
-              }
+  it.each(cuts)("only cites rated cuts with the trait when $label is loved", (love) => {
+    for (const no of cuts) {
+      if (love.id === no.id) continue;
+      const t = taste([love.id], [no.id]);
+      for (const pick of picks(t)) {
+        expect(pick.reasons.some((r) => !r.against && !r.fat)).toBe(true);
+        for (const reason of pick.reasons) {
+          expect(reason.because.length).toBeGreaterThan(0);
+          for (const id of reason.because) {
+            if (!reason.fat) expect(t.ratings[id]).toBe(reason.against ? "no" : "love");
+            for (const shared of reason.traits) {
+              expect(traitsOf(getCut(id))).toContain(shared);
+              expect(traitsOf(pick.cut, pick.item)).toContain(shared);
             }
           }
         }
       }
+    }
   });
 
   it("read as sentences", () => {
