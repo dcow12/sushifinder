@@ -598,8 +598,8 @@ class Store(ABC):
 
     def seed(self, data_dir: Path) -> bool:
         """Load the bundled sample menus into an empty database."""
-        menus = (data_dir / "sample-menus.json").readtext_of(encoding="utf-8")
-        history = (data_dir / "sample-sightings.json").readtext_of(encoding="utf-8")
+        menus = (data_dir / "sample-menus.json").read_text(encoding="utf-8")
+        history = (data_dir / "sample-sightings.json").read_text(encoding="utf-8")
         version = text_hash(menus + history)
         if seeded := self.meta("seeded"):
             if seeded != version:

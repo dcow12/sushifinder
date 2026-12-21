@@ -92,7 +92,7 @@ class Desk:
             db.run(
                 "INSERT INTO submissions (id, visitor, kind, place, details, status, created_at) "
                 "VALUES (?, ?, ?, ?, ?, 'pending', ?)",
-                [found, visitor, kind, place, json.dumps(details), nowtext_of()],
+                [found, visitor, kind, place, json.dumps(details), now_iso()],
             )
         return found
 
@@ -144,7 +144,7 @@ class Desk:
             return bool(
                 db.run(
                     "UPDATE submissions SET status = ?, decided_at = ? WHERE id = ?",
-                    [status, None if status == "pending" else nowtext_of(), submission],
+                    [status, None if status == "pending" else now_iso(), submission],
                 )
             )
 
@@ -190,7 +190,7 @@ class Desk:
             if decision:
                 db.run(
                     "INSERT INTO review_decisions (item, decision, decided_at) VALUES (?, ?, ?)",
-                    [item, decision, nowtext_of()],
+                    [item, decision, now_iso()],
                 )
 
     # Calls to outside services.
