@@ -9,14 +9,14 @@ import { useApi } from "@/lib/use-api";
 type Feed = components["schemas"]["Feed"];
 
 export function FeedView() {
-  const { data, error } = useApi<Feed>("/places/feed");
+  const { data, error, offline } = useApi<Feed>("/places/feed");
   const since = data ? formatDate(data.since) : "";
   return (
     <div className="wrap pb-28 pt-10 md:pt-16">
       <h1 className="display max-w-[12ch] text-page">What’s new</h1>
       {!data ? (
         <p role="status" className="mt-6 text-lg font-light">
-          {error ? "The service is not running, so there is nothing to show right now." : "Looking"}
+          {offline ? "The service is not running, so there is nothing to show right now." : error ? `The news could not be loaded. ${error}` : "Looking"}
         </p>
       ) : (
         <>

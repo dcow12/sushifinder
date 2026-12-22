@@ -10,14 +10,14 @@ import { AreaTable } from "./area-table";
 const n = (value: number) => value.toLocaleString("en-US");
 
 export function CoverageView() {
-  const { data, error } = useApi<Coverage>("/places/coverage");
+  const { data, error, offline } = useApi<Coverage>("/places/coverage");
   const [adding, setAdding] = useState(false);
   if (!data)
     return (
       <div className="wrap min-h-[60dvh] py-20">
         <h1 className="display text-section">Where we have looked</h1>
         <p role="status" className="mt-5 text-lg font-light">
-          {error ? "The service is not running, so the counts cannot be shown right now." : "Counting"}
+          {offline ? "The service is not running, so the counts cannot be shown right now." : error ? `The counts could not be loaded. ${error}` : "Counting"}
         </p>
       </div>
     );
