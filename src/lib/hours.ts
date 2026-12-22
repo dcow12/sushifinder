@@ -55,3 +55,91 @@ export function readableHours(text: string): string[] {
       return [rule.replace(/,(?=\S)/g, ", ")];
     });
 }
+
+const ORDER = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const minutes = (text: string) => {
+  const [h, m] = text.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/** Weekday (0 is Monday) to the stretches it is open, in minutes from midnight. An end past 24:00 runs into the next day. */
+type Week = Map<number, [number, number][]>;
+
+/** Two sets of stretches share some time. */
+const overlap = (a: [number, number][], b: [number, number][]) => a.some(([from, to]) => b.some(([f, t]) => from < t && f < to));
+
+/**
+ * The whole week, or null when anyone would have to guess. In this notation a comma adds
+ * to the days it names and a semicolon replaces them. People often write a semicolon and
+ * mean "also", as in "Mo-Sa 11:00-15:00; Mo-Th 15:00-22:00", so a replacement that shares
+ * no time with what it replaces is not trusted. Nor is a sushi bar that opens before 6 AM,
+ * which is nearly always 4 PM written as 04:00, or a stretch shorter than an hour and a half
+ * or longer than 18 hours, which is a typing slip. Holidays are left aside.
+ */
+export function weekOf(text: string): Week | null {
+  const week: Week = new Map();
+  for (const rule of text.split(/\s*;\s*/).filter(Boolean)) {
+    const fromRule: Week = new Map();
+    PART.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    let read = false;
+    while ((match = PART.exec(rule))) {
+      const [, spec, what] = match;
+      if (what === "unknown") return null;
+      const ranges: [number, number][] =
+        what === "off" || what === "closed"
+          ? []
+          : what.split(/\s*,\s*/).map((range) => {
+              const [from, to] = range.split("-").map(minutes);
+              return [from, to <= from ? to + 24 * 60 : to];
+            });
+      if (ranges.some(([from, to]) => (from >= 2 * 60 && from < 6 * 60) || to - from < 90 || to - from > 18 * 60)) return null;
+      const spans = (spec ?? "Mo-Su").split(/\s*,\s*/).filter((span) => span !== "PH");
+      if (spans.some((span) => span.includes("PH"))) return null;
+      for (const span of spans) {
+        const [first, last = first] = span.split("-").map((day) => ORDER.indexOf(day));
+        for (let day = first, n = 0; n < 7; day = (day + 1) % 7, n++) {
+          fromRule.set(day, ranges.length ? [...(fromRule.get(day) ?? []), ...ranges] : []);
+          if (day === last) break;
+        }
+      }
+      if (PART.lastIndex >= rule.length) {
+        read = true;
+        break;
+      }
+    }
+    if (!read) return null;
+    for (const [day, ranges] of fromRule) {
+      const before = week.get(day);
+      if (before?.length && ranges.length && !overlap(before, ranges)) return null;
+      week.set(day, ranges);
+    }
+  }
+  return week;
+}
+
+/** Weekday (0 is Monday) and minutes past midnight in Washington, where every restaurant here is. */
+export function easternNow(now: Date): { day: number; minute: number } {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(now)
+      .map((part) => [part.type, part.value]),
+  );
+  const day = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(parts.weekday);
+  return { day, minute: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+/** "Open now, until 9 PM", "Closed now", or null when the hours do not say. Days the hours leave out count as unknown. */
+export function openNow(text: string, now: Date): string | null {
+  const week = weekOf(text);
+  if (!week) return null;
+  const { day, minute } = easternNow(now);
+  const today = week.get(day);
+  const yesterday = week.get((day + 6) % 7);
+  if (!today) return null;
+  const open =
+    today.find(([from, to]) => minute >= from && minute < to) ??
+    yesterday?.map(([from, to]): [number, number] => [from - 24 * 60, to - 24 * 60]).find(([from, to]) => minute >= from && minute < to);
+  if (!open) return "Closed now";
+  return `Open now, until ${clock(`${Math.floor((open[1] % (24 * 60)) / 60)}:${open[1] % 60}`)}`;
+}

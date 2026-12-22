@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STYLE_LABELS } from "@/lib/describe";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
-import { readableHours } from "@/lib/hours";
+import { openNow, readableHours } from "@/lib/hours";
 import { countDishes, formatPhone, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+import { useMinute } from "@/lib/use-minute";
 import { useToday } from "@/lib/use-today";
 import { KeepButton } from "./keep-button";
 import { PriceTimeline } from "./price-timeline";
@@ -173,14 +174,20 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/** OpenStreetMap writes "Mo-Th 11:00-21:00; Fr 11:00-22:00". One rule a line is enough to read it. */
+/** OpenStreetMap's hours in words, one rule a line, under whether it is open right now when the hours are clear enough to say. */
 function Hours({ text }: { text: string }) {
+  const now = useMinute();
+  const state = now && openNow(text, now);
   return (
-    <ul>
-      {readableHours(text).map((line, index) => (
-        <li key={index}>{line}</li>
-      ))}
-    </ul>
+    <>
+      {/* Plain words, no colour: in this palette red means by the piece and blue means AYCE. */}
+      {state && <p className="font-medium">{state}</p>}
+      <ul>
+        {readableHours(text).map((line, index) => (
+          <li key={index}>{line}</li>
+        ))}
+      </ul>
+    </>
   );
 }
 
