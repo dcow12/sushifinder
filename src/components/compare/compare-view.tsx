@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { OrderingLine } from "@/components/places/ordering";
 import { ApiError } from "@/lib/api";
 import { getCut } from "@/lib/catalog";
 import { best, cheapest, sharedCuts } from "@/lib/compare";
@@ -139,6 +140,7 @@ function Table({ pages }: { pages: PlacePage[] }) {
         </thead>
         <tbody>
           {row("Where", ({ place }) => townOf(place))}
+          {row("Ordering", ({ place }) => <OrderingLine formats={place.formats} />)}
           {row(
             "All you can eat",
             ({ menu }) => (menu.packages?.length ? <span className="font-medium text-glaze">{formatPriceShort(Math.min(...menu.packages.map((p) => p.price)))}</span> : <Unknown>None found</Unknown>),

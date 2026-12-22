@@ -178,11 +178,10 @@ class PlaceSearchService:
     def _browse(self, cards: list[PlaceCard], filters: PlaceFilters) -> list[PlaceResult]:
         """No fish was named, so the places themselves are the answer."""
         packages = self._packages(cards)
-        priced = self._data.priced_by_piece() if filters.mode in ("alacarte", "both") else set()
         results = []
         for card in cards:
             offers = _affordable(packages.get(card.id, []), filters)
-            if not _sold_as_asked(card, filters.mode, bool(packages.get(card.id)), priced):
+            if not _sold_as_asked(card, filters.mode, bool(packages.get(card.id))):
                 continue
             if not offers and filters.max_ayce_price is not None:
                 continue
@@ -207,13 +206,12 @@ class PlaceSearchService:
         matches = craving.matches
         lines = self._data.lines(matches) if matches else {}
         package_only = filters.mode == "ayce"
-        priced = self._data.priced_by_piece() if filters.mode == "both" else set()
         packages = self._packages(cards.values()) if filters.mode != "alacarte" else {}
         parts = self._parts(craving) if all_of else []
         results = []
         for card in cards.values():
             known = packages.get(card.id, [])
-            if filters.mode == "both" and not _sold_as_asked(card, "both", bool(known), priced):
+            if filters.mode == "both" and not _sold_as_asked(card, "both", bool(known)):
                 continue
             fit = [
                 line
@@ -303,12 +301,12 @@ def _stopped(card: PlaceCard) -> bool:
     return found is not None and found.ayce is not None and found.ayce.state != "yes"
 
 
-def _sold_as_asked(card: PlaceCard, mode: str, has_package: bool, priced: set[str]) -> bool:
+def _sold_as_asked(card: PlaceCard, mode: str, has_package: bool) -> bool:
     """Whether this place is known to sell sushi the way that was asked for."""
     found = card.formats
     ayce = (found is not None and found.offers_ayce) or has_package
-    # A price next to one fish is proof enough, unless it may belong to a set-price menu.
-    pieces = (found is not None and found.offers_pieces) or (card.id in priced and not ayce)
+    # A price next to a fish may be for a roll or a starter, so only a confirmed claim counts.
+    pieces = found is not None and found.offers_pieces
     if mode == "ayce":
         return ayce
     if mode == "alacarte":

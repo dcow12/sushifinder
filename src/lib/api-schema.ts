@@ -1213,6 +1213,53 @@ export interface components {
             /** Finds */
             finds: components["schemas"]["Find"][];
         };
+        /**
+         * FormatClaim
+         * @description One way of ordering, as a page states it.
+         */
+        FormatClaim: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "yes" | "no" | "suspended";
+            /** Channel */
+            channel?: ("dine-in" | "takeout") | null;
+            /** When */
+            when?: string | null;
+            /** Quote */
+            quote: string;
+            /** Url */
+            url: string;
+            /**
+             * Source
+             * @default own-site
+             * @enum {string}
+             */
+            source: "own-site" | "press";
+            /** Checked */
+            checked: string;
+        };
+        /**
+         * Formats
+         * @description How one restaurant sells sushi. A claim that is absent is not known.
+         */
+        Formats: {
+            /** Place */
+            place: string;
+            ayce?: components["schemas"]["FormatClaim"] | null;
+            byPiece?: components["schemas"]["FormatClaim"] | null;
+            byPlate?: components["schemas"]["FormatClaim"] | null;
+            /** Note */
+            note?: string | null;
+            site?: components["schemas"]["SiteFix"] | null;
+            /** Sameas */
+            sameAs?: string | null;
+            /** Doubt */
+            doubt?: string | null;
+            /** Checked */
+            checked: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1543,6 +1590,7 @@ export interface components {
             firstSeen: string;
             /** Lastchecked */
             lastChecked: string;
+            formats?: components["schemas"]["Formats"] | null;
         };
         /**
          * PlaceCard
@@ -1595,6 +1643,7 @@ export interface components {
             lastChecked: string;
             /** Distancemi */
             distanceMi?: number | null;
+            formats?: components["schemas"]["Formats"] | null;
             menu: components["schemas"]["MenuSummary"];
         };
         /** PlaceFilters */
@@ -1610,7 +1659,7 @@ export interface components {
              * @default any
              * @enum {string}
              */
-            mode: "any" | "alacarte" | "ayce";
+            mode: "any" | "both" | "alacarte" | "ayce";
             /** Style */
             style?: ("nigiri" | "sashimi" | "roll" | "handroll") | null;
             /**
@@ -1793,6 +1842,11 @@ export interface components {
             unreadTotal: number;
             /** Without */
             without: number;
+            /**
+             * Unconfirmed
+             * @default 0
+             */
+            unconfirmed: number;
             /** Points */
             points: components["schemas"]["Point"][];
             spread: components["schemas"]["Spread"];
@@ -2091,6 +2145,20 @@ export interface components {
             months: number[];
             /** Note */
             note: string;
+        };
+        /**
+         * SiteFix
+         * @description A web address that research corrected.
+         */
+        SiteFix: {
+            /** Url */
+            url?: string | null;
+            /** Was */
+            was?: string | null;
+            /** Reason */
+            reason: string;
+            /** Checked */
+            checked: string;
         };
         /**
          * Source

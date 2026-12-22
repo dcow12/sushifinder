@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Calculator } from "@/components/ayce/calculator";
+import { ConfirmedAyce } from "@/components/ayce/confirmed";
 import { AyceTabs } from "@/components/ayce/tabs";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function AycePage() {
       <Suspense fallback={<div className="min-h-dvh" />}>
         <Calculator />
       </Suspense>
+      <ConfirmedAyce />
     </div>
   );
 }

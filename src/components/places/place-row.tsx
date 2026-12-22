@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Sushi } from "@/components/art/sushi";
 import { getCut } from "@/lib/catalog";
 import { formatDate, formatPriceShort, isStale, STALE_AFTER_DAYS } from "@/lib/format";
-import { formatPhone, linePrice, menuQuotes, MENU_GAPS, priceTag, quote, safeUrl, townOf, type PlaceCard, type PlaceResult } from "@/lib/places";
+import { formatPhone, kindOf, linePrice, menuQuotes, MENU_GAPS, priceTag, quote, safeUrl, townOf, type PlaceCard, type PlaceResult } from "@/lib/places";
 import { useToday } from "@/lib/use-today";
 import { KeepButton } from "./keep-button";
+import { OrderingLine } from "./ordering";
 
 const LINES = 3;
 
@@ -64,7 +65,7 @@ export function PlaceRow({
           <p className="mt-2 font-light wrap-anywhere sm:text-lg">
             {townOf(place)}
             {place.distanceMi != null && <span className="whitespace-nowrap">, {place.distanceMi} mi</span>}
-            {place.kind && <span className="text-muted">. {place.kind}</span>}
+            {kindOf(place) && <span className="text-muted">. {kindOf(place)}</span>}
           </p>
         </div>
         {tag ? (
@@ -103,6 +104,7 @@ export function PlaceRow({
               The menu lists this fish. It does not say whether the package covers it, so ask first.
             </p>
           )}
+          <OrderingLine formats={place.formats} className={lines.length || packages.length ? "mt-3" : ""} />
           <Proof place={place} url={lines[0]?.url ?? packages[0]?.url} />
           {!compact && (
             <div className="mt-3">

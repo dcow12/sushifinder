@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 import { Choice, Slider } from "@/components/search/filter-panel";
 import { listCuts, STYLE_LABELS } from "@/lib/describe";
 import { formatPriceShort, midSentence, plural } from "@/lib/format";
+import { ordering } from "@/lib/ordering";
 import {
   cleared,
   KINDS,
@@ -38,11 +39,15 @@ const SORTS: [Sort, string][] = [
   ["verified", "Last read"],
 ];
 
-const MODES: [Mode, string][] = [
-  ["any", "Both"],
+const MODES: [Mode | "both", string][] = [
+  ["any", "Any"],
+  ["both", "Both"],
   ["alacarte", "By the piece"],
   ["ayce", "AYCE"],
 ];
+
+/** The end of "may sell sushi ...". */
+const WAYS: Record<string, string> = { both: "both ways", alacarte: "by the piece", ayce: "as all you can eat", any: "this way" };
 
 /** Shown while nothing is searched for. Each one is answered by menus that were read. */
 const TRY = ["Otoro under $15", "AYCE sushi under $40", "Uni in Northern Virginia", "Aburi salmon", "Yellowtail and fatty tuna near Richmond"];
@@ -388,9 +393,9 @@ export function PlacesView() {
               chosenPoint && (
                 <PointPreview point={chosenPoint} onClose={() => setChosen(null)}>
                   {chosenPoint.kind === "unread"
-                    ? "Serves sushi. We have no menu for it yet."
+                    ? (ordering(data?.unread.find((p) => p.id === chosen)?.formats).confirmed ?? "Serves sushi. We have no menu for it yet.")
                     : chosenResult
-                      ? [townOf(chosenResult.place), chosenResult.lines?.[0]?.name, chosenPoint.perPiece != null && `${formatPriceShort(chosenPoint.perPiece)} a piece`].filter(Boolean).join(", ")
+                      ? [townOf(chosenResult.place), ordering(chosenResult.place.formats).confirmed, chosenResult.lines?.[0]?.name, chosenPoint.perPiece != null && `${formatPriceShort(chosenPoint.perPiece)} a piece`].filter(Boolean).join(", ")
                       : chosenPoint.perPiece != null
                         ? `From ${formatPriceShort(chosenPoint.perPiece)} a piece`
                         : "Its menu lists it"}
@@ -426,6 +431,11 @@ function Summary({ data, browsing, loading }: { data: PlaceSearch; browsing: boo
       {total > 0 && (
         <p className="mt-1 text-muted">
           Menus are read by software from each restaurant’s own site. Prices change, so check before you go.
+        </p>
+      )}
+      {(data.unconfirmed ?? 0) > 0 && (
+        <p className="mt-1 text-muted">
+          {plural(data.unconfirmed!, "more restaurant")} here may sell sushi {WAYS[data.filters.mode ?? "any"]}. We have not confirmed it, so {data.unconfirmed === 1 ? "it is" : "they are"} left out.
         </p>
       )}
       {data.allOf && <p className="mt-1 text-muted">Each of these menus lists all of them.</p>}

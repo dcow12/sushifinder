@@ -190,15 +190,6 @@ class RealData:
         with self._store.transaction() as db:
             return {r["cut"] for r in db.execute("SELECT DISTINCT cut FROM place_lines")}
 
-    def priced_by_piece(self) -> set[str]:
-        """Places whose menu puts a price on single fish, on rice or on its own."""
-        with self._store.transaction() as db:
-            rows = db.execute(
-                "SELECT DISTINCT place FROM place_lines "
-                "WHERE price IS NOT NULL AND style IN ('nigiri', 'sashimi')"
-            )
-            return {r["place"] for r in rows}
-
     def lines(
         self, cuts: Iterable[str] | None = None, places: Iterable[str] | None = None
     ) -> dict[str, list[PlaceLine]]:
