@@ -347,7 +347,7 @@ export function PlacesView() {
           ) : !data ? (
             <Placeholder />
           ) : results.length === 0 ? (
-            <Nothing data={data} chips={chips.length} onReset={() => swap(() => go(Object.fromEntries(chips.map((c) => [c.key, cleared(c.key)]))))} onTry={(q) => go({ q, near: null, box: null })} />
+            <Nothing data={data} chips={chips.length} onReset={() => swap(() => go(Object.fromEntries(chips.map((c) => [c.key, cleared(c.key)]))))} onTry={(q) => swap(() => go({ q, near: null, box: null }))} />
           ) : (
             <ol ref={list} className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
               {results.map((result, index) => (
@@ -365,7 +365,7 @@ export function PlacesView() {
           )}
           {data && results.length < data.total && (
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <button type="button" className="btn" onClick={showMore} disabled={fetching}>
+              <button type="button" className="btn" onClick={fetching ? undefined : showMore} aria-disabled={fetching}>
                 {fetching ? "Loading" : `Show ${Math.min(30, data.total - results.length)} more`}
               </button>
               <p className="tabular text-muted">

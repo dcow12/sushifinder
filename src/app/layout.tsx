@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { Intro } from "@/components/intro";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeColor } from "@/components/theme-color";
 import { Toasts } from "@/components/toasts";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <SiteFooter />
         <Toasts />
+        <ThemeColor />
       </body>
     </html>
   );

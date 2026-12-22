@@ -8,9 +8,12 @@ import { ApiError } from "@/lib/api";
 import { getCut } from "@/lib/catalog";
 import { best, cheapest, sharedCuts } from "@/lib/compare";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
+import { openNow, readableHours } from "@/lib/hours";
 import { MOST_COMPARED, toggleKept, useKept } from "@/lib/kept";
 import { countDishes, formatPhone, linePrice, MENU_GAPS, townOf, type PlacePage } from "@/lib/places";
+import { toast } from "@/lib/toast";
 import type { CutId } from "@/lib/types";
+import { useMinute } from "@/lib/use-minute";
 import { useToday } from "@/lib/use-today";
 import { visitorApi } from "@/lib/visitor";
 
@@ -51,15 +54,20 @@ export function CompareView() {
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
             {kept.map((place) => {
               const on = ids.includes(place.id);
+              const full = !on && ids.length >= MOST_COMPARED;
               return (
                 <li key={place.id} className="flex">
+                  {/* Not disabled when the table is full: a disabled button would drop out of the tab order and say nothing. */}
                   <button
                     type="button"
-                    className="chip min-h-11 rounded-r-none"
+                    className={`chip min-h-11 rounded-r-none ${full ? "opacity-60" : ""}`}
                     data-on={on}
                     aria-pressed={on}
-                    disabled={!on && ids.length >= MOST_COMPARED}
-                    onClick={() => choose(on ? ids.filter((id) => id !== place.id) : [...ids, place.id])}
+                    onClick={() =>
+                      full
+                        ? toast(`Up to ${MOST_COMPARED} fit side by side. Take one off to add ${place.name}.`)
+                        : choose(on ? ids.filter((id) => id !== place.id) : [...ids, place.id])
+                    }
                   >
                     {place.name}
                   </button>
@@ -107,6 +115,7 @@ export function CompareView() {
 
 function Table({ pages }: { pages: PlacePage[] }) {
   const today = useToday();
+  const now = useMinute();
   const cuts = sharedCuts(pages);
   const row = (label: string, cell: (page: PlacePage, index: number) => React.ReactNode) => (
     <tr key={label} className="border-b border-line align-top">
@@ -182,7 +191,20 @@ function Table({ pages }: { pages: PlacePage[] }) {
                 <Unknown>{MENU_GAPS[menu.status]}</Unknown>
               ),
           )}
-          {row("Hours", ({ place }) => place.hours?.replaceAll(";", ", ") ?? <Unknown>Not known</Unknown>)}
+          {row("Hours", ({ place }) =>
+            place.hours ? (
+              <>
+                {now && openNow(place.hours, now) && <p className="font-medium">{openNow(place.hours, now)}</p>}
+                <ul>
+                  {readableHours(place.hours).map((line, index) => (
+                    <li key={index}>{line}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <Unknown>Not known</Unknown>
+            ),
+          )}
           {row(
             "Phone",
             ({ place }) =>
