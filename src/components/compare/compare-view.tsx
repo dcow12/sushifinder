@@ -7,11 +7,12 @@ import { ApiError } from "@/lib/api";
 import { getCut } from "@/lib/catalog";
 import { best, cheapest, sharedCuts } from "@/lib/compare";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
-import { readableHours } from "@/lib/hours";
+import { openNow, readableHours } from "@/lib/hours";
 import { MOST_COMPARED, toggleKept, useKept } from "@/lib/kept";
 import { countDishes, formatPhone, linePrice, MENU_GAPS, townOf, type PlacePage } from "@/lib/places";
 import { toast } from "@/lib/toast";
 import type { CutId } from "@/lib/types";
+import { useMinute } from "@/lib/use-minute";
 import { useToday } from "@/lib/use-today";
 import { visitorApi } from "@/lib/visitor";
 
@@ -113,6 +114,7 @@ export function CompareView() {
 
 function Table({ pages }: { pages: PlacePage[] }) {
   const today = useToday();
+  const now = useMinute();
   const cuts = sharedCuts(pages);
   const row = (label: string, cell: (page: PlacePage, index: number) => React.ReactNode) => (
     <tr key={label} className="border-b border-line align-top">
@@ -189,11 +191,14 @@ function Table({ pages }: { pages: PlacePage[] }) {
           )}
           {row("Hours", ({ place }) =>
             place.hours ? (
-              <ul>
-                {readableHours(place.hours).map((line, index) => (
-                  <li key={index}>{line}</li>
-                ))}
-              </ul>
+              <>
+                {now && openNow(place.hours, now) && <p className="font-medium">{openNow(place.hours, now)}</p>}
+                <ul>
+                  {readableHours(place.hours).map((line, index) => (
+                    <li key={index}>{line}</li>
+                  ))}
+                </ul>
+              </>
             ) : (
               <Unknown>Not known</Unknown>
             ),
