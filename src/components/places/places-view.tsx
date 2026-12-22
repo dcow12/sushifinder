@@ -46,7 +46,7 @@ const MODES: [Mode | "both", string][] = [
   ["ayce", "AYCE"],
 ];
 
-/** The end of "may sell sushi ...". */
+/** The end of "sells it ...". */
 const WAYS: Record<string, string> = { both: "both ways", alacarte: "by the piece", ayce: "as all you can eat", any: "this way" };
 
 /** Shown while nothing is searched for. Each one is answered by menus that were read. */
@@ -435,7 +435,7 @@ function Summary({ data, browsing, loading }: { data: PlaceSearch; browsing: boo
       )}
       {(data.unconfirmed ?? 0) > 0 && (
         <p className="mt-1 text-muted">
-          {plural(data.unconfirmed!, "more restaurant")} here may sell sushi {WAYS[data.filters.mode ?? "any"]}. We have not confirmed it, so {data.unconfirmed === 1 ? "it is" : "they are"} left out.
+          We do not know whether {plural(data.unconfirmed!, "more sushi place")} here {data.unconfirmed === 1 ? "sells" : "sell"} it {WAYS[data.filters.mode ?? "any"]}, so {data.unconfirmed === 1 ? "it is" : "they are"} left out.
         </p>
       )}
       {data.allOf && <p className="mt-1 text-muted">Each of these menus lists all of them.</p>}

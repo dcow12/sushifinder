@@ -1982,6 +1982,22 @@
   "city": "Owings Mills"
  },
  {
+  "id": "008f1d22ab",
+  "kind": "status",
+  "reason": "An ordering site lists Lantern Sushi at this address: https://order.online/store/-38499949/",
+  "names": [
+   "Panda Sushi"
+  ],
+  "places": [
+   "panda-sushi-frederick"
+  ],
+  "records": [
+   "osm:way/1424808136",
+   "overture:47daa272-dbc9-4904-a025-232464aa565c"
+  ],
+  "city": "Frederick"
+ },
+ {
   "id": "03bf367712",
   "kind": "status",
   "reason": "Only one listing mentions it, and that listing is doubtful",
