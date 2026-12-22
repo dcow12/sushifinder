@@ -5,6 +5,9 @@ import type { CutId, Neta } from "./types";
 import { getCut } from "./catalog";
 
 type Menu = components["schemas"]["PlaceMenu"];
+type Formats = { place: string; site?: { url?: string } };
+
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 /** Read while the site is built, so only for server components. */
 const read = (name: string) => readFileSync(join(process.cwd(), "data/real", name), "utf8");
@@ -47,10 +50,21 @@ export function countReal(menus: Menu[]): { read: number; rows: CravingRow[] } {
   };
 }
 
+/** Without menus read from an address that turned out to be another business. */
+export function ownMenus(menus: Menu[], formats: Formats[]): Menu[] {
+  const sites = new Map(formats.map((row) => [row.place, row.site]));
+  return menus.filter((menu) => {
+    const site = sites.get(menu.place);
+    return !site || (menu.urls ?? []).some((url) => site.url && host(url) === host(site.url));
+  });
+}
+
 export function realCounts() {
-  const menus = read("menus.jsonl")
-    .trim()
-    .split("\n")
-    .map((row) => JSON.parse(row) as Menu);
+  const rows = <T,>(name: string) =>
+    read(name)
+      .trim()
+      .split("\n")
+      .map((row) => JSON.parse(row) as T);
+  const menus = ownMenus(rows<Menu>("menus.jsonl"), rows<Formats>("formats.jsonl"));
   return { sushi: JSON.parse(read("coverage.json")).totals.sushi as number, ...countReal(menus) };
 }

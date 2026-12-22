@@ -1871,6 +1871,7 @@ export interface components {
             kind: "match" | "related" | "unread";
             /** Perpiece */
             perPiece?: number | null;
+            formats?: components["schemas"]["Formats"] | null;
         };
         /** PriceChange */
         PriceChange: {

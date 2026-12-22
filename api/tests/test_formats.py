@@ -86,6 +86,13 @@ def test_browsing_by_a_way_of_ordering_shows_only_what_is_confirmed(search) -> N
     assert len(shown("any")) == 7
 
 
+def test_every_point_on_the_map_says_how_it_sells_sushi(search) -> None:
+    points = {p.id: p for p in search.search(Asked("", overrides={"mode": "ayce"})).points}
+    assert points["split"].formats and points["split"].formats.ayce.url
+    named = points["named"].formats
+    assert not named or not named.ayce, "nothing is confirmed there"
+
+
 def test_what_is_not_confirmed_is_counted_and_not_called_a_no(search) -> None:
     found = search.search(Asked("", overrides={"mode": "ayce"}))
     assert found.unconfirmed == 3, "piece, named and mystery. The paused one gave its answer"

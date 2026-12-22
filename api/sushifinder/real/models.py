@@ -258,6 +258,7 @@ class Point(Model):
     #: "match" when its menu answers, "unread" when nobody knows yet.
     kind: Literal["match", "related", "unread"]
     per_piece: float | None = None
+    formats: Formats | None = None
 
 
 class Where(Model):

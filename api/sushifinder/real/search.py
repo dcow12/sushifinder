@@ -158,10 +158,16 @@ class PlaceSearchService:
                         lng=r.place.lng,
                         kind="related" if r.match == "related" else "match",
                         per_piece=r.per_piece,
+                        formats=r.place.formats,
                     )
                     for r in results
                 ),
-                *(Point(id=c.id, name=c.name, lat=c.lat, lng=c.lng, kind="unread") for c in unread),
+                *(
+                    Point(
+                        id=c.id, name=c.name, lat=c.lat, lng=c.lng, kind="unread", formats=c.formats
+                    )
+                    for c in unread
+                ),
             ],
             spread=spread,
         )

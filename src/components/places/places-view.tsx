@@ -7,7 +7,7 @@ import { flushSync } from "react-dom";
 import { Choice, Slider } from "@/components/search/filter-panel";
 import { listCuts, STYLE_LABELS } from "@/lib/describe";
 import { formatPriceShort, midSentence, plural } from "@/lib/format";
-import { ordering } from "@/lib/ordering";
+import { OrderingLine } from "./ordering";
 import {
   cleared,
   KINDS,
@@ -392,13 +392,17 @@ export function PlacesView() {
             preview={
               chosenPoint && (
                 <PointPreview point={chosenPoint} onClose={() => setChosen(null)}>
-                  {chosenPoint.kind === "unread"
-                    ? (ordering(data?.unread.find((p) => p.id === chosen)?.formats).confirmed ?? "Serves sushi. We have no menu for it yet.")
-                    : chosenResult
-                      ? [townOf(chosenResult.place), ordering(chosenResult.place.formats).confirmed, chosenResult.lines?.[0]?.name, chosenPoint.perPiece != null && `${formatPriceShort(chosenPoint.perPiece)} a piece`].filter(Boolean).join(", ")
-                      : chosenPoint.perPiece != null
-                        ? `From ${formatPriceShort(chosenPoint.perPiece)} a piece`
-                        : "Its menu lists it"}
+                  <p>
+                    {[
+                      chosenPoint.kind === "unread" && "Serves sushi. We have no menu for it yet.",
+                      chosenResult && townOf(chosenResult.place),
+                      chosenResult?.lines?.[0]?.name,
+                      chosenPoint.perPiece != null && `${formatPriceShort(chosenPoint.perPiece)} a piece`,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                  <OrderingLine formats={chosenPoint.formats} className="mt-1" />
                 </PointPreview>
               )
             }
