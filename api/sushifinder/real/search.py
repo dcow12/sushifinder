@@ -7,7 +7,7 @@ menu nobody has read are counted and listed apart, never presented as a match.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from ..ontology import Ontology
@@ -82,6 +82,8 @@ class PlaceSearchService:
             BOTH.sub(" ", text.lower()), asked.overrides, self._data.cuts_on_menus()
         )
         filters = PlaceFilters(**craving.filters.model_dump(), kind=kind)
+        if (asked.overrides or {}).get("mode") == "both":
+            filters.mode = "both"
         point = found is not None and found.where.kind == "point"
         said_any = (asked.overrides or {}).get("mi") == "any"
         if point and filters.max_distance is None and not said_any and not asked.box:
@@ -121,12 +123,11 @@ class PlaceSearchService:
         answerable = craving.browsing or any(m != "related" for m in craving.matches.values())
         unread = [c for c in rest if c.menu.status != "read"] if answerable else []
         if craving.browsing:
-            # All-you-can-eat places whose price nobody has read may still fit.
+            # All-you-can-eat places whose price nobody has read may still fit, and so may
+            # those that only go by the name. One that says it stopped does not.
             wants_package = filters.mode == "ayce" or filters.max_ayce_price is not None
-            priced = self._data.packages([c.id for c in rest]) if wants_package else {}
-            unread = [
-                c for c in rest if wants_package and c.kind == PACKAGE_KIND and c.id not in priced
-            ]
+            priced = self._packages(rest) if wants_package else {}
+            unread = [c for c in rest if wants_package and _may_offer(c) and c.id not in priced]
         unread.sort(key=lambda c: (c.status != "open", _miles(c), -c.source_count, c.name.lower()))
 
         cuts = [c for c, m in craving.matches.items() if m != "related"]
@@ -146,6 +147,7 @@ class PlaceSearchService:
             total=len(results),
             unread=unread[:UNREAD_PAGE],
             unread_total=len(unread),
+            unconfirmed=sum(not _settled(c, filters.mode) for c in rest),
             without=0 if craving.browsing else len(rest) - len(unread) if answerable else 0,
             points=[
                 *(
@@ -175,11 +177,14 @@ class PlaceSearchService:
 
     def _browse(self, cards: list[PlaceCard], filters: PlaceFilters) -> list[PlaceResult]:
         """No fish was named, so the places themselves are the answer."""
-        packages = self._data.packages([c.id for c in cards])
+        packages = self._packages(cards)
+        priced = self._data.priced_by_piece() if filters.mode in ("alacarte", "both") else set()
         results = []
         for card in cards:
             offers = _affordable(packages.get(card.id, []), filters)
-            if not offers and (filters.mode == "ayce" or filters.max_ayce_price is not None):
+            if not _sold_as_asked(card, filters.mode, bool(packages.get(card.id)), priced):
+                continue
+            if not offers and filters.max_ayce_price is not None:
                 continue
             results.append(
                 PlaceResult(
@@ -202,29 +207,46 @@ class PlaceSearchService:
         matches = craving.matches
         lines = self._data.lines(matches) if matches else {}
         package_only = filters.mode == "ayce"
-        packages = self._data.packages(cards) if filters.mode != "alacarte" else {}
+        priced = self._data.priced_by_piece() if filters.mode == "both" else set()
+        packages = self._packages(cards.values()) if filters.mode != "alacarte" else {}
         parts = self._parts(craving) if all_of else []
         results = []
         for card in cards.values():
+            known = packages.get(card.id, [])
+            if filters.mode == "both" and not _sold_as_asked(card, "both", bool(known), priced):
+                continue
             fit = [
                 line
                 for line in lines.get(card.id, [])
                 if _fits(line, filters)
                 and (preparation is None or line.preparation == preparation)
                 and craving.allows(self._ontology.by_id[line.cut], line.preparation)
+                and not (filters.mode == "alacarte" and _only_in_package(card, line))
             ]
             named = {line.cut for line in fit}
             if len(parts) > 1 and not all(named & part for part in parts):
                 continue
             asked = {cut for cut, match in matches.items() if match in ("direct", "meaning")}
-            affordable = _affordable(packages.get(card.id, []), filters)
+            affordable = _affordable(known, filters)
+            if filters.mode == "both" and filters.max_ayce_price is not None and not affordable:
+                continue
             offers = [p for p in affordable if asked.intersection(p.includes)]
             inferred = False
             if not offers and named & asked:
                 # The package names no fish, but the menu it is sold with does.
                 offers = [p for p in affordable if not p.includes and not asked & set(p.excludes)]
                 inferred = bool(offers)
-            if not offers and (package_only or not fit):
+            # It says it serves all you can eat, without a price that was read.
+            unpriced = bool(
+                package_only
+                and filters.max_ayce_price is None
+                and named & asked
+                and not known
+                and card.formats
+                and card.formats.offers_ayce
+            )
+            inferred = inferred or unpriced
+            if not offers and not unpriced and (package_only or not fit):
                 continue
             ranks = [matches[line.cut] for line in fit]
             ranks += [matches[c] for p in offers for c in p.includes if c in matches]
@@ -245,6 +267,10 @@ class PlaceSearchService:
                 )
             )
         return results
+
+    def _packages(self, cards: Iterable[PlaceCard]) -> dict[str, list[PlacePackage]]:
+        """Set prices, without those of places that say they stopped for now."""
+        return self._data.packages([c.id for c in cards if not _stopped(c)])
 
     @staticmethod
     def _parts(craving: Craving) -> list[set[str]]:
@@ -270,6 +296,50 @@ def _fits(line: PlaceLine, filters: PlaceFilters) -> bool:
     # Without a piece count the whole order is the most one piece can cost.
     cost = line.per_piece or line.price
     return cost is not None and cost <= filters.max_piece_price
+
+
+def _stopped(card: PlaceCard) -> bool:
+    found = card.formats
+    return found is not None and found.ayce is not None and found.ayce.state != "yes"
+
+
+def _sold_as_asked(card: PlaceCard, mode: str, has_package: bool, priced: set[str]) -> bool:
+    """Whether this place is known to sell sushi the way that was asked for."""
+    found = card.formats
+    ayce = (found is not None and found.offers_ayce) or has_package
+    # A price next to one fish is proof enough, unless it may belong to a set-price menu.
+    pieces = (found is not None and found.offers_pieces) or (card.id in priced and not ayce)
+    if mode == "ayce":
+        return ayce
+    if mode == "alacarte":
+        return pieces
+    return ayce and pieces if mode == "both" else True
+
+
+def _only_in_package(card: PlaceCard, line: PlaceLine) -> bool:
+    """A dish without a price at a place that is only known for all you can eat."""
+    found = card.formats
+    return bool(found and found.offers_ayce and not found.offers_pieces and line.price is None)
+
+
+def _may_offer(card: PlaceCard) -> bool:
+    found = card.formats
+    if found and found.ayce:
+        return found.ayce.state == "yes"
+    return card.kind == PACKAGE_KIND
+
+
+def _settled(card: PlaceCard, mode: str) -> bool:
+    """Whether research has an answer to what was asked, yes or no."""
+    if mode == "any":
+        return True
+    found = card.formats
+    claims = {
+        "ayce": [found and found.ayce],
+        "alacarte": [found and found.by_piece],
+        "both": [found and found.ayce, found and found.by_piece],
+    }[mode]
+    return all(claims) or any(claim and claim.state != "yes" for claim in claims)
 
 
 def _affordable(packages: list[PlacePackage], filters: PlaceFilters) -> list[PlacePackage]:
