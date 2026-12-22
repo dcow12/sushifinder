@@ -318,18 +318,20 @@
  {
   "id": "0d233b22a2",
   "kind": "duplicate",
-  "reason": "Same address, different name",
+  "reason": "Research found the same address or phone number",
   "names": [
-   "Donburi Dojo",
-   "Hanaro Restaurant And Lounge"
+   "Hanaro Restaurant And Lounge",
+   "Kusshi"
   ],
   "places": [
    "hanaro-restaurant-and-lounge-bethesda",
    "kusshi-bethesda"
   ],
   "records": [
-   "overture:bd1f4e21-7f2f-4a92-8225-caea6216a7e4",
-   "overture:a98a02ce-eb7a-44c5-8bf3-df2415f95467"
+   "overture:a98a02ce-eb7a-44c5-8bf3-df2415f95467",
+   "osm:node/10215250907",
+   "overture:996fdb6c-b012-4c19-8f18-1e293d2f0ccf",
+   "overture:bd1f4e21-7f2f-4a92-8225-caea6216a7e4"
   ],
   "city": "Bethesda"
  },
@@ -514,6 +516,42 @@
   "city": "Charlottesville"
  },
  {
+  "id": "35908c88f0",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "KOJI",
+   "Sushi De Kanpai"
+  ],
+  "places": [
+   "koji-salisbury",
+   "sushi-de-kanpai-salisbury"
+  ],
+  "records": [
+   "osm:node/1661702568",
+   "overture:1d4c7685-e910-4ca0-99c2-887fe7c2355f"
+  ],
+  "city": "Salisbury"
+ },
+ {
+  "id": "35c6bd59c0",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "Honoo Ramen Sushi & Bar-AYCE",
+   "Honoo ramen sushi bar"
+  ],
+  "places": [
+   "honoo-ramen-sushi-bar-ayce-falls-church",
+   "honoo-ramen-sushi-bar-falls-church"
+  ],
+  "records": [
+   "overture:520ad53a-a634-4c03-8ce4-7a2062ba37e2",
+   "overture:bb5d2fa7-e61f-4658-8713-82b20f7ea89c"
+  ],
+  "city": "Falls Church"
+ },
+ {
   "id": "3645c3ec00",
   "kind": "duplicate",
   "reason": "Same address, different name",
@@ -586,6 +624,24 @@
   "city": "Washington"
  },
  {
+  "id": "3ad7a85b3a",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "Hanamura Japanese Restaurant",
+   "Katana Sushi of Lakeside"
+  ],
+  "places": [
+   "hanamura-japanese-restaurant-columbia",
+   "katana-sushi-of-lakeside-columbia"
+  ],
+  "records": [
+   "overture:b093b7e5-509a-4cc3-b97b-648562fefad8",
+   "overture:9d4aa137-738d-43b1-8268-e7e28422f71a"
+  ],
+  "city": "Columbia"
+ },
+ {
   "id": "3c69f27a41",
   "kind": "duplicate",
   "reason": "Same address, different name",
@@ -606,7 +662,7 @@
  {
   "id": "45c60b70f3",
   "kind": "duplicate",
-  "reason": "Same address, different name",
+  "reason": "Research found the same address or phone number",
   "names": [
    "Haru Japanese Restaurant",
    "Jing Sushi"
@@ -617,6 +673,7 @@
   ],
   "records": [
    "overture:9a12a073-1a31-43b0-aeb6-359326c0207c",
+   "osm:node/3093272247",
    "overture:6c3b64c4-c7e7-43a2-b055-d63d6a2ba9f8"
   ],
   "city": "Richmond"
@@ -642,9 +699,9 @@
  {
   "id": "4b2020a929",
   "kind": "duplicate",
-  "reason": "Same address, different name",
+  "reason": "Research found the same address or phone number",
   "names": [
-   "Edomae Sushi",
+   "Edo Mae Sushi",
    "Sushi Oishii Owings Mills"
   ],
   "places": [
@@ -652,6 +709,7 @@
    "sushi-oishii-owings-mills-owings-mills"
   ],
   "records": [
+   "osm:node/7237674470",
    "overture:e57fcfa3-c186-4fc7-a35e-188759628c4f",
    "overture:abe4e458-f215-40c7-8b61-77fc693187d5"
   ],
@@ -912,10 +970,10 @@
  {
   "id": "79b2c477f0",
   "kind": "duplicate",
-  "reason": "Same address, different name",
+  "reason": "Research found the same address or phone number",
   "names": [
    "Hibachi Sushi & Supreme Buffet",
-   "Sushi Masa Henrico"
+   "Sushi Masa"
   ],
   "places": [
    "hibachi-sushi-supreme-buffet-richmond",
@@ -923,9 +981,28 @@
   ],
   "records": [
    "overture:54609286-3b9d-492c-85b0-0a70323fcef5",
+   "osm:node/3087827689",
    "overture:597d56a8-9c36-459a-9fff-c8a2e0871293"
   ],
   "city": "Richmond"
+ },
+ {
+  "id": "79d496f7e5",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "Naked Grill",
+   "Sushi-San & Thai Jai Dee Restaurant"
+  ],
+  "places": [
+   "naked-grill-baltimore",
+   "sushi-san-thai-jai-dee-baltimore"
+  ],
+  "records": [
+   "overture:6580e23d-8f05-4bf0-b6ba-4a5f8eeb9459",
+   "overture:95f1f5fb-7bc1-41ba-ac63-a247fe8da780"
+  ],
+  "city": "Baltimore"
  },
  {
   "id": "7b4449ca38",
@@ -1016,6 +1093,25 @@
    "overture:a8714769-4670-4698-a964-01af20a5ccf4"
   ],
   "city": "Winchester"
+ },
+ {
+  "id": "84f9379a5c",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "Wasabi",
+   "Wasabi"
+  ],
+  "places": [
+   "wasabi-lynchburg",
+   "wasabi-lynchburg-dda7d"
+  ],
+  "records": [
+   "osm:node/1936702185",
+   "overture:ba11975c-2f7b-412b-842f-aa0aeb395dc4",
+   "overture:ab1cea22-c2c9-47b8-bb10-1f95f4d62772"
+  ],
+  "city": "Lynchburg"
  },
  {
   "id": "8e8c674de4",
@@ -1362,36 +1458,38 @@
  {
   "id": "c070cd4d49",
   "kind": "duplicate",
-  "reason": "Same address, different name",
+  "reason": "Research found the same address or phone number",
   "names": [
-   "Sake House",
-   "Ocean Samurai"
+   "Ocean Samurai",
+   "Sake House"
   ],
   "places": [
    "ocean-samurai-blacksburg",
    "sake-house-blacksburg"
   ],
   "records": [
-   "overture:823b5fb2-9c86-4e17-a54a-da4d0b8eb99c",
-   "overture:e40226b7-29fc-4d48-93da-f24300843c1d"
+   "osm:node/937107931",
+   "overture:e40226b7-29fc-4d48-93da-f24300843c1d",
+   "overture:823b5fb2-9c86-4e17-a54a-da4d0b8eb99c"
   ],
   "city": "Blacksburg"
  },
  {
   "id": "c532225466",
   "kind": "duplicate",
-  "reason": "Same phone number, different name or place",
+  "reason": "Research found the same address or phone number",
   "names": [
-   "M Sushi",
-   "Love Sushi King"
+   "Love Sushi King",
+   "M Sushi"
   ],
   "places": [
    "love-sushi-king-charlottesville",
    "m-sushi-charlottesville"
   ],
   "records": [
-   "osm:node/10773946591",
-   "overture:c81416a2-e824-4d66-985c-9a81b6245cc0"
+   "overture:c81416a2-e824-4d66-985c-9a81b6245cc0",
+   "overture:38cb0999-9823-4aa1-9c7d-633f3c1be17d",
+   "osm:node/10773946591"
   ],
   "city": "Charlottesville"
  },
@@ -1504,6 +1602,24 @@
   "city": "Washington"
  },
  {
+  "id": "d2775150ef",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "11111",
+   "Noodle house 21903"
+  ],
+  "places": [
+   "11111-perryville",
+   "noodle-house-21903-perryville"
+  ],
+  "records": [
+   "overture:abd93d2e-83bc-4907-8b1f-6b783372b4e7",
+   "overture:0d8488d4-6619-4f0d-8caa-4b4b2f408154"
+  ],
+  "city": "Perryville"
+ },
+ {
   "id": "d57d617a41",
   "kind": "duplicate",
   "reason": "Same address, different name",
@@ -1538,6 +1654,24 @@
    "overture:ecbc4a76-a55a-4dfd-9bcd-714c3aa4fcfb"
   ],
   "city": "Rockville"
+ },
+ {
+  "id": "d69a986500",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "Hiro Sushi",
+   "Roll & Bowl"
+  ],
+  "places": [
+   "hiro-sushi-richmond",
+   "roll-bowl-richmond"
+  ],
+  "records": [
+   "overture:7ec1a77c-0bf6-4e53-9534-2221782341a4",
+   "overture:c8238cfb-88e3-4db6-9879-af0dffc8dcf5"
+  ],
+  "city": "Richmond"
  },
  {
   "id": "d74c957a84",
@@ -1614,18 +1748,19 @@
  {
   "id": "de003b2f40",
   "kind": "duplicate",
-  "reason": "Same phone number, different name or place",
+  "reason": "Research found the same address or phone number",
   "names": [
-   "Misako Japanese Restaurant",
-   "Fire Ninja Sushi & hotpot Bistro"
+   "Fire Ninja Sushi & hotpot Bistro",
+   "Misako Japanese Restaurant & Sushi Bar"
   ],
   "places": [
    "fire-ninja-sushi-hotpot-bistro-virginia-beach",
    "misako-japanese-restaurant-sushi-bar-virginia-beach"
   ],
   "records": [
-   "overture:aefffba5-f73d-4bad-9740-516d9f6a168f",
-   "overture:54f42f64-d5c0-43b4-a942-5cb46e547daa"
+   "overture:54f42f64-d5c0-43b4-a942-5cb46e547daa",
+   "overture:cc7ff7e0-297c-4e88-bd4b-4cf707a64636",
+   "overture:aefffba5-f73d-4bad-9740-516d9f6a168f"
   ],
   "city": "Virginia Beach"
  },
@@ -1650,18 +1785,19 @@
  {
   "id": "e740d55427",
   "kind": "duplicate",
-  "reason": "Same address, different name",
+  "reason": "Research found the same address or phone number",
   "names": [
-   "Sushi Jip Restaurant",
-   "Endo Sushi"
+   "Endo Sushi",
+   "Sushi Jip Restaurant"
   ],
   "places": [
    "endo-sushi-arlington",
    "sushi-jip-restaurant-arlington"
   ],
   "records": [
-   "overture:0f1bc582-4178-46dc-875d-01649e58c56b",
-   "overture:32461120-ba25-4656-b616-e9b1fb858074"
+   "osm:node/3370664341",
+   "overture:32461120-ba25-4656-b616-e9b1fb858074",
+   "overture:0f1bc582-4178-46dc-875d-01649e58c56b"
   ],
   "city": "Arlington"
  },
@@ -1790,6 +1926,24 @@
    "overture:ebf8d8f9-ed39-4118-af20-2c7cf16578a7"
   ],
   "city": "Centreville"
+ },
+ {
+  "id": "f8f47293f1",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "Sushi 2 Go",
+   "WasaB"
+  ],
+  "places": [
+   "sushi-2-go-arlington",
+   "wasab-arlington"
+  ],
+  "records": [
+   "overture:7d335c76-8ba6-4c49-b005-38ed7edf6f7d",
+   "osm:node/6352703735"
+  ],
+  "city": "Arlington"
  },
  {
   "id": "fb439e3ad2",
@@ -2230,6 +2384,21 @@
   "city": "Washington"
  },
  {
+  "id": "52f9d5a2c6",
+  "kind": "status",
+  "reason": "Its own site says the sushi bar has closed.",
+  "names": [
+   "The Sushi Bar"
+  ],
+  "places": [
+   "the-sushi-bar-alexandria"
+  ],
+  "records": [
+   "overture:b968f864-2839-4af9-897a-fc5c221cb347"
+  ],
+  "city": "Alexandria"
+ },
+ {
   "id": "530ea89de3",
   "kind": "status",
   "reason": "Only one listing mentions it, and that listing is doubtful",
@@ -2502,6 +2671,21 @@
    "overture:be93de62-fbbd-412c-811a-94ccd164bcc0"
   ],
   "city": "Forest"
+ },
+ {
+  "id": "7f06e22870",
+  "kind": "status",
+  "reason": "Local news reported on 4 August 2025 that it had closed: https://theburn.com/2025/08/04/sushi-king-at-dulles-town-center-apparently-closed-1/",
+  "names": [
+   "Sushi King"
+  ],
+  "places": [
+   "sushi-king-sterling"
+  ],
+  "records": [
+   "overture:5243eaa1-1097-43af-a663-94818589f8a4"
+  ],
+  "city": "Sterling"
  },
  {
   "id": "86535a8c70",
