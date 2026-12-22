@@ -35,7 +35,13 @@ export function FeedView() {
                   key={change.line.id}
                   place={change.place}
                   line={change.line}
-                  price={`${formatPrice(change.now)}, was ${formatPrice(change.before)}`}
+                  price={
+                    <>
+                      {/* The note says "Down" or "Up" in words. The arrow is for the eye scanning the column. */}
+                      <span aria-hidden="true">{change.now < change.before ? "↓ " : "↑ "}</span>
+                      {formatPrice(change.now)}, was {formatPrice(change.before)}
+                    </>
+                  }
                   note={`${change.now < change.before ? "Down" : "Up"} between ${formatDate(change.beforeOn)} and ${formatDate(change.nowOn)}`}
                 />
               ))}
@@ -77,7 +83,7 @@ function Part({ title, empty, children }: { title: string; empty: string; childr
   );
 }
 
-function Dish({ place, line, price, note }: { place: PlaceCard; line: PlaceLine; price: string; note?: string }) {
+function Dish({ place, line, price, note }: { place: PlaceCard; line: PlaceLine; price: React.ReactNode; note?: string }) {
   return (
     <li className="flex items-baseline justify-between gap-6 border-b border-line py-3">
       <span className="min-w-0 wrap-anywhere">
