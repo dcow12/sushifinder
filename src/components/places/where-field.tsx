@@ -94,8 +94,8 @@ export function WhereField({
         type="button"
         className="chip min-h-[3.25rem] shrink-0"
         data-on={located}
-        disabled={asking}
-        onClick={located ? () => setSpot(null) : share}
+        aria-disabled={asking}
+        onClick={asking ? undefined : located ? () => setSpot(null) : share}
       >
         {asking ? "Finding you" : located ? "Using your location" : "Use my location"}
         {located && (
