@@ -11,10 +11,25 @@ Everything in this folder is about real places in Virginia, Maryland and Washing
 | `prices.jsonl` | One row per dish and day it was read. A day without a row was not checked. |
 | `menu-review.json` | Menu lines the reader was not sure of. They are not published. |
 | `menu-decisions.json` | What a person said about such lines on the admin page. Those given a style are published by the next menu import, marked as checked. A decided line leaves the admin page after that import, so take a decision back by deleting it from this file. |
+| `formats.jsonl` | How a restaurant sells sushi: all you can eat, by the piece, by the plate. Also corrected web addresses, likely duplicates and doubts. Researched one restaurant at a time and joined to the places when the data is loaded, so neither import overwrites it. |
 | `runs.json` | The last runs of the menu reader, once there is one. |
 | `centers.json` | Centers of ZIP codes and towns, from the Census Gazetteer (public domain). |
 
 Refresh the places with `python -m sushifinder.discovery` and the menus with `python -m sushifinder.menus`. Menus are facts read from restaurants' own sites. No photos, logos or page copies are kept here.
+
+## How restaurants sell sushi
+
+All you can eat and by the piece are two separate claims in `formats.jsonl`. A page that proves one says nothing about the other. Each claim holds the words of the page, its address and the day it was read, plus any limit such as dine-in only or Sunday brunch.
+
+- **All you can eat** needs a page that says so, or a buffet at one price per person that includes sushi. A name, a review or another branch is not proof.
+- **By the piece** needs nigiri or sashimi with its own price, or the words "à la carte" for sushi. Rolls alone do not count.
+- The page has to belong to that branch, shown by its address or phone number.
+- `source` is `press` when the restaurant's own site cannot be read and local news or a city guide says it.
+- A claim that is missing is not known. `suspended` means the restaurant says it stopped for now.
+
+`site` corrects a web address. Without a `url`, the old address is no longer the restaurant's and no other was found. `sameAs` and `doubt` go to `review.json`. Nothing is deleted.
+
+Most restaurants have no confirmed claim yet. `python -m sushifinder.real.audit` prints the counts.
 
 ## Licenses
 

@@ -1,6 +1,7 @@
 {"place":"11111-perryville","sameAs":"noodle-house-21903-perryville","checked":"2026-12-21"}
 {"place":"18-8-sushi-baltimore","byPiece":{"state":"yes","quote":"*Tuna 3","url":"https://www.18-8sushi.com/menu.pdf","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"akira-sushi-bistro-ashburn","site":{"was":"http://www.matsuyanj.com/","reason":"Belongs to a different restaurant: Matsuya in Saddle Brook, New Jersey.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"asahi-arlington","byPiece":{"state":"yes","quote":"Eel Unagi $7.50","url":"https://www.asahiarlington.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"asahi-sushi-baltimore","site":{"was":"https://qmenu.us/","reason":"The front page of an ordering company, not of the restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"asia-54-washington","site":{"was":"http://asia54washington.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"awabi-winchester","site":{"was":"https://www.winchesterawabi.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -36,11 +37,14 @@
 {"place":"honoo-ramen-sushi-bar-ayce-falls-church","note":"Its name says AYCE. Its site turned us away when we tried it.","checked":"2026-12-21"}
 {"place":"honoo-ramen-sushi-bar-falls-church","sameAs":"honoo-ramen-sushi-bar-ayce-falls-church","checked":"2026-12-21"}
 {"place":"hot-pot-sushi-seafood-buffet-catonsville","note":"The chain advertises unlimited dining. We could not match that to this branch.","checked":"2026-12-21"}
+{"place":"house-of-kobe-hagerstown","byPiece":{"state":"yes","quote":"Maguro (Tuna) $4.8","url":"https://thehouseofkobe.com/our-sushi-menu/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"ichiban-sushi-house-alexandria","site":{"was":"http://www.ichibansushialexandria.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"izakaya-washington","byPiece":{"state":"yes","quote":"SALMON NIGIRI $14.00","url":"https://www.daikaya.com/menus/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"izumi-sushi-great-falls","byPiece":{"state":"yes","quote":"Eel (Unagi) $ 3.50","url":"https://www.izumiva.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"jade-11-rockville","site":{"was":"http://jade11.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"kabuto-hibachi-and-sushi-rockville","byPiece":{"state":"yes","quote":"Sushi/Sashimi ( a la carte) / 2 pieces of nigiri or sashimi","url":"https://gokabuto.com/menus/rockville-md/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"kabuto-japanese-steakhouse-and-sushi-parkville","byPiece":{"state":"yes","quote":"Sushi & Sashimi a la carte / 2 PIECES OF NIGIRI OR SASHIMI","url":"https://gokabuto.com/menus/parkville-md/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"kanji-izakaya-arlington","ayce":{"state":"yes","quote":"AYCE Prices: / ADULTS: $40 per person (Sashimi +$10)","url":"https://www.kanjiarlington.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"kanji-sushi-ayce-springfield-springfield","note":"Its name says AYCE. We found no page of its own that states the terms.","checked":"2026-12-21"}
 {"place":"kanji-sushi-nottingham","note":"Listing sites mention all you can eat. We found no page of its own that says so.","checked":"2026-12-21"}
 {"place":"kanpai-richmond","byPiece":{"state":"yes","quote":"Tuna $4.00","url":"http://www.kanpaishortpump.com/sushi.html","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -52,6 +56,7 @@
 {"place":"koi-sushi-gaithersburg","note":"Only reviews mention all you can eat, and we do not count those.","checked":"2026-12-21"}
 {"place":"koji-salisbury","sameAs":"sushi-de-kanpai-salisbury","checked":"2026-12-21"}
 {"place":"koto-sake-japanese-steakhouse-columbia","byPiece":{"state":"yes","quote":"Tuna $3.95","url":"https://kotosakejapanesesteakhouse.com/food","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"kubuki-chester","byPiece":{"state":"yes","quote":"Unagi $6.75","url":"https://kabukijapanesesteakhouse.com/chester-chester-kabuki-japanese-steakhouse-food-menu","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"kumo-sushi-hibachi-fredericksburg","ayce":{"state":"yes","quote":"All You Can Eat: $23.99","url":"https://kumofredericksburg.com/","source":"own-site","checked":"2026-12-21"},"byPiece":{"state":"yes","quote":"(Sushi 2 pcs per order, sashimi 3 pcs per order)","url":"https://kumofredericksburg.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"kura-sushi-glen-allen","byPlate":{"state":"yes","quote":"At our restaurant, you pay by the plate","url":"https://kurasushi.com/faq","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"kura-sushi-rockville","byPlate":{"state":"yes","quote":"At our restaurant, you pay by the plate","url":"https://kurasushi.com/faq","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -62,6 +67,7 @@
 {"place":"kyoto-sushi-bar-and-hibachi-newport-news","byPiece":{"state":"yes","quote":"A La Carte / Sushi or Sashimi （ 2 PC ）","url":"https://www.kyotova.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"lazy-fish-frederick","byPiece":{"state":"yes","quote":"Eel (Unagi) $9.00","url":"https://lazyfishsushi.com/frederick-lazy-fish-food-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"lil-bowl-thai-and-japanese-manassas-park","byPiece":{"state":"yes","quote":"Nigiri Salmon or Tuna — $4 per piece","url":"https://lilbowlthai.com/menu/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"lin-hibachi-havre-de-grace","byPiece":{"state":"yes","quote":"Eel(Unagi) 5.95","url":"http://www.linshibachi.com/menu.php","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"love-makoto-washington","note":"It lists an all you can eat brunch at weekends. We could not confirm that sushi is part of it.","checked":"2026-12-21"}
 {"place":"love-sushi-king-charlottesville","sameAs":"m-sushi-charlottesville","checked":"2026-12-21"}
 {"place":"m-sushi-charlottesville","ayce":{"state":"yes","quote":"All You Can Eat","url":"https://www.msushiva.com/","source":"own-site","checked":"2026-12-21"},"site":{"url":"https://www.msushiva.com/","reason":"The restaurant's own site. It gives this branch's address or phone number.","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -70,6 +76,7 @@
 {"place":"misako-japanese-restaurant-sushi-bar-virginia-beach","sameAs":"fire-ninja-sushi-hotpot-bistro-virginia-beach","checked":"2026-12-21"}
 {"place":"miya-sushi-towson","site":{"was":"http://www.miyasushi.co/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"momiji-sushi-silver-spring","byPiece":{"state":"yes","quote":"Nigiri, sashimi à la carte, special and classic rolls","url":"https://momijisushimd.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"mui-supper-club-north-bethesda","byPiece":{"state":"yes","quote":"Tuna – Nigiri $8","url":"https://www.muisupperclub.com/menu","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"nagoya-asian-bistro-and-sushi-prince-frederick","byPiece":{"state":"yes","quote":"* Tuna $ 6.50","url":"https://goasianbistro.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"naked-grill-baltimore","sameAs":"sushi-san-thai-jai-dee-baltimore","checked":"2026-12-21"}
 {"place":"naru-sushi-catonsville","site":{"was":"https://narusushica.com/","reason":"Belongs to a different restaurant: Naru Sushi in Emeryville, California.","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -92,16 +99,20 @@
 {"place":"paper-lantern-asian-grill-sushi-marriottsville","byPiece":{"state":"yes","quote":"Eel (Unagi) 7.25","url":"https://www.paper-lantern.com/copy-of-sushi-starter","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"passion-fin-ashburn","byPiece":{"state":"yes","quote":"SALMON $ 7.50","url":"https://www.passionfinashburn.com/fullmenu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"qmi-all-you-can-eat-chester","note":"Its name says all you can eat. Its own site does not state the terms.","site":{"url":"https://www.qmisushi.com/","was":"http://www.crabdujour.com/","reason":"Replaces a seafood chain's site. This one gives the restaurant's street address.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"red-bowl-winchester","byPiece":{"state":"yes","quote":"Unagi (Eel) $5.95","url":"https://redbowl888.com/menu","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"rien-tong-thai-asian-restaurant-arlington","byPiece":{"state":"yes","quote":"Eel Nigiri $6.80","url":"https://www.rientongrestaurant.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"roll-bowl-richmond","site":{"was":"http://www.rollbowlrichmond.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"ryu-izakaya-arlington","byPiece":{"state":"yes","quote":"Salmon Toro $10.00","url":"https://food.orders.co/ryuizakaya","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"saao-thai-sushi-reston","byPiece":{"state":"yes","quote":"Tuna* (Maguro) / Nigiri $7.45 | Sashimi $8.95","url":"https://saaothaisushi.com/reston-saao-thai-and-sushi-food-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"saisaki-asian-bistro-newport-news","byPiece":{"state":"yes","quote":"Tuna $2.00","url":"http://www.saisakiasianbistro.com/menu.html","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
+{"place":"sakana-japanese-restaurant-washington","byPiece":{"state":"yes","quote":"Tuna Sushi (Maguro) $6.00","url":"https://ordersakanajapanese.com/menu","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"sake-house-blacksburg","sameAs":"ocean-samurai-blacksburg","checked":"2026-12-21"}
 {"place":"sake-norfolk","site":{"was":"https://norfolk-sakesushi.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"saku-sushi-henrico","ayce":{"state":"yes","channel":"dine-in","quote":"When you dine in you pay one flat price, you can order anything from the menu as much as you want","url":"https://www.sakusushiva.com/","source":"own-site","checked":"2026-12-21"},"byPiece":{"state":"yes","channel":"takeout","quote":"Masago (Capelin Fish Eggs) 🐟 / RAW / $1.50 / Tilapia 🐟 / RAW / $1.75","url":"https://www.sakusushiva.com/menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"sakura-express-district-heights","site":{"was":"http://sakurahibachi5736.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"san-sushi-of-cockeysville-cockeysville","site":{"was":"http://sansushi.com/","reason":"The address is for sale or has just been registered again, with no restaurant on it.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"san-sushi-too-towson","site":{"was":"https://www.sansushi.com/","reason":"The address is for sale or has just been registered again, with no restaurant on it.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"sapporo-east-virginia-beach","byPiece":{"state":"yes","quote":"Salmon $ 8.00","url":"https://www.sapporoeastbeach.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"shibuya-sushi-bar-leesburg","byPiece":{"state":"yes","quote":"Nigiri & Sashimi ( 1 pc per order ) / Akami (lean tuna) / Lean bluefin tuna / $ 5.00","url":"https://www.shibuyasushibar.com/m/online-menu-360","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"shika-sushi-and-ramen-annapolis","byPiece":{"state":"yes","quote":"A LA CARTE (Two pieces sushi or sashimi )","url":"https://www.shikasushimd.com/menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"shoyou-sushi-baltimore","byPiece":{"state":"yes","quote":"Tuna Magura / Fresh blue fin tuna $9","url":"https://www.shoyousushi.com/menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -148,7 +159,9 @@
 {"place":"sushi-toro-kensington","byPiece":{"state":"yes","quote":"Eel Nigiri $6.99","url":"https://www.gosushitoro.com/menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"sushibruce-ya-baltimore","byPiece":{"state":"yes","quote":"Salmon Sake $8","url":"https://www.sushibruceya.com/the-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"sushidensha-frederick","site":{"was":"http://www.sushidensha.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"sushiko-chevy-chase-chevy-chase","byPiece":{"state":"yes","when":"after the omakase","quote":"A la carte option available at the end of Omakase","url":"https://www.sushikorestaurants.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"sushimon-midlothian","ayce":{"state":"yes","channel":"dine-in","quote":"When you dine in you pay one flat price, you can order anything from the menu as much as you want","url":"https://www.sushimonva.com/","source":"own-site","checked":"2026-12-21"},"byPiece":{"state":"yes","channel":"takeout","quote":"Masago (Capelin Fish Eggs) 🐟 / RAW / $1.50 / Tilapia 🐟 / RAW / $1.75","url":"https://www.sushimonva.com/menu","source":"own-site","checked":"2026-12-21"},"site":{"url":"https://www.sushimonva.com/","was":"http://www.lovesushiking.com/","reason":"The restaurant's own site. It gives this branch's address or phone number.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"tachibana-japanese-restaurant-mclean","byPiece":{"state":"yes","quote":"Tuna (4pc) 18","url":"http://tachibana.us/sushi/wp-content/uploads/takeoutdinner.pdf","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"takara-14-washington","byPiece":{"state":"yes","quote":"2 pc per order / Akami / 10.00 USD","url":"https://www.takara14dc.com/menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"ten-charlottesville","byPiece":{"state":"yes","quote":"MAGURO $ 7","url":"https://ten-sushi.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"teriyaki-house-2001-lynchburg","site":{"was":"http://www.teriyakihouse.info/","reason":"Belongs to a different restaurant: Teriyaki House in Boston.","checked":"2026-12-21"},"checked":"2026-12-21"}
