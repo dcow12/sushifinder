@@ -360,7 +360,7 @@ export function PlacesView() {
           )}
           {data && results.length < data.total && (
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <button type="button" className="btn" onClick={showMore} disabled={fetching}>
+              <button type="button" className="btn" onClick={fetching ? undefined : showMore} aria-disabled={fetching}>
                 {fetching ? "Loading" : `Show ${Math.min(30, data.total - results.length)} more`}
               </button>
               <p className="tabular text-muted">
