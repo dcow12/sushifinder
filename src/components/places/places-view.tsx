@@ -342,7 +342,7 @@ export function PlacesView() {
           ) : !data ? (
             <Placeholder />
           ) : results.length === 0 ? (
-            <Nothing data={data} chips={chips.length} onReset={() => swap(() => go(Object.fromEntries(chips.map((c) => [c.key, cleared(c.key)]))))} onTry={(q) => go({ q, near: null, box: null })} />
+            <Nothing data={data} chips={chips.length} onReset={() => swap(() => go(Object.fromEntries(chips.map((c) => [c.key, cleared(c.key)]))))} onTry={(q) => swap(() => go({ q, near: null, box: null }))} />
           ) : (
             <ol ref={list} className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
               {results.map((result, index) => (
