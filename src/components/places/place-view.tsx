@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STYLE_LABELS } from "@/lib/describe";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
+import { readableHours } from "@/lib/hours";
 import { countDishes, formatPhone, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
@@ -176,8 +177,8 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function Hours({ text }: { text: string }) {
   return (
     <ul>
-      {text.split(/\s*;\s*/).filter(Boolean).map((rule) => (
-        <li key={rule}>{rule.replace(/,(?=\S)/g, ", ")}</li>
+      {readableHours(text).map((line, index) => (
+        <li key={index}>{line}</li>
       ))}
     </ul>
   );

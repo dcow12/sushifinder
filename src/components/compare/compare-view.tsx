@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api";
 import { getCut } from "@/lib/catalog";
 import { best, cheapest, sharedCuts } from "@/lib/compare";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
+import { readableHours } from "@/lib/hours";
 import { MOST_COMPARED, toggleKept, useKept } from "@/lib/kept";
 import { countDishes, formatPhone, linePrice, MENU_GAPS, townOf, type PlacePage } from "@/lib/places";
 import type { CutId } from "@/lib/types";
@@ -180,7 +181,17 @@ function Table({ pages }: { pages: PlacePage[] }) {
                 <Unknown>{MENU_GAPS[menu.status]}</Unknown>
               ),
           )}
-          {row("Hours", ({ place }) => place.hours?.replaceAll(";", ", ") ?? <Unknown>Not known</Unknown>)}
+          {row("Hours", ({ place }) =>
+            place.hours ? (
+              <ul>
+                {readableHours(place.hours).map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              <Unknown>Not known</Unknown>
+            ),
+          )}
           {row(
             "Phone",
             ({ place }) =>
