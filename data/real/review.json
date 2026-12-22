@@ -244,6 +244,24 @@
   "city": "Newport News"
  },
  {
+  "id": "028d5d612e",
+  "kind": "duplicate",
+  "reason": "Research found the same address or phone number",
+  "names": [
+   "D1 Seafood Buffet",
+   "Sushi Legend"
+  ],
+  "places": [
+   "d1-seafood-buffet-germantown",
+   "sushi-legend-germantown"
+  ],
+  "records": [
+   "osm:way/64142390",
+   "overture:247456e1-545e-4f90-9717-b55216a229c3"
+  ],
+  "city": "Germantown"
+ },
+ {
   "id": "03a8b89849",
   "kind": "duplicate",
   "reason": "Same address, different name",
@@ -1007,18 +1025,19 @@
  {
   "id": "7b4449ca38",
   "kind": "duplicate",
-  "reason": "Same address, different name",
+  "reason": "Research found the same address or phone number",
   "names": [
-   "Yamato",
-   "Teriyaki House 2001"
+   "Teriyaki House 2001",
+   "Yamato"
   ],
   "places": [
    "teriyaki-house-2001-lynchburg",
    "yamato-lynchburg"
   ],
   "records": [
-   "overture:46566f1f-162d-4baa-846e-9cc9f27c5ded",
-   "overture:a03dec37-5aa6-4890-9cd7-763b554d6583"
+   "overture:a03dec37-5aa6-4890-9cd7-763b554d6583",
+   "osm:way/539267841",
+   "overture:46566f1f-162d-4baa-846e-9cc9f27c5ded"
   ],
   "city": "Lynchburg"
  },
@@ -1116,7 +1135,7 @@
  {
   "id": "8e8c674de4",
   "kind": "duplicate",
-  "reason": "Same phone number, different name or place",
+  "reason": "Research found the same address or phone number",
   "names": [
    "Sushi On",
    "Todai Fairfax"
@@ -1126,6 +1145,7 @@
    "todai-fairfax-fairfax"
   ],
   "records": [
+   "osm:node/4452772392",
    "overture:4d14e314-1a4b-4a00-93d8-d1612ef8bc59",
    "overture:c78e5ff2-379f-401d-b376-08d649ad5559"
   ],
@@ -2090,6 +2110,22 @@
   "city": "Hanover"
  },
  {
+  "id": "141d7a2b82",
+  "kind": "status",
+  "reason": "Local news reported in 2013 that another restaurant took this space: https://www.popville.com/2013/04/asia-54-coming-to-the-former-uni-sushi-space-in-dupont/",
+  "names": [
+   "Uni: A Sushi Place"
+  ],
+  "places": [
+   "uni-a-sushi-place-washington"
+  ],
+  "records": [
+   "overture:83e1b034-7ffd-420d-9c16-ab51be2bf1d9",
+   "dc-bbl:67005757"
+  ],
+  "city": "Washington"
+ },
+ {
   "id": "143a5c03aa",
   "kind": "status",
   "reason": "Only one listing mentions it, and that listing is doubtful",
@@ -2750,6 +2786,22 @@
    "overture:a22594ec-726e-4aa2-8503-427b63ffcdc8"
   ],
   "city": "Arlington"
+ },
+ {
+  "id": "8b30d4ca41",
+  "kind": "status",
+  "reason": "Local news showed its windows papered over in September 2022: https://www.popville.com/2022/09/asia-54-dc-dupont/",
+  "names": [
+   "Asia 54"
+  ],
+  "places": [
+   "asia-54-washington"
+  ],
+  "records": [
+   "overture:2ef44269-a425-4dc6-b7b5-f4c7bf82ba64",
+   "dc-bbl:931313000328"
+  ],
+  "city": "Washington"
  },
  {
   "id": "8cdab4ae00",
