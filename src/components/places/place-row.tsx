@@ -5,6 +5,7 @@ import { formatDate, formatPriceShort, isStale, STALE_AFTER_DAYS } from "@/lib/f
 import { formatPhone, kindOf, linePrice, menuQuotes, MENU_GAPS, priceTag, quote, safeUrl, townOf, type PlaceCard, type PlaceResult } from "@/lib/places";
 import { useToday } from "@/lib/use-today";
 import { KeepButton } from "./keep-button";
+import { OpenNow } from "./open-now";
 import { OrderingLine } from "./ordering";
 
 const LINES = 3;
@@ -65,6 +66,7 @@ export function PlaceRow({
           <p className="mt-2 font-light wrap-anywhere sm:text-lg">
             {townOf(place)}
             {place.distanceMi != null && <span className="whitespace-nowrap">, {place.distanceMi} mi</span>}
+            <OpenNow hours={place.hours} />
             {kindOf(place) && <span className="text-muted">. {kindOf(place)}</span>}
           </p>
         </div>
