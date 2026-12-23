@@ -69,7 +69,8 @@ export function Bar({
       <p className="display tabular plate-bar-total" data-old={loading || undefined}>
         {pieces === 0 || failed ? "" : way === "piece" ? (bill?.total != null ? formatPrice(bill.total) : loading ? "" : "No total") : offer ? formatPriceShort(offer.offer.price) : ""}
       </p>
-      <button type="button" className="chip chip-dark min-h-11" disabled={!onUndo} onClick={onUndo ?? undefined}>
+      {/* Marked unavailable rather than disabled, so focus stays here after the last undo. */}
+      <button type="button" id="plate-undo" className="chip chip-dark min-h-11" aria-disabled={!onUndo} onClick={onUndo ?? undefined}>
         Undo
       </button>
     </div>
