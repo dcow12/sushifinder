@@ -80,16 +80,21 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
               Search
             </button>
           </form>
-          <p className="mt-4 min-h-[3.25rem] text-pretty text-base leading-relaxed" aria-live="polite">
-            {found && !found.answerable ? (
-              <>That is not a fish, a cut or a place we know. Try how it should taste.</>
-            ) : (
-              <>
-                {reading.length > 0 && `Reads as ${reading.join(", ")}. `}
-                <span className="text-akami">{outcome ?? (loading ? "Asking real menus" : offline ? "The menus cannot be reached right now" : "")}</span>
-              </>
-            )}
-          </p>
+          <div className="mt-4 flex flex-col items-start gap-x-6 gap-y-3 md:pb-5 lg:flex-row">
+            <p className="min-h-[3.25rem] text-pretty md:max-lg:max-w-80 lg:flex-1 text-base leading-relaxed" aria-live="polite">
+              {found && !found.answerable ? (
+                <>That is not a fish, a cut or a place we know. Try how it should taste.</>
+              ) : (
+                <>
+                  {reading.length > 0 && `Reads as ${reading.join(", ")}. `}
+                  <span className="text-akami">{outcome ?? (loading ? "Asking real menus" : offline ? "The menus cannot be reached right now" : "")}</span>
+                </>
+              )}
+            </p>
+            <Link href="/omakase" className="chip min-h-[3.25rem] shrink-0 bg-chutoro px-5 font-semibold hover:bg-blush">
+              Test omakase prices by area
+            </Link>
+          </div>
         </div>
 
         {/* Runs past the page margin on the right, and stops short of the search field on the left. */}
