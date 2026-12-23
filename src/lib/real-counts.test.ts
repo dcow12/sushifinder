@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { countReal, realCounts } from "./real-counts";
+import { countReal, ownMenus, realCounts } from "./real-counts";
 
 type Menus = Parameters<typeof countReal>[0];
 
@@ -20,4 +20,17 @@ it("reads the committed data", () => {
   expect(sushi).toBeGreaterThan(1000);
   expect(read).toBeGreaterThan(100);
   expect(rows.length).toBeGreaterThan(4);
+});
+
+it("leaves out a menu that belongs to another business", () => {
+  const menus = [
+    { place: "a", urls: ["https://a.com/menu"] },
+    { place: "gone", urls: ["https://barcelona.example/menu"] },
+    { place: "moved", urls: ["https://www.new.com/menu"] },
+  ] as unknown as Menus;
+  const formats = [
+    { place: "gone", site: {} },
+    { place: "moved", site: { url: "https://new.com/" } },
+  ];
+  expect(ownMenus(menus, formats).map((menu) => menu.place)).toEqual(["a", "moved"]);
 });

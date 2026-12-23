@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Optimizer } from "@/components/ayce/optimizer";
+import { ConfirmedAyce } from "@/components/ayce/confirmed";
 import { AyceTabs } from "@/components/ayce/tabs";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export default function OptimizerPage() {
       <AyceTabs current="/ayce/optimizer" />
       <h1 className="display text-page">Beat the set price</h1>
       <Optimizer />
+      <ConfirmedAyce />
     </div>
   );
 }

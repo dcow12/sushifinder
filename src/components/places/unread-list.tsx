@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { plural } from "@/lib/format";
 import { MENU_GAPS, townOf, type PlaceCard } from "@/lib/places";
+import { OrderingLine } from "./ordering";
 import { Contact } from "./place-row";
 
 /** Sushi places that might answer. Nobody has read their menu, so they are never called a match. */
@@ -27,6 +28,7 @@ export function UnreadList({ places, total, cut, without }: { places: PlaceCard[
                 {townOf(place)}
                 {place.distanceMi != null && `, ${place.distanceMi} mi`}
               </span>
+              {place.formats && <OrderingLine formats={place.formats} className="mt-0.5" />}
               <p className="mt-0.5 text-sm text-muted">
                 {place.menu.status !== "read" && MENU_GAPS[place.menu.status]}
                 {place.menu.status === "read" && "Its price for the package is not on the menu we read"}

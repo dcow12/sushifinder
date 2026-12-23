@@ -15,8 +15,9 @@ from datetime import date
 from pathlib import Path
 
 from ..config import API_DIR, REPO_DIR, get_settings
+from ..real.formats import read_formats
 from ..store import open_store
-from .build import Place, build
+from .build import Place, build, researched
 from .decisions import Decisions, collect
 from .gazetteer import fetch as fetch_centers
 from .regions import Regions
@@ -76,7 +77,10 @@ def main() -> None:
     )
     lines = [p.model_dump_json(by_alias=True, exclude_none=True) for p in result.places]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    review = [i.model_dump(by_alias=True, exclude_none=True) for i in result.review]
+    known = {i.id: i for i in result.review}
+    found = researched(read_formats(options.out), result.places, Decisions(decided))
+    items = sorted((known | {i.id: i for i in found}).values(), key=lambda i: (i.kind, i.id))
+    review = [i.model_dump(by_alias=True, exclude_none=True) for i in items]
     write_json(options.out / "review.json", review)
     write_json(options.out / "coverage.json", result.coverage)
     text = json.dumps(centers, separators=(",", ":"), ensure_ascii=False)
