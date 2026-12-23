@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STYLE_LABELS } from "@/lib/describe";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
+import { countDishes, formatPhone, kindOf, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { openNow, readableHours } from "@/lib/hours";
-import { countDishes, formatPhone, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useMinute } from "@/lib/use-minute";
 import { useToday } from "@/lib/use-today";
 import { KeepButton } from "./keep-button";
+import { OrderingFacts } from "./ordering";
 import { PriceTimeline } from "./price-timeline";
 import { Reports } from "./reports";
 
@@ -82,6 +83,7 @@ function Page({ data }: { data: PlacePage }) {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
         <div className="min-w-0">
+          <OrderingFacts formats={place.formats} />
           {packages.length > 0 && <Packages packages={packages} />}
           {lines.length > 0 ? (
             <section aria-labelledby="menu">
@@ -152,7 +154,7 @@ function Page({ data }: { data: PlacePage }) {
               </Fact>
             )}
             <Fact label="Hours">{place.hours ? <Hours text={place.hours} /> : "Not known"}</Fact>
-            {place.kind && <Fact label="Kind of place">{place.kind}</Fact>}
+            {kindOf(place) && <Fact label="Kind of place">{kindOf(place)}</Fact>}
             {service.length > 0 && <Fact label="Offers">{service.join(", ")}</Fact>}
             <Fact label="Ratings">
               <span className="text-muted">None. Google and Yelp do not allow their ratings to be copied.</span>

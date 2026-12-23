@@ -28,6 +28,7 @@ from ..discovery.__main__ import read_places, write_json
 from ..ontology import Ontology
 from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
+from ..real.formats import corrected, read_formats, still_its_menu
 from ..real.models import Place, PlaceMenu, PricePoint
 from ..store import open_store
 from . import decisions
@@ -242,11 +243,17 @@ def main() -> None:
     options = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-    places = read_places(options.out / "places.jsonl")
+    researched = {f.place: f for f in read_formats(options.out)}
+    places = [corrected(p, researched.get(p.id)) for p in read_places(options.out / "places.jsonl")]
     sites = by_site(places)
     chosen = [url for url, group in sites.items() if len(group) <= MAX_BRANCHES]
     path = options.out / "menus.jsonl"
-    before = {m.place: m for m in read_rows(path, PlaceMenu)}
+    by_id = {p.id: p for p in places}
+    before = {
+        m.place: m
+        for m in read_rows(path, PlaceMenu)
+        if m.place not in by_id or still_its_menu(by_id[m.place], researched.get(m.place), m)
+    }
     browser, kind, wanted = None, "all sites", None
     if options.render:
         browser, kind = find_browser(), "with a browser"

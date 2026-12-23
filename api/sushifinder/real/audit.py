@@ -17,7 +17,8 @@ from pathlib import Path
 from typing import Any
 
 from ..config import REPO_DIR
-from .models import Place, PlaceMenu, PricePoint
+from .formats import FILE as FORMATS
+from .models import Formats, Place, PlaceMenu, PricePoint
 
 DEFINITIONS = {
     "menu_entries": "Published serving variants, including separate nigiri and sashimi entries",
@@ -26,6 +27,7 @@ DEFINITIONS = {
     "confirmed_lines": "Entries marked confirmed by a person; not a count of verified menus",
     "priced_with_count": "Entries with a price and explicit piece count; includes rolls",
     "price_observations": "Stored (restaurant, item, date) prices, including past items",
+    "formats": "Open sushi places by confirmed way of ordering; unknown is not a no",
     "errors": "File consistency errors, not an assessment of factual accuracy or completeness",
 }
 
@@ -56,6 +58,7 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
     places = rows("places.jsonl", Place)
     menus = rows("menus.jsonl", PlaceMenu)
     prices = rows("prices.jsonl", PricePoint)
+    formats = rows(FORMATS, Formats) if (folder / FORMATS).exists() else []
     ids = {p.id for p in places}
     unique((p.id for p in places), "restaurant")
     unique((m.place for m in menus), "menu")
@@ -96,6 +99,24 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
             day(x.first_seen, f"{m.place}/{x.id} first seen")
             if x.first_seen > x.read_on:
                 errors.append(f"First seen after last read: {m.place}/{x.id}")
+    unique((f.place for f in formats), "format record")
+    for f in formats:
+        if f.place not in ids:
+            errors.append(f"Format refers to absent restaurant: {f.place}")
+        if f.same_as is not None and (f.same_as not in ids or f.same_as == f.place):
+            errors.append(f"Duplicate refers to absent restaurant: {f.place}")
+        claims = [c for c in (f.ayce, f.by_piece, f.by_plate) if c]
+        if not (claims or f.note or f.site or f.same_as or f.doubt):
+            errors.append(f"Empty format record: {f.place}")
+        for claim in claims:
+            if not claim.url.startswith(("https://", "http://")) or not claim.quote.strip():
+                errors.append(f"Missing format evidence: {f.place}")
+            day(claim.checked, f"{f.place} format")
+        if f.site and (not f.site.reason.strip() or f.site.url == f.site.was):
+            errors.append(f"Unexplained website change: {f.place}")
+        if f.site:
+            day(f.site.checked, f"{f.place} website")
+        day(f.checked, f"{f.place} research")
     current = {(x.place, x.id, x.read_on): x for x in lines}
     for p in prices:
         if p.place not in ids:
@@ -108,6 +129,8 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
             errors.append(f"Price observation disagrees with menu: {p.place}/{p.line}")
 
     opened = [p for p in places if p.status == "open"]
+    sushi = {p.id for p in opened if p.level == "sushi"}
+    ours = [f for f in formats if f.place in sushi]
     return {
         "as_of": today.isoformat(),
         "definitions": DEFINITIONS,
@@ -130,6 +153,21 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
             "restaurants_with_packages": sum(bool(m.packages) for m in menus),
             "price_observations": len(prices),
             "observation_days": sorted({p.seen_on for p in prices}),
+        },
+        "formats": {
+            "both": sum(f.offers_ayce and f.offers_pieces for f in ours),
+            "ayce_other_unknown": sum(f.offers_ayce and not f.offers_pieces for f in ours),
+            "by_piece_other_unknown": sum(
+                f.offers_pieces and not f.offers_ayce and not f.ayce for f in ours
+            ),
+            "by_piece_ayce_ruled_out": sum(
+                f.offers_pieces and not f.offers_ayce and f.ayce is not None for f in ours
+            ),
+            "by_plate": sum(f.by_plate is not None for f in ours),
+            "unknown": len(sushi)
+            - sum(f.offers_ayce or f.offers_pieces or f.by_plate is not None for f in ours),
+            "websites_set": sum(f.site is not None and f.site.url is not None for f in formats),
+            "websites_removed": sum(f.site is not None and f.site.url is None for f in formats),
         },
         "errors": errors,
     }

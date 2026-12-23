@@ -4,13 +4,14 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ![SushiFinder home page with the search field and a drawn piece of otoro nigiri](docs/home.png)
 
-> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. The AYCE tools and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". A strip on every page says which one you are looking at.
+> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. The AYCE tools and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". Below the AYCE tools is a separate, marked list of real restaurants with confirmed AYCE. A strip on every page says which one you are looking at.
 
 ## Real restaurants
 
 | Feature | What it does | Where |
 | --- | --- | --- |
 | Restaurant list | Merges OpenStreetMap, Overture Maps and D.C. business licenses. Each fact names its source, license and last check. Counts are in `data/real/coverage.json`. | `api/sushifinder/discovery`, `data/real` |
+| Ways of ordering | AYCE, by the piece or both, for restaurants where a page confirms it, with the words, the link and the day. Everything else says it is not confirmed. | `data/real/formats.jsonl`, `api/sushifinder/real/formats.py`, `src/lib/ordering.ts` |
 | Craving search | A restaurant matches only when its own menu names the fish. Sushi places whose menu nobody has read are listed apart. Understands towns, counties, areas, ZIP codes and "both X and Y". | `api/sushifinder/real`, `src/components/places` |
 | Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |

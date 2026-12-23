@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from ..real.models import Place, SourceName, SourceRef
+from ..real.models import Formats, Place, SourceName, SourceRef
 from ..schemas import Model
 from .classify import Level, Verdict, classify, kind_of
 from .decisions import Decisions
@@ -133,6 +133,44 @@ def build(
     places.sort(key=lambda p: (p.state, p.county, p.name.lower(), p.id))
     review = sorted({item.id: item for item in review}.values(), key=lambda i: (i.kind, i.id))
     return Result(places, review, coverage(places, regions, today, dropped), dropped)
+
+
+def researched(
+    formats: Iterable[Formats], places: Iterable[Place], decisions: Decisions | None = None
+) -> list[ReviewItem]:
+    """What research on single restaurants found that a person should decide."""
+    decisions = decisions or Decisions()
+    by_id = {place.id: place for place in places}
+    items = []
+    for found in formats:
+        place, other = by_id.get(found.place), by_id.get(found.same_as or "")
+        if place and other and not decisions.settled(set(_keys(place)), set(_keys(other))):
+            pair = sorted([place, other], key=lambda p: p.id)
+            items.append(
+                ReviewItem(
+                    id=_hash("duplicate", *(p.id for p in pair)),
+                    kind="duplicate",
+                    reason="Research found the same address or phone number",
+                    names=[p.name for p in pair],
+                    places=[p.id for p in pair],
+                    records=[key for p in pair for key in _keys(p)],
+                    city=place.city or other.city,
+                )
+            )
+        asked = decisions.closed | decisions.still_open
+        if place and found.doubt and place.status != "closed" and not asked & set(_keys(place)):
+            items.append(
+                ReviewItem(
+                    id=_hash("status", place.id),
+                    kind="status",
+                    reason=found.doubt,
+                    names=[place.name],
+                    places=[place.id],
+                    records=_keys(place),
+                    city=place.city,
+                )
+            )
+    return items
 
 
 def _elsewhere(record: Record, centers: dict[str, Any]) -> str | None:

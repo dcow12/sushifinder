@@ -78,7 +78,10 @@ export function searchPath(params: Reader, spot: Spot | null, offset = 0): strin
   return `/places/search?${asked}`;
 }
 
-export const KINDS = ["Omakase", "All you can eat", "Revolving sushi", "Hibachi and steakhouse", "Asian fusion", "Counter in a store"];
+/** A name that says all you can eat is not proof of it. The confirmed answer is under ordering. */
+export const kindOf = (place: Pick<PlaceCard, "kind">) => (place.kind === "All you can eat" ? null : (place.kind ?? null));
+
+export const KINDS = ["Omakase", "Revolving sushi", "Hibachi and steakhouse", "Asian fusion", "Counter in a store"];
 
 /** Which part of the address each chip clears. */
 export type PlaceChip = Omit<FilterChip, "key"> & { key: SharedKey };
@@ -87,8 +90,9 @@ export function placeChips(filters: PlaceSearch["filters"], box: boolean): Place
   const chips: PlaceChip[] = [];
   if (box) chips.push({ key: "box", label: "Only the map area" });
   if (filters.maxDistance != null) chips.push({ key: "mi", label: `Within ${filters.maxDistance} mi` });
-  if (filters.mode === "ayce") chips.push({ key: "mode", label: "AYCE only" });
-  if (filters.mode === "alacarte") chips.push({ key: "mode", label: "By the piece only" });
+  if (filters.mode === "ayce") chips.push({ key: "mode", label: "AYCE" });
+  if (filters.mode === "alacarte") chips.push({ key: "mode", label: "By the piece" });
+  if (filters.mode === "both") chips.push({ key: "mode", label: "AYCE and by the piece" });
   if (filters.maxPiecePrice != null) chips.push({ key: "pc", label: `Up to ${formatPriceShort(filters.maxPiecePrice)} a piece` });
   if (filters.maxAycePrice != null) chips.push({ key: "pp", label: `AYCE up to ${formatPriceShort(filters.maxAycePrice)}` });
   if (filters.style) chips.push({ key: "style", label: STYLE_LABELS[filters.style as Style] });

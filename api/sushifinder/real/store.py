@@ -15,9 +15,20 @@ from typing import Any
 from ..geo import bounding_box, haversine_miles
 from ..store import Store
 from ..store.base import text_hash
-from .models import MenuSummary, Place, PlaceCard, PlaceLine, PlaceMenu, PlacePackage, PricePoint
+from .formats import FILE as FORMATS
+from .formats import corrected, still_its_menu
+from .models import (
+    Formats,
+    MenuSummary,
+    Place,
+    PlaceCard,
+    PlaceLine,
+    PlaceMenu,
+    PlacePackage,
+    PricePoint,
+)
 
-FILES = ("places.jsonl", "menus.jsonl", "prices.jsonl")
+FILES = ("places.jsonl", "menus.jsonl", "prices.jsonl", FORMATS)
 
 #: The address is dead, was taken over, or belongs to a restaurant somewhere else.
 NO_LINK = ("gone", "elsewhere")
@@ -39,7 +50,8 @@ class RealData:
         places = [Place.model_validate_json(row) for row in texts["places.jsonl"].splitlines()]
         menus = [PlaceMenu.model_validate_json(row) for row in texts["menus.jsonl"].splitlines()]
         prices = [PricePoint.model_validate_json(row) for row in texts["prices.jsonl"].splitlines()]
-        self.replace(places, menus, prices)
+        formats = [Formats.model_validate_json(row) for row in texts[FORMATS].splitlines()]
+        self.replace(places, menus, prices, formats)
         self._store.set_meta("real", version)
         return True
 
@@ -48,13 +60,21 @@ class RealData:
         places: Iterable[Place],
         menus: Iterable[PlaceMenu] = (),
         prices: Iterable[PricePoint] = (),
+        formats: Iterable[Formats] = (),
     ) -> None:
         with self._store.transaction() as db:
             for table in ("place_prices", "place_packages", "place_lines", "places"):
                 db.run(f"DELETE FROM {table}")
             by_place = {menu.place: menu for menu in menus}
+            researched = {found.place: found for found in formats}
+            not_theirs = set()
             for place in places:
-                menu = by_place.get(place.id)
+                menu, found = by_place.get(place.id), researched.get(place.id)
+                place = corrected(place, found)
+                if not still_its_menu(place, found, menu):
+                    # It was read from an address that is not this restaurant's.
+                    menu = None
+                    not_theirs.add(place.id)
                 unread = "unread" if place.website else "no-site"
                 if menu and menu.status in NO_LINK:
                     # The file keeps the address. Visitors are not sent there.
@@ -104,6 +124,8 @@ class RealData:
                         ],
                     )
             for point in prices:
+                if point.place in not_theirs:
+                    continue
                 db.run(
                     "INSERT INTO place_prices (line, place, seen_on, price, pieces) "
                     "VALUES (?, ?, ?, ?, ?) ON CONFLICT (line, seen_on) DO NOTHING",

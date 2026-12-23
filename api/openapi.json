@@ -4133,6 +4133,167 @@
         ],
         "title": "Finds"
       },
+      "FormatClaim": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "suspended"
+            ],
+            "title": "State"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "dine-in",
+                  "takeout"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "When"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "own-site",
+              "press"
+            ],
+            "title": "Source",
+            "default": "own-site"
+          },
+          "checked": {
+            "type": "string",
+            "title": "Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "quote",
+          "url",
+          "checked"
+        ],
+        "title": "FormatClaim",
+        "description": "One way of ordering, as a page states it."
+      },
+      "Formats": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "ayce": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormatClaim"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "byPiece": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormatClaim"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "byPlate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormatClaim"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteFix"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sameAs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sameas"
+          },
+          "doubt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doubt"
+          },
+          "checked": {
+            "type": "string",
+            "title": "Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "checked"
+        ],
+        "title": "Formats",
+        "description": "How one restaurant sells sushi. A claim that is absent is not known."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -5111,6 +5272,16 @@
           "lastChecked": {
             "type": "string",
             "title": "Lastchecked"
+          },
+          "formats": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Formats"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5289,6 +5460,16 @@
             ],
             "title": "Distancemi"
           },
+          "formats": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Formats"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "menu": {
             "$ref": "#/components/schemas/MenuSummary"
           }
@@ -5350,6 +5531,7 @@
             "type": "string",
             "enum": [
               "any",
+              "both",
               "alacarte",
               "ayce"
             ],
@@ -5876,6 +6058,11 @@
             "type": "integer",
             "title": "Without"
           },
+          "unconfirmed": {
+            "type": "integer",
+            "title": "Unconfirmed",
+            "default": 0
+          },
           "points": {
             "items": {
               "$ref": "#/components/schemas/Point"
@@ -5943,6 +6130,16 @@
               }
             ],
             "title": "Perpiece"
+          },
+          "formats": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Formats"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -6815,6 +7012,47 @@
           "note"
         ],
         "title": "Season"
+      },
+      "SiteFix": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "was": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Was"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "checked": {
+            "type": "string",
+            "title": "Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "checked"
+        ],
+        "title": "SiteFix",
+        "description": "A web address that research corrected."
       },
       "Source": {
         "properties": {

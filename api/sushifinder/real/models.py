@@ -22,6 +22,58 @@ class SourceRef(Model):
     checked: str
 
 
+class FormatClaim(Model):
+    """One way of ordering, as a page states it."""
+
+    #: "suspended" when the restaurant says it has stopped for now. "no" only when it says so.
+    state: Literal["yes", "no", "suspended"]
+    #: Set when the page limits it, such as all you can eat for guests who dine in.
+    channel: Literal["dine-in", "takeout"] | None = None
+    #: Any other limit, in a few words: "Sunday brunch".
+    when: str | None = None
+    #: The words that say so, short.
+    quote: str
+    url: str
+    #: Whose page it is. "press" is a newspaper or guide, for a site that cannot be read.
+    source: Literal["own-site", "press"] = "own-site"
+    checked: str
+
+
+class SiteFix(Model):
+    """A web address that research corrected."""
+
+    #: Null when the old address is no longer the restaurant's and no other was found.
+    url: str | None = None
+    was: str | None = None
+    reason: str
+    checked: str
+
+
+class Formats(Model):
+    """How one restaurant sells sushi. A claim that is absent is not known."""
+
+    place: str
+    ayce: FormatClaim | None = None
+    by_piece: FormatClaim | None = None
+    by_plate: FormatClaim | None = None
+    #: What could not be confirmed, for visitors.
+    note: str | None = None
+    site: SiteFix | None = None
+    #: Another entry that looks like the same restaurant, for the review queue.
+    same_as: str | None = None
+    #: Why a person should look at this entry, for the review queue.
+    doubt: str | None = None
+    checked: str
+
+    @property
+    def offers_ayce(self) -> bool:
+        return self.ayce is not None and self.ayce.state == "yes"
+
+    @property
+    def offers_pieces(self) -> bool:
+        return self.by_piece is not None and self.by_piece.state == "yes"
+
+
 class Place(Model):
     id: str
     name: str
@@ -55,6 +107,8 @@ class Place(Model):
     facts: dict[str, SourceName]
     first_seen: str
     last_checked: str
+    #: Kept in formats.jsonl and joined when the data is loaded.
+    formats: Formats | None = None
 
 
 #: How a menu line came to be known. Nothing is "confirmed" until a person compared it.
@@ -177,6 +231,7 @@ class PlaceCard(Model):
     last_checked: str
     #: Null until there is a point to measure from.
     distance_mi: float | None = None
+    formats: Formats | None = None
     menu: MenuSummary
 
 
@@ -203,6 +258,7 @@ class Point(Model):
     #: "match" when its menu answers, "unread" when nobody knows yet.
     kind: Literal["match", "related", "unread"]
     per_piece: float | None = None
+    formats: Formats | None = None
 
 
 class Where(Model):
@@ -219,7 +275,8 @@ class PlaceFilters(Model):
     max_distance: float | None = None
     max_piece_price: float | None = None
     max_ayce_price: float | None = None
-    mode: Literal["any", "alacarte", "ayce"] = "any"
+    #: "both" asks for places that sell sushi either way.
+    mode: Literal["any", "both", "alacarte", "ayce"] = "any"
     style: Style | None = None
     sort: Literal["match", "price", "distance", "verified"] = "match"
     kind: str | None = None
@@ -257,5 +314,7 @@ class PlaceSearch(Model):
     unread_total: int
     #: Places in reach whose menu was read and does not list it.
     without: int
+    #: Sushi places in reach whose way of ordering, when one was asked for, is not confirmed.
+    unconfirmed: int = 0
     points: list[Point]
     spread: Spread
