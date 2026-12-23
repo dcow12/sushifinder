@@ -19,14 +19,14 @@ export function SiteHeader() {
           <div className="flex items-center gap-3 md:gap-8">
             <InboxSync />
             <AlertsLink onlyUnread className="min-h-11 min-w-11 lg:hidden" />
-            <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+            <nav aria-label="Main" className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-8">
               {NAV.filter((item) => item.primary).map((item) => (
                 <NavLink
                   key={item.href}
                   href={item.href}
                   className="font-medium decoration-2 underline-offset-8 transition-colors hover:text-akami data-current:text-akami data-current:underline"
                 >
-                  {item.label}
+                  {item.bar ?? item.label}
                 </NavLink>
               ))}
               <AlertsLink />
