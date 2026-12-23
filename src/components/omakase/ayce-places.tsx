@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { OpenNow } from "@/components/places/open-now";
 import { ClaimSource } from "@/components/places/ordering";
 import { formatDate, formatPriceShort, isStale, plural } from "@/lib/format";
 import { ayceGroups, namePicks, PICK_NOTES, pickGroups, type AyceAnswer, type AyceGroup, type AycePlace } from "@/lib/omakase";
@@ -71,6 +72,7 @@ function Row({ found: { place, picks, packages } }: { found: AycePlace }) {
         <p className="mt-1">
           {townOf(place)}
           {place.distanceMi != null && `, ${place.distanceMi} mi`}
+          <OpenNow hours={place.hours} />
         </p>
         <ul className="mt-2">
           {pickGroups(picks).map(({ state, cuts }) => (

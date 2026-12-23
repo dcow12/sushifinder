@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OpenNow } from "@/components/places/open-now";
 import { formatPrice, plural } from "@/lib/format";
 import { gapNote, namePicks, type Bill } from "@/lib/omakase";
 import type { OrderAnswer, Quote } from "@/lib/order";
@@ -38,6 +39,7 @@ function Row({ quote: { place, items, total }, used, onPick }: { quote: Quote; u
         <p className="text-muted">
           {townOf(place)}
           {place.distanceMi != null && `, ${place.distanceMi} mi`}
+          <OpenNow hours={place.hours} />
         </p>
         {gaps.length > 0 && <p className="text-sm text-muted">Leaves out {gaps.map((item) => `${namePicks([item])} (${gapNote(item)})`).join(", ")}</p>}
       </div>
