@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { Piece } from "@/components/art/piece";
 import { getCut } from "@/lib/catalog";
 import { formatDate, formatPrice, formatPriceShort } from "@/lib/format";
@@ -12,9 +13,10 @@ import type { CutId } from "@/lib/types";
 /** What is on the plate, in words, with the price of each line when one menu settles it. */
 export function Slip({ order, bill, onSet }: { order: Order; bill: Bill | null; onSet: (cut: CutId, pieces: number) => void }) {
   const picks = picksOf(order);
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
     <section aria-labelledby="slip" className="slip">
-      <h2 id="slip" className="text-xl font-medium">
+      <h2 ref={heading} id="slip" tabIndex={-1} className="text-xl font-medium outline-none">
         Your plate
       </h2>
       {bill && <Whose bill={bill} />}
@@ -30,7 +32,15 @@ export function Slip({ order, bill, onSet }: { order: Order; bill: Bill | null; 
                 <div className="flex items-center gap-3">
                   <Piece cut={cut} className="w-14 shrink-0" />
                   <span className="min-w-0 flex-1 leading-tight wrap-anywhere">{getCut(cut).label}</span>
-                  <Stepper label={getCut(cut).label} value={pieces} onChange={(next) => onSet(cut, next)} />
+                  <Stepper
+                    label={getCut(cut).label}
+                    value={pieces}
+                    onChange={(next) => {
+                      // Taking the last piece off removes the line, and focus would go with it.
+                      if (next <= 0) heading.current?.focus({ preventScroll: true });
+                      onSet(cut, next);
+                    }}
+                  />
                 </div>
                 {item && <Cost item={item} />}
               </li>
