@@ -80,8 +80,8 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
               Search
             </button>
           </form>
-          <div className="mt-4 flex flex-col items-start gap-x-6 gap-y-3 md:pb-5 lg:flex-row">
-            <p className="min-h-[3.25rem] text-pretty md:max-lg:max-w-80 lg:flex-1 text-base leading-relaxed" aria-live="polite">
+          <div className="mt-4 flex flex-col items-start gap-x-6 gap-y-3 md:pb-5 lg:flex-row lg:pb-1">
+            <p className="min-h-[3.25rem] text-pretty md:max-lg:max-w-80 lg:min-h-[4.875rem] lg:flex-1 text-base leading-relaxed" aria-live="polite">
               {found && !found.answerable ? (
                 <>That is not a fish, a cut or a place we know. Try how it should taste.</>
               ) : (
