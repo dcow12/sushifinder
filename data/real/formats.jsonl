@@ -72,7 +72,7 @@
 {"place":"hokkaido-japanese-steakhouse-prince-george","site":{"was":"http://www.hokkaidosteakhouse.com/","reason":"Belongs to a different restaurant: Hokkaido in Merritt Island, Florida.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"hokkaido-restaurant-harrisonburg","site":{"was":"http://www.ilovehokkaidova.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"hokkaido-sushi-norfolk","byPiece":{"state":"yes","quote":"Sushi & Sashimi A La Carte","url":"https://www.hokkaidosushibarva.com/hegufoht/hokkaido-sushi-bar-norfolk-23510/order-online?menu=All+Day+Menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
-{"place":"honoo-ramen-sushi-bar-ayce-falls-church","note":"Its name says AYCE. Its site turned us away when we tried it.","checked":"2026-12-21"}
+{"place":"honoo-ramen-sushi-bar-ayce-falls-church","byPiece":{"state":"yes","quote":"SUSHI & SASHIMI / 2 pieces per order. / Maguro - Tuna $9","url":"https://website-cdn.menusifu.com/wp-content/uploads/honooramenbar.com/2026/12/Honoo_Menu_Corrected_page-0003.jpg","source":"own-site","checked":"2026-12-22"},"note":"Its name says AYCE. Its site turned us away when we tried it.","checked":"2026-12-22"}
 {"place":"honoo-ramen-sushi-bar-falls-church","sameAs":"honoo-ramen-sushi-bar-ayce-falls-church","checked":"2026-12-21"}
 {"place":"hot-pot-sushi-seafood-buffet-catonsville","note":"The chain advertises unlimited dining. We could not match that to this branch.","checked":"2026-12-21"}
 {"place":"house-of-kobe-hagerstown","byPiece":{"state":"yes","quote":"Maguro (Tuna) $4.8","url":"https://thehouseofkobe.com/our-sushi-menu/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
