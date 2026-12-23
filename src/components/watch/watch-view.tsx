@@ -26,6 +26,7 @@ export function WatchView() {
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     void visitorApi<Watch[]>("/watches").then(setWatches, () => setOffline(true));
@@ -90,6 +91,7 @@ export function WatchView() {
           What should it watch for?
         </label>
         <input
+          ref={field}
           id="watch"
           required
           autoComplete="off"
@@ -116,7 +118,11 @@ export function WatchView() {
         ) : (
           <div className="mt-4 flex flex-wrap gap-2">
             {EXAMPLES.map((example) => (
-              <button key={example} type="button" className="chip min-h-11" onClick={() => setQuery(example)}>
+              <button key={example} type="button" className="chip min-h-11" onClick={() => {
+                  // The examples give way to a note once there is a craving, so focus goes to the field it filled in.
+                  setQuery(example);
+                  field.current?.focus();
+                }}>
                 {example}
               </button>
             ))}
@@ -179,14 +185,23 @@ export function WatchView() {
 
 function FoundList() {
   const found = useFinds();
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
     <section aria-labelledby="inbox">
       <div className="flex items-baseline justify-between gap-4 border-b border-soy pb-4">
-        <h2 id="inbox" className="scroll-mt-24 text-xl font-light">
+        <h2 ref={heading} id="inbox" tabIndex={-1} className="scroll-mt-24 text-xl font-light outline-none">
           {found?.unread ? `${found.unread} new` : "Found for you"}
         </h2>
         {found && found.unread > 0 && (
-          <button type="button" className="link min-h-8" onClick={() => void markFindsRead()}>
+          <button
+            type="button"
+            className="link min-h-8"
+            onClick={() => {
+              // The button goes once everything is seen, so focus stays with the list it changed.
+              heading.current?.focus({ preventScroll: true });
+              void markFindsRead();
+            }}
+          >
             Mark as seen
           </button>
         )}
