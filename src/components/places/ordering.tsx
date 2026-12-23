@@ -5,11 +5,18 @@ import { ordering, orderingFacts, type FormatClaim, type Formats } from "@/lib/o
 import { quote, safeUrl } from "@/lib/places";
 import { useToday } from "@/lib/use-today";
 
+const SOURCE_NAMES: Record<FormatClaim["source"], string> = {
+  "own-site": "Its own site",
+  ordering: "Its ordering page",
+  social: "Its social page",
+  press: "Local press",
+};
+
 /** Where a claim was read, and when. */
 export function ClaimSource({ claim }: { claim: FormatClaim }) {
   const today = useToday();
   const url = safeUrl(claim.url);
-  const name = claim.source === "press" ? "Local press" : "Its own site";
+  const name = SOURCE_NAMES[claim.source];
   return (
     <>
       {url ? (
