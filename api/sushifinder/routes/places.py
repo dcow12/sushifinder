@@ -7,6 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
 
+from ..real.ayce import AyceAnswer, ayce_for
 from ..real.crave import CraveAnswer, crave
 from ..real.cuts import CutsOnMenus, cuts_on_menus
 from ..real.desk import Report
@@ -108,6 +109,19 @@ def order(
     """The cost of the same order at each restaurant, as far as its menu tells."""
     items = _items(want, set(services.ontology.by_id))
     return price_order(services.real, items, _found(services, near, lat, lng))
+
+
+@router.get("/ayce")
+def ayce(
+    services: ServicesDep,
+    want: Annotated[str, Query(max_length=400, description="Such as salmon:4,uni:2")],
+    near: Annotated[str | None, Query(max_length=80)] = None,
+    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+) -> AyceAnswer:
+    """Real all-you-can-eat places for an order, and how far each menu is known to have it."""
+    items = _items(want, set(services.ontology.by_id))
+    return ayce_for(services.real, list(items), _found(services, near, lat, lng))
 
 
 @router.get("/crave")
