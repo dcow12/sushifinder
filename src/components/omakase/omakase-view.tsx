@@ -100,7 +100,11 @@ export function OmakaseView() {
           <div className="counter-wood" aria-hidden="true" />
           <div className="counter-stage">
             <FishCase typed={typed} onType={setTyped} found={found} order={order} held={held} onGrab={start} dropped={dropped} onAdd={add} />
-            <Dish ref={target} order={order} way={way} held={held !== null} over={over} onRemove={takeOne} onStart={() => change({ order: SIX, problem: null }, "Put six on")} />
+            <Dish ref={target} order={order} way={way} held={held !== null} over={over} onRemove={takeOne} onStart={() => {
+              change({ order: SIX, problem: null }, "Put six on");
+              // The button gives way to the pieces, so focus goes to Undo, the next thing anyone might want.
+              requestAnimationFrame(() => document.getElementById("plate-undo")?.focus({ preventScroll: true }));
+            }} />
             <Slip order={order} bill={way === "piece" ? bill : null} onSet={set} />
           </div>
         </div>
