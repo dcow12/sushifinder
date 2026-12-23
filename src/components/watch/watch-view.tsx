@@ -223,7 +223,10 @@ function FindRow({ find: { place, line, reason, before, query, foundAt, read } }
   return (
     <li className={`flex items-baseline justify-between gap-6 border-b border-line py-4 ${read ? "" : "border-l-4 border-l-akami pl-4"}`}>
       <div className="min-w-0 wrap-anywhere">
-        <p className="text-lg">{line.name}</p>
+        <p className="text-lg">
+          {!read && <span className="sr-only">New: </span>}
+          {line.name}
+        </p>
         <p className="text-sm text-muted">
           <Link href={`/places/${place.id}`} className="link">
             {place.name}
