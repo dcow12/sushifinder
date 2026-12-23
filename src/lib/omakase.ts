@@ -1,8 +1,9 @@
 import type { components } from "./api-schema";
 import { cuts, getCut, groups } from "./catalog";
-import { formatPrice, formatPriceShort, midSentence } from "./format";
-import { COMMON, MOST_CUTS, MOST_PIECES, parseOrder, writeOrder, type Order, type OrderAnswer, type OrderItem, type Quote } from "./order";
+import { formatPrice, midSentence } from "./format";
+import { COMMON, MOST_CUTS, MOST_PIECES, orderPath, parseOrder, writeOrder, type Order, type OrderAnswer, type OrderItem, type Quote } from "./order";
 import { normalize, parseQuery } from "./parse-query";
+import type { Spot } from "./places";
 import type { CutId } from "./types";
 
 /** An omakase plate: which fish, how many pieces, and which way to pay for it. */
@@ -53,7 +54,8 @@ export interface Change {
 /** Sets how many pieces of one cut are on the plate. Zero takes it off. */
 export function setPieces(order: Order, cut: CutId, pieces: number): Change {
   if (pieces <= 0) {
-    const { [cut]: _gone, ...rest } = order;
+    const rest = { ...order };
+    delete rest[cut];
     return { order: rest, problem: null };
   }
   if (!order[cut] && picksOf(order).length >= MOST_CUTS) return { order, problem: `The plate holds ${MOST_CUTS} kinds of fish. Take one off to add another` };
@@ -163,6 +165,10 @@ export function namePicks(picks: { cut: string; pieces?: number }[]): string {
 
 // All you can eat.
 
+/** Only the kinds matter here, so another piece of the same fish asks nothing new. */
+export const aycePath = (order: Order, near: string | null, spot: Spot | null) =>
+  orderPath(Object.fromEntries(picksOf(order).map(([cut]) => [cut, 1])), near, spot)?.replace("/places/order", "/places/ayce") ?? null;
+
 const HEADINGS: Record<AycePlace["answer"], { title: string; note: string }> = {
   named: { title: "Names fish from your plate", note: "Being on the menu does not mean the set price covers it. Ask before you sit down" },
   roll: { title: "Has your fish in rolls", note: "The menu lines we read only name it inside a roll, not as nigiri" },
@@ -204,7 +210,3 @@ export function lowestOffer(places: AycePlace[]) {
   const offers = places.flatMap(({ place, packages }) => packages.map((offer) => ({ place, offer })));
   return offers.length ? offers.reduce((best, next) => (next.offer.price < best.offer.price ? next : best)) : null;
 }
-
-/** "$14.99, 90 minutes". The meal is part of the name the menu gives it. */
-export const offerNote = ({ price, timeLimitMinutes }: AycePlace["packages"][number]) =>
-  `${formatPriceShort(price)}${timeLimitMinutes != null ? `, ${timeLimitMinutes} minutes` : ""}`;

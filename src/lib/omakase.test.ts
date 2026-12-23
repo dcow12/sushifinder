@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPiece, ayceGroups, billFor, drawn, findCuts, gapNote, lowestOffer, namePicks, pickGroups, piecesOn, platePath, readPlate, setPieces, type AycePlace } from "./omakase";
+import { addPiece, ayceGroups, aycePath, billFor, drawn, findCuts, gapNote, lowestOffer, namePicks, pickGroups, piecesOn, platePath, readPlate, setPieces, type AycePlace } from "./omakase";
 import { MOST_CUTS, MOST_PIECES, type OrderItem, type Quote } from "./order";
 import { cuts } from "./catalog";
 
@@ -96,6 +96,12 @@ describe("the total by the piece", () => {
 });
 
 describe("all you can eat", () => {
+  it("asks about the kinds of fish, not how many pieces", () => {
+    expect(aycePath({ salmon: 4, uni: 2 }, "Reston", null)).toBe("/places/ayce?want=salmon%3A1%2Cuni%3A1&near=Reston");
+    expect(aycePath({ salmon: 9, uni: 2 }, "Reston", null)).toBe(aycePath({ salmon: 4, uni: 2 }, "Reston", null));
+    expect(aycePath({}, "Reston", null)).toBeNull();
+  });
+
   const place = (id: string, answer: AycePlace["answer"], ...prices: number[]) =>
     ({ place: { id }, answer, picks: [], packages: prices.map((price) => ({ price, name: "AYCE" })) }) as unknown as AycePlace;
 
