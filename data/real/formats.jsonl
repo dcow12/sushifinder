@@ -1,7 +1,10 @@
 {"place":"11111-perryville","sameAs":"noodle-house-21903-perryville","checked":"2026-12-21"}
 {"place":"18-8-sushi-baltimore","byPiece":{"state":"yes","quote":"*Tuna 3","url":"https://www.18-8sushi.com/menu.pdf","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"54-restaurant-washington","site":{"was":"https://54restaurantdc.net/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
+{"place":"aka-sushi-bristow","byPiece":{"state":"yes","quote":"*Maguro Sashimi / 5 pcs of sliced fresh tuna / $13.95","url":"https://www.akasushibar.com/menus?location=Bristow+Center+Drive&menu=from-the-sushi-bar","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"akasaka-japanese-restaurant-alexandria","site":{"was":"http://www.akasakasushi.com/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
+{"place":"akeno-sushi-bar-and-thai-washington","byPiece":{"state":"yes","quote":"Hamachi Nigiri $8.95 Yellowtail served as nigiri over seasoned rice.","url":"https://akenosushibar.com/food/sashimi","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
+{"place":"akeno-sushi-bar-thai-alexandria","byPiece":{"state":"yes","quote":"Hamachi Nigiri $8.95 Yellowtail served as nigiri over seasoned rice.","url":"https://akenosushibar.com/food/sashimi","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"akira-sushi-bistro-ashburn","site":{"was":"http://www.matsuyanj.com/","reason":"Belongs to a different restaurant: Matsuya in Saddle Brook, New Jersey.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"amura-sushi-cafe-virginia-beach","site":{"was":"https://amurasushicafe.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"asahi-arlington","byPiece":{"state":"yes","quote":"Eel Unagi $7.50","url":"https://www.asahiarlington.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
@@ -33,6 +36,7 @@
 {"place":"fujiyama-dunkirk","byPiece":{"state":"yes","quote":"Salmon Roe Ikura Sushi (2pcs) 6.95","url":"https://fujiyamaatdunkirk.com/menu/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"fujiyama-sushi-bar-virginia-beach","site":{"was":"http://www.vafujiyama.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"gachi-house-of-sushi-baltimore-fddaf","site":{"url":"https://www.gachisushi.com/","was":"https://www.periperioriginaldmv.com/","reason":"The restaurant's own site. It lists its counters in Concourses A and B.","checked":"2026-12-22"},"checked":"2026-12-22"}
+{"place":"genki-wagyu-house-rockville","ayce":{"state":"yes","quote":"Unlimited sushi is available with Gold and Diamond.","url":"https://www.genkiwagyuhouse.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"gold-taste-sushi-and-japanese-williamsburg","byPiece":{"state":"yes","quote":"Eel(Unagi) $ 7.00","url":"https://goldtaste.net/?page_id=1485","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"gyusan-japanese-bbq-and-sushi-columbia","ayce":{"state":"yes","quote":"PREMIUM ALL YOU CAN EAT JAPANESE BBQ & SUSHI","url":"https://www.gyusan.com/","source":"own-site","checked":"2026-12-21"},"site":{"url":"https://www.gyusan.com/","reason":"The restaurant's own site. It gives this branch's address or phone number.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"gyuzo-rockville","note":"It has an all you can eat menu. We could not confirm that sushi is part of it.","checked":"2026-12-21"}
@@ -45,9 +49,13 @@
 {"place":"haru-japanese-restaurant-richmond","sameAs":"jing-sushi-richmond","checked":"2026-12-21"}
 {"place":"haru-sushi-williamsburg","ayce":{"state":"yes","quote":"All You Can Eat Menu","url":"https://www.harusushiwilliamsburg.com/menu/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"hayashi-newport-news","byPiece":{"state":"yes","quote":"Tuna • Nigiri $8.50| Sashimi $12.00","url":"https://hayashisushigrill.com/food-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"hibachi-grill-sushi-buffet-newport-news","ayce":{"state":"yes","quote":"Welcome to Hibachi Grill Sushi Buffet !","url":"https://www.hibachigrillsushibuffet.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"hibachi-sushi-supreme-buffet-gaithersburg","ayce":{"state":"yes","channel":"dine-in","quote":"Dine-in (All You Can Eat)","url":"https://hibachisushisupremebuffet.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"hibachi-sushi-supreme-buffet-glen-burnie","ayce":{"state":"yes","quote":"Hibachi & Sushi Buffet","url":"https://thehibachisushibuffet.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"hibachi-sushi-supreme-buffet-richmond","sameAs":"sushi-masa-henrico","checked":"2026-12-21"}
 {"place":"hiko-hibachi-sushi-sykesville","byPiece":{"state":"yes","quote":"Unagi (Eel) $5.50","url":"https://www.hikohibachiandsushi.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"hilo-poke-sushi-baltimore","byPiece":{"state":"yes","quote":"Tuna (Maguro) Nigiri / Tuna on sushi rice. 1pc. / $ 4.75","url":"https://hilopokesushi.com/menu","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
+{"place":"hilo-poke-sushi-washington","byPiece":{"state":"yes","quote":"Tuna (Maguro) Nigiri / Tuna on sushi rice. 1pc. / $ 4.75","url":"https://hilopokesushi.com/menu","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"hinode-frederick","site":{"was":"http://hinoderestaurant.com/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"hinode-japanese-restaurant-bethesda","site":{"was":"http://www.hinode-restaurant.com/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"hinode-rockville","site":{"was":"https://www.hinoderestaurant.com/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
@@ -69,6 +77,7 @@
 {"place":"japan-samurai-chesapeake","site":{"was":"http://www.samuraisteakhouse.com/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"kabuto-hibachi-and-sushi-rockville","byPiece":{"state":"yes","quote":"Sushi/Sashimi ( a la carte) / 2 pieces of nigiri or sashimi","url":"https://gokabuto.com/menus/rockville-md/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"kabuto-japanese-steakhouse-and-sushi-parkville","byPiece":{"state":"yes","quote":"Sushi & Sashimi a la carte / 2 PIECES OF NIGIRI OR SASHIMI","url":"https://gokabuto.com/menus/parkville-md/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"kabuto-rosedale","byPiece":{"state":"yes","quote":"Nigiri/Sashimi (ala carte) / 2 pieces of nigiri or sashimi","url":"https://gokabuto.com/menus/rosedale-md/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"kanji-izakaya-arlington","ayce":{"state":"yes","quote":"AYCE Prices: / ADULTS: $40 per person (Sashimi +$10)","url":"https://www.kanjiarlington.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-21"}
 {"place":"kanji-sushi-ayce-springfield-springfield","note":"Its name says AYCE. We found no page of its own that states the terms.","checked":"2026-12-21"}
 {"place":"kanji-sushi-nottingham","note":"Listing sites mention all you can eat. We found no page of its own that says so.","checked":"2026-12-21"}
@@ -82,6 +91,7 @@
 {"place":"khan-japanese-kitchen-bar-annandale","site":{"was":"https://www.izakayakhan.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"khao-hom-thai-sushi-fairfax-station","byPiece":{"state":"yes","quote":"Eel (Unagi) $8.25","url":"https://khaohomthaiandsushiva.com/food-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"khin-sushi-washington-b27e8","byPiece":{"state":"yes","quote":"Tuna Nigiri (with rice) / $2.75","url":"https://www.khinsdc.com/menus","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"kin-da-takoma-park","byPiece":{"state":"yes","quote":"Nigiri and sashimi by the piece.","url":"https://kindatakoma.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"kin-sushi-washington","site":{"was":"http://kinssushi.com/","reason":"The address is for sale or has just been registered again, with no restaurant on it.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"kitsuen-washington","site":{"was":"http://kitsuenbar.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"koi-sushi-gaithersburg","note":"Only reviews mention all you can eat, and we do not count those.","checked":"2026-12-21"}
@@ -173,6 +183,7 @@
 {"place":"spices-asian-restaurant-and-sushi-washington","byPiece":{"state":"yes","quote":"Salmon Roe $5","url":"https://www.spicesdc.com/menu?location=Spices+Asian+Restaurant+and+Sushi+Bar&menu=sushi-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"sticky-rice-richmond","byPiece":{"state":"yes","quote":"Nigiri & Sashimi* / 2 pieces per order","url":"https://ilovestickyrice.com/richmond-the-fan-sticky-rice-food-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"sumo-japanese-restaurant-alexandria","site":{"was":"http://sumosushihibachi.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"sumo-san-restaurant-richmond","byPiece":{"state":"yes","quote":"Sushi & Sashimi / Albacore / 2pc Sushi $5.00","url":"http://www.sumosanrva.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"susheria-district-of-columbia","byPiece":{"state":"yes","quote":"Nigiri / 2 pcs / Torched Wagyu / $23.00 / Maguro / $15.00","url":"https://susheriadc.com/washington-georgetown-susheria-food-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"sushi-2-go-arlington","sameAs":"wasab-arlington","checked":"2026-12-21"}
 {"place":"sushi-aka-suffolk","byPiece":{"state":"yes","quote":"tuna 9","url":"https://www.sushiaka.com/menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -227,10 +238,13 @@
 {"place":"ten-charlottesville","byPiece":{"state":"yes","quote":"MAGURO $ 7","url":"https://ten-sushi.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"teriyaki-and-sushi-restaurant-at-midlothian","site":{"was":"https://teriyakisushiusa.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"teriyaki-house-2001-lynchburg","site":{"was":"http://www.teriyakihouse.info/","reason":"Belongs to a different restaurant: Teriyaki House in Boston.","checked":"2026-12-21"},"sameAs":"yamato-lynchburg","checked":"2026-12-22"}
+{"place":"the-hub-sakaki-izakaya-bar-catonsville","byPiece":{"state":"yes","quote":"SUSHI/SASHIMI A La Carte / Salmon $6.49","url":"https://hubktv.peblla.com/sigma/tenant/thehubsakakiizakayabarkaraoke/the-hub-japanese-restaurant-bar-menu.html","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"the-orient-restaurant-nottingham","byPiece":{"state":"yes","quote":"Eel Sushi / 2 pieces. Substitute brown rice for an additional charge. $6.50","url":"https://www.theorientmd.com/sushi-dishes-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"the-shaw-bijou-washington","site":{"was":"http://www.theshawbijou.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"the-sushi-bar-alexandria","doubt":"Its own site says the sushi bar has closed.","checked":"2026-12-21"}
 {"place":"todai-fairfax-fairfax","site":{"was":"http://www.todaifairfax.com/","reason":"Shows a hosting error, with no restaurant on it.","checked":"2026-12-21"},"sameAs":"sushi-on-fairfax","checked":"2026-12-22"}
+{"place":"tokyo-den-hagerstown","ayce":{"state":"yes","quote":"home of the ultimate All You Can Eat sushi experience in Hagerstown","url":"https://www.tokyoden.com/","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
+{"place":"tokyo-grill-danville","byPiece":{"state":"yes","quote":"Tuna $3.00 / fresh raw tuna (maguro). Choose sushi (over rice) or sashimi.","url":"https://tokyogrills.com/menu?item=sashimi-for-two-iu1i&matchItemName=Sashimi%20For%20Two","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"tokyo-japanese-cafe-inc-lebanon","site":{"was":"http://www.tjsh.com/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"tokyo-japanese-steak-house-woodbridge","site":{"was":"http://tjsh.com/","reason":"The address is for sale, expired or parked, with no restaurant on it.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"tokyo-seafood-buffet-catonsville","ayce":{"state":"yes","quote":"ALL-YOU-CAN-EAT SEAFOOD, SUSHI & GRILL","url":"https://www.tokyobuffetmd.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
@@ -262,6 +276,7 @@
 {"place":"yamada-japanese-bbq-forest","site":{"was":"https://www.yamadabbq.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"yamahana-sushi-woodstock","site":{"was":"http://www.dinehowardcounty.com/restaurants/woodstock-md/479-yamahana-sushi-bar","reason":"A county guide's page that no longer exists.","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"yamato-sushi-lutherville","site":{"was":"https://yamatosushionline.com/","reason":"Now shows something that is not a restaurant.","checked":"2026-12-21"},"checked":"2026-12-21"}
+{"place":"yamazato-alexandria","byPiece":{"state":"yes","quote":"Nigiri Sushi or Sashimi / Albacore Tuna* (Bincho) $7","url":"https://www.yamazato.net/menu-sushi","source":"own-site","checked":"2026-12-22"},"checked":"2026-12-22"}
 {"place":"yirasai-sushi-potomac","byPiece":{"state":"yes","quote":"Eel (Unagi) $7.50","url":"https://yirasaisushi.com/potomac-kims-yirasai-food-menu","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"yoshi-sushi-richmond","ayce":{"state":"yes","quote":"must choose either ALL YOU CAN EAT or A LA CARTE menu","url":"https://yoshisushirichmond.com/","source":"own-site","checked":"2026-12-21"},"byPiece":{"state":"yes","quote":"must choose either ALL YOU CAN EAT or A LA CARTE menu","url":"https://yoshisushirichmond.com/","source":"own-site","checked":"2026-12-21"},"checked":"2026-12-21"}
 {"place":"yoshiya-japanese-cuisine-montgomery-village","site":{"was":"http://www.lovesushigaithersburg.com/","reason":"Belongs to a different restaurant: Love Sushi in Gaithersburg.","checked":"2026-12-21"},"checked":"2026-12-21"}
