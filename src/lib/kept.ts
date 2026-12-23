@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { undoable } from "./toast";
+import { toast, undoable } from "./toast";
 
 /** Restaurants someone wants to come back to. Kept in this browser and sent nowhere. */
 export interface Kept {
@@ -56,6 +56,9 @@ export function toggleKept(place: Kept) {
   const index = before.findIndex((k) => k.id === place.id);
   if (index < 0) {
     set([{ id: place.id, name: place.name }, ...before]);
+    // The list lives on the Compare page, which a keeper may never have opened.
+    if (before.length === 0) toast(`Kept ${place.name}. Keep one more to compare them side by side.`);
+    else toast(`Kept ${place.name}`, { label: "Compare", run: () => window.location.assign("/compare") });
     return;
   }
   set(before.filter((k) => k.id !== place.id));
