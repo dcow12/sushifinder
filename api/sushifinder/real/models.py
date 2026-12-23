@@ -34,8 +34,10 @@ class FormatClaim(Model):
     #: The words that say so, short.
     quote: str
     url: str
-    #: Whose page it is. "press" is a newspaper or guide, for a site that cannot be read.
-    source: Literal["own-site", "press"] = "own-site"
+    #: Whose page it is. "ordering" is the restaurant's online ordering page, linked from its
+    #: own site. "social" is its own social media page, readable without signing in. "press" is a
+    #: newspaper or guide, for a site that cannot be read: not the restaurant's own words.
+    source: Literal["own-site", "ordering", "social", "press"] = "own-site"
     checked: str
 
 

@@ -1236,7 +1236,7 @@ export interface components {
              * @default own-site
              * @enum {string}
              */
-            source: "own-site" | "press";
+            source: "own-site" | "ordering" | "social" | "press";
             /** Checked */
             checked: string;
         };

@@ -24,7 +24,8 @@ All you can eat and by the piece are two separate claims in `formats.jsonl`. A p
 - **All you can eat** needs a page that says so, or a buffet at one price per person that includes sushi. A name, a review or another branch is not proof.
 - **By the piece** needs nigiri or sashimi with its own price, or the words "à la carte" for sushi. Rolls alone do not count.
 - The page has to belong to that branch, shown by its address or phone number.
-- `source` is `press` when the restaurant's own site cannot be read and local news or a city guide says it.
+- `source` is `ordering` for the restaurant's online ordering page that its own site links to, and `social` for its own social media page, read without signing in. Both are read only where robots.txt and the platform's terms allow it.
+- `source` is `press` when the restaurant's own site cannot be read and local news or a city guide says it. Press is not the restaurant's own word, and never overrides its own page.
 - A claim that is missing is not known. `suspended` means the restaurant says it stopped for now.
 
 `site` corrects a web address. Without a `url`, the old address is no longer the restaurant's and no other was found. `sameAs` and `doubt` go to `review.json`. Nothing is deleted.
