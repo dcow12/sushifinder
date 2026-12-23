@@ -1566,6 +1566,105 @@
         }
       }
     },
+    "/api/places/ayce": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "summary": "Ayce",
+        "description": "Real all-you-can-eat places for an order, and how far each menu is known to have it.",
+        "operationId": "ayce_api_places_ayce_get",
+        "parameters": [
+          {
+            "name": "want",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 400,
+              "description": "Such as salmon:4,uni:2",
+              "title": "Want"
+            },
+            "description": "Such as salmon:4,uni:2"
+          },
+          {
+            "name": "near",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Near"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AyceAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/places/crave": {
       "get": {
         "tags": [
@@ -2829,6 +2928,114 @@
           "query"
         ],
         "title": "AlertIn"
+      },
+      "AyceAnswer": {
+        "properties": {
+          "where": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Where"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/AycePlace"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "beyond": {
+            "items": {
+              "$ref": "#/components/schemas/AycePlace"
+            },
+            "type": "array",
+            "title": "Beyond"
+          }
+        },
+        "type": "object",
+        "required": [
+          "places",
+          "beyond"
+        ],
+        "title": "AyceAnswer"
+      },
+      "AycePick": {
+        "properties": {
+          "cut": {
+            "type": "string",
+            "title": "Cut"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "included",
+              "listed",
+              "roll",
+              "unlisted",
+              "unread",
+              "excluded"
+            ],
+            "title": "State"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "cut",
+          "state"
+        ],
+        "title": "AycePick"
+      },
+      "AycePlace": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceCard"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "named",
+              "roll",
+              "unknown"
+            ],
+            "title": "Answer"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/AycePick"
+            },
+            "type": "array",
+            "title": "Picks"
+          },
+          "packages": {
+            "items": {
+              "$ref": "#/components/schemas/PlacePackage"
+            },
+            "type": "array",
+            "title": "Packages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "answer",
+          "picks",
+          "packages"
+        ],
+        "title": "AycePlace"
       },
       "AyceResult": {
         "properties": {

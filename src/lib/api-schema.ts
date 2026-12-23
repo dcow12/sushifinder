@@ -442,6 +442,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/ayce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ayce
+         * @description Real all-you-can-eat places for an order, and how far each menu is known to have it.
+         */
+        get: operations["ayce_api_places_ayce_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/places/crave": {
         parameters: {
             query?: never;
@@ -784,6 +804,38 @@ export interface components {
              * @default false
              */
             seasonalOnly: boolean;
+        };
+        /** AyceAnswer */
+        AyceAnswer: {
+            where?: components["schemas"]["Where"] | null;
+            /** Places */
+            places: components["schemas"]["AycePlace"][];
+            /** Beyond */
+            beyond: components["schemas"]["AycePlace"][];
+        };
+        /** AycePick */
+        AycePick: {
+            /** Cut */
+            cut: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "included" | "listed" | "roll" | "unlisted" | "unread" | "excluded";
+            line?: components["schemas"]["PlaceLine"] | null;
+        };
+        /** AycePlace */
+        AycePlace: {
+            place: components["schemas"]["PlaceCard"];
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "named" | "roll" | "unknown";
+            /** Picks */
+            picks: components["schemas"]["AycePick"][];
+            /** Packages */
+            packages: components["schemas"]["PlacePackage"][];
         };
         /** AyceResult */
         AyceResult: {
@@ -3218,6 +3270,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ayce_api_places_ayce_get: {
+        parameters: {
+            query: {
+                /** @description Such as salmon:4,uni:2 */
+                want: string;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AyceAnswer"];
                 };
             };
             /** @description Validation Error */

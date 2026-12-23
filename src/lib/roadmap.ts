@@ -10,6 +10,7 @@ export interface WorkingItem extends RoadmapItem {
 
 export const WORKING: WorkingItem[] = [
   { title: "Real restaurants", href: "/coverage", text: "Sushi places in Virginia, Maryland and D.C. from open data, with counts by county and what is missing." },
+  { title: "Build your omakase", href: "/omakase", text: "Fill a plate with the fish you want, then see its price by the piece or where all you can eat has it." },
   { title: "Price an order", href: "/order", text: "The same order at every real restaurant whose menu prices it by the piece." },
   { title: "Compare", href: "/compare", text: "Restaurants you kept, side by side: prices, all you can eat, hours and the age of the menu." },
   { title: "What’s new", href: "/feed", text: "Rare cuts on real menus, and what changed since they were last read." },

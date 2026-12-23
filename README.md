@@ -15,6 +15,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Craving search | A restaurant matches only when its own menu names the fish. Sushi places whose menu nobody has read are listed apart. Understands towns, counties, areas, ZIP codes and "both X and Y". | `api/sushifinder/real`, `src/components/places` |
 | Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
+| Build your omakase | Fill a plate, then add it up at one named restaurant, or see where all you can eat has it. A fish on the menu is not taken as proof that the set price covers it. | `api/sushifinder/real/ayce.py`, `src/lib/omakase.ts`, `src/components/omakase` |
 | Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `api/sushifinder/real/order.py`, `src/components/order` |
 | Taste profile | Love or pass on fish and get explained picks from real menus, with budget and area limits. Preferences stay in the browser. | `src/components/taste`, `src/lib/taste.ts` |
 | Rare finds | Real menus naming uncommon cuts, with serving prices, source dates and season notes. The historical sightings tracker remains a demo. | `src/components/rare/on-menus.tsx`, `/demo/rare` |

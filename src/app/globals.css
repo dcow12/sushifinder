@@ -59,7 +59,7 @@
 }
 
 /* Blocks that are dark, or made of wood, in both modes keep the colours they had. */
-:root[data-theme="dark"] :is(.on-dark, .btn, .plate, .plate-count) {
+:root[data-theme="dark"] :is(.on-dark, .btn, .plate, .plate-count, .dish) {
   --color-otoro: #f7d9d4;
   --color-blush: #fdeeea;
   --color-shari: #fffaf7;
@@ -852,6 +852,460 @@
     }
   }
 
+  /* The omakase counter. Everything on the wood sits in one camera, which opens a
+     little farther back and moves in on the plate. The settled view is the plain
+     layout, so without motion it is simply there. */
+  .omakase {
+    --title: 4.5rem;
+    --bar: 4.75rem;
+    position: relative;
+  }
+  .omakase-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    min-height: var(--title);
+    padding-block: 0.5rem;
+  }
+  .omakase-title {
+    font-size: clamp(2.25rem, 9vw, 2.75rem);
+    transform-origin: 0 50%;
+    animation: camera-title var(--camera);
+  }
+  .way {
+    flex: 1;
+    min-height: 2.75rem;
+    padding: 0.25rem 1.125rem;
+    border: 1px solid var(--ink);
+    border-radius: 0.375rem;
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 160ms,
+      color 160ms;
+  }
+  .way[data-way="piece"],
+  .plate-bar[data-way="piece"] {
+    --ink: var(--color-akami);
+  }
+  .way[data-way="ayce"],
+  .plate-bar[data-way="ayce"] {
+    --ink: var(--color-glaze);
+  }
+  .way[data-on="true"] {
+    background: var(--ink);
+    color: var(--color-shari);
+  }
+  @media (hover: hover) {
+    .way[data-on="false"]:hover {
+      background: var(--color-blush);
+    }
+  }
+
+  .counter {
+    position: relative;
+    overflow: clip;
+    isolation: isolate;
+    box-shadow:
+      inset 0 0.5rem 0.75rem -0.5rem rgb(43 10 18 / 0.35),
+      inset 0 -0.5rem 0.75rem -0.5rem rgb(43 10 18 / 0.35);
+  }
+  .omakase {
+    --camera: 1500ms var(--ease-slice) 650ms both;
+  }
+  .first-visit .omakase {
+    --camera: 1500ms var(--ease-slice) 1300ms both;
+  }
+  .counter-camera {
+    position: relative;
+    /* About the middle of the plate, also where the picks lie under it. */
+    transform-origin: 50% min(50%, 23rem);
+    animation: camera-in var(--camera);
+  }
+  .counter-wood {
+    position: absolute;
+    z-index: -1;
+    /* Wide enough to fill the view while the camera is back. */
+    inset: -32%;
+    background: #ecd0a6 url("/sushi/counter.webp") center / cover;
+  }
+  :root[data-theme="dark"] .counter-wood {
+    filter: sepia(0.35) hue-rotate(-18deg) saturate(0.95) brightness(0.36);
+  }
+  .counter-stage {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem var(--gutter, 1rem) calc(var(--bar) + 1.75rem);
+  }
+
+  .dish {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 26rem, 100dvh - 32.75rem);
+    min-width: 14rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border-radius: 50%;
+    color: var(--color-soy);
+  }
+  /* Where the plate stands on the wood. */
+  .dish::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3% -1% -4% 1%;
+    border-radius: 50%;
+    background: rgb(60 25 10 / 0.5);
+    filter: blur(1.1rem);
+  }
+  .dish-plate {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 360ms var(--ease-settle);
+  }
+  .dish-plate[data-on="false"] {
+    opacity: 0;
+  }
+  .dish::after {
+    content: "";
+    position: absolute;
+    inset: 7%;
+    border: 2px dashed transparent;
+    border-radius: 50%;
+    pointer-events: none;
+    transition:
+      border-color 160ms,
+      background-color 160ms;
+  }
+  .dish[data-open="true"]::after {
+    border-color: var(--color-muted);
+  }
+  .dish[data-over="true"]::after {
+    border-style: solid;
+    background: rgb(155 18 48 / 0.07);
+  }
+  .dish-empty {
+    max-width: 60%;
+    text-align: center;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+  .dish-pieces {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    /* The largest square inside the ring, a little wider than high. */
+    width: 78%;
+    height: 72%;
+    gap: 1.5% 2%;
+  }
+  .dish-piece {
+    position: relative;
+    width: calc((100% - (var(--across) - 1) * 2%) / var(--across));
+    border-radius: 0.5rem;
+  }
+  .dish-piece::before,
+  .ghost::before {
+    content: "";
+    position: absolute;
+    inset: 78% 12% -6% 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(43 10 18 / 0.42), rgb(43 10 18 / 0));
+  }
+  @media (hover: hover) {
+    .dish-piece img {
+      transition: transform 160ms var(--ease-settle);
+    }
+    .dish-piece:hover img {
+      transform: translateY(-6%);
+    }
+  }
+  .dish-rest {
+    position: absolute;
+    bottom: 9%;
+    font-weight: 500;
+  }
+  .ghost {
+    position: fixed;
+    z-index: 45;
+    top: 0;
+    left: 0;
+    width: clamp(7rem, 12vw, 11rem);
+    pointer-events: none;
+  }
+  .ghost img {
+    rotate: -7deg;
+  }
+  /* In the hand it is higher, so the shadow lies farther off. */
+  .ghost::before {
+    inset: 112% -4% -42% 16%;
+    opacity: 0.8;
+  }
+
+  .fish-case {
+    min-width: 0;
+  }
+  .fish-case .field {
+    border-color: transparent;
+    box-shadow: 0 0.125rem 0.375rem rgb(60 25 10 / 0.35);
+  }
+  .fish-note {
+    font-weight: 500;
+  }
+  .fish-note:not(:empty) {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--color-shari);
+    line-height: 1.3;
+  }
+  /* A lacquer case with one sunken tray for each fish. */
+  .fish-trays {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(7.25rem, max-content);
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.625rem;
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    border-radius: 0.75rem;
+    background: linear-gradient(160deg, #431722, #2b0a12 45%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 250 247 / 0.18),
+      0 0.5rem 1rem -0.25rem rgb(60 25 10 / 0.6);
+    color: var(--color-blush);
+    scrollbar-color: var(--color-chutoro) transparent;
+    scrollbar-width: thin;
+  }
+  .fish-tray {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+    min-height: 5.75rem;
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    background: linear-gradient(#1c050b, #320e18);
+    box-shadow:
+      inset 0 0.1875rem 0.375rem rgb(0 0 0 / 0.55),
+      0 1px 0 rgb(255 250 247 / 0.12);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: center;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: background-color 160ms;
+  }
+  .fish-tray-art {
+    width: 5.5rem;
+    transition: transform 200ms var(--ease-settle);
+  }
+  .fish-tray[data-held="true"] .fish-tray-art {
+    opacity: 0.3;
+  }
+  @media (hover: hover) {
+    .fish-tray {
+      cursor: grab;
+    }
+    .fish-tray:hover .fish-tray-art {
+      transform: translateY(-0.1875rem);
+    }
+  }
+  @media (width < 48rem) {
+    .fish-tray {
+      white-space: nowrap;
+    }
+  }
+  .fish-tray-count {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.375rem;
+    min-width: 1.5rem;
+    padding: 0.25rem 0.3125rem 0.125rem;
+    border-radius: 0.25rem;
+    background: var(--color-shari);
+    color: var(--color-soy);
+    font-size: 1.125rem;
+  }
+
+  .slip {
+    min-width: 0;
+    padding: 1rem 1.125rem;
+    border-radius: 0.25rem;
+    background: var(--color-shari);
+    box-shadow:
+      0 1px 1px rgb(60 25 10 / 0.25),
+      0 0.625rem 1.25rem -0.375rem rgb(60 25 10 / 0.5);
+  }
+
+  .plate-bar {
+    position: sticky;
+    z-index: 30;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    width: min(100% - 1.5rem, 85rem);
+    min-height: var(--bar);
+    margin: 0 auto 0.75rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    border-radius: 0.75rem;
+    /* The rim of the plate again, so the bar says which way it counts. */
+    border-left: 0.5rem solid var(--ink);
+    background: var(--color-soy);
+    box-shadow: 0 0.5rem 1.25rem -0.25rem rgb(43 10 18 / 0.6);
+    color: var(--color-blush);
+  }
+  .plate-bar-who {
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .plate-bar-note,
+  .plate-bar-more {
+    color: var(--color-chutoro);
+    font-size: 0.9375rem;
+  }
+  .plate-bar-more {
+    min-height: 1.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .plate-bar-total {
+    padding-top: 0.12em;
+    color: var(--color-shari);
+    font-size: clamp(2rem, 6vw, 3rem);
+    transition: opacity 160ms;
+  }
+  .plate-bar[data-way="ayce"] .plate-bar-total {
+    color: var(--color-glaze-pale);
+  }
+  .plate-bar-total[data-old="true"] {
+    opacity: 0.35;
+  }
+  .plate-bar > .chip {
+    justify-self: end;
+  }
+  .plate-bar-problem {
+    grid-column: 1 / -1;
+    font-weight: 500;
+    color: var(--color-shari);
+  }
+  /* Messages stay clear of the bar. */
+  body:has(.plate-bar) .toasts {
+    padding-bottom: 6.5rem;
+  }
+
+  @media (width < 40rem) {
+    .plate-bar {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0.25rem 0.75rem;
+      padding-left: 0.75rem;
+    }
+  }
+  /* A phone with its browser bars showing: everything a step smaller, so the whole plate still fits. */
+  @media (width < 48rem) and (height < 50rem) {
+    .omakase {
+      --bar: 4rem;
+    }
+    .omakase-title {
+      font-size: 1.875rem;
+    }
+    .omakase-head {
+      gap: 0.25rem 1rem;
+      padding-block: 0 0.5rem;
+    }
+    .counter-stage {
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+    }
+    .fish-case .field {
+      min-height: 2.75rem;
+      padding-block: 0.25rem;
+    }
+    .fish-trays {
+      grid-auto-columns: minmax(5.75rem, max-content);
+      gap: 0.375rem;
+      margin-top: 0.5rem;
+      padding: 0.375rem;
+    }
+    .fish-tray {
+      gap: 0.125rem;
+      min-height: 4rem;
+      padding: 0.375rem;
+    }
+    .fish-tray-art {
+      width: 3.75rem;
+    }
+    .dish {
+      width: min(100%, 26rem, 100dvh - 26.75rem);
+    }
+    .plate-bar {
+      bottom: max(0.5rem, env(safe-area-inset-bottom));
+      margin-bottom: 0.5rem;
+      padding-block: 0.25rem;
+    }
+  }
+  @media (width >= 48rem) {
+    .counter-stage {
+      grid-template-columns: minmax(16rem, 19rem) minmax(0, 1fr);
+      align-items: center;
+    }
+    .slip {
+      grid-column: 1 / -1;
+    }
+    .dish {
+      width: min(100%, 100dvh - 17.5rem);
+      min-width: 0;
+    }
+    .fish-trays {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-template-columns: 1fr 1fr;
+      max-height: calc(100dvh - 22.25rem);
+      min-height: 13rem;
+    }
+    .fish-tray {
+      min-height: 6.5rem;
+    }
+    .fish-tray-art {
+      width: 6.75rem;
+    }
+  }
+  @media (width >= 68rem) {
+    .counter-stage {
+      grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr) minmax(16rem, 21rem);
+      gap: clamp(1rem, 1.8vw, 2rem);
+      max-width: 96rem;
+      min-height: max(34rem, 100dvh - 6.25rem - var(--title));
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 2vw, 2rem);
+    }
+    .counter-camera {
+      transform-origin: 50% 60%;
+    }
+    .slip {
+      grid-column: auto;
+      max-height: calc(100dvh - 18rem);
+      min-height: 13rem;
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+  }
+
   /* First visit only: slices of tuna, lean to fatty, lift off the page. */
   .intro {
     display: none;
@@ -919,6 +1373,16 @@
   from {
     transform: translateY(-1.25rem) rotate(-1.5deg);
     opacity: 0;
+  }
+}
+@keyframes camera-in {
+  from {
+    transform: scale(0.76);
+  }
+}
+@keyframes camera-title {
+  from {
+    transform: scale(1.3);
   }
 }
 @keyframes slice-off {
