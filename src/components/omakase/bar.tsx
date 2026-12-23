@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { formatPrice, formatPriceShort, plural } from "@/lib/format";
-import { lowestOffer, namePicks, type AycePlace, type Bill, type Way } from "@/lib/omakase";
+import { lowestOffer, namePicks, offerCatch, type AycePlace, type Bill, type Way } from "@/lib/omakase";
 
 /** Stays at the bottom of the screen: whose prices, the total, and a way back. */
 export function Bar({
@@ -47,7 +47,7 @@ export function Bar({
             <p className="line-clamp-2">
               {offer ? (
                 <>
-                  Lowest <span className="max-sm:sr-only">set price</span> at{" "}
+                  <span className="max-sm:sr-only">Lowest set price at </span>
                   <Link href={`/places/${offer.place.id}`} className="font-medium underline underline-offset-4">
                     {offer.place.name}
                   </Link>
@@ -57,9 +57,12 @@ export function Bar({
                 "No set price found here"
               )}
             </p>
-            <button type="button" className="plate-bar-more" onClick={onResults}>
-              {places?.length ? `See ${plural(places.length, "place")}` : "Look farther"}
-            </button>
+            <p className="plate-bar-note">
+              {offer && `${offerCatch(offer.picks)}. `}
+              <button type="button" className="plate-bar-more" onClick={onResults}>
+                {places?.length ? `See ${plural(places.length, "place")}` : "Look farther"}
+              </button>
+            </p>
           </>
         )}
       </div>

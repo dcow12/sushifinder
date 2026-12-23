@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 const FAR = 6;
 /** A finger has to rest this long, so that a swipe still scrolls the page. */
 const HOLD_MS = 220;
+/** A phone may send the click of a touch this long after the finger lifts. */
+const CLICK_MS = 500;
 
 export interface Grab<T> {
   /** What is in the hand right now. */
@@ -49,6 +51,7 @@ export function useGrab<T>(onDrop: (item: T) => void): Grab<T> {
     (item: T, event: ReactPointerEvent<HTMLElement>) => {
       if (event.button !== 0 || !event.isPrimary) return;
       stop.current?.();
+      justDropped.current = false;
       const from = { x: event.clientX, y: event.clientY };
       const { pointerId, pointerType, currentTarget: source } = event;
       const touch = pointerType === "touch";
@@ -80,10 +83,12 @@ export function useGrab<T>(onDrop: (item: T) => void): Grab<T> {
       const onUp = (e: PointerEvent) => {
         if (e.pointerId !== pointerId) return;
         at.current = { x: e.clientX, y: e.clientY };
-        const lands = holding && inside();
+        // A finger that rested and lifted in place was a slow tap.
+        const slowTap = touch && Math.hypot(e.clientX - from.x, e.clientY - from.y) < FAR;
+        const lands = holding && (slowTap || inside());
         if (holding) {
           justDropped.current = true;
-          setTimeout(() => (justDropped.current = false));
+          setTimeout(() => (justDropped.current = false), touch ? CLICK_MS : 0);
         }
         end();
         if (lands) drop.current(item);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPiece, ayceGroups, aycePath, billFor, drawn, findCuts, gapNote, lowestOffer, namePicks, pickGroups, piecesOn, platePath, readPlate, setPieces, type AycePlace } from "./omakase";
+import { addPiece, ayceGroups, aycePath, billFor, drawn, findCuts, gapNote, lowestOffer, namePicks, offerCatch, pickGroups, piecesOn, platePath, readPlate, setPieces, type AycePlace } from "./omakase";
 import { MOST_CUTS, MOST_PIECES, type OrderItem, type Quote } from "./order";
 import { cuts } from "./catalog";
 
@@ -128,5 +128,22 @@ describe("all you can eat", () => {
   it("finds the lowest set price, and none where none was read", () => {
     expect(lowestOffer([place("a", "named"), place("b", "roll", 30, 16), place("c", "unknown", 20)])).toMatchObject({ place: { id: "b" }, offer: { price: 16 } });
     expect(lowestOffer([place("a", "named")])).toBeNull();
+  });
+
+  it("does not offer a set price that leaves out a fish from the plate", () => {
+    const without = place("b", "named", 12);
+    without.picks = [{ cut: "uni", state: "excluded", line: null }];
+    without.packages[0].excludes = ["uni"];
+    expect(lowestOffer([without, place("a", "named", 20)])).toMatchObject({ place: { id: "a" } });
+    expect(lowestOffer([without])).toBeNull();
+  });
+
+  it("says how much of the plate the place with that price is known to have", () => {
+    const say = (...states: AycePlace["picks"][number]["state"][]) => offerCatch(states.map((state) => ({ cut: "salmon", state, line: null })));
+    expect(say("listed", "included")).toBe("Its menu names all 2 fish");
+    expect(say("listed", "roll", "unlisted")).toBe("Its menu names 1 of 3 fish");
+    expect(say("roll", "roll", "roll", "unlisted", "unlisted")).toBe("3 of 5 fish, only in rolls");
+    expect(say("unread", "unread")).toBe("Not known if it has your fish");
+    expect(say("unlisted")).toBe("Your fish is not in what we read");
   });
 });

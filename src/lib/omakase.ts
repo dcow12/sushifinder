@@ -205,8 +205,22 @@ export function pickGroups(picks: AycePick[]): { state: AycePick["state"]; cuts:
     .filter((group) => group.cuts.length > 0);
 }
 
-/** The lowest set price that was read, with the place that charges it. */
+/** The lowest set price that was read and does not leave out a fish from the plate, with the place that charges it. */
 export function lowestOffer(places: AycePlace[]) {
-  const offers = places.flatMap(({ place, packages }) => packages.map((offer) => ({ place, offer })));
+  const offers = places.flatMap(({ place, picks, packages }) =>
+    packages.filter((offer) => !picks.some((pick) => offer.excludes?.includes(pick.cut))).map((offer) => ({ place, picks, offer })),
+  );
   return offers.length ? offers.reduce((best, next) => (next.offer.price < best.offer.price ? next : best)) : null;
+}
+
+/** How much of the plate a place is known to have, to stand next to its price. */
+export function offerCatch(picks: AycePick[]) {
+  const count = (...states: AycePick["state"][]) => picks.filter((pick) => states.includes(pick.state)).length;
+  const all = picks.length;
+  const named = count("included", "listed");
+  const rolls = count("roll");
+  if (named === all) return all === 1 ? "Its menu names your fish" : `Its menu names all ${all} fish`;
+  if (named > 0) return `Its menu names ${named} of ${all} fish`;
+  if (rolls > 0) return rolls === all ? "Your fish only in rolls" : `${rolls} of ${all} fish, only in rolls`;
+  return count("unread") > 0 ? "Not known if it has your fish" : "Your fish is not in what we read";
 }
