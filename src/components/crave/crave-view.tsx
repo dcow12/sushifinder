@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Nigiri } from "@/components/art/nigiri";
+import { OpenNow } from "@/components/places/open-now";
 import { Pick } from "@/components/places/pick";
 import { WhereField } from "@/components/places/where-field";
 import { cuts, getCut } from "@/lib/catalog";
@@ -134,7 +135,8 @@ function ClosestRow({ result, fish, budget }: { result: Nearest; fish: string; b
         </h3>
         <p className="mt-1 text-muted">
           {townOf(place)}
-          {place.distanceMi != null && `, ${place.distanceMi} mi`}. Menu read {formatDate(line.readOn)}
+          {place.distanceMi != null && `, ${place.distanceMi} mi`}
+          <OpenNow hours={place.hours} />. Menu read {formatDate(line.readOn)}
         </p>
         <p className="mt-3 text-lg">{line.name}</p>
         <p className={allMet ? "font-medium" : "text-muted"}>{allMet ? (wishes.length > 1 ? "Everything you asked for" : "On the menu") : off.join(". ")}</p>

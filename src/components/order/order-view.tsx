@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 import { Nigiri } from "@/components/art/nigiri";
+import { OpenNow } from "@/components/places/open-now";
 import { WhereField } from "@/components/places/where-field";
 import { cuts, getCut } from "@/lib/catalog";
 import { formatDate, formatPrice, formatPriceShort, plural } from "@/lib/format";
@@ -140,6 +141,7 @@ function QuoteRow({ quote: { place, items, total, complete, package: offer } }: 
           <p className="mt-1 text-muted">
             {townOf(place)}
             {place.distanceMi != null && `, ${place.distanceMi} mi`}
+            <OpenNow hours={place.hours} />
             {place.menu.readOn && `. Menu read ${formatDate(place.menu.readOn)}`}
           </p>
         </div>
