@@ -102,7 +102,7 @@ export function Contribute({ kind, place, onDone }: { kind: ContributionKind; pl
             inputMode={field.decimal ? "decimal" : undefined}
             placeholder={field.hint}
             autoComplete="off"
-            className="block min-h-11 w-full border-b-2 border-soy bg-transparent text-lg outline-none placeholder:text-example focus:border-glaze"
+            className="block min-h-11 w-full border-b-2 border-soy bg-transparent text-lg outline-none placeholder:text-muted focus:border-glaze"
           />
         </div>
       ))}
