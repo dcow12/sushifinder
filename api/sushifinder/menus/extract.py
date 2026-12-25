@@ -11,14 +11,16 @@ import hashlib
 import io
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 from ..query import normalize
 from ..reader import DraftItem, MenuReader, SourceLine
 from ..reader.fetch import Page
 from ..reader.page import read_page
-from ..real.models import Place, PlaceLine, PlacePackage
-from .ayce import Offer, read_offers, sold_at
+from ..real.models import PackageNote, Place, PlaceLine, PlacePackage
+from .ayce import Offer, read_offers, sashimi_extra, sold_at, weekday_lunch
 
 #: An approximate portion cannot justify an exact per-piece price.
 APPROX_COUNT = re.compile(
@@ -69,6 +71,7 @@ PLATE = re.compile(
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi|\w+ (?:\w+ )?rolls?)\b"
     r"|^\d{1,2} \w+ (?:\w+ )?roll, \d"
     r"|\brolls?, ?\d{1,2} ?(?:pcs?|pieces?)\b"
+    r"|\brolls?, (?:\d{1,2} )?(?:\w+ ){1,4}rolls?\b"
     r"|\(\d{1,2}\).*\(\d{1,2}\)",
     re.I,
 )
@@ -92,6 +95,8 @@ ORDINAL = re.compile(r"^\W{0,3}[A-Z]?\d{1,3}\s*[.):]\s*(?=[^\d\s])")
 #: "R Tuna", "C Eel", "V Cucumber Roll": raw, cooked, vegetable.
 MARK = re.compile(r"^([A-Z])\s+(?=[A-Z][a-z])")
 BARE_NUMBER = re.compile(r"^(\d{1,3})\s+(?=[A-Z])")
+#: A number with a line to itself: the number of the dish below it, or the price of the one above.
+LONE_NUMBER = re.compile(r"^\d{1,3}$")
 PRICE_ONLY = re.compile(r"^\$?\s*\d{1,3}(?:\.\d{1,2})?$")
 GLUED = re.compile(r"^(\$?\d{1,3}(?:\.\d{2})?)(?=[A-Z*])")
 STUCK = re.compile(r"(?<=[A-Za-z)])(\$?\d{1,3}\.\d{2})(?!\d)")
@@ -107,6 +112,8 @@ SUSHI_ONLY = re.compile(r"\bsushi only\b", re.I)
 LOOSE_ENDS = re.compile(
     r"^of\s+|\s+only(?:/\s*sushi only)?$|(?:\s+(?:with|and|or|of|&|topped)|[\s,&])+$", re.I
 )
+#: What an ordering page adds to every heading and dish while the kitchen is closed.
+NOTICE = re.compile(r"\s*\(?\bordering opens at \d{1,2}(?::\d{2})? ?[ap]m\b\)?", re.I)
 DASH = re.compile(r"\s[–—-]\s")
 ROLL = re.compile(r"\b(?:rolls?|maki|futomaki|hosomaki|temaki)\b")
 
@@ -136,10 +143,13 @@ def page_lines(page: Page) -> list[SourceLine]:
     lines = [
         line._replace(text=text)
         for line in _raw_lines(page)
-        for text in _price_first(ORDINAL.sub("", line.text))
+        for text in _price_first(ORDINAL.sub("", NOTICE.sub("", line.text)))
+        if text.strip()
     ]
     if _numbered([line.text for line in lines]):
         lines = [line._replace(text=BARE_NUMBER.sub("", line.text)) for line in lines]
+    if _counts_dishes([int(x.text) for x in lines if LONE_NUMBER.match(x.text)]):
+        lines = [line for line in lines if not LONE_NUMBER.match(line.text)]
     marks = [m.group(1) for line in lines if (m := MARK.match(line.text))]
     if len(marks) >= 12 and len(set(marks)) >= 3:
         lines = [line._replace(text=MARK.sub("", line.text)) for line in lines]
@@ -164,6 +174,12 @@ def _numbered(texts: list[str]) -> bool:
     # Numbers of dishes hardly repeat and leave few gaps. Counts of pieces do the opposite.
     several = len(set(found))
     return several >= 8 and several >= 0.8 * len(found) and max(found) <= 1.5 * several
+
+
+def _counts_dishes(numbers: list[int]) -> bool:
+    """Whether numbers on lines of their own count the dishes: 45, 46, 47. Prices go up and down."""
+    steps = [after - before for before, after in pairwise(numbers)]
+    return len(numbers) >= 12 and sum(1 <= step <= 3 for step in steps) >= 0.7 * len(steps)
 
 
 def _raw_lines(page: Page) -> list[SourceLine]:
@@ -239,8 +255,22 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
     if len(offers) > 1:
         offers.pop(None, None)
     result.packages = list(offers.values())
+    if offers:
+        texts = [(page.url, [line.text for line in lines]) for page, lines in read_pages]
+        weekdays, extra = _note(texts, weekday_lunch), _note(texts, sashimi_extra)
+        for package in result.packages:
+            package.sashimi_extra = extra
+            package.weekdays_only = weekdays if package.meal == "lunch" else None
     result.lines = list(seen.values())
     return result
+
+
+def _note(
+    pages: list[tuple[str, list[str]]], find: Callable[[list[str]], str | None]
+) -> PackageNote | None:
+    """What the first page that says it says. Often another page than the one with the price."""
+    found = ((find(lines), url) for url, lines in pages)
+    return next((PackageNote(text=text, url=url) for text, url in found if text), None)
 
 
 def _refusal(item: DraftItem, menu: bool) -> str | None:

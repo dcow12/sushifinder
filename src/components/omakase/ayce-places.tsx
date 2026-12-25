@@ -7,7 +7,7 @@ import { ClaimSource } from "@/components/places/ordering";
 import { formatDate, formatPriceShort, isStale, plural } from "@/lib/format";
 import { ayceGroups, namePicks, PICK_NOTES, pickGroups, type AyceAnswer, type AyceGroup, type AycePlace } from "@/lib/omakase";
 import { ordering } from "@/lib/ordering";
-import { quote, safeUrl, townOf } from "@/lib/places";
+import { offerLimits, quote, safeUrl, townOf } from "@/lib/places";
 import { useToday } from "@/lib/use-today";
 
 const FIRST = 6;
@@ -95,7 +95,7 @@ function Row({ found: { place, picks, packages } }: { found: AycePlace }) {
             <span className="display tabular text-2xl text-glaze">{formatPriceShort(offer.price)}</span>
             <span className="block text-sm text-muted">
               {offer.name}
-              {offer.timeLimitMinutes != null && `, ${offer.timeLimitMinutes} minutes`}
+              {offerLimits(offer).map((limit) => `, ${limit}`)}
               {offer.excludes?.length ? `, without ${namePicks(offer.excludes.map((cut) => ({ cut })))}` : ""}
             </span>
             <Source url={offer.url} date={offer.readOn} text="Price" />

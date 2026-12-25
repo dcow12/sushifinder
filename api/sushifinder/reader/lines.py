@@ -43,7 +43,10 @@ from .vocabulary import (
     read_preparation,
 )
 
+#: More than a person wants to check at once. A page that lists its lunch, dinner and take-out
+#: menus one after the other is longer, and is read to the end when nobody has to.
 MAX_ITEMS = 150
+MAX_SETTLED = 600
 #: How many lines further down "all you can eat" still explains a package name.
 NEAR = 12
 LOW_SCORE = 0.86
@@ -97,6 +100,9 @@ SIZES = [
         re.I,
     ),
 ]
+#: A line with nothing but how many pieces come with one order.
+COUNTED = re.compile(rf"\W*\d{{1,2}}\s*{COUNT_WORD}\s*(?:per|an|/)\s*order\W*", re.I)
+EXCEPT = re.compile(r"\(\s*except\b[^)]{0,80}\)", re.I)
 EACH = re.compile(r"(?:/\s*|\bper\s+|\ba\s+|\b)(?:each|ea|piece|pc)\b\.?", re.I)
 PRICE = re.compile(
     r"(?<![\w.,/:-])(\$\s?)?(\d{1,3}(?:[.,]\d{1,2})?)(?![\w:%]|[.,]\d|\s*(?:min|%|oz))"
@@ -125,6 +131,8 @@ class _Section:
     columns: list[tuple[Style, int | None]] = field(default_factory=list)
     #: Nigiri and sashimi with their piece counts, when one price stands for either.
     either: list[tuple[Style, int | None]] = field(default_factory=list)
+    #: Fish the heading exempts from its count: "(except ikura)".
+    apart: set[str] = field(default_factory=set)
     #: No dish has followed the last heading yet.
     fresh: bool = False
     #: The lines of the all-you-can-eat package that is being described.
@@ -228,6 +236,7 @@ class MenuReader:
     def __init__(self, ontology: Ontology, settle: bool = False) -> None:
         """With settle, "Toro" is filed as toro of an unknown cut. Otherwise a person is asked."""
         self._plain = {tuple(g.cuts): g.plain for g in ontology.groups if g.plain and settle}
+        self._settle = settle
         names: dict[str, tuple[list[str], str | None]] = {}
         for absent in ontology.absent:
             for alias in absent.aliases:
@@ -256,13 +265,19 @@ class MenuReader:
             following = cleaned[index + 1] if index + 1 < len(cleaned) else None
             # "Regular menu 26" can stand above the words "all you can eat".
             announced = any(index < i <= index + NEAR for i in mentions)
+            if following and normalize(line.text) == "sushi" and COUNTED.fullmatch(following.text):
+                # "Sushi", and under it "2 pcs per order": one heading on two lines.
+                line = line._replace(text=f"{line.text} {following.text}")
+                following = cleaned[index + 1] = following._replace(text="")
+            if not line.text:
+                continue
             if section.package and following:
                 text, rest = rejoin(line.text, following.text)
                 line, following = line._replace(text=text), following._replace(text=rest)
                 cleaned[index + 1] = following
             if not self._package_line(blocks, section, line, announced):
                 self._line(draft, section, line, following, first=index == 0)
-            if len(draft.items) >= MAX_ITEMS:
+            if len(draft.items) >= (MAX_SETTLED if self._settle else MAX_ITEMS):
                 break
         for index, item in enumerate(draft.items):
             item.id = str(index)
@@ -312,11 +327,10 @@ class MenuReader:
                 section.package = current
                 return True
             section.style = kept.style
-        belongs = (
-            is_about_package(text)
-            or (prices and PER_PERSON.search(plain))
-            or (not prices and self._find(plain))
-        )
+        # A person sees the fish in the package. Without one, a dish under "All you can eat" is
+        # only known to be on the menu, so it is read like any other.
+        named = not prices and self._find(plain) and not self._settle
+        belongs = is_about_package(text) or (prices and PER_PERSON.search(plain)) or named
         if not belongs:
             # A dish with its price ends the package. Other words may stand in between.
             section.package = None if prices else current
@@ -408,6 +422,11 @@ class MenuReader:
 
     def _heading(self, section: _Section, text: str, plain: str) -> bool:
         """A line with nothing but section words changes what the next lines mean."""
+        apart: set[str] = set()
+        if exempt := EXCEPT.search(text):
+            apart = {c for _, n in self._find(normalize(exempt[0])) for c in self._names[n][0]}
+            text = EXCEPT.sub(" ", text)
+            plain = normalize(text)
         if self._find(plain):
             return False
         words = re.sub(r"[^a-z0-9 ]", " ", plain)
@@ -443,6 +462,7 @@ class MenuReader:
             return False
         before = (section.style, section.pieces) if section.fresh else None
         section.fresh = True
+        section.apart = apart
         section.sushi = True
         section.seasonal = bool(SEASONAL.search(words))
         section.columns = []
@@ -534,14 +554,20 @@ class MenuReader:
         dish = self._dish(plain, section)
         columns = section.columns if len(prices) > 1 else []
         section.fresh = False
+        exempt = dish.cut in section.apart
         either = (
             []
             if columns or self._style(plain)
-            else [(style, pieces or count) for style, count in section.either[1:]]
+            else [
+                (style, pieces or (None if exempt else count))
+                for style, count in section.either[1:]
+            ]
         )
         for index, price in enumerate(prices or [None]):
             own = self._style(plain)
             style, default_pieces = own or section.style or "nigiri", section.pieces
+            if exempt:
+                default_pieces = None
             if own and own != section.style:  # A roll among nigiri has no count from there.
                 default_pieces = dict(section.either).get(own)
             if index < len(columns) and not self._style(plain):

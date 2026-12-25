@@ -158,6 +158,13 @@ class PlaceLine(Model):
         return self.price / self.pieces if self.price and self.pieces else None
 
 
+class PackageNote(Model):
+    """A limit on a set price, in the menu's own words."""
+
+    text: str
+    url: str
+
+
 class PlacePackage(Model):
     """An all-you-can-eat offer on a restaurant's own menu."""
 
@@ -171,6 +178,10 @@ class PlacePackage(Model):
     #: Cuts the menu names as part of it, and those it rules out.
     includes: list[str] = Field(default_factory=list)
     excludes: list[str] = Field(default_factory=list)
+    #: Set when the menu keeps this price to weekdays. Null when it does not say.
+    weekdays_only: PackageNote | None = None
+    #: Set when sashimi costs more on top. Null when the menu does not say.
+    sashimi_extra: PackageNote | None = None
     menu_text: str
     url: str
     read_on: str
