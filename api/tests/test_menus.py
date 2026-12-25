@@ -16,7 +16,7 @@ from sushifinder.menus.run import add_prices, keep_history
 from sushifinder.ontology import Ontology
 from sushifinder.reader import MenuReader
 from sushifinder.reader.fetch import Page
-from sushifinder.real.models import Place, PlaceMenu
+from sushifinder.real.models import Place, PlaceMenu, PlacePackage
 from sushifinder.store import Store
 
 
@@ -161,6 +161,17 @@ def test_history_keeps_first_dates_and_the_last_good_menu(reader: MenuReader) ->
     assert (kept.lines[0].first_seen, kept.lines[0].read_on) == ("2026-12-01", "2026-12-21")
     down = PlaceMenu(place="test", status="unreachable")
     assert keep_history([down], {"test": old}) == [old]
+
+
+@pytest.mark.parametrize("status", ["unreachable", "scripts", "gone"])
+def test_a_set_price_without_dishes_outlives_an_outage(status: str) -> None:
+    offer = PlacePackage(
+        id="lunch", place="test", name="Lunch AYCE", price=16.99, meal="lunch",
+        menu_text="All you can eat lunch $16.99", url="https://sushi.example",
+        read_on="2026-12-21", first_seen="2026-12-21",
+    )  # fmt: skip
+    old = PlaceMenu(place="test", status="read", read_on="2026-12-21", packages=[offer])
+    assert keep_history([PlaceMenu(place="test", status=status)], {"test": old}) == [old]
 
 
 def test_a_site_that_is_down_keeps_its_last_menu_and_is_picked_for_another_look() -> None:
