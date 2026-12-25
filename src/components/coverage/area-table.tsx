@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { areas, type AreaKind, type Coverage } from "@/lib/coverage";
 import { plural } from "@/lib/format";
 
@@ -16,6 +17,7 @@ export function AreaTable({ coverage }: { coverage: Coverage }) {
   const [all, setAll] = useState(false);
   const found = areas(coverage, kind, state, text);
   const shown = all ? found : found.slice(0, FIRST);
+  const body = useRef<HTMLTableSectionElement>(null);
 
   return (
     <div>
@@ -66,7 +68,7 @@ export function AreaTable({ coverage }: { coverage: Coverage }) {
             <th scope="col" className="py-2 pl-4 text-right font-normal">Other Japanese</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {shown.map((area) => (
             <tr key={`${area.state}${area.name}`} className="border-t border-line">
               <th scope="row" className="py-2.5 font-normal">
@@ -82,7 +84,15 @@ export function AreaTable({ coverage }: { coverage: Coverage }) {
         </tbody>
       </table>
       {found.length > shown.length && (
-        <button type="button" className="chip mt-5 min-h-11" onClick={() => setAll(true)}>
+        <button
+          type="button"
+          className="chip mt-5 min-h-11"
+          onClick={() => {
+            // The button goes once everything shows, so reading carries on at the first new row.
+            flushSync(() => setAll(true));
+            body.current?.rows[FIRST]?.querySelector("a")?.focus();
+          }}
+        >
           Show all {found.length}
         </button>
       )}
