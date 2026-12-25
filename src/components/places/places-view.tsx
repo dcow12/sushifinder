@@ -27,6 +27,7 @@ import type { Mode, Sort, Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useSpot } from "@/lib/use-spot";
 import { visitorApi } from "@/lib/visitor";
+import { OpenNow } from "./open-now";
 import { PlaceMap, PointPreview } from "./place-map";
 import { PlaceRow } from "./place-row";
 import { UnreadList } from "./unread-list";
@@ -401,6 +402,7 @@ export function PlacesView() {
                     ]
                       .filter(Boolean)
                       .join(", ")}
+                    {chosenResult && <OpenNow hours={chosenResult.place.hours} />}
                   </p>
                   <OrderingLine formats={chosenPoint.formats} className="mt-1" />
                 </PointPreview>
