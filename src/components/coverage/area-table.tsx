@@ -46,10 +46,12 @@ export function AreaTable({ coverage }: { coverage: Coverage }) {
         </div>
         <div className="min-w-48 flex-1">
           <label htmlFor={id} className="text-sm text-muted">
-            Name
+            {kind === "counties" ? "Find a county or independent city" : "Find a city"}
           </label>
           <input
             id={id}
+            type="search"
+            enterKeyHint="search"
             value={text}
             autoComplete="off"
             onChange={(event) => setText(event.target.value)}
