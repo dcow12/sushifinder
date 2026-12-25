@@ -111,6 +111,8 @@ SUSHI_ONLY = re.compile(r"\bsushi only\b", re.I)
 LOOSE_ENDS = re.compile(
     r"^of\s+|\s+only(?:/\s*sushi only)?$|(?:\s+(?:with|and|or|of|&|topped)|[\s,&])+$", re.I
 )
+#: What an ordering page adds to every heading and dish while the kitchen is closed.
+NOTICE = re.compile(r"\s*\(?\bordering opens at \d{1,2}(?::\d{2})? ?[ap]m\b\)?", re.I)
 DASH = re.compile(r"\s[–—-]\s")
 ROLL = re.compile(r"\b(?:rolls?|maki|futomaki|hosomaki|temaki)\b")
 
@@ -140,7 +142,8 @@ def page_lines(page: Page) -> list[SourceLine]:
     lines = [
         line._replace(text=text)
         for line in _raw_lines(page)
-        for text in _price_first(ORDINAL.sub("", line.text))
+        for text in _price_first(ORDINAL.sub("", NOTICE.sub("", line.text)))
+        if text.strip()
     ]
     if _numbered([line.text for line in lines]):
         lines = [line._replace(text=BARE_NUMBER.sub("", line.text)) for line in lines]

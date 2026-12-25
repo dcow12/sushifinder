@@ -357,6 +357,31 @@ def test_a_counted_sushi_heading_means_nigiri(reader: MenuReader) -> None:
     assert found(reader, "Sushi\nEel $6.50\nSalmon $5.75") == []
 
 
+def test_a_count_on_the_line_under_sushi_belongs_to_the_heading(reader: MenuReader) -> None:
+    kitchen = "Hibachi\nHibachi Shrimp 15.95\nTeriyaki Salmon 15.95"
+    menu = f"{kitchen}\nSushi\n2pcs per Order\nSalmon 5.00\nRed Snapper 4.50\nRolls\nEel Roll 6.50"
+    assert found(reader, menu) == [
+        ("salmon", "nigiri", 5.0, 2),
+        ("tai", "nigiri", 4.5, 2),
+        ("unagi", "roll", 6.5, None),
+    ]
+
+
+def test_an_ordering_page_notice_does_not_hide_the_counts(reader: MenuReader) -> None:
+    notice = "Ordering opens at 11:00 AM"
+    menu = f"Sushi and Sashimi({notice})\n(Sushi 2 pcs per order, sashimi 3 pcs per order) "
+    menu += (
+        f"(Except Ikura 2 pcs per order)\nSalmon (Sake)\n$6.50\n{notice}\nSalmon Roe (Ikura)\n$7.95"
+    )
+    assert found(reader, menu) == [
+        ("salmon", "nigiri", 6.5, 2),
+        ("salmon", "sashimi", 6.5, 3),
+        # The menu makes an exception for it, so the count above is not its count.
+        ("ikura", "nigiri", 7.95, None),
+        ("ikura", "sashimi", 7.95, None),
+    ]
+
+
 def test_the_text_after_a_dash_describes_the_dish(reader: MenuReader) -> None:
     menu = "Nigiri (2 pcs)\nHamachi – yellowtail from southern Japan $8.95\n"
     menu += "Unagi – broiled eel over rice with sauce $19.95"
