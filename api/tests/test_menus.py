@@ -332,6 +332,21 @@ def test_a_take_out_list_after_two_long_menus_is_still_read(reader: MenuReader) 
     assert lines[-1].price == 13.0
 
 
+def test_a_number_above_a_dish_is_not_the_price_of_the_one_before(reader: MenuReader) -> None:
+    fish = ["Salmon", "Tuna", "Eel", "Shrimp", "Squid", "Octopus", "Yellowtail", "Mackerel"]
+    # Each section starts with how many dishes it has, so the count is not without breaks.
+    counted = "\n".join(f"{45 + i}\n{name}" for i, name in enumerate(fish))
+    rolls = "\n".join(f"{53 + i}\n{name} Roll" for i, name in enumerate(fish))
+    lines = read(reader, f"Nigiri\n8\n{counted}\nClassic Rolls\n8\n{rolls}").lines
+    assert len(lines) == 16
+    assert {line.price for line in lines} == {None}
+    # Whole dollars under each dish are prices, also when a few of them go up by one.
+    prices = [5, 6, 7, 5, 9, 8, 6, 7, 5, 6, 12, 4]
+    names = [*fish, "Scallop", "Salmon Roe", "Sea Urchin", "Tamago"]
+    text = "\n".join(f"{name}\n{price}" for name, price in zip(names, prices, strict=True))
+    assert [line.price for line in read(reader, f"Nigiri\n{text}").lines] == prices
+
+
 def test_a_counted_sushi_heading_means_nigiri(reader: MenuReader) -> None:
     menu = "Sushi (2 Pieces Per Order)\nEel Sushi $6.50\nSalmon $5.75"
     assert found(reader, menu) == [

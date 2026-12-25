@@ -12,6 +12,7 @@ import io
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 from ..query import normalize
 from ..reader import DraftItem, MenuReader, SourceLine
@@ -93,6 +94,8 @@ ORDINAL = re.compile(r"^\W{0,3}[A-Z]?\d{1,3}\s*[.):]\s*(?=[^\d\s])")
 #: "R Tuna", "C Eel", "V Cucumber Roll": raw, cooked, vegetable.
 MARK = re.compile(r"^([A-Z])\s+(?=[A-Z][a-z])")
 BARE_NUMBER = re.compile(r"^(\d{1,3})\s+(?=[A-Z])")
+#: A number with a line to itself: the number of the dish below it, or the price of the one above.
+LONE_NUMBER = re.compile(r"^\d{1,3}$")
 PRICE_ONLY = re.compile(r"^\$?\s*\d{1,3}(?:\.\d{1,2})?$")
 GLUED = re.compile(r"^(\$?\d{1,3}(?:\.\d{2})?)(?=[A-Z*])")
 STUCK = re.compile(r"(?<=[A-Za-z)])(\$?\d{1,3}\.\d{2})(?!\d)")
@@ -141,6 +144,8 @@ def page_lines(page: Page) -> list[SourceLine]:
     ]
     if _numbered([line.text for line in lines]):
         lines = [line._replace(text=BARE_NUMBER.sub("", line.text)) for line in lines]
+    if _counts_dishes([int(x.text) for x in lines if LONE_NUMBER.match(x.text)]):
+        lines = [line for line in lines if not LONE_NUMBER.match(line.text)]
     marks = [m.group(1) for line in lines if (m := MARK.match(line.text))]
     if len(marks) >= 12 and len(set(marks)) >= 3:
         lines = [line._replace(text=MARK.sub("", line.text)) for line in lines]
@@ -165,6 +170,12 @@ def _numbered(texts: list[str]) -> bool:
     # Numbers of dishes hardly repeat and leave few gaps. Counts of pieces do the opposite.
     several = len(set(found))
     return several >= 8 and several >= 0.8 * len(found) and max(found) <= 1.5 * several
+
+
+def _counts_dishes(numbers: list[int]) -> bool:
+    """Whether numbers on lines of their own count the dishes: 45, 46, 47. Prices go up and down."""
+    steps = [after - before for before, after in pairwise(numbers)]
+    return len(numbers) >= 12 and sum(1 <= step <= 3 for step in steps) >= 0.7 * len(steps)
 
 
 def _raw_lines(page: Page) -> list[SourceLine]:
