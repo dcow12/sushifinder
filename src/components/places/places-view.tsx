@@ -312,7 +312,7 @@ export function PlacesView() {
       <div className={`mt-10 grid gap-12 md:mt-12 ${onMap ? "lg:grid-cols-[minmax(22rem,2fr)_3fr] lg:gap-8" : "lg:grid-cols-[16rem_1fr] lg:gap-16"}`}>
         {!onMap && (panel || <div className="max-lg:hidden" />)}
 
-        <section aria-label="Results" className={onMap ? "min-w-0 max-lg:order-2" : "min-w-0"}>
+        <section aria-label="Results" aria-busy={loading || fetching} className={onMap ? "min-w-0 max-lg:order-2" : "min-w-0"}>
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-soy pb-4">
             <div aria-live="polite" className="max-w-2xl wrap-anywhere">
               {data ? <Summary data={data} browsing={browsing} loading={loading} /> : <p className="text-xl font-light">{offline || error ? "No results" : "Reading the menus"}</p>}
