@@ -43,7 +43,10 @@ from .vocabulary import (
     read_preparation,
 )
 
+#: More than a person wants to check at once. A page that lists its lunch, dinner and take-out
+#: menus one after the other is longer, and is read to the end when nobody has to.
 MAX_ITEMS = 150
+MAX_SETTLED = 600
 #: How many lines further down "all you can eat" still explains a package name.
 NEAR = 12
 LOW_SCORE = 0.86
@@ -228,6 +231,7 @@ class MenuReader:
     def __init__(self, ontology: Ontology, settle: bool = False) -> None:
         """With settle, "Toro" is filed as toro of an unknown cut. Otherwise a person is asked."""
         self._plain = {tuple(g.cuts): g.plain for g in ontology.groups if g.plain and settle}
+        self._settle = settle
         names: dict[str, tuple[list[str], str | None]] = {}
         for absent in ontology.absent:
             for alias in absent.aliases:
@@ -262,7 +266,7 @@ class MenuReader:
                 cleaned[index + 1] = following
             if not self._package_line(blocks, section, line, announced):
                 self._line(draft, section, line, following, first=index == 0)
-            if len(draft.items) >= MAX_ITEMS:
+            if len(draft.items) >= (MAX_SETTLED if self._settle else MAX_ITEMS):
                 break
         for index, item in enumerate(draft.items):
             item.id = str(index)

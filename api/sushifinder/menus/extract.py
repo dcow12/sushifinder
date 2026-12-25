@@ -69,6 +69,7 @@ PLATE = re.compile(
     r"\b\d{1,2} ?(?:pcs?|pieces?|nigiri|sashimi|\w+ (?:\w+ )?rolls?)\b"
     r"|^\d{1,2} \w+ (?:\w+ )?roll, \d"
     r"|\brolls?, ?\d{1,2} ?(?:pcs?|pieces?)\b"
+    r"|\brolls?, (?:\d{1,2} )?(?:\w+ ){1,4}rolls?\b"
     r"|\(\d{1,2}\).*\(\d{1,2}\)",
     re.I,
 )
