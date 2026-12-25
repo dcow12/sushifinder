@@ -72,7 +72,7 @@ export function CraveView() {
 
           <div className="mt-8 flex gap-10">
             <Pick label="Most for a piece" value={params.get("budget") ?? ""} none="Any price" options={PRICES.map((price) => [price, `$${price}`])} onPick={(budget) => go({ budget })} />
-            <Pick label="Distance" value={placed ? (params.get("mi") ?? "10") : ""} disabled={!placed} none={placed ? "10 miles" : near ? "Whole area" : "Any"} options={MILES.map((mi) => [mi, `${mi} miles`])} onPick={(mi) => go({ mi })} />
+            <Pick label="Distance" value={placed ? (params.get("mi") ?? "10") : ""} disabled={!placed} why={near ? "The whole area is searched" : "Name a town to set one"} none={placed ? "10 miles" : near ? "Whole area" : "Any"} options={MILES.map((mi) => [mi, `${mi} miles`])} onPick={(mi) => go({ mi })} />
           </div>
           <div className="mt-8">
             <WhereField near={near ?? ""} label={data?.where?.label ?? null} located={spot !== null && !near} onNear={(value) => go({ near: value })} />

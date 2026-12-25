@@ -131,7 +131,7 @@ export function WatchView() {
         <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-[1fr_auto_auto] sm:items-end">
           {/* Only a named place is saved. Where the visitor is stays in the browser. */}
           <WhereField near={params.near ?? ""} label={today.data?.where?.label ?? null} located={false} onNear={(near) => change({ near, mi: near ? (params.mi ?? "10") : null })} named />
-          <Pick label="Distance" value={area ? "" : (params.mi ?? "")} disabled={!params.near || area} none={area ? "Whole area" : "Any"} options={MILES.map((mi) => [mi, `${mi} miles`])} onPick={(mi) => change({ mi })} />
+          <Pick label="Distance" value={area ? "" : (params.mi ?? "")} disabled={!params.near || area} why={area ? "The whole area is watched" : "Name a town to set one"} none={area ? "Whole area" : "Any"} options={MILES.map((mi) => [mi, `${mi} miles`])} onPick={(mi) => change({ mi })} />
           <Pick label="Most for a piece" value={params.pc ?? ""} none="Any price" options={PRICES.map((pc) => [pc, `$${pc}`])} onPick={(pc) => change({ pc })} />
         </div>
         <p role="status" className="mt-4 font-medium text-akami empty:hidden">
