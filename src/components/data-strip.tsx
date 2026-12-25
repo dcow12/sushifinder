@@ -21,7 +21,6 @@ export function DataStrip() {
 
 function Text() {
   const path = usePathname();
-  if (path === "/ayce/optimizer") return "The tool runs on sample menus. The list of real restaurants below it is marked";
   const real = REAL.some((start) => path === start || path.startsWith(`${start}/`));
   if (real) return REAL_TEXT;
   if (path === "/roadmap") return "Working features and next steps; demos are marked";

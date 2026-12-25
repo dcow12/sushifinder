@@ -1,14 +1,19 @@
 import Link from "next/link";
 
-const TABS = [
+const REAL = [
   { href: "/ayce", label: "Check an order" },
-  { href: "/ayce/optimizer", label: "Find the best package" },
+  { href: "/ayce/optimizer", label: "Find what pays off" },
+];
+const SAMPLE = [
+  { href: "/demo/ayce", label: "Check a sample order" },
+  { href: "/demo/ayce/optimizer", label: "Find the best sample package" },
 ];
 
-export function AyceTabs({ current }: { current: "/ayce" | "/ayce/optimizer" }) {
+/** The two tools. The sample pages only lead to each other, so real and invented prices stay apart. */
+export function AyceTabs({ current }: { current: string }) {
   return (
     <nav aria-label="AYCE tools" className="mb-10 flex flex-wrap gap-2">
-      {TABS.map((tab) => (
+      {(current.startsWith("/demo/") ? SAMPLE : REAL).map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
