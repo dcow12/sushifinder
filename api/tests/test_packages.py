@@ -324,3 +324,21 @@ def test_odd_text_does_not_keep_the_reader_busy(reader: MenuReader, piece: str) 
     started = time.perf_counter()
     reader.read(SourceLine(text) for text in ["AYCE 30", *[line] * 130])
     assert time.perf_counter() - started < 3
+
+
+def test_real_allowances_require_individual_proof(reader):
+    proof = reader.allowances("AYCE $39 / Unlimited salmon / Otoro limit 2 pieces per person")
+    assert proof["salmon"].state == "unlimited"
+    assert proof["otoro"].limit == 2
+    for text in (
+        "Unlimited sushi",
+        "Salmon 2 pcs",
+        "Unlimited salmon, 2 per round",
+        "Unlimited salmon +$5",
+        "Unlimited salmon, limit 2",
+        "Unlimited salmon, salmon limit 2 pieces per person",
+        "Salmon and otoro 4 pieces per person",
+        "90 minute limit",
+        "Unlimited salmon, no salmon",
+    ):
+        assert reader.allowances(text) == {}

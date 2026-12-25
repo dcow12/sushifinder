@@ -99,6 +99,7 @@ class ParsedQuery:
     unknown: list[str] = field(default_factory=list)
     #: The normalized query without the parts that rule something out.
     positive: str = ""
+    unlimited: bool = False
 
 
 def _spelled(match: re.Match[str]) -> str:
@@ -210,6 +211,9 @@ class QueryReader:
         if distance := take(DISTANCE):
             filters["max_distance"] = float(distance[1])
 
+        unlimited = re.search(
+            r"\b(?:unlimited|bottomless|endless)\b(?!\s+(?:time|minutes|hours)\b)", text
+        )
         is_ayce = AYCE_WORDS.search(text) is not None
         if is_ayce:
             filters["mode"] = "ayce"
@@ -286,6 +290,7 @@ class QueryReader:
             + unreadable
         )
         return ParsedQuery(
+            unlimited=bool(unlimited),
             terms=found,
             cuts=direct,
             related=related,

@@ -254,6 +254,9 @@ class MenuReader:
         self._packages = PackageReader(self._find, self._names)
         self._fuzzy = [n for n, (cuts, _) in names.items() if len(n) >= 5 and cuts]
 
+    def allowances(self, text: str):
+        return self._packages.allowances(text)
+
     def read(self, lines: Iterable[SourceLine]) -> Draft:
         draft = Draft()
         section = _Section()

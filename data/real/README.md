@@ -60,3 +60,29 @@ Menu entries and price observations use the fetch date of their own source page,
 not the homepage's date or the day an offline parser runs. New raw-cache metadata
 persists `fetchedOn`; legacy cache records fall back to their metadata file date.
 Copying or touching new cache metadata does not renew its observation date.
+
+## AYCE evidence review
+
+From the repository root, with the API installed locally, regenerate the queue safely.
+
+```sh
+api/.venv/bin/python -m sushifinder.real.audit --review --as-of 2026-12-25 > data/real/ayce-review.tmp && mv data/real/ayce-review.tmp data/real/ayce-review.json
+```
+
+Omit `--review` for the usual inventory. Use `--folder` to check a staging import.
+Exit 0 allows unresolved evidence, 1 indicates integrity errors and 2 means
+unreadable input or bad arguments. Only replace the snapshot after success.
+
+Each active open sushi branch appears at most once. Counts by reason overlap.
+Evidence paths start at the restaurant object. A null axis means no evidence.
+Missing axes are checked independently, including on plate-only listings.
+Opposing claims with uncertain scope or dates require review. A check date
+alone does not establish when an offer ended. Inactive anomalies are separate.
+
+Real package `includes` records membership only. Optional `allowances` uses
+included cut IDs as keys, for example
+`{"salmon":{"state":"unlimited","excerpt":"Unlimited salmon"}}`.
+A capped entry requires a positive integer `limit` for the whole meal per person.
+Use the package URL, text and dates for provenance. Never infer unlimited
+service from a missing cap, serving size or time limit. Verify the exact branch
+and service restrictions before changing a claim.

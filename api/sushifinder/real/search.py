@@ -121,7 +121,11 @@ class PlaceSearchService:
         matched = {r.place.id for r in results}
         rest = [c for c in cards if c.id not in matched and c.level == "sushi"]
         answerable = craving.browsing or any(m != "related" for m in craving.matches.values())
-        unread = [c for c in rest if c.menu.status != "read"] if answerable else []
+        unread = (
+            [c for c in rest if c.menu.status != "read"]
+            if answerable and not craving.strict
+            else []
+        )
         if craving.browsing:
             # All-you-can-eat places whose price nobody has read may still fit, and so may
             # those that only go by the name. One that says it stopped does not.
@@ -211,7 +215,7 @@ class PlaceSearchService:
     ) -> list[PlaceResult]:
         matches = craving.matches
         lines = self._data.lines(matches) if matches else {}
-        package_only = filters.mode == "ayce"
+        package_only = craving.strict or filters.mode == "ayce"
         packages = self._packages(cards.values()) if filters.mode != "alacarte" else {}
         parts = self._parts(craving) if all_of else []
         results = []
@@ -228,13 +232,39 @@ class PlaceSearchService:
                 and not (filters.mode == "alacarte" and _only_in_package(card, line))
             ]
             named = {line.cut for line in fit}
-            if len(parts) > 1 and not all(named & part for part in parts):
+            if not craving.strict and len(parts) > 1 and not all(named & part for part in parts):
                 continue
             asked = {cut for cut, match in matches.items() if match in ("direct", "meaning")}
             affordable = _affordable(known, filters)
             if filters.mode == "both" and filters.max_ayce_price is not None and not affordable:
                 continue
             offers = [p for p in affordable if asked.intersection(p.includes)]
+            if craving.strict:
+                # A line can substantiate a requested style, never a quantity.
+                if filters.style or preparation or filters.max_piece_price is not None:
+                    asked &= named
+                else:
+                    asked = {c for c in asked if craving.allows(self._ontology.by_id[c], None)}
+                proven = []
+                for offer in offers:
+                    cuts = [
+                        c
+                        for c, proof in offer.allowances.items()
+                        if c in asked and proof.state == "unlimited"
+                    ]
+                    if cuts and all(part.intersection(cuts) for part in parts):
+                        proven.append(
+                            offer.model_copy(
+                                update={
+                                    "includes": cuts,
+                                    "allowances": {c: offer.allowances[c] for c in cuts},
+                                }
+                            )
+                        )
+                if not proven:
+                    continue
+                offers = proven
+                fit = []
             inferred = False
             if not offers and named & asked:
                 # The package names no fish, but the menu it is sold with does.
@@ -257,13 +287,17 @@ class PlaceSearchService:
             best: Match = min(ranks, key=lambda m: RANK[m])
             fit = [line for line in fit if (matches[line.cut] == "related") == (best == "related")]
             fit.sort(key=lambda x: (RANK[matches[x.cut]], x.style == "roll", _cost(x), x.name))
+            reason = craving.reasons.get(fit[0].cut) if fit else None
+            if craving.strict:
+                first = next(c for p in offers for c in p.includes if matches[c] == best)
+                reason = craving.reasons.get(first)
             counted = [] if package_only else fit
             prices = [p for line in counted if (p := line.per_piece) is not None]
             results.append(
                 PlaceResult(
                     place=card,
                     match=best,
-                    reason=craving.reasons.get(fit[0].cut) if fit else None,
+                    reason=reason,
                     lines=fit[:most],
                     packages=offers,
                     inferred=inferred,

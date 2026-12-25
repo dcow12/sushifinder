@@ -250,7 +250,7 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
                 seen[key] = line
         read = read_offers([line.text for line in lines], place.name, place.city, towns)
         for offer in read.found:
-            offers.setdefault(offer.meal, _package(place.id, offer, page.url, read_on))
+            offers.setdefault(offer.meal, _package(place.id, offer, page.url, read_on, reader))
         result.doubts += [Doubt(text, "AYCE", why, page.url) for text, why in read.unsure[:2]]
     if len(offers) > 1:
         offers.pop(None, None)
@@ -371,7 +371,8 @@ def _line(place: str, item: DraftItem, url: str, today: str) -> PlaceLine:
     )
 
 
-def _package(place: str, offer: Offer, url: str, today: str) -> PlacePackage:
+def _package(place: str, offer: Offer, url: str, today: str, reader: MenuReader) -> PlacePackage:
+    proof = reader.allowances(offer.text)
     return PlacePackage(
         id=line_id(place, "package", offer.meal or ""),
         place=place,
@@ -379,6 +380,8 @@ def _package(place: str, offer: Offer, url: str, today: str) -> PlacePackage:
         price=offer.price,
         time_limit_minutes=offer.minutes,
         meal=offer.meal,
+        includes=list(proof),
+        allowances=proof,
         menu_text=offer.text,
         url=url,
         read_on=today,

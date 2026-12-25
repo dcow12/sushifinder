@@ -19,6 +19,7 @@ export interface CravingTerm {
 }
 
 export interface ParsedQuery {
+  unlimited?: boolean;
   terms: CravingTerm[];
   /** Cuts that answer the craving directly. */
   cuts: CutId[];
@@ -210,6 +211,7 @@ export function parseQuery(input: string): ParsedQuery {
   );
   if (distance) filters.maxDistance = Number(distance[1]);
 
+  const unlimited = /\b(?:unlimited|bottomless|endless)\b(?!\s+(?:time|minutes|hours)\b)/.test(text);
   const isAyce = AYCE_WORDS.test(text);
   if (isAyce) {
     filters.mode = "ayce";
@@ -303,5 +305,5 @@ export function parseQuery(input: string): ParsedQuery {
     ...unreadable,
   ]);
 
-  return { terms, cuts: direct, related, excluded: unique(excluded), absent, filters, unknown, corrected };
+  return { unlimited, terms, cuts: direct, related, excluded: unique(excluded), absent, filters, unknown, corrected };
 }

@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from ..query import normalize
+from ..real.models import Allowance
 from ..schemas import Style, TierInclusion, TierRules
 from .draft import DraftItem, DraftTier, SourceLine, extend
 
@@ -220,6 +221,47 @@ class PackageReader:
         self._find = find
         #: The cuts behind a name, or what it is when the craving map leaves it out.
         self._names = names
+
+    def allowances(self, text: str) -> dict[str, Allowance]:
+        """Accept complete, individually scoped clauses on a single priced offer."""
+        if (
+            len(text) >= 300
+            or "…" in text
+            or text.count("$") > 1
+            or re.search(
+                r"\b(?:round|order|extra|except|excluding|excluded|surcharge|additional|not|no)\b|\+",
+                text,
+                re.I,
+            )
+        ):
+            return {}
+        result = {}
+        for clause in re.split(r"[,;:\n]| / |(?<!\d)\.\s+", text):
+            clause = clause.strip(" .")
+            match = re.fullmatch(
+                r"(?:unlimited (.+)|(.+?) unlimited|(.+?) (?:limit )?"
+                r"([1-9]\d?) (?:pcs?|pieces?) per person)",
+                clause,
+                re.I,
+            )
+            if not match:
+                if re.search(
+                    r"\b(?:limit|maximum|shared|total|pcs?|pieces?|up to)\b", clause, re.I
+                ):
+                    return {}
+                continue
+            name = normalize(match[1] or match[2] or match[3])
+            cuts, _ = self._names.get(name, ([], None))
+            if len(cuts) != 1:
+                continue
+            if cuts[0] in result or len(re.findall(rf"\b{re.escape(name)}\b", normalize(text))) > 1:
+                return {}
+            result[cuts[0]] = Allowance(
+                state="capped" if match[4] else "unlimited",
+                limit=int(match[4]) if match[4] else None,
+                excerpt=clause,
+            )
+        return result
 
     def read(
         self, blocks: list[Block], items: list[DraftItem]

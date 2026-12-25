@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from ..schemas import Match, Model, Style
 
@@ -165,6 +165,25 @@ class PackageNote(Model):
     url: str
 
 
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON key")
+    return result
+
+
+class Allowance(Model, extra="forbid"):
+    state: Literal["capped", "unlimited"]
+    excerpt: str = Field(pattern=r"\S")
+    limit: int | None = Field(default=None, strict=True, gt=0)
+
+    @model_validator(mode="after")
+    def consistent(self):
+        if (self.state == "capped") != (self.limit is not None):
+            raise ValueError("Only capped fish require a total per person")
+        return self
+
+
 class PlacePackage(Model):
     """An all-you-can-eat offer on a restaurant's own menu."""
 
@@ -178,6 +197,8 @@ class PlacePackage(Model):
     #: Cuts the menu names as part of it, and those it rules out.
     includes: list[str] = Field(default_factory=list)
     excludes: list[str] = Field(default_factory=list)
+    allowances: dict[str, Allowance] = Field(default_factory=dict)
+
     #: Set when the menu keeps this price to weekdays. Null when it does not say.
     weekdays_only: PackageNote | None = None
     #: Set when sashimi costs more on top. Null when the menu does not say.
@@ -187,6 +208,17 @@ class PlacePackage(Model):
     read_on: str
     first_seen: str
     certainty: Certainty = "machine"
+
+    @model_validator(mode="after")
+    def coverage(self):
+        cuts = self.includes + self.excludes
+        if len(set(cuts)) != len(cuts) or set(self.allowances).difference(self.includes):
+            raise ValueError("Each allowance needs one unambiguous inclusion")
+        if self.allowances and not all(
+            s.strip() for s in (self.url, self.menu_text, self.read_on, self.first_seen)
+        ):
+            raise ValueError("Missing package provenance")
+        return self
 
 
 class PlaceMenu(Model):

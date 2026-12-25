@@ -51,11 +51,12 @@ export interface SearchResponse {
   exclusions: Exclusion[];
 }
 
-type Craving = Pick<ParsedQuery, "cuts" | "related" | "excluded" | "absent" | "unknown" | "filters">;
+type Craving = Pick<ParsedQuery, "unlimited" | "cuts" | "related" | "excluded" | "absent" | "unknown" | "filters">;
 
 const MATCH_RANK = { direct: 0, browse: 0, meaning: 1, related: 2 };
 
 export function search(craving: Craving, filters: Filters): SearchResponse {
+  const strict = craving.unlimited && craving.cuts.length > 0;
   const direct = new Set(craving.cuts);
   const related = new Set(craving.related);
   const excluded = new Set(craving.excluded);
@@ -76,7 +77,7 @@ export function search(craving: Craving, filters: Filters): SearchResponse {
 
   const results: SearchResult[] = [];
 
-  if (filters.mode !== "ayce") {
+  if (!strict && filters.mode !== "ayce") {
     for (const item of items) {
       const match = matchOf(item.cut);
       const restaurant = getRestaurant(item.restaurantId);
@@ -107,7 +108,7 @@ export function search(craving: Craving, filters: Filters): SearchResponse {
       if (filters.style && !tier.styles.includes(filters.style)) continue;
       if (filters.maxAycePrice !== null && tier.price > filters.maxAycePrice) continue;
 
-      const wanted = tier.includes.filter((i) => matchOf(i.cut) !== null);
+      const wanted = tier.includes.filter((i) => strict ? i.limit == null && matchOf(i.cut) === "direct" : matchOf(i.cut) !== null);
       const answers = wanted.filter((i) => matchOf(i.cut) !== "related");
       const inclusions = (answers.length ? answers : wanted).sort(
         (a, b) => Number(a.limit != null) - Number(b.limit != null),
