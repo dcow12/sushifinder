@@ -22,7 +22,8 @@ describe("search", () => {
 
   it("answers the unlimited bluefin sentence with packages only", () => {
     const { results } = run("Find unlimited bluefin tuna within 20 miles for under $70.");
-    expect(results.length).toBeGreaterThan(0);
+    expect(results.map(r => r.id)).toContain("c-premium");
+    expect(results.map(r => r.id)).not.toContain("e-all");
     for (const r of results) {
       expect(r.kind).toBe("ayce");
       expect(r.restaurant.distanceMi).toBeLessThanOrEqual(20);
@@ -133,4 +134,25 @@ describe("search params", () => {
   it("ignores values that make no sense", () => {
     expect(read("q=uni&mi=-4&pc=abc&mode=x&style=y&sort=z").filters).toEqual(DEFAULT_FILTERS);
   });
+});
+
+it("keeps only proven answers under every sort", () => {
+  for (const sort of ["match", "price", "distance"] as const) {
+    for (const word of ["UNLIMITED", "Bottomless", "endless"]) {
+      const { results } = run(`${word}, bluefin!`, { sort });
+      expect(results.filter(r => r.id === "h-reserve")).toMatchObject([
+        { inclusions: [{ cut: "akami" }] },
+      ]);
+      expect(run(`${word} otoro`).results.some(r => r.id === "h-reserve")).toBe(false);
+    }
+  }
+  expect(run("bluefin AYCE").results.some(r => r.id === "e-all")).toBe(true);
+  expect(run("unlimited bluefin", { mode: "alacarte" }).results).toEqual([]);
+});
+
+it("distinguishes time from fish quantity and honors exclusions", () => {
+  expect(parseQuery("ENDLESS! bluefin").unlimited).toBe(true);
+  expect(parseQuery("unlimited time AYCE bluefin").unlimited).toBe(false);
+  expect(run("unlimited bluefin under $1").results).toEqual([]);
+  expect(run("unlimited bluefin without akami").results.map(r => r.id)).not.toContain("h-reserve");
 });

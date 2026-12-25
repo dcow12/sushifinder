@@ -26,6 +26,7 @@ from .models import (
     PlaceMenu,
     PlacePackage,
     PricePoint,
+    unique_object,
 )
 
 FILES = ("places.jsonl", "menus.jsonl", "prices.jsonl", FORMATS)
@@ -48,7 +49,10 @@ class RealData:
         if self._store.meta("real") == version:
             return False
         places = [Place.model_validate_json(row) for row in texts["places.jsonl"].splitlines()]
-        menus = [PlaceMenu.model_validate_json(row) for row in texts["menus.jsonl"].splitlines()]
+        menus = [
+            PlaceMenu.model_validate(json.loads(row, object_pairs_hook=unique_object))
+            for row in texts["menus.jsonl"].splitlines()
+        ]
         prices = [PricePoint.model_validate_json(row) for row in texts["prices.jsonl"].splitlines()]
         formats = [Formats.model_validate_json(row) for row in texts[FORMATS].splitlines()]
         self.replace(places, menus, prices, formats)
@@ -188,7 +192,10 @@ class RealData:
 
     def cuts_on_menus(self) -> set[str]:
         with self._store.transaction() as db:
-            return {r["cut"] for r in db.execute("SELECT DISTINCT cut FROM place_lines")}
+            cuts = {r["cut"] for r in db.execute("SELECT DISTINCT cut FROM place_lines")}
+            for row in db.execute("SELECT data FROM place_packages"):
+                cuts.update(_data(row).get("includes", []))
+            return cuts
 
     def lines(
         self, cuts: Iterable[str] | None = None, places: Iterable[str] | None = None

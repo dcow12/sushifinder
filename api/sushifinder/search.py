@@ -41,6 +41,10 @@ class Craving:
     #: No fish was named, so everything answers.
     browsing: bool
 
+    @property
+    def strict(self) -> bool:
+        return self.parsed.unlimited and not self.browsing and bool(self.matches)
+
     def allows(self, cut: Cut, preparation: str | None) -> bool:
         """Whether a menu line meets constraints such as "nothing raw"."""
         return self.found is None or self.found.facets.allows_line(cut, preparation)
@@ -95,7 +99,7 @@ class SearchService:
         wanted = allowed if browsing else list(matches)
         match_of = (lambda cut: "browse") if browsing else (lambda cut: matches[cut])
 
-        if filters.mode != "ayce":
+        if not craving.strict and filters.mode != "ayce":
             for item in self._store.items(
                 cuts=wanted,
                 restaurant_ids=list(nearby),
@@ -129,7 +133,7 @@ class SearchService:
                 for cut, match in matches.items()
                 if not found or found.facets.allows(self._ontology.by_id[cut])
             }
-            self._add_packages(response, filters, nearby, usual, reasons, browsing)
+            self._add_packages(response, filters, nearby, usual, reasons, browsing, craving.strict)
 
         closeness = {cut: n for n, cut in enumerate(found.cuts)} if found and found.ranked else {}
         response.results.sort(key=cmp_to_key(_comparator(filters, closeness)))
@@ -186,7 +190,7 @@ class SearchService:
                 matches.setdefault(cut, "related")
         return matches, reasons
 
-    def _add_packages(self, response, filters, nearby, matches, reasons, browsing) -> None:
+    def _add_packages(self, response, filters, nearby, matches, reasons, browsing, strict) -> None:
         excluded = set(response.excluded)
         wanted_cuts = {c for c, m in matches.items() if m != "related"}
         for tier in self._store.tiers(list(nearby)):
@@ -198,6 +202,7 @@ class SearchService:
                 i
                 for i in tier.includes
                 if (i.cut not in excluded if browsing else i.cut in matches)
+                and (not strict or (i.limit is None and i.cut in wanted_cuts))
             ]
             answers = [i for i in wanted if browsing or i.cut in wanted_cuts]
             inclusions = sorted(answers or wanted, key=lambda i: i.limit is not None)

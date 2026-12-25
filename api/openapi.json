@@ -2929,6 +2929,42 @@
         ],
         "title": "AlertIn"
       },
+      "Allowance": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "capped",
+              "unlimited"
+            ],
+            "title": "State"
+          },
+          "excerpt": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Excerpt"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "excerpt"
+        ],
+        "title": "Allowance"
+      },
       "AyceAnswer": {
         "properties": {
           "where": {
@@ -6049,6 +6085,13 @@
             },
             "type": "array",
             "title": "Excludes"
+          },
+          "allowances": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Allowance"
+            },
+            "type": "object",
+            "title": "Allowances"
           },
           "weekdaysOnly": {
             "anyOf": [
