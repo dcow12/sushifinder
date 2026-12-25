@@ -34,7 +34,7 @@ def test_unlimited_bluefin_sentence(client: TestClient) -> None:
         "style": None,
         "sort": "match",
     }
-    assert [r["id"] for r in body["results"]] == ["e-all", "c-premium", "k-weekend"]
+    assert [r["id"] for r in body["results"]] == ["c-premium", "k-weekend"]
     assert body["meaning"]["used"] is False
 
 
@@ -155,3 +155,34 @@ def test_catalog(client: TestClient) -> None:
     assert len(body["restaurants"]) == 12
     assert len(body["items"]) == 81
     assert body["ayceTiers"][0]["includes"][0] == {"cut": "salmon", "limit": None}
+
+
+def test_quantity_words(client: TestClient) -> None:
+    for word in ("UNLIMITED", "Bottomless", "endless"):
+        for sort in ("match", "price", "distance"):
+            rows = get(client, q=f"{word}, bluefin!", sort=sort)["results"]
+            reserve = [r for r in rows if r["id"] == "h-reserve"]
+            assert [[i["cut"] for i in r["inclusions"]] for r in reserve] == [["akami"]]
+            assert all(r["match"] != "related" for r in rows)
+        assert "h-reserve" not in {r["id"] for r in get(client, q=f"{word} otoro")["results"]}
+    assert "e-all" in {r["id"] for r in get(client, q="bluefin AYCE")["results"]}
+    assert not get(client, q="unlimited bluefin", mode="alacarte")["results"]
+
+
+def test_strict_parser_and_regular_tiers(client, ontology):
+    from sushifinder.query import QueryReader
+
+    reader = QueryReader(ontology)
+    assert reader.parse("Endless! bluefin").unlimited
+    assert not reader.parse("unlimited time AYCE bluefin").unlimited
+    assert not reader.parse("bluefin buffet").unlimited
+    rows = {r["id"]: r for r in get(client, q="bluefin AYCE")["results"]}
+    assert rows["h-reserve"]["inclusions"] == [
+        {"cut": "akami", "limit": None},
+        {"cut": "otoro", "limit": 2},
+        {"cut": "chutoro", "limit": 4},
+    ]
+    assert not get(client, q="unlimited bluefin under $1")["results"]
+    assert all(
+        r["id"] != "h-reserve" for r in get(client, q="unlimited bluefin without akami")["results"]
+    )

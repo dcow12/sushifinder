@@ -11,14 +11,16 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from collections import Counter
+import re
+from collections import Counter, defaultdict
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 from ..config import REPO_DIR
 from .formats import FILE as FORMATS
-from .models import Formats, Place, PlaceMenu, PricePoint
+from .models import Formats, Place, PlaceMenu, PricePoint, unique_object
 
 DEFINITIONS = {
     "menu_entries": "Published serving variants, including separate nigiri and sashimi entries",
@@ -32,7 +34,157 @@ DEFINITIONS = {
 }
 
 
-def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
+CHECK = {
+    "format_conflict": "Compare opposing claims for the same service and dates.",
+    "package_vs_denial": "Confirm whether this tier still runs in the denied service window.",
+    "identity_review": "Verify the address and branch website before merging evidence.",
+    "package_details_missing": "Locate current tier prices and terms.",
+    "unnamed_coverage": "Find the list of fish included in this tier.",
+    "allowance_unknown": "Confirm unlimited service or a total per person for this cut.",
+    "ambiguous_limit": "Separate order sizes and round limits from per-person totals.",
+    "ayce_unknown": "Check the branch for an explicit AYCE policy.",
+    "by_piece_unknown": "Check for individually priced sushi and applicable channels.",
+}
+PRIORITY = dict(zip(CHECK, (0, 0, 1, 2, 2, 2, 2, 3, 3), strict=True))
+
+
+def separate(a: str | None, b: str | None) -> bool:
+    """Only known disjoint windows rule out overlap."""
+    # A day range can include days not spelled out in the label.
+    if any(re.search(r"[-–]|\b(?:to|through)\b", v or "", re.I) for v in (a, b)):
+        return False
+    for choices in (
+        ("lunch", "dinner"),
+        ("weekday", "weekend"),
+        ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"),
+    ):
+
+        def windows(value, choices=choices):
+            found = {w for w in choices if re.search(rf"\b{w}s?\b", value or "", re.I)}
+            if len(choices) == 7:
+                if re.search(r"\bweekdays?\b", value or "", re.I):
+                    found.update(choices[:5])
+                if re.search(r"\bweekends?\b", value or "", re.I):
+                    found.update(choices[5:])
+            return found
+
+        left, right = windows(a), windows(b)
+        if left and right and left.isdisjoint(right):
+            return True
+    return False
+
+
+def review_rows(places, formats, menus, prices, today, errors):
+    records, tiers = defaultdict(list), defaultdict(list)
+    for f in formats:
+        records[f.place].append(f)
+    for m in menus:
+        tiers[m.place].extend(m.packages)
+    queue, inactive = [], []
+    active = {p.id for p in places if p.status == "open" and p.level == "sushi"}
+    for key, p in sorted({p.id: p for p in places}.items()):
+        rows = records[key]
+        packages = sorted(tiers[key], key=lambda x: x.id)
+        findings = {}
+
+        def flag(code, evidence, package=None, cut=None, *, findings=findings):
+            pid = package.id if package else None
+            findings[PRIORITY[code], code, pid or "", cut or "", tuple(evidence)] = dict(
+                code=code, package_id=pid, cut=cut, evidence=evidence, next_check=CHECK[code]
+            )
+
+        for axis in ("ayce", "by_piece", "by_plate"):
+            claims = [
+                (getattr(f, axis), f"formats/{i}/{axis}")
+                for i, f in enumerate(rows)
+                if getattr(f, axis)
+            ]
+            if key in active and not claims and axis != "by_plate":
+                flag(axis + "_unknown", [f"formats/{i}/{axis}" for i in range(max(1, len(rows)))])
+            for (a, x), (b, y) in combinations(claims, 2):
+                if (a.state == "yes") == (b.state == "yes"):
+                    continue
+                if (a.channel and b.channel and a.channel != b.channel) or separate(a.when, b.when):
+                    continue
+                flag("format_conflict", [x, y])
+            if axis == "ayce":
+                for claim, path in claims:
+                    if claim.state == "yes":
+                        if not packages:
+                            flag("package_details_missing", [path])
+                        continue
+                    for i, t in enumerate(packages):
+                        if not separate(claim.when, t.meal) and not (
+                            t.weekdays_only and separate(claim.when, "weekday")
+                        ):
+                            flag("package_vs_denial", [path, f"packages/{i}"], t)
+        for i, f in enumerate(rows):
+            if f.same_as or f.doubt:
+                flag("identity_review", [f"formats/{i}"])
+        for i, t in enumerate(packages):
+            ref = [f"packages/{i}"]
+            if not t.includes:
+                flag("unnamed_coverage", ref, t)
+            for cut in t.includes:
+                if cut not in t.allowances:
+                    flag("allowance_unknown", ref, t, cut)
+            if (not t.includes or set(t.includes) - t.allowances.keys()) and re.search(
+                r"\b(?:\d+\s*(?:pcs?|pieces?|orders?|slices?)|per round|"
+                r"(?<!time )limit(?!\s*:?\s*\d+\s*min))\b",
+                t.menu_text,
+                re.I,
+            ):
+                flag("ambiguous_limit", ref, t)
+        if findings:
+            target = queue if key in active else inactive
+            target.append(
+                dict(
+                    id=key,
+                    name=p.name,
+                    city=p.city,
+                    state=p.state,
+                    address=p.street,
+                    postcode=p.postcode,
+                    website=p.website,
+                    status=p.status,
+                    level=p.level,
+                    formats=[f.model_dump() for f in rows]
+                    or [dict(ayce=None, by_piece=None, by_plate=None)],
+                    packages=[t.model_dump() for t in packages],
+                    findings=[findings[k] for k in sorted(findings)],
+                )
+            )
+    for group in (queue, inactive):
+        group.sort(key=lambda row: (PRIORITY[row["findings"][0]["code"]], row["id"]))
+    codes = [[f["code"] for f in r["findings"]] for r in queue]
+    return dict(
+        schema_version=1,
+        as_of=today.isoformat(),
+        errors=errors,
+        inputs=dict(
+            places=len(places),
+            formats=len(formats),
+            menus=len(menus),
+            prices=len(prices),
+            packages=sum(map(len, tiers.values())),
+            restaurants_with_packages=sum(bool(v) for v in tiers.values()),
+            unnamed_packages=sum(not t.includes for group in tiers.values() for t in group),
+            active_dual_positive=sum(
+                any(f.offers_ayce and f.offers_pieces for f in records[k]) for k in active
+            ),
+            missing_active_formats=sum(not records[k] for k in active),
+        ),
+        active=len(active),
+        queued=len(queue),
+        clear=len(active) - len(queue),
+        places_by_reason={c: sum(c in group for group in codes) for c in CHECK},
+        finding_counts={c: sum(group.count(c) for group in codes) for c in CHECK},
+        restaurants=queue,
+        inactive_findings=inactive,
+    )
+
+
+def audit(folder: Path, today: date | None = None, *, review=False) -> dict[str, Any]:
     today = today or date.today()
     errors: list[str] = []
 
@@ -40,7 +192,9 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
         result = []
         for n, row in enumerate((folder / name).read_text(encoding="utf-8").splitlines(), 1):
             try:
-                result.append(model.model_validate_json(row))
+                result.append(
+                    model.model_validate(json.loads(row, object_pairs_hook=unique_object))
+                )
             except ValueError:
                 errors.append(f"{name}:{n}: invalid {model.__name__} record")
         return result
@@ -78,7 +232,18 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
         for s in p.sources:
             day(s.checked, f"{p.id} source {s.source}")
     lines = [line for m in menus for line in m.lines]
+    cuts = {c["id"] for c in json.loads((REPO_DIR / "data/ontology.json").read_text())["cuts"]}
+    unique((line.id for line in lines), "line ID")
+    unique((t.id for m in menus for t in m.packages), "package ID")
     for m in menus:
+        for t in m.packages:
+            if t.time_limit_minutes is not None and t.time_limit_minutes <= 0:
+                errors.append(f"Invalid time limit: {m.place}/{t.id}")
+            if set(t.includes + t.excludes) - cuts:
+                errors.append(f"Unknown package cut: {m.place}/{t.id}")
+        for line in m.lines:
+            if line.cut not in cuts:
+                errors.append(f"Unknown line cut: {m.place}/{line.id}")
         if m.place not in ids:
             errors.append(f"Menu refers to absent restaurant: {m.place}")
         if bool(m.lines or m.packages) != (m.status == "read"):
@@ -128,6 +293,8 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
         if line and (line.price, line.pieces) != (p.price, p.pieces):
             errors.append(f"Price observation disagrees with menu: {p.place}/{p.line}")
 
+    if review:
+        return review_rows(places, formats, menus, prices, today, errors)
     opened = [p for p in places if p.status == "open"]
     sushi = {p.id for p in opened if p.level == "sushi"}
     ours = [f for f in formats if f.place in sushi]
@@ -176,9 +343,11 @@ def audit(folder: Path, today: date | None = None) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, default=REPO_DIR / "data" / "real")
+    parser.add_argument("--review", action="store_true")
+    parser.add_argument("--as-of", type=date.fromisoformat)
     options = parser.parse_args()
     try:
-        result = audit(options.folder)
+        result = audit(options.folder, options.as_of, review=options.review)
     except (OSError, ValueError) as error:
         parser.exit(2, f"Cannot audit data: {type(error).__name__}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

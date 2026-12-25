@@ -93,3 +93,93 @@ def test_same_day_snapshot_matches_menu_but_old_prices_can_differ(files: Path) -
     assert any("disagrees with menu" in e for e in audit(files)["errors"])
     change(files, "prices", lambda row: row.update(seenOn="2026-12-20"))
     assert audit(files, date(2026, 12, 21))["errors"] == []
+
+
+def test_review_snapshot():
+    report = audit(REPO_DIR / "data/real", date(2026, 12, 25), review=True)
+    assert report["active"] == report["queued"] + report["clear"] == 1298
+    assert len({row["id"] for row in report["restaurants"]}) == report["queued"]
+    assert report["inputs"]["missing_active_formats"] == 1020
+    assert report["places_by_reason"]["ayce_unknown"] == 1261
+    assert report["places_by_reason"]["by_piece_unknown"] == 1175
+    assert report["finding_counts"]["unnamed_coverage"] == 20
+    assert report["inputs"]["packages"] == 21
+
+
+@pytest.mark.parametrize(
+    ("channel", "when", "conflict"),
+    [("takeout", "lunch", False), ("dine-in", "dinner", False), ("dine-in", None, True)],
+)
+def test_opposing_claims(files, channel, when, conflict):
+    day = "2026-12-21"
+    claim = dict(
+        state="yes",
+        checked=day,
+        url="https://example.test",
+        quote="AYCE",
+        channel="dine-in",
+        when="lunch",
+    )
+    row = dict(place="test", checked=day, ayce=claim, byPiece=claim)
+    path = files / "formats.jsonl"
+    path.write_text(json.dumps(row))
+    assert audit(files, review=True)["places_by_reason"]["format_conflict"] == 0
+    denial = dict(claim, state="suspended", channel=channel, when=when)
+    path.write_text(json.dumps(row) + "\n" + json.dumps(dict(row, ayce=denial)))
+    result = audit(files, review=True)
+    assert result["errors"]
+    assert result["places_by_reason"]["format_conflict"] == conflict
+
+
+def test_cli(files, monkeypatch, capsys):
+    from sushifinder.real.audit import main
+
+    def run(folder, expected):
+        monkeypatch.setattr(
+            "sys.argv", ["audit", "--review", "--folder", str(folder), "--as-of", "2026-12-25"]
+        )
+        with pytest.raises(SystemExit) as exit_info:
+            main()
+        assert exit_info.value.code == expected
+        return capsys.readouterr().out
+
+    assert json.loads(run(files, 0))["queued"] == 1
+    change(files, "menus", lambda m: m.update(place="missing"))
+    assert json.loads(run(files, 1))["errors"]
+    assert not run(files / "missing", 2)
+
+
+@pytest.mark.parametrize("limit", [0, -1, 1.5, True, None, "2"])
+def test_invalid_allowances(files, limit):
+    def add(menu):
+        menu["packages"] = [
+            dict(
+                menu["lines"][0],
+                id="tier",
+                includes=["salmon"],
+                allowances={"salmon": dict(state="capped", excerpt="limit", limit=limit)},
+            )
+        ]
+
+    change(files, "menus", add)
+    assert audit(files, review=True)["errors"]
+
+
+def test_named_package_with_unclear_quota(files):
+    def add(menu):
+        menu["packages"] = [
+            dict(
+                menu["lines"][0],
+                id="tier",
+                includes=["salmon"],
+                menuText="Salmon 2 pieces per round",
+            )
+        ]
+
+    change(files, "menus", add)
+    report = audit(files, review=True)
+    assert not report["errors"]
+    assert report["finding_counts"]["allowance_unknown"] == 1
+    assert report["finding_counts"]["ambiguous_limit"] == 1
+    change(files, "menus", lambda m: m["packages"][0].update(excludes=["salmon"]))
+    assert audit(files, review=True)["errors"]

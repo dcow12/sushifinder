@@ -805,6 +805,18 @@ export interface components {
              */
             seasonalOnly: boolean;
         };
+        /** Allowance */
+        Allowance: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "capped" | "unlimited";
+            /** Excerpt */
+            excerpt: string;
+            /** Limit */
+            limit?: number | null;
+        };
         /** AyceAnswer */
         AyceAnswer: {
             where?: components["schemas"]["Where"] | null;
@@ -1823,6 +1835,10 @@ export interface components {
             includes?: string[];
             /** Excludes */
             excludes?: string[];
+            /** Allowances */
+            allowances?: {
+                [key: string]: components["schemas"]["Allowance"];
+            };
             weekdaysOnly?: components["schemas"]["PackageNote"] | null;
             sashimiExtra?: components["schemas"]["PackageNote"] | null;
             /** Menutext */

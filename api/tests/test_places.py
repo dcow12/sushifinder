@@ -166,7 +166,8 @@ def test_kinds_and_packages(search: PlaceSearchService) -> None:
     offers = search.search(Asked("AYCE sushi under $40"))
     assert ids(offers) == ["gama"]
     assert [c.id for c in offers.unread] == ["hako"], "its price is not known"
-    assert ids(search.search(Asked("unlimited salmon"))) == ["gama"]
+    assert ids(search.search(Asked("AYCE salmon"))) == ["gama"]
+    assert ids(search.search(Asked("unlimited salmon"))) == []
     assert ids(search.search(Asked("unlimited uni"))) == []
 
 
@@ -420,3 +421,47 @@ def test_the_feed_only_calls_later_things_new(real: RealData, ontology: Ontology
     assert [d.line.cut for d in feed.dishes] == ["uni"] == [d.line.cut for d in feed.seasonal]
     [change] = feed.changes
     assert (change.before, change.now, change.now_on) == (20, 24, later)
+
+
+def test_proof_survives_storage_and_search(client):
+    services = client.app.state.services
+    assert not client.get("/api/places/search", params={"q": "unlimited salmon"}).json()["total"]
+    packages = []
+    for price, text in enumerate(
+        (
+            "Salmon 2 pieces per person",
+            "Unlimited salmon",
+            "Unlimited akami",
+            "Salmon 2 pieces per round",
+            "All you can eat sushi",
+        ),
+        start=30,
+    ):
+        proof = services.reader.allowances(text)
+        packages.append(
+            PlacePackage.model_validate(
+                {
+                    **OFFER.model_dump(),
+                    "price": price,
+                    "id": str(price),
+                    "menu_text": text,
+                    "includes": list(proof) or (["salmon"] if price == 33 else []),
+                    "allowances": proof,
+                }
+            )
+        )
+    services.real.replace(
+        [place("gama", DC, "11001")],
+        [menu("gama", line("gama", "salmon", 4, 1), packages=packages)],
+    )
+
+    def query(text):
+        return client.get("/api/places/search", params={"q": text}).json()
+
+    assert query("ayce salmon")["total"] == 1
+    strict = query("unlimited salmon")
+    assert strict["spread"]["packages"] == [31]
+    [tier] = strict["results"][0]["packages"]
+    assert tier["allowances"]["salmon"]["excerpt"] == "Unlimited salmon"
+    assert not query("unlimited salmon under $30")["total"]
+    assert not query("both unlimited salmon and akami")["total"]
