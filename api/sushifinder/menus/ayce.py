@@ -29,7 +29,13 @@ MINUTES = re.compile(r"\b(\d{2,3})\s*(?:min(?:ute)?s?)\b", re.I)
 HOURS = re.compile(r"\b(?:limited to|limit of)\s*(\d(?:\.5)?|two|one)\s*hours?\b", re.I)
 #: What visitors wrote is not what the restaurant charges.
 VISITOR = re.compile(r"\b(?:I|we were|my|our waiter|waitress|waiter)\b")
+MEAL_LINE = re.compile(r"\W*(lunch|dinner|brunch)\b(?! menu)", re.I)
 WINDOW = 7
+#: The other meals of an offer follow its first price, after what children pay.
+FURTHER = 16
+TAKE_OUT = re.compile(
+    r"\btake[\s-]?out\b|\bto[\s-]go\b|\bonline order|\border (?:now|online)\b", re.I
+)
 RANGE = (12.0, 100.0)
 
 
@@ -71,6 +77,11 @@ def read_offers(
         prices = _prices(window)
         if not prices:
             continue
+        above = MEAL_LINE.fullmatch(lines[index - 1].strip()) if index else None
+        if above and [meal for meal, _ in prices] == [None]:
+            # "Dinner" stands over "All you can eat, 84 dishes" and "Adult $25.99".
+            prices = [(above.group(1).lower(), prices[0][1])]
+            text = f"{lines[index - 1]} / {text}"
         shown = text[:300]
         if sold_elsewhere:
             unsure.append((shown, "The site says this is sold at another branch"))
@@ -79,7 +90,9 @@ def read_offers(
         else:
             minutes = _minutes(text)
             for meal, price in prices:
-                found.setdefault(meal, Offer(meal, price, minutes, shown))
+                found.setdefault(meal, Offer(meal, price, minutes, _quote(text, price)))
+            for meal, price, words in _other_meals(lines[index : index + FURTHER], prices):
+                found.setdefault(meal, Offer(meal, price, minutes, words))
     # "Lunch $18.99, dinner $24.99" on one page and a bare "$18.99" on another.
     if len(found) > 1 and None in found:
         del found[None]
@@ -119,6 +132,46 @@ def _prices(window: list[str]) -> list[tuple[str | None, float]]:
                 # A price belongs to the word before it, unless its own line has none.
                 who = "adult" if who == "adult" else "child"
     return list(prices.items())
+
+
+def _other_meals(
+    lines: list[str], prices: list[tuple[str | None, float]]
+) -> list[tuple[str, float, str]]:
+    """ "Lunch", "Adult $17.99", two lines for children, and only then "Dinner", "Adult $23.99".
+
+    Stricter than the first price, because a dinner menu may start here: the meal has a line of
+    its own or stands before its price, and an adult pays it.
+    """
+    known = {meal for meal, _ in prices}
+    if not known - {None}:
+        return []
+    found = []
+    for number, line in enumerate(lines[1:], 1):
+        if TAKE_OUT.search(line) or NUMBERED.search(line) or VISITOR.search(line):
+            break
+        start = MEAL_LINE.match(line)
+        if not start or (meal := start.group(1).lower()) in known:
+            continue
+        for reach in range(1, 4):
+            window = lines[number : number + reach]
+            price = next((p for m, p in _prices(window) if m == meal), None)
+            if price is None:
+                continue
+            text = " / ".join(window)
+            if reach == 1 or re.search(r"\badults?\b|\bper person\b", text, re.I):
+                known.add(meal)
+                found.append((meal, price, text[:300]))
+            break
+    return found
+
+
+def _quote(text: str, price: float) -> str:
+    """The words of an offer, cut in the middle when they are long, so the price stays in."""
+    at = text.find(f"${price:.2f}")
+    at = at if at >= 0 else text.find(f"${price:g}")
+    if at < 280:
+        return text[:300]
+    return f"{text[:140].rstrip()} … {text[at - 110 : at + 40].strip()}"
 
 
 def _minutes(text: str) -> int | None:
