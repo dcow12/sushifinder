@@ -17,6 +17,9 @@ interface Field {
   /** Something to keep in mind, shown under the label the whole time. */
   rule?: string;
   decimal?: boolean;
+  /** What a usable answer looks like, and what to say when it does not, so the form can tell before sending. */
+  pattern?: string;
+  invalid?: string;
 }
 
 const NOTE: Field = { name: "note", label: "Anything else", rule: "No names or phone numbers, please" };
@@ -28,8 +31,16 @@ export const FORMS: Record<ContributionKind, { title: string; fields: Field[] }>
     title: "Add a price you saw",
     fields: [
       { name: "item", label: "Dish", required: true, hint: "Otoro nigiri" },
-      { name: "price", label: "Price in dollars", required: true, decimal: true, hint: "9.50" },
-      { name: "pieces", label: "Pieces for that price", decimal: true, hint: "2" },
+      {
+        name: "price",
+        label: "Price in dollars",
+        required: true,
+        decimal: true,
+        hint: "9.50",
+        pattern: "\\$?\\s*\\d{1,4}([.,]\\d{1,2})?",
+        invalid: "Write the price as a number, like 7.50",
+      },
+      { name: "pieces", label: "Pieces for that price", hint: "2", pattern: "\\d{1,3}", invalid: "Write the number of pieces, like 2" },
       NOTE,
     ],
   },
@@ -66,7 +77,7 @@ export function Contribute({ kind, place, onDone }: { kind: ContributionKind; pl
     if (sending) return;
     const form = new FormData(event.currentTarget);
     const details = Object.fromEntries(fields.map((f) => [f.name, String(form.get(f.name) ?? "").trim()]).filter(([, value]) => value));
-    if (details.price) details.price = details.price.replace(/^\$\s*/, "");
+    if (details.price) details.price = details.price.replace(/^\$\s*/, "").replace(",", ".");
     setSending(true);
     setProblem(null);
     try {
@@ -108,7 +119,10 @@ export function Contribute({ kind, place, onDone }: { kind: ContributionKind; pl
             name={field.name}
             required={field.required}
             maxLength={300}
-            inputMode={field.decimal ? "decimal" : undefined}
+            inputMode={field.decimal ? "decimal" : field.pattern ? "numeric" : undefined}
+            pattern={field.pattern}
+            onInvalid={field.invalid ? (event) => event.currentTarget.setCustomValidity(field.invalid!) : undefined}
+            onInput={field.invalid ? (event) => event.currentTarget.setCustomValidity("") : undefined}
             placeholder={field.hint}
             aria-describedby={field.rule ? `${id}${field.name}-rule` : undefined}
             autoComplete="off"
