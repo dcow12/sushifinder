@@ -16,6 +16,7 @@ const START: Call = { href: "/search", big: "What are you craving?", small: "Sea
 const NEXT: Record<string, Call> = {
   "/search": { href: "/ayce", big: "Or all you can eat?", small: "Compare a package with paying by the piece" },
   "/demo/search": { href: "/search", big: "Now the real ones", small: "Search real restaurants" },
+  "/demo/ayce": { href: "/ayce", big: "Now the real ones", small: "Hold a real set price against your order" },
   "/ayce": { href: "/ayce/optimizer", big: "Beat the set price", small: "Find the package that pays off for you" },
   "/ayce/optimizer": { href: "/taste", big: "What do you love?", small: "Rate a few plates and get picks with reasons" },
   "/taste": { href: "/rare", big: "Catch the rare ones", small: "See where they were last on a menu" },

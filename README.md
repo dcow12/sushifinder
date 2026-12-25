@@ -4,7 +4,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ![SushiFinder home page with the search field and a drawn piece of otoro nigiri](docs/home.png)
 
-> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. The AYCE tools and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". Below the AYCE tools is a separate, marked list of real restaurants with confirmed AYCE. A strip on every page says which one you are looking at.
+> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. So does the AYCE calculator. The AYCE optimizer and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". Below the optimizer is a separate, marked list of real restaurants with confirmed AYCE. A strip on every page says which one you are looking at.
 
 ## Real restaurants
 
@@ -22,6 +22,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Exact craving | One fish, how it is served, a budget and a distance. Near misses stay in, with what is off about each. | `api/sushifinder/real/crave.py`, `src/components/crave` |
 | Alerts | A craving, a price limit and an area. When menus are read again, new dishes and lower prices show up as finds. | `api/sushifinder/real/watch.py`, `src/components/watch` |
 | Set prices next to an order | Real all-you-can-eat prices in the same area, held against the cheapest full quote. | `api/sushifinder/real/order.py` |
+| AYCE or à la carte | A real set price next to the same order by the piece: on the restaurant's own menu when it prints piece prices, else on the nearest menu that does, by name. Missing prices stay missing, and it never says the set price covers a fish unless the menu does. | `api/sushifinder/real/worth.py`, `src/lib/worth.ts`, `src/components/ayce/real-calculator.tsx` |
 | Compare | Up to four restaurants you kept, side by side, by the piece. | `src/components/compare` |
 | What's new | Rare cuts on menus now, and price changes, new dishes and new places since the first import. | `api/sushifinder/real/feed.py` |
 | Reports | Visitors can report prices, closures and mistakes. Nothing shows before a person approves it. | `api/sushifinder/real/desk.py` |
@@ -39,7 +40,7 @@ Real menus were read by software and not checked by a person, and every page tha
 | Search by meaning | Words the map does not know ("creamy but not briny") are matched by a local embedding model against a description of each cut. Off-topic queries find nothing. | `api/sushifinder/semantic.py`, `facets.py` |
 | Price per piece | Orders are divided down to one piece before they are compared. | `src/lib/search.ts` |
 | AYCE coverage | Shows whether a package includes the cut, its piece limit, and which packages leave it out. | `src/lib/search.ts` |
-| AYCE or à la carte | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. | `src/lib/ayce.ts` |
+| Sample AYCE calculator | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. No real menu states those yet, so this one stays at `/demo/ayce`. | `src/lib/ayce.ts` |
 | AYCE optimizer | Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
 | Sightings demo | Tracks invented earlier sightings of Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu. Real menus have one observation day, so the historical tracker stays at `/demo/rare`. | `api/sushifinder/routes/rare.py`, `src/components/rare` |
@@ -50,7 +51,7 @@ Real menus were read by software and not checked by a person, and every page tha
 
 ## Planned
 
-- AYCE tools on real menus
+- The AYCE optimizer on real menus. The calculator already uses them
 - Menu checks on a schedule. The commands exist, nothing runs them yet
 - Accounts, so alerts and taste follow you to another browser
 
@@ -144,7 +145,7 @@ api/
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
 src/
-  app/                 Routes: home, search, places, order, compare, feed, coverage, admin, demo/search, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
+  app/                 Routes: home, search, places, order, compare, feed, coverage, admin, demo/search, demo/ayce, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```

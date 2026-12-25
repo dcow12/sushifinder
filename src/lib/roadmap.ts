@@ -16,7 +16,7 @@ export const WORKING: WorkingItem[] = [
   { title: "What’s new", href: "/feed", text: "Rare cuts on real menus, and what changed since they were last read." },
   { title: "Craving search", href: "/search?q=fatty+tuna", text: "A hand-written map links names, cuts and species. Sentences are read into filters you can see and remove." },
   { title: "Price per piece", href: "/search?q=otoro&sort=price", text: "Orders with explicit portion counts can be compared by the piece. Unknown or approximate counts stay as serving prices." },
-  { title: "AYCE or à la carte", href: "/ayce", text: "Compares an order with each package, counting caps and excluded cuts." },
+  { title: "AYCE or à la carte", href: "/ayce", text: "Holds a real set price against your order by the piece, at that restaurant or the nearest one that prints piece prices." },
   { title: "AYCE optimizer", href: "/ayce/optimizer", text: "Finds the plate worth the most inside each package's limits, and the piece that pays it off." },
   { title: "Menu citations", href: "/search?q=kinmedai", text: "Each result shows the menu line behind it and the date it was checked." },
   { title: "Search by meaning", href: "/search?q=buttery%2C+not+fishy", text: "A small language model on the server answers descriptions like “buttery, not fishy”." },
@@ -27,7 +27,7 @@ export const WORKING: WorkingItem[] = [
 ];
 
 export const PLANNED: RoadmapItem[] = [
-  { title: "AYCE tools on real menus", text: "They run on invented menus today." },
+  { title: "AYCE optimizer on real menus", text: "It runs on invented menus today. The calculator already uses real ones." },
   { title: "Scheduled menu checks", text: "Reading menus again within each site's rules, so dates stay fresh without anyone pressing a button." },
   { title: "Menus checked by people", text: "Real menus are read by software. Checking them needs people who know the restaurants." },
   { title: "Accounts", text: "Alerts, taste and imported menus live in one browser until there is something to sign in to." },

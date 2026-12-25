@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef } from "react";
-import { Nigiri } from "@/components/art/nigiri";
+import { OrderEditor } from "@/components/order/controls";
 import { OpenNow } from "@/components/places/open-now";
 import { WhereField } from "@/components/places/where-field";
-import { cuts, getCut } from "@/lib/catalog";
+import { getCut } from "@/lib/catalog";
 import { formatDate, formatPrice, formatPriceShort, plural } from "@/lib/format";
-import { COMMON, itemNote, MOST_CUTS, MOST_PIECES, orderPath, parseOrder, writeOrder, type Order, type OrderAnswer, type Quote } from "@/lib/order";
+import { itemNote, orderPath, parseOrder, writeOrder, type Order, type OrderAnswer, type Quote } from "@/lib/order";
 import { offerLimits, townOf } from "@/lib/places";
 import type { CutId } from "@/lib/types";
-import { undoable } from "@/lib/toast";
 import { useApi } from "@/lib/use-api";
 import { useSpot } from "@/lib/use-spot";
 
@@ -22,7 +20,6 @@ export function OrderView() {
   const near = params.get("near");
   const { data, loading, error, offline } = useApi<OrderAnswer>(orderPath(order, near, spot), 250);
   const chosen = Object.keys(order) as CutId[];
-  const others = [...COMMON.filter((cut) => !order[cut]), ...cuts.map((c) => c.id).filter((cut) => !order[cut] && !COMMON.includes(cut))];
 
   // The order lives in the address, so it can be shared and survives a reload.
   const go = (next: { order?: Order; near?: string | null }) => {
@@ -33,28 +30,6 @@ export function OrderView() {
     if (where) query.set("near", where);
     window.history.replaceState(null, "", `/order${query.size ? `?${query}` : ""}`);
   };
-  const set = (cut: CutId, pieces: number) => go({ order: { ...order, [cut]: Math.max(0, Math.min(MOST_PIECES, pieces)) } });
-
-  // Buttons that add, take off or clear a cut go away when pressed, and focus would go with them.
-  // It moves to the new row's + button, or to the heading of the order, once the address has changed.
-  const heading = useRef<HTMLHeadingElement>(null);
-  const focusNext = useRef<CutId | "heading" | null>(null);
-  useEffect(() => {
-    const target = focusNext.current;
-    if (!target) return;
-    const element = target === "heading" ? heading.current : document.getElementById(`order-more-${target}`);
-    if (target !== "heading" && !element) return;
-    focusNext.current = null;
-    element?.focus({ preventScroll: true });
-  });
-  const add = (cut: CutId) => {
-    focusNext.current = cut;
-    set(cut, 2);
-  };
-  const change = (cut: CutId, pieces: number) => {
-    if (pieces <= 0) focusNext.current = "heading";
-    set(cut, pieces);
-  };
 
   return (
     <div className="wrap pb-28 pt-10 md:pt-16">
@@ -63,34 +38,7 @@ export function OrderView() {
 
       <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-20">
         <section aria-labelledby="yours" className="lg:sticky lg:top-24 lg:self-start">
-          <div className="flex items-baseline justify-between gap-4 border-b border-soy pb-3">
-            <h2 ref={heading} id="yours" tabIndex={-1} className="text-xl font-light outline-none">
-              Your order
-            </h2>
-            {chosen.length > 0 && (
-              <button
-                type="button"
-                className="link min-h-8 text-muted"
-                onClick={() => {
-                  focusNext.current = "heading";
-                  go({ order: {} });
-                  undoable("Cleared your order", () => go({ order }));
-                }}
-              >
-                Clear
-              </button>
-            )}
-          </div>
-          <ul>
-            {chosen.map((cut) => (
-              <li key={cut} className="flex items-center gap-3 border-b border-line py-2.5">
-                <Nigiri neta={getCut(cut).neta} simple className="w-14 shrink-0" />
-                <span className="min-w-0 flex-1 text-lg leading-tight">{getCut(cut).label}</span>
-                <Stepper cut={cut} label={getCut(cut).label} value={order[cut]!} onChange={(pieces) => change(cut, pieces)} />
-              </li>
-            ))}
-          </ul>
-          {chosen.length < MOST_CUTS && <AddCut cuts={others} first={chosen.length === 0} onAdd={add} />}
+          <OrderEditor order={order} onChange={(next) => go({ order: next })} />
           <div className="mt-8">
             <WhereField near={near ?? ""} label={data?.where?.label ?? null} located={spot !== null && !near} onNear={(value) => go({ near: value })} />
           </div>
@@ -212,56 +160,5 @@ function Offers({ answer: { offers, quotes }, order }: { answer: OrderAnswer; or
         ))}
       </ul>
     </section>
-  );
-}
-
-function AddCut({ cuts: options, first, onAdd }: { cuts: CutId[]; first: boolean; onAdd: (cut: CutId) => void }) {
-  const id = useId();
-  return (
-    <div className="mt-5">
-      <div className="flex flex-wrap gap-2">
-        {options.slice(0, first ? 8 : 4).map((cut) => (
-          <button key={cut} type="button" className="chip min-h-11" onClick={() => onAdd(cut)}>
-            {getCut(cut).label}
-          </button>
-        ))}
-      </div>
-      <label htmlFor={id} className="mt-4 block text-sm text-muted">
-        Or any other cut
-      </label>
-      <select
-        id={id}
-        value=""
-        onChange={(event) => event.target.value && onAdd(event.target.value as CutId)}
-        className="min-h-11 w-full border-b-2 border-soy bg-transparent text-lg text-soy outline-none focus:border-glaze"
-      >
-        <option value="">Choose</option>
-        {[...options]
-          .sort((a, b) => getCut(a).label.localeCompare(getCut(b).label))
-          .map((cut) => (
-            <option key={cut} value={cut} className="bg-shari text-soy">
-              {getCut(cut).label}
-            </option>
-          ))}
-      </select>
-    </div>
-  );
-}
-
-const STEP = "grid size-11 place-items-center rounded-md border border-soy text-2xl leading-none transition-colors hover:bg-soy hover:text-shari";
-
-function Stepper({ cut, label, value, onChange }: { cut: CutId; label: string; value: number; onChange: (value: number) => void }) {
-  return (
-    <span className="flex items-center">
-      <button type="button" className={STEP} aria-label={value === 1 ? `Take ${label} off` : `One less ${label}`} onClick={() => onChange(value - 1)}>
-        &minus;
-      </button>
-      <span className="display tabular w-10 text-center text-2xl" aria-live="polite">
-        {value}
-      </span>
-      <button type="button" id={`order-more-${cut}`} className={STEP} aria-label={`One more ${label}`} onClick={() => onChange(value + 1)}>
-        +
-      </button>
-    </span>
   );
 }

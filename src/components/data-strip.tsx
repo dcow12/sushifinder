@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
-const REAL = ["/search", "/places", "/coverage", "/feed", "/compare", "/order", "/omakase", "/crave", "/rare", "/taste", "/alerts", "/admin"];
+const REAL = ["/search", "/places", "/coverage", "/feed", "/compare", "/order", "/ayce", "/omakase", "/crave", "/rare", "/taste", "/alerts", "/admin"];
 
 const REAL_TEXT = "Real restaurants in Virginia, Maryland and D.C., from open data";
 
@@ -21,10 +21,10 @@ export function DataStrip() {
 
 function Text() {
   const path = usePathname();
+  if (path === "/ayce/optimizer") return "The tool runs on sample menus. The list of real restaurants below it is marked";
   const real = REAL.some((start) => path === start || path.startsWith(`${start}/`));
   if (real) return REAL_TEXT;
   if (path === "/roadmap") return "Working features and next steps; demos are marked";
-  if (path === "/ayce" || path.startsWith("/ayce/")) return "The tool runs on sample menus. The list of real restaurants below it is marked";
   return path === "/"
     ? "Search and prices are real. The demos further down use sample data"
     : "Demo page: restaurants, prices and dates here are sample data";

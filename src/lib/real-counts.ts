@@ -5,7 +5,7 @@ import type { CutId, Neta } from "./types";
 import { getCut } from "./catalog";
 
 type Menu = components["schemas"]["PlaceMenu"];
-type Formats = { place: string; site?: { url?: string } };
+type Formats = { place: string; site?: { url?: string | null } | null };
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 

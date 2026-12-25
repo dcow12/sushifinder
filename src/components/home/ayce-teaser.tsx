@@ -39,7 +39,7 @@ export function AyceTeaser() {
               leave out the expensive cuts.
             </p>
             <Link href="/ayce" className="btn btn-pale mt-6">
-              Compare your own order
+              Compare at real restaurants
             </Link>
           </div>
         </div>
