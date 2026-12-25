@@ -15,7 +15,7 @@ Everything in this folder is about real places in Virginia, Maryland and Washing
 | `runs.json` | The last runs of the menu reader, once there is one. |
 | `centers.json` | Centers of ZIP codes and towns, from the Census Gazetteer (public domain). |
 
-Refresh the places with `python -m sushifinder.discovery` and the menus with `python -m sushifinder.menus`. Menus are facts read from restaurants' own sites. No photos, logos or page copies are kept here.
+Refresh the places with `python -m sushifinder.discovery` and the menus with `python -m sushifinder.menus`. Before committing menus, run `python -m sushifinder.menus.check`. It lists the changes since the last commit and fails when an import looks broken, such as a tenth of the menus gone at once. Menus are facts read from restaurants' own sites. No photos, logos or page copies are kept here.
 
 ## How restaurants sell sushi
 

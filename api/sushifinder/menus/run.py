@@ -29,7 +29,7 @@ from ..ontology import Ontology
 from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.formats import corrected, read_formats, still_its_menu
-from ..real.models import Place, PlaceMenu, PricePoint
+from ..real.models import Formats, Place, PlaceMenu, PricePoint
 from ..store import open_store
 from . import decisions
 from .crawl import TEMPORARY, USER_AGENT, Cache, Pace, Site, elsewhere, taken_over, visit
@@ -170,6 +170,18 @@ def keep_history(menus: list[PlaceMenu], before: dict[str, PlaceMenu]) -> list[P
     return kept
 
 
+def current(
+    menus: list[PlaceMenu], places: list[Place], researched: dict[str, Formats]
+) -> list[PlaceMenu]:
+    """Without menus read at an address that research has since corrected."""
+    by_id = {p.id: p for p in places}
+    return [
+        m
+        for m in menus
+        if m.place not in by_id or still_its_menu(by_id[m.place], researched.get(m.place), m)
+    ]
+
+
 def own_sites_only(menus: list[PlaceMenu], places: list[Place]) -> list[PlaceMenu]:
     """Drop menus of places without a site of their own, such as one on an ordering platform."""
     with_site = {p.id for p in places if p.website}
@@ -214,7 +226,7 @@ def stale(places: list[Place], before: dict[str, PlaceMenu], days: int) -> set[s
     }
 
 
-def note_run(path: Path, kind: str, sites: int, started: float, menus: list[PlaceMenu]) -> None:
+def note_run(path: Path, kind: str, sites: int, started: float, results: Counter[str]) -> None:
     """Keep the last runs, so the admin page can show when menus were read and how it went."""
     runs = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     runs.append(
@@ -223,7 +235,7 @@ def note_run(path: Path, kind: str, sites: int, started: float, menus: list[Plac
             "kind": kind,
             "sites": sites,
             "minutes": round((time.monotonic() - started) / 60, 1),
-            "results": dict(sorted(Counter(m.status for m in menus).items())),
+            "results": dict(sorted(results.items())),
         }
     )
     write_json(path, runs[-50:])
@@ -249,12 +261,7 @@ def main() -> None:
     sites = by_site(places)
     chosen = [url for url, group in sites.items() if len(group) <= MAX_BRANCHES]
     path = options.out / "menus.jsonl"
-    by_id = {p.id: p for p in places}
-    before = {
-        m.place: m
-        for m in read_rows(path, PlaceMenu)
-        if m.place not in by_id or still_its_menu(by_id[m.place], researched.get(m.place), m)
-    }
+    before = {m.place: m for m in current(read_rows(path, PlaceMenu), places, researched)}
     browser, kind, wanted = None, "all sites", None
     if options.render:
         browser, kind = find_browser(), "with a browser"
@@ -295,6 +302,8 @@ def main() -> None:
     )
     branches = {p.id: [q.id for q in sites[url]] for url in chosen for p in sites[url]}
     doubts = decisions.apply(menus, doubts, decided, branches)
+    # Counted before older menus are put back, or a site that is down would count as read.
+    results = Counter(m.status for m in menus)
     menus = keep_history(menus, before)
     visited = {m.place for m in menus}
     menus += [m for id, m in before.items() if id not in visited]
@@ -315,5 +324,4 @@ def main() -> None:
     )
     log.info("for review: %d", len(doubts))
     if not options.offline:
-        visits = [m for m in menus if m.place in visited]
-        note_run(options.out / "runs.json", kind, len(chosen), started, visits)
+        note_run(options.out / "runs.json", kind, len(chosen), started, results)

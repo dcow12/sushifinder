@@ -83,6 +83,7 @@ The site also runs without the service. It then searches names only and says so.
 | `npm run build` | Production build |
 | `cd api && .venv/bin/python -m sushifinder.discovery` | Builds the restaurant list again |
 | `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--retry` only failed ones, `--render` only those that need a browser |
+| `cd api && .venv/bin/python -m sushifinder.menus.check` | Compares menus just read with the last commit, lists what changed, and fails when too much is gone at once |
 | `npm run api:types` | Regenerates `src/lib/api-schema.ts` after an API change |
 | `cd api && .venv/bin/pytest` | Service tests on SQLite. Set `TEST_POSTGRES_URL` and `TEST_REDIS_URL` to include those paths |
 
