@@ -316,11 +316,10 @@ class MenuReader:
                 section.package = current
                 return True
             section.style = kept.style
-        belongs = (
-            is_about_package(text)
-            or (prices and PER_PERSON.search(plain))
-            or (not prices and self._find(plain))
-        )
+        # A person sees the fish in the package. Without one, a dish under "All you can eat" is
+        # only known to be on the menu, so it is read like any other.
+        named = not prices and self._find(plain) and not self._settle
+        belongs = is_about_package(text) or (prices and PER_PERSON.search(plain)) or named
         if not belongs:
             # A dish with its price ends the package. Other words may stand in between.
             section.package = None if prices else current
