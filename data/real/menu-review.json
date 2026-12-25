@@ -1077,7 +1077,7 @@
   "url": "https://jcfuji.com/menu",
   "cut": "kanikama",
   "price": 7.0,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "fuji-hibachi-sushi-gambrills",
@@ -1087,7 +1087,7 @@
   "url": "https://jcfuji.com/menu",
   "cut": "tobiko",
   "price": 7.25,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "fuji-hibachi-sushi-gambrills",
@@ -1097,7 +1097,7 @@
   "url": "https://jcfuji.com/menu",
   "cut": "amaebi",
   "price": 13.95,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "fuji-hibachi-sushi-gambrills",
@@ -11041,133 +11041,13 @@
  },
  {
   "place": "sushi-king-norfolk",
-  "text": "Red Snapper 4.50",
-  "name": "Red Snapper",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "tai",
-  "price": 4.5,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Escolar 5.00",
-  "name": "Escolar",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "escolar",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Salmon 5.00",
-  "name": "Salmon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "salmon",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Tuna 5.00",
-  "name": "Tuna",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "maguro",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Tamago 4.50",
-  "name": "Tamago",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "tamago",
-  "price": 4.5,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
   "text": "Kani (Crabstick) 4.50",
   "name": "Kani (Crabstick)",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "why": "Names more than one fish",
   "url": "https://sushikinglc.com/menu.html",
   "cut": "kani",
   "price": 4.5,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Shrimp 5.00",
-  "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "ebi",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Squid 5.00",
-  "name": "Squid",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "ika",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Saba 5.00",
-  "name": "Saba",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "saba",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Surf Red Clam 5.00",
-  "name": "Surf Red Clam",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "hokkigai",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Yellowtail 5.00",
-  "name": "Yellowtail",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "hamachi",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Toasted Eel 5.00",
-  "name": "Toasted Eel",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "unagi",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Octopus 5.00",
-  "name": "Octopus",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "tako",
-  "price": 5.0,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "edo-squid-richmond",
