@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useId } from "react";
 import type { components } from "@/lib/api-schema";
 import { formatDate, formatPrice } from "@/lib/format";
 import { linePrice, townOf, type PlaceCard, type PlaceLine } from "@/lib/places";
@@ -75,9 +76,12 @@ export function FeedView() {
 }
 
 function Part({ title, empty, children }: { title: string; empty: string; children?: React.ReactNode[] }) {
+  const id = useId();
   return (
-    <section aria-label={title}>
-      <h2 className="border-b border-soy pb-3 text-xl font-light">{title}</h2>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="border-b border-soy pb-3 text-xl font-light">
+        {title}
+      </h2>
       {children?.length ? <ul>{children}</ul> : <p className="mt-4 text-muted">{empty}</p>}
     </section>
   );

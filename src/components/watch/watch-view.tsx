@@ -143,8 +143,8 @@ export function WatchView() {
       </div>
 
       <div className="mt-20 grid gap-16 lg:grid-cols-2 lg:gap-20">
-        <section aria-label="Saved alerts">
-          <h2 ref={heading} tabIndex={-1} className="border-b border-soy pb-4 text-xl font-light outline-none">
+        <section aria-labelledby="saved">
+          <h2 ref={heading} id="saved" tabIndex={-1} className="border-b border-soy pb-4 text-xl font-light outline-none">
             {watches?.length ? `Watching for ${plural(watches.length, "craving")}` : watches ? "No alerts yet" : offline ? "Saved alerts" : "Loading your alerts"}
           </h2>
           <ul>
