@@ -12,11 +12,14 @@ interface Field {
   name: string;
   label: string;
   required?: boolean;
+  /** An example answer, shown in the empty field. */
   hint?: string;
+  /** Something to keep in mind, shown under the label the whole time. */
+  rule?: string;
   decimal?: boolean;
 }
 
-const NOTE: Field = { name: "note", label: "Anything else", hint: "No names or phone numbers, please" };
+const NOTE: Field = { name: "note", label: "Anything else", rule: "No names or phone numbers, please" };
 
 export const FORMS: Record<ContributionKind, { title: string; fields: Field[] }> = {
   outdated: { title: "The menu here is out of date", fields: [NOTE] },
@@ -93,6 +96,12 @@ export function Contribute({ kind, place, onDone }: { kind: ContributionKind; pl
             {field.label}
             {!field.required && " (optional)"}
           </label>
+          {/* Not a placeholder, which goes away at the first letter, before anyone has taken it in. */}
+          {field.rule && (
+            <p id={`${id}${field.name}-rule`} className="text-sm text-muted">
+              {field.rule}
+            </p>
+          )}
           <input
             ref={index === 0 ? first : undefined}
             id={id + field.name}
@@ -101,6 +110,7 @@ export function Contribute({ kind, place, onDone }: { kind: ContributionKind; pl
             maxLength={300}
             inputMode={field.decimal ? "decimal" : undefined}
             placeholder={field.hint}
+            aria-describedby={field.rule ? `${id}${field.name}-rule` : undefined}
             autoComplete="off"
             className="block min-h-11 w-full border-b-2 border-soy bg-transparent text-lg outline-none placeholder:text-muted focus:border-glaze"
           />
