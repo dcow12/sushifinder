@@ -5181,6 +5181,25 @@
         ],
         "title": "Origin"
       },
+      "PackageNote": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "url"
+        ],
+        "title": "PackageNote",
+        "description": "A limit on a set price, in the menu's own words."
+      },
       "PageIn": {
         "properties": {
           "url": {
@@ -6030,6 +6049,26 @@
             },
             "type": "array",
             "title": "Excludes"
+          },
+          "weekdaysOnly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackageNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sashimiExtra": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackageNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "menuText": {
             "type": "string",

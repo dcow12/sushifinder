@@ -26,7 +26,26 @@ SUSHI = re.compile(r"\b(?:sushi|sashimi|nigiri|rolls?)\b", re.I)
 GRILL = re.compile(r"\b(?:bbq|barbecue|wagyu|shabu|hot ?pot|gyu-kaku|crab feast)\b", re.I)
 ELSEWHERE = re.compile(r"\b(?:only )?(?:available )?at our ([A-Z][a-z]+(?: [A-Z][a-z]+)?) location")
 MINUTES = re.compile(r"\b(\d{2,3})\s*(?:min(?:ute)?s?)\b", re.I)
-HOURS = re.compile(r"\b(?:limited to|limit of)\s*(\d(?:\.5)?|two|one)\s*hours?\b", re.I)
+HOURS = re.compile(
+    r"\b(?:limited to|limit of)\s*(\d(?:\.5)?|two|one)\s*hours?\b"
+    r"(?:\s*(?:and\s*)?(\d{1,2})\s*min)?",
+    re.I,
+)
+WEEKDAYS = r"(?<![a-z])(?:weekdays?\b|mon(?:day)?\s*(?:-|–|to|through)\s*fri(?:day)?\b)"
+#: "Lunch $18.99 Mon–Fri" and "Lunch prices are weekdays only".
+WEEKDAY_LUNCH = re.compile(rf"(?<![a-z])lunch(?:(?!dinner|brunch).){{0,60}}?{WEEKDAYS}", re.I)
+WEEKEND_LUNCH = re.compile(
+    r"\b(?:sat(?:urday)?|weekends?)\b[^.]{0,20}\blunch\b|"
+    r"\blunch\b(?:(?!dinner|mon).){0,30}\b(?:sat(?:urday)?|weekends?)\b",
+    re.I,
+)
+#: "Sashimi available at 50¢ per piece", "(Sashimi +$10)".
+SASHIMI_EXTRA = re.compile(
+    r"\bsashimi\b[^$¢.]{0,40}(?:\d{1,2}\s?¢|\+\s?\$\d|(?:extra|for)\s?\$\d(?!\d))|"
+    r"\d{1,2}\s?¢\s?(?:extra )?(?:per|a) piece of sashimi",
+    re.I,
+)
+CHILD = re.compile(r"\b(?:kids?|child(?:ren)?|ages?)\b", re.I)
 #: What visitors wrote is not what the restaurant charges.
 VISITOR = re.compile(r"\b(?:I|we were|my|our waiter|waitress|waiter)\b")
 MEAL_LINE = re.compile(r"\W*(lunch|dinner|brunch)\b(?! menu)", re.I)
@@ -134,6 +153,25 @@ def _prices(window: list[str]) -> list[tuple[str | None, float]]:
     return list(prices.items())
 
 
+def weekday_lunch(lines: list[str]) -> str | None:
+    """The words that keep the lunch price to weekdays. None when the page does not say."""
+    if any(WEEKEND_LUNCH.search(line) for line in lines):
+        return None
+    for line, following in zip(lines, [*lines[1:], ""], strict=True):
+        if WEEKDAY_LUNCH.search(line):
+            return line[:160]
+        heading = line.lower().startswith("lunch") and len(line) < 20
+        if heading and re.match(WEEKDAYS, following, re.I):
+            return f"{line} / {following}"[:160]
+    return None
+
+
+def sashimi_extra(lines: list[str]) -> str | None:
+    """The words that ask for more than the set price for sashimi."""
+    found = (x for x in lines if SASHIMI_EXTRA.search(x) and not CHILD.search(x))
+    return next((line.strip("* ")[:160] for line in found), None)
+
+
 def _other_meals(
     lines: list[str], prices: list[tuple[str | None, float]]
 ) -> list[tuple[str, float, str]]:
@@ -177,6 +215,6 @@ def _quote(text: str, price: float) -> str:
 def _minutes(text: str) -> int | None:
     if match := HOURS.search(text):
         hours = {"one": 1.0, "two": 2.0}.get(match.group(1).lower())
-        return round((hours or float(match.group(1))) * 60)
+        return round((hours or float(match.group(1))) * 60) + int(match.group(2) or 0)
     match = MINUTES.search(text)
     return int(match.group(1)) if match and 45 <= int(match.group(1)) <= 180 else None

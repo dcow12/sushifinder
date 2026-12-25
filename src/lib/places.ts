@@ -17,6 +17,15 @@ export type PlacePoint = Schemas["Point"];
 export type PlacePage = Schemas["PlacePage"];
 export type MenuStatus = Schemas["MenuSummary"]["status"];
 
+/** What holds a set price back, in a few words. A limit that is missing here was not found, which is not the same as none. */
+export function offerLimits(offer: Pick<PlacePackage, "timeLimitMinutes" | "weekdaysOnly" | "sashimiExtra">): string[] {
+  return [
+    ...(offer.timeLimitMinutes != null ? [`${offer.timeLimitMinutes} minutes`] : []),
+    ...(offer.weekdaysOnly ? ["weekdays only"] : []),
+    ...(offer.sashimiExtra ? ["sashimi costs extra"] : []),
+  ];
+}
+
 /** One quote per source and price; serving variants still stay in the full menu. */
 export function menuQuotes(lines: PlaceLine[]): PlaceLine[] {
   const seen = new Set<string>();

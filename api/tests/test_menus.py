@@ -125,6 +125,51 @@ def test_all_you_can_eat_prices(text: str, offers: dict) -> None:
     assert {o.meal: o.price for o in read.found} == offers
 
 
+@pytest.mark.parametrize(
+    ("limit", "minutes"),
+    [("1 hour and 30 minutes for parties of 1–4", 90), ("2 hours", 120), ("1.5 hours", 90)],
+)
+def test_hours_and_minutes_of_a_time_limit_add_up(limit: str, minutes: int) -> None:
+    lines = ["All you can eat sushi brunch, $85 per person", f"Dining time is limited to {limit}"]
+    (offer,) = read_offers(lines, "Test", None).found
+    assert offer.minutes == minutes
+
+
+def limits(reader: MenuReader, text: str) -> dict[str | None, tuple[bool, str | None]]:
+    offers = read(reader, f"All you can eat sushi\n{text}").packages
+    return {
+        x.meal: (x.weekdays_only is not None, x.sashimi_extra and x.sashimi_extra.text)
+        for x in offers
+    }
+
+
+def test_a_weekday_lunch_price_says_so_and_dinner_does_not(reader: MenuReader) -> None:
+    prices = (
+        "Lunch\nMonday to Friday\nAdult $18.99\nDinner\nNights & all-day weekends\nAdult $24.99"
+    )
+    assert limits(reader, prices) == {"lunch": (True, None), "dinner": (False, None)}
+    # Silence is not "every day", and a weekend lunch rules the limit out.
+    plain = "Lunch\nAdult $18.99\nDinner\nAdult $24.99"
+    assert limits(reader, plain)["lunch"] == (False, None)
+    both = f"{prices}\nSaturday lunch 12 to 3"
+    assert limits(reader, both)["lunch"] == (False, None)
+
+
+@pytest.mark.parametrize(
+    ("text", "extra"),
+    [
+        ("**Sashimi Available at 50¢ per piece (Dine-in Only)", True),
+        ("Sashimi available at an extra $2 / 3 pcs (on top of the AYCE price).", True),
+        ("SASHIMI 3 PCS PER ORDER FOR $2.50", True),
+        ("Unlimited nigiri and sashimi and more from our menu for $85 per person", False),
+        ("Sashimi Deluxe $24", False),
+    ],
+)
+def test_sashimi_that_costs_more_is_quoted(reader: MenuReader, text: str, extra: bool) -> None:
+    got = limits(reader, f"Adult $26.99\n{text}")[None][1]
+    assert got == (text.strip("* ") if extra else None)
+
+
 CHILDREN = "Kids: (age 7-11) $11.99 / Kids: (age 3-6) $7.99"
 
 
