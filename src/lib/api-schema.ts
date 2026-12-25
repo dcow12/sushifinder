@@ -462,6 +462,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/places/ayce/worth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Worth
+         * @description Real set prices next to the same order by the piece, there and at the nearest others.
+         */
+        get: operations["worth_api_places_ayce_worth_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/places/crave": {
         parameters: {
             query?: never;
@@ -900,6 +920,17 @@ export interface components {
             menuText: string;
             /** Lastverified */
             lastVerified: string;
+        };
+        /** AyceWorth */
+        AyceWorth: {
+            place: components["schemas"]["PlaceCard"];
+            /** Packages */
+            packages: components["schemas"]["PlacePackage"][];
+            /** Picks */
+            picks: components["schemas"]["AycePick"][];
+            own?: components["schemas"]["Quote"] | null;
+            /** Elsewhere */
+            elsewhere: components["schemas"]["Quote"][];
         };
         /** Body_read_photo_api_imports_photo_post */
         Body_read_photo_api_imports_photo_post: {
@@ -2456,6 +2487,14 @@ export interface components {
              */
             state: "met" | "close" | "unknown" | "missed";
         };
+        /** WorthAnswer */
+        WorthAnswer: {
+            where?: components["schemas"]["Where"] | null;
+            /** Places */
+            places: components["schemas"]["AyceWorth"][];
+            /** Unpriced */
+            unpriced: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -3333,6 +3372,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AyceAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    worth_api_places_ayce_worth_get: {
+        parameters: {
+            query: {
+                /** @description Such as salmon:4,uni:2 */
+                want: string;
+                /** @description Only this restaurant */
+                at?: string | null;
+                near?: string | null;
+                lat?: number | null;
+                lng?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorthAnswer"];
                 };
             };
             /** @description Validation Error */

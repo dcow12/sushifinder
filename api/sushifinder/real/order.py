@@ -86,19 +86,8 @@ def price_order(data: RealData, want: dict[str, int], found: Found | None) -> Or
     packages = data.packages(cards)
     quotes = []
     for place, rows in listed.items():
-        items = [_item(cut, pieces, rows) for cut, pieces in want.items()]
-        if all(item.state == "missing" for item in items):
-            continue
-        costs = [item.cost for item in items if item.cost is not None]
-        quotes.append(
-            Quote(
-                place=cards[place],
-                items=items,
-                total=round(sum(costs), 2) if costs else None,
-                complete=len(costs) == len(items),
-                package=min(packages.get(place, []), key=lambda p: p.price, default=None),
-            )
-        )
+        if quote := quote_for(cards[place], want, rows, packages.get(place, [])):
+            quotes.append(quote)
     quotes.sort(key=_rank)
     return OrderAnswer(
         where=where,
@@ -106,6 +95,23 @@ def price_order(data: RealData, want: dict[str, int], found: Found | None) -> Or
         total=len(quotes),
         complete=sum(q.complete for q in quotes),
         offers=_offers(cards, packages),
+    )
+
+
+def quote_for(
+    card: PlaceCard, want: dict[str, int], rows: list[PlaceLine], packages: list[PlacePackage]
+) -> Quote | None:
+    """The order at one restaurant. None when its menu lists nothing of it."""
+    items = [_item(cut, pieces, rows) for cut, pieces in want.items()]
+    if all(item.state == "missing" for item in items):
+        return None
+    costs = [item.cost for item in items if item.cost is not None]
+    return Quote(
+        place=card,
+        items=items,
+        total=round(sum(costs), 2) if costs else None,
+        complete=len(costs) == len(items),
+        package=min(packages, key=lambda p: p.price, default=None),
     )
 
 

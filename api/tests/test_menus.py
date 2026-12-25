@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from datetime import date, timedelta
 from pathlib import Path
@@ -278,6 +279,28 @@ def test_a_site_that_is_down_keeps_its_last_menu_and_is_picked_for_another_look(
     before = {m.place: m for m in (old, new, down)}
     assert stale(places, before, 30) == {"old", "never"}
     assert [m.status for m in keep_history([down], before)] == ["unreachable"]
+
+
+def test_lines_for_review_keep_their_place() -> None:
+    from sushifinder.menus.run import in_place
+
+    before = [{"place": p, "text": t} for p, t in (("b", "1"), ("a", "1"), ("a", "2"), ("c", "1"))]
+    again = [{"place": "new", "text": "1"}, {"place": "b", "text": "1"}]
+    now = in_place(before, [*before[1:], *again])
+    assert [d["place"] for d in now] == ["b", "a", "a", "c", "new"]
+
+
+def test_parts_reach_every_site_once() -> None:
+    from sushifinder.menus.run import in_part, part_of
+
+    sites = [f"https://sushi{n}.example/" for n in range(500)]
+    parts = [[url for url in sites if in_part(url, part, 5)] for part in range(1, 6)]
+    assert sorted(url for part in parts for url in part) == sorted(sites)
+    assert all(70 < len(part) < 130 for part in parts)
+    assert part_of("2/5") == (2, 5)
+    for wrong in ("0/5", "6/5", "2", "a/b", "-1/5"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            part_of(wrong)
 
 
 @pytest.mark.parametrize("asked", ["empty", "full"])

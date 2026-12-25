@@ -4,6 +4,7 @@
     python -m sushifinder.menus                  # sites not read in the last week
     python -m sushifinder.menus --retry          # only sites that failed for now
     python -m sushifinder.menus --stale 30       # only menus read over 30 days ago
+    python -m sushifinder.menus --stale 14 --part 2/5  # a fixed fifth of those sites
     python -m sushifinder.menus --render         # load the empty ones in a browser
     python -m sushifinder.menus --offline        # go over the cached pages again
 
@@ -14,6 +15,7 @@ first, and the lines are then read from there.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import time
@@ -29,7 +31,7 @@ from ..ontology import Ontology
 from ..reader import MenuReader
 from ..reader.fetch import FetchRefused, Page, PageFetcher
 from ..real.formats import corrected, read_formats, still_its_menu
-from ..real.models import Place, PlaceMenu, PricePoint
+from ..real.models import Formats, Place, PlaceMenu, PricePoint
 from ..store import open_store
 from . import decisions
 from .crawl import TEMPORARY, USER_AGENT, Cache, Pace, Site, elsewhere, taken_over, visit
@@ -170,6 +172,18 @@ def keep_history(menus: list[PlaceMenu], before: dict[str, PlaceMenu]) -> list[P
     return kept
 
 
+def current(
+    menus: list[PlaceMenu], places: list[Place], researched: dict[str, Formats]
+) -> list[PlaceMenu]:
+    """Without menus read at an address that research has since corrected."""
+    by_id = {p.id: p for p in places}
+    return [
+        m
+        for m in menus
+        if m.place not in by_id or still_its_menu(by_id[m.place], researched.get(m.place), m)
+    ]
+
+
 def own_sites_only(menus: list[PlaceMenu], places: list[Place]) -> list[PlaceMenu]:
     """Drop menus of places without a site of their own, such as one on an ordering platform."""
     with_site = {p.id for p in places if p.website}
@@ -190,6 +204,14 @@ def add_prices(history: list[PricePoint], menus: list[PlaceMenu]) -> list[PriceP
         if x.price is not None
     ]
     return sorted([*kept, *fresh], key=lambda p: (p.place, p.line, p.seen_on))
+
+
+def in_place(before: list[dict], now: list[dict]) -> list[dict]:
+    """In the order the restaurants had, so a review shows what changed and not what moved."""
+    order: dict[str, int] = {}
+    for doubt in before:
+        order.setdefault(doubt["place"], len(order))
+    return sorted(now, key=lambda doubt: order.get(doubt["place"], len(order)))
 
 
 def read_rows(path: Path, model):
@@ -214,7 +236,24 @@ def stale(places: list[Place], before: dict[str, PlaceMenu], days: int) -> set[s
     }
 
 
-def note_run(path: Path, kind: str, sites: int, started: float, menus: list[PlaceMenu]) -> None:
+def part_of(text: str) -> tuple[int, int]:
+    """Reads "2/5", the second of five parts."""
+    part, _, parts = text.partition("/")
+    if not (part.isdecimal() and parts.isdecimal() and 1 <= int(part) <= int(parts)):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a part, such as 2/5")
+    return int(part), int(parts)
+
+
+def in_part(url: str, part: int, parts: int) -> bool:
+    """The same part every time, so taking turns reaches each site once and none twice.
+
+    Taking the oldest menus first would not: a site that is down keeps its old date and
+    would be asked every time, in the place of others.
+    """
+    return int(hashlib.sha256(url.encode()).hexdigest(), 16) % parts == part - 1
+
+
+def note_run(path: Path, kind: str, sites: int, started: float, results: Counter[str]) -> None:
     """Keep the last runs, so the admin page can show when menus were read and how it went."""
     runs = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     runs.append(
@@ -223,7 +262,7 @@ def note_run(path: Path, kind: str, sites: int, started: float, menus: list[Plac
             "kind": kind,
             "sites": sites,
             "minutes": round((time.monotonic() - started) / 60, 1),
-            "results": dict(sorted(Counter(m.status for m in menus).items())),
+            "results": dict(sorted(results.items())),
         }
     )
     write_json(path, runs[-50:])
@@ -240,6 +279,9 @@ def main() -> None:
     )
     parser.add_argument("--retry", action="store_true", help="only sites that failed for now")
     parser.add_argument("--stale", type=int, metavar="DAYS", help="only menus older than this")
+    parser.add_argument(
+        "--part", type=part_of, metavar="N/OF", help="only this share of the sites, such as 2/5"
+    )
     parser.add_argument("--limit", type=int, help="read only this many sites")
     options = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -249,12 +291,7 @@ def main() -> None:
     sites = by_site(places)
     chosen = [url for url, group in sites.items() if len(group) <= MAX_BRANCHES]
     path = options.out / "menus.jsonl"
-    by_id = {p.id: p for p in places}
-    before = {
-        m.place: m
-        for m in read_rows(path, PlaceMenu)
-        if m.place not in by_id or still_its_menu(by_id[m.place], researched.get(m.place), m)
-    }
+    before = {m.place: m for m in current(read_rows(path, PlaceMenu), places, researched)}
     browser, kind, wanted = None, "all sites", None
     if options.render:
         browser, kind = find_browser(), "with a browser"
@@ -274,6 +311,8 @@ def main() -> None:
         kind, wanted = "old menus", stale(places, before, options.stale)
     if wanted is not None:
         chosen = [url for url in chosen if any(p.id in wanted for p in sites[url])]
+    if options.part:
+        chosen = [url for url in chosen if in_part(url, *options.part)]
     chosen = chosen[: options.limit]
     if not options.offline:
         fetch_all(chosen, options.cache, browser, options.retry)
@@ -295,6 +334,8 @@ def main() -> None:
     )
     branches = {p.id: [q.id for q in sites[url]] for url in chosen for p in sites[url]}
     doubts = decisions.apply(menus, doubts, decided, branches)
+    # Counted before older menus are put back, or a site that is down would count as read.
+    results = Counter(m.status for m in menus)
     menus = keep_history(menus, before)
     visited = {m.place for m in menus}
     menus += [m for id, m in before.items() if id not in visited]
@@ -307,7 +348,7 @@ def main() -> None:
     write_rows(prices, add_prices(history, menus))
     review = options.out / "menu-review.json"
     kept = json.loads(review.read_text(encoding="utf-8")) if review.exists() else []
-    write_json(review, [d for d in kept if d["place"] in listed - visited] + doubts)
+    write_json(review, in_place(kept, [d for d in kept if d["place"] in listed - visited] + doubts))
     log.info("sites: %s", dict(Counter(m.status for m in menus)))
     log.info(
         "lines: %d, packages: %d",
@@ -315,5 +356,4 @@ def main() -> None:
     )
     log.info("for review: %d", len(doubts))
     if not options.offline:
-        visits = [m for m in menus if m.place in visited]
-        note_run(options.out / "runs.json", kind, len(chosen), started, visits)
+        note_run(options.out / "runs.json", kind, len(chosen), started, results)

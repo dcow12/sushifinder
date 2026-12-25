@@ -4,7 +4,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 
 ![SushiFinder home page with the search field and a drawn piece of otoro nigiri](docs/home.png)
 
-> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. The AYCE tools and menu reader still run on invented menus, from "Sushi Restaurant A" to "L". Below the AYCE tools is a separate, marked list of real restaurants with confirmed AYCE. A strip on every page says which one you are looking at.
+> **Two sets of data, never mixed.** Search, order pricing, comparison, coverage and what's new cover real restaurants in Virginia, Maryland and Washington, D.C. So do the AYCE tools. The menu reader still runs on invented menus, from "Sushi Restaurant A" to "L", and so do the pages under `/demo`. A strip on every page says which one you are looking at.
 
 ## Real restaurants
 
@@ -15,6 +15,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Craving search | A restaurant matches only when its own menu names the fish. Sushi places whose menu nobody has read are listed apart. Understands towns, counties, areas, ZIP codes and "both X and Y". | `api/sushifinder/real`, `src/components/places` |
 | Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
+| Scheduled menu checks | Every week GitHub Actions reads a fifth of the menus again that could be read before, asks sites once more that failed for now, and opens a pull request with what changed. Sites that refused are left alone. An import that lost too much is refused, nothing goes to main without a person, and no site is read while an update waits. | `.github/workflows/menus.yml`, `api/sushifinder/menus/check.py` |
 | Build your omakase | Fill a plate, then add it up at one named restaurant, or see where all you can eat has it. A fish on the menu is not taken as proof that the set price covers it. | `api/sushifinder/real/ayce.py`, `src/lib/omakase.ts`, `src/components/omakase` |
 | Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `api/sushifinder/real/order.py`, `src/components/order` |
 | Taste profile | Love or pass on fish and get explained picks from real menus, with budget and area limits. Preferences stay in the browser. | `src/components/taste`, `src/lib/taste.ts` |
@@ -22,6 +23,8 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Exact craving | One fish, how it is served, a budget and a distance. Near misses stay in, with what is off about each. | `api/sushifinder/real/crave.py`, `src/components/crave` |
 | Alerts | A craving, a price limit and an area. When menus are read again, new dishes and lower prices show up as finds. | `api/sushifinder/real/watch.py`, `src/components/watch` |
 | Set prices next to an order | Real all-you-can-eat prices in the same area, held against the cheapest full quote. | `api/sushifinder/real/order.py` |
+| AYCE or à la carte | A real set price next to the same order by the piece: on the restaurant's own menu when it prints piece prices, else on the nearest menu that does, by name. Missing prices stay missing, and it never says the set price covers a fish unless the menu does. | `api/sushifinder/real/worth.py`, `src/lib/worth.ts`, `src/components/ayce/real-calculator.tsx` |
+| AYCE optimizer | How many pieces of the fish you like it takes to pay off each real set price, filtered by meal, day, budget and distance. Each count names the menu whose prices it uses, and set prices that do not fit say why. | `src/lib/payoff.ts`, `src/components/ayce/real-optimizer.tsx` |
 | Compare | Up to four restaurants you kept, side by side, by the piece. | `src/components/compare` |
 | What's new | Rare cuts on menus now, and price changes, new dishes and new places since the first import. | `api/sushifinder/real/feed.py` |
 | Reports | Visitors can report prices, closures and mistakes. Nothing shows before a person approves it. | `api/sushifinder/real/desk.py` |
@@ -39,8 +42,8 @@ Real menus were read by software and not checked by a person, and every page tha
 | Search by meaning | Words the map does not know ("creamy but not briny") are matched by a local embedding model against a description of each cut. Off-topic queries find nothing. | `api/sushifinder/semantic.py`, `facets.py` |
 | Price per piece | Orders are divided down to one piece before they are compared. | `src/lib/search.ts` |
 | AYCE coverage | Shows whether a package includes the cut, its piece limit, and which packages leave it out. | `src/lib/search.ts` |
-| AYCE or à la carte | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. | `src/lib/ayce.ts` |
-| AYCE optimizer | Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
+| Sample AYCE calculator | Compares a planned order with every package at a restaurant, including caps, excluded cuts and break-even. No real menu states those yet, so this one stays at `/demo/ayce`. | `src/lib/ayce.ts` |
+| Sample AYCE optimizer | At `/demo/ayce/optimizer`. Builds the most valuable plate each package allows for your appetite, then ranks packages by what you gain. Shows the piece that pays it off and why others are ruled out. | `src/lib/optimizer.ts` |
 | Menu citations | Every result shows the menu line behind it and when it was last checked. | `data/sample-menus.json` |
 | Sightings demo | Tracks invented earlier sightings of Hokkaido uni, kinmedai, nodoguro and Japanese A5 wagyu. Real menus have one observation day, so the historical tracker stays at `/demo/rare`. | `api/sushifinder/routes/rare.py`, `src/components/rare` |
 | Menu reader | Reads a menu photo, a link or pasted text into cuts, prices, pieces, preparation and ingredients, and AYCE packages into what is unlimited, capped or left out. You check every line next to the photo before it joins your search. | `api/sushifinder/reader`, `src/components/reader` |
@@ -50,8 +53,6 @@ Real menus were read by software and not checked by a person, and every page tha
 
 ## Planned
 
-- AYCE tools on real menus
-- Menu checks on a schedule. The commands exist, nothing runs them yet
 - Accounts, so alerts and taste follow you to another browser
 
 The site lists the same at `/roadmap`, from `src/lib/roadmap.ts`.
@@ -81,7 +82,8 @@ The site also runs without the service. It then searches names only and says so.
 | `npm test` | Unit tests |
 | `npm run build` | Production build |
 | `cd api && .venv/bin/python -m sushifinder.discovery` | Builds the restaurant list again |
-| `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--retry` only failed ones, `--render` only those that need a browser |
+| `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--part 2/5` a fixed share of the sites, `--retry` only failed ones, `--render` only those that need a browser |
+| `cd api && .venv/bin/python -m sushifinder.menus.check` | Compares menus just read with the last commit, lists what changed, and fails when too much is gone at once |
 | `npm run api:types` | Regenerates `src/lib/api-schema.ts` after an API change |
 | `cd api && .venv/bin/pytest` | Service tests on SQLite. Set `TEST_POSTGRES_URL` and `TEST_REDIS_URL` to include those paths |
 
@@ -144,7 +146,7 @@ api/
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
 src/
-  app/                 Routes: home, search, places, order, compare, feed, coverage, admin, demo/search, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
+  app/                 Routes: home, search, places, order, compare, feed, coverage, admin, demo/search, demo/ayce, demo/ayce/optimizer, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
   lib/                 Search, pricing and AYCE logic, free of UI code, with tests
 ```

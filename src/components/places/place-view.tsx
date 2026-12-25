@@ -84,7 +84,7 @@ function Page({ data }: { data: PlacePage }) {
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
         <div className="min-w-0">
           <OrderingFacts formats={place.formats} />
-          {packages.length > 0 && <Packages packages={packages} />}
+          {packages.length > 0 && <Packages packages={packages} worth={place.status === "open" && place.formats?.ayce?.state === "yes" ? place.id : null} />}
           {lines.length > 0 ? (
             <section aria-labelledby="menu">
               <h2 id="menu" className="text-xl font-light">
@@ -222,12 +222,20 @@ function MenuNote({ page: { menu } }: { page: PlacePage }) {
   );
 }
 
-function Packages({ packages }: { packages: PlacePackage[] }) {
+/** `worth` is the restaurant to open the calculator with. Null when its all you can eat is not confirmed. */
+function Packages({ packages, worth }: { packages: PlacePackage[]; worth: string | null }) {
   return (
     <section aria-labelledby="ayce" className="mb-14">
       <h2 id="ayce" className="text-xl font-light">
         All you can eat
       </h2>
+      {worth && (
+        <p className="mt-2">
+          <Link href={`/ayce?at=${worth}`} className="link">
+            Is it worth it for your order?
+          </Link>
+        </p>
+      )}
       <ul className="mt-4 grid gap-4">
         {packages.map((offer) => (
           <li key={offer.id} className="border-l-4 border-glaze pl-4">

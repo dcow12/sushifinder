@@ -113,7 +113,8 @@ function MenuRead({ found: { picks } }: { found: Pick<AycePlace, "place" | "pick
   return line ? <Source url={line.url} date={line.readOn} text="Menu" /> : null;
 }
 
-function Source({ url, date, text }: { url: string; date: string; text: string }) {
+/** Which page a price or a dish was read on, and when. */
+export function Source({ url, date, text }: { url: string; date: string; text: string }) {
   const today = useToday();
   const link = safeUrl(url);
   return (
