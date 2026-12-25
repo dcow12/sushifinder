@@ -15,6 +15,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Craving search | A restaurant matches only when its own menu names the fish. Sushi places whose menu nobody has read are listed apart. Understands towns, counties, areas, ZIP codes and "both X and Y". | `api/sushifinder/real`, `src/components/places` |
 | Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
+| Scheduled menu checks | Every week GitHub Actions reads a fifth of the menus again that could be read before, asks sites once more that failed for now, and opens a pull request with what changed. Sites that refused are left alone. An import that lost too much is refused, nothing goes to main without a person, and no site is read while an update waits. | `.github/workflows/menus.yml`, `api/sushifinder/menus/check.py` |
 | Build your omakase | Fill a plate, then add it up at one named restaurant, or see where all you can eat has it. A fish on the menu is not taken as proof that the set price covers it. | `api/sushifinder/real/ayce.py`, `src/lib/omakase.ts`, `src/components/omakase` |
 | Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `api/sushifinder/real/order.py`, `src/components/order` |
 | Taste profile | Love or pass on fish and get explained picks from real menus, with budget and area limits. Preferences stay in the browser. | `src/components/taste`, `src/lib/taste.ts` |
@@ -52,7 +53,6 @@ Real menus were read by software and not checked by a person, and every page tha
 
 ## Planned
 
-- Menu checks on a schedule. The commands exist, nothing runs them yet
 - Accounts, so alerts and taste follow you to another browser
 
 The site lists the same at `/roadmap`, from `src/lib/roadmap.ts`.
@@ -82,7 +82,7 @@ The site also runs without the service. It then searches names only and says so.
 | `npm test` | Unit tests |
 | `npm run build` | Production build |
 | `cd api && .venv/bin/python -m sushifinder.discovery` | Builds the restaurant list again |
-| `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--retry` only failed ones, `--render` only those that need a browser |
+| `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--part 2/5` a fixed share of the sites, `--retry` only failed ones, `--render` only those that need a browser |
 | `cd api && .venv/bin/python -m sushifinder.menus.check` | Compares menus just read with the last commit, lists what changed, and fails when too much is gone at once |
 | `npm run api:types` | Regenerates `src/lib/api-schema.ts` after an API change |
 | `cd api && .venv/bin/pytest` | Service tests on SQLite. Set `TEST_POSTGRES_URL` and `TEST_REDIS_URL` to include those paths |

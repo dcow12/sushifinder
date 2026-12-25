@@ -4,6 +4,7 @@
     python -m sushifinder.menus                  # sites not read in the last week
     python -m sushifinder.menus --retry          # only sites that failed for now
     python -m sushifinder.menus --stale 30       # only menus read over 30 days ago
+    python -m sushifinder.menus --stale 14 --part 2/5  # a fixed fifth of those sites
     python -m sushifinder.menus --render         # load the empty ones in a browser
     python -m sushifinder.menus --offline        # go over the cached pages again
 
@@ -14,6 +15,7 @@ first, and the lines are then read from there.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import time
@@ -204,6 +206,14 @@ def add_prices(history: list[PricePoint], menus: list[PlaceMenu]) -> list[PriceP
     return sorted([*kept, *fresh], key=lambda p: (p.place, p.line, p.seen_on))
 
 
+def in_place(before: list[dict], now: list[dict]) -> list[dict]:
+    """In the order the restaurants had, so a review shows what changed and not what moved."""
+    order: dict[str, int] = {}
+    for doubt in before:
+        order.setdefault(doubt["place"], len(order))
+    return sorted(now, key=lambda doubt: order.get(doubt["place"], len(order)))
+
+
 def read_rows(path: Path, model):
     if not path.exists():
         return []
@@ -224,6 +234,23 @@ def stale(places: list[Place], before: dict[str, PlaceMenu], days: int) -> set[s
         for p in places
         if not (menu := before.get(p.id)) or (menu.read_on is not None and menu.read_on < limit)
     }
+
+
+def part_of(text: str) -> tuple[int, int]:
+    """Reads "2/5", the second of five parts."""
+    part, _, parts = text.partition("/")
+    if not (part.isdecimal() and parts.isdecimal() and 1 <= int(part) <= int(parts)):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a part, such as 2/5")
+    return int(part), int(parts)
+
+
+def in_part(url: str, part: int, parts: int) -> bool:
+    """The same part every time, so taking turns reaches each site once and none twice.
+
+    Taking the oldest menus first would not: a site that is down keeps its old date and
+    would be asked every time, in the place of others.
+    """
+    return int(hashlib.sha256(url.encode()).hexdigest(), 16) % parts == part - 1
 
 
 def note_run(path: Path, kind: str, sites: int, started: float, results: Counter[str]) -> None:
@@ -252,6 +279,9 @@ def main() -> None:
     )
     parser.add_argument("--retry", action="store_true", help="only sites that failed for now")
     parser.add_argument("--stale", type=int, metavar="DAYS", help="only menus older than this")
+    parser.add_argument(
+        "--part", type=part_of, metavar="N/OF", help="only this share of the sites, such as 2/5"
+    )
     parser.add_argument("--limit", type=int, help="read only this many sites")
     options = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -281,6 +311,8 @@ def main() -> None:
         kind, wanted = "old menus", stale(places, before, options.stale)
     if wanted is not None:
         chosen = [url for url in chosen if any(p.id in wanted for p in sites[url])]
+    if options.part:
+        chosen = [url for url in chosen if in_part(url, *options.part)]
     chosen = chosen[: options.limit]
     if not options.offline:
         fetch_all(chosen, options.cache, browser, options.retry)
@@ -316,7 +348,7 @@ def main() -> None:
     write_rows(prices, add_prices(history, menus))
     review = options.out / "menu-review.json"
     kept = json.loads(review.read_text(encoding="utf-8")) if review.exists() else []
-    write_json(review, [d for d in kept if d["place"] in listed - visited] + doubts)
+    write_json(review, in_place(kept, [d for d in kept if d["place"] in listed - visited] + doubts))
     log.info("sites: %s", dict(Counter(m.status for m in menus)))
     log.info(
         "lines: %d, packages: %d",
