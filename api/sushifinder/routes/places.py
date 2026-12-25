@@ -25,6 +25,7 @@ from ..real.order import MOST_CUTS, MOST_PIECES, OrderAnswer, price_order
 from ..real.rare import RareFinds, find_rare
 from ..real.search import Asked
 from ..real.where import Found
+from ..real.worth import WorthAnswer, ayce_worth
 from ..schemas import Model, Style
 from ..services import Services, ServicesDep
 
@@ -122,6 +123,23 @@ def ayce(
     """Real all-you-can-eat places for an order, and how far each menu is known to have it."""
     items = _items(want, set(services.ontology.by_id))
     return ayce_for(services.real, list(items), _found(services, near, lat, lng))
+
+
+@router.get("/ayce/worth")
+def worth(
+    services: ServicesDep,
+    want: Annotated[str, Query(max_length=400, description="Such as salmon:4,uni:2")],
+    at: Annotated[str | None, Query(max_length=120, description="Only this restaurant")] = None,
+    near: Annotated[str | None, Query(max_length=80)] = None,
+    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+) -> WorthAnswer:
+    """Real set prices next to the same order by the piece, there and at the nearest others."""
+    items = _items(want, set(services.ontology.by_id))
+    answer = ayce_worth(services.real, items, _found(services, near, lat, lng), at)
+    if at and not answer.places:
+        raise HTTPException(404, "We have no set price for this restaurant.")
+    return answer
 
 
 @router.get("/crave")

@@ -85,7 +85,7 @@ export function ResultRow({
             {hasPackages && (
               <>
                 {". "}
-                <Link href={`/ayce?at=${restaurant.id}`} className="link font-medium text-soy">
+                <Link href={`/demo/ayce?at=${restaurant.id}`} className="link font-medium text-soy">
                   {ayce ? "Is it worth it?" : "Compare with AYCE here"}
                 </Link>
               </>

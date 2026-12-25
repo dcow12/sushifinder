@@ -66,7 +66,7 @@ def ayce_for(data: RealData, cuts: list[str], found: Found | None) -> AyceAnswer
         if card.status == "open"
     ]
     packages = data.packages(card.id for card in cards)
-    cards = [card for card in cards if _sells(card, bool(packages.get(card.id)))]
+    cards = [card for card in cards if sells_ayce(card, bool(packages.get(card.id)))]
     lines = data.lines(places=[card.id for card in cards])
     places = [
         _place(
@@ -85,7 +85,7 @@ def ayce_for(data: RealData, cuts: list[str], found: Found | None) -> AyceAnswer
     )
 
 
-def _sells(card: PlaceCard, has_package: bool) -> bool:
+def sells_ayce(card: PlaceCard, has_package: bool) -> bool:
     """A page that settles it wins, also when it says no or not for now."""
     claim = card.formats.ayce if card.formats else None
     return claim.state == "yes" if claim else has_package
@@ -94,7 +94,7 @@ def _sells(card: PlaceCard, has_package: bool) -> bool:
 def _place(
     card: PlaceCard, cuts: list[str], lines: list[PlaceLine], packages: list[PlacePackage]
 ) -> AycePlace:
-    picks = [_pick(cut, lines, packages) for cut in cuts]
+    picks = [pick_for(cut, lines, packages) for cut in cuts]
     states = {pick.state for pick in picks}
     answer: Answer = "unknown"
     if states & {"included", "listed"}:
@@ -104,7 +104,7 @@ def _place(
     return AycePlace(place=card, answer=answer, picks=picks, packages=packages)
 
 
-def _pick(cut: str, lines: list[PlaceLine], packages: list[PlacePackage]) -> AycePick:
+def pick_for(cut: str, lines: list[PlaceLine], packages: list[PlacePackage]) -> AycePick:
     wanted = {cut, *ALSO.get(cut, ())}
     if any(wanted & set(package.includes) for package in packages):
         return AycePick(cut=cut, state="included")
