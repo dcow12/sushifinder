@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { plural } from "@/lib/format";
 import { MENU_GAPS, townOf, type PlaceCard } from "@/lib/places";
+import { OpenNow } from "./open-now";
 import { OrderingLine } from "./ordering";
 import { Contact } from "./place-row";
 
@@ -27,6 +28,7 @@ export function UnreadList({ places, total, cut, without }: { places: PlaceCard[
                 {" "}
                 {townOf(place)}
                 {place.distanceMi != null && `, ${place.distanceMi} mi`}
+                <OpenNow hours={place.hours} />
               </span>
               {place.formats && <OrderingLine formats={place.formats} className="mt-0.5" />}
               <p className="mt-0.5 text-sm text-muted">
