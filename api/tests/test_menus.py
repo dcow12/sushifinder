@@ -207,6 +207,7 @@ def test_a_browser_only_starts_for_an_empty_page(tmp_path: Path, asked: str) -> 
     [
         "Crab Rangoon (6) $6.50",
         "California Roll(16), Spicy Tuna Roll(16), Eel Roll(16) $16.00",
+        "2 Spicy Crab Rolls, 2 Spicy White Tuna Rolls, 2 Spicy Salmon Rolls",
     ],
 )
 def test_snacks_and_trays_are_not_one_roll(reader: MenuReader, text: str) -> None:
@@ -304,6 +305,14 @@ def test_menu_numbers_are_not_part_of_the_name() -> None:
     # Two printed columns, so the numbers do not follow each other.
     assert _numbered([f"{n} Salmon Roll" for n in (1, 6, 2, 7, 3, 8, 4, 9, 5, 10)])
     assert not _numbered([f"{n} Salmon" for n in (2, 2, 3, 2, 1, 2, 3, 2, 2, 5)])
+
+
+def test_a_take_out_list_after_two_long_menus_is_still_read(reader: MenuReader) -> None:
+    filler = "\n".join(
+        f"Salmon Roll {'abcdefghijklmnopqrstuvwxyz'[i % 26] * 3}{i}" for i in range(160)
+    )
+    lines = read(reader, f"Rolls\n{filler}\nTake Out\nKing Lobster Roll $13.00").lines
+    assert lines[-1].price == 13.0
 
 
 def test_a_counted_sushi_heading_means_nigiri(reader: MenuReader) -> None:
