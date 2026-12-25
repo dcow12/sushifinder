@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { STYLE_LABELS } from "@/lib/describe";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
-import { countDishes, formatPhone, kindOf, linePrice, MENU_GAPS, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
+import { countDishes, formatPhone, kindOf, linePrice, MENU_GAPS, offerLimits, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { openNow, readableHours } from "@/lib/hours";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
@@ -236,9 +236,15 @@ function Packages({ packages }: { packages: PlacePackage[] }) {
               <span className="display tabular text-card text-glaze">{formatPriceShort(offer.price)}</span>
             </p>
             <p className="mt-1 text-muted">
-              Adult price{offer.timeLimitMinutes ? `, ${offer.timeLimitMinutes} minutes` : ""}. The menu does not say here which fish it covers.
+              Adult price{offerLimits(offer).map((limit) => `, ${limit}`)}. The menu does not say here which fish it covers.
             </p>
-            <blockquote className="mt-2 line-clamp-3 text-sm font-light wrap-anywhere">{offer.menuText}</blockquote>
+            {[offer.menuText, offer.weekdaysOnly?.text, offer.sashimiExtra?.text]
+              .filter((text, at, all) => text && all.indexOf(text) === at)
+              .map((text) => (
+                <blockquote key={text} className="mt-2 line-clamp-3 text-sm font-light wrap-anywhere">
+                  {text}
+                </blockquote>
+              ))}
           </li>
         ))}
       </ul>

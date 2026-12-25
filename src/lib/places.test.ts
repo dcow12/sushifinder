@@ -5,6 +5,7 @@ import {
   formatPhone,
   linePrice,
   menuQuotes,
+  offerLimits,
   placeChips,
   priceTag,
   quote,
@@ -118,5 +119,17 @@ describe("menu evidence in search previews", () => {
     expect(menuQuotes(variants)).toEqual([nigiri, otherPrice, otherSource]);
     expect(variants).toHaveLength(4);
     expect(variants[1].pieces).toBe(3);
+  });
+});
+
+describe("the limits of a set price", () => {
+  const note = { text: "Sashimi +$10", url: "https://a.example" };
+
+  it("names each one that was found", () => {
+    expect(offerLimits({ timeLimitMinutes: 90, weekdaysOnly: note, sashimiExtra: note })).toEqual(["90 minutes", "weekdays only", "sashimi costs extra"]);
+  });
+
+  it("does not turn silence into a promise", () => {
+    expect(offerLimits({ timeLimitMinutes: null, weekdaysOnly: null, sashimiExtra: null })).toEqual([]);
   });
 });

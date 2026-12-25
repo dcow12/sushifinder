@@ -11,6 +11,7 @@ import hashlib
 import io
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import pairwise
 
@@ -18,8 +19,8 @@ from ..query import normalize
 from ..reader import DraftItem, MenuReader, SourceLine
 from ..reader.fetch import Page
 from ..reader.page import read_page
-from ..real.models import Place, PlaceLine, PlacePackage
-from .ayce import Offer, read_offers, sold_at
+from ..real.models import PackageNote, Place, PlaceLine, PlacePackage
+from .ayce import Offer, read_offers, sashimi_extra, sold_at, weekday_lunch
 
 #: An approximate portion cannot justify an exact per-piece price.
 APPROX_COUNT = re.compile(
@@ -254,8 +255,22 @@ def extract(place: Place, pages: list[Page], reader: MenuReader, today: str) -> 
     if len(offers) > 1:
         offers.pop(None, None)
     result.packages = list(offers.values())
+    if offers:
+        texts = [(page.url, [line.text for line in lines]) for page, lines in read_pages]
+        weekdays, extra = _note(texts, weekday_lunch), _note(texts, sashimi_extra)
+        for package in result.packages:
+            package.sashimi_extra = extra
+            package.weekdays_only = weekdays if package.meal == "lunch" else None
     result.lines = list(seen.values())
     return result
+
+
+def _note(
+    pages: list[tuple[str, list[str]]], find: Callable[[list[str]], str | None]
+) -> PackageNote | None:
+    """What the first page that says it says. Often another page than the one with the price."""
+    found = ((find(lines), url) for url, lines in pages)
+    return next((PackageNote(text=text, url=url) for text, url in found if text), None)
 
 
 def _refusal(item: DraftItem, menu: bool) -> str | None:
