@@ -307,6 +307,23 @@ def test_menu_numbers_are_not_part_of_the_name() -> None:
     assert not _numbered([f"{n} Salmon" for n in (2, 2, 3, 2, 1, 2, 3, 2, 2, 5)])
 
 
+def test_dishes_under_an_all_you_can_eat_heading_are_on_the_menu(reader: MenuReader) -> None:
+    fish = "Salmon\nTuna\nEel\nYellowtail\nOctopus"
+    menu = f"All You Can Eat\nDinner\nAdult $24.99\nNigiri\n{fish}\nClassic Rolls\nEel Roll"
+    result = read(reader, menu)
+    assert [x.cut for x in result.lines] == [
+        "salmon",
+        "maguro",
+        "unagi",
+        "hamachi",
+        "tako",
+        "unagi",
+    ]
+    # On the menu is all this says. What the price covers is for the restaurant to tell.
+    (dinner,) = result.packages
+    assert (dinner.price, dinner.includes) == (24.99, [])
+
+
 def test_a_take_out_list_after_two_long_menus_is_still_read(reader: MenuReader) -> None:
     filler = "\n".join(
         f"Salmon Roll {'abcdefghijklmnopqrstuvwxyz'[i % 26] * 3}{i}" for i in range(160)
