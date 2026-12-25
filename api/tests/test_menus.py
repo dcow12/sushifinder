@@ -125,6 +125,52 @@ def test_all_you_can_eat_prices(text: str, offers: dict) -> None:
     assert {o.meal: o.price for o in read.found} == offers
 
 
+CHILDREN = "Kids: (age 7-11) $11.99 / Kids: (age 3-6) $7.99"
+
+
+@pytest.mark.parametrize(
+    ("text", "offers"),
+    [
+        # The dinner price comes after what children pay for lunch.
+        (
+            f"All-You-Can-Eat sushi / Menu / Lunch / Adult: $17.99 / {CHILDREN} / Lunch Menu / "
+            "Dinner / Adult: $23.99 / Kids: (age 7-11) $14.99",
+            {"lunch": 17.99, "dinner": 23.99},
+        ),
+        # The meal stands over the offer.
+        (
+            "Lunch / All you can eat · 57 dishes / Adult $16.99 / Kids $8.99 / Weekends / "
+            "Dinner / All you can eat · 84 dishes / Adult $25.99",
+            {"lunch": 16.99, "dinner": 25.99},
+        ),
+        # A take-out list, a dinner plate or a child's dinner is not the price of dinner.
+        (
+            f"All you can eat / Lunch / Adult $17.99 / {CHILDREN} / Take out / Dinner / Adult $30",
+            {"lunch": 17.99},
+        ),
+        (
+            f"All you can eat / Lunch / Adult $17.99 / {CHILDREN} / Lunch Menu / "
+            "Dinner / Steak $25",
+            {"lunch": 17.99},
+        ),
+        (
+            f"All you can eat / Lunch / Adult $17.99 / {CHILDREN} / Dinner / Kids $14.99",
+            {"lunch": 17.99},
+        ),
+    ],
+)
+def test_every_meal_of_an_offer_has_its_price(text: str, offers: dict) -> None:
+    read = read_offers(text.split(" / "), "Test Sushi", "Norfolk").found
+    assert {o.meal: o.price for o in read} == offers
+
+
+def test_the_words_kept_for_an_offer_hold_its_price() -> None:
+    long = "Made to order nigiri, rolls, hibachi and noodles. " * 8
+    (offer,) = read_offers(["All you can eat", long, "Adult $26.99"], "Test Sushi", None).found
+    assert offer.text.startswith("All you can eat")
+    assert "$26.99" in offer.text and len(offer.text) <= 300
+
+
 def test_offers_of_another_branch_and_of_grills_are_not_published() -> None:
     chain = [
         "Dinner AYCE $25.99",
