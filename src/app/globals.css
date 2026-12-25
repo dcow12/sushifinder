@@ -1459,3 +1459,41 @@
 :root[data-theme="dark"] .place-map :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) {
   filter: invert(1);
 }
+
+/* On paper: a comparison, an order or a restaurant's page to take along. Only the page itself,
+   in the light palette whatever the screen showed, and nothing that only works on a screen. */
+@media print {
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --color-otoro: #f7d9d4;
+    --color-blush: #fdeeea;
+    --color-shari: #fffaf7;
+    --color-chutoro: #f2b3ac;
+    --color-akami: #9b1230;
+    --color-akami-deep: #7c0c24;
+    --color-soy: #2b0a12;
+    --color-muted: #74444c;
+    --color-line: #2b0a1229;
+    --color-glaze: #1f3d8f;
+    --color-glaze-pale: #c9d4f5;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  body > header,
+  body > footer,
+  .intro,
+  .toast,
+  .plate-bar,
+  .place-map {
+    display: none !important;
+  }
+  /* Tables that scroll sideways on a screen are printed whole. */
+  [role="region"][tabindex] {
+    overflow: visible !important;
+  }
+  .sticky {
+    position: static !important;
+  }
+}
