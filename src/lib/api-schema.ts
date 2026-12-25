@@ -1547,6 +1547,16 @@ export interface components {
             /** Lng */
             lng: number;
         };
+        /**
+         * PackageNote
+         * @description A limit on a set price, in the menu's own words.
+         */
+        PackageNote: {
+            /** Text */
+            text: string;
+            /** Url */
+            url: string;
+        };
         /** PageIn */
         PageIn: {
             /** Url */
@@ -1813,6 +1823,8 @@ export interface components {
             includes?: string[];
             /** Excludes */
             excludes?: string[];
+            weekdaysOnly?: components["schemas"]["PackageNote"] | null;
+            sashimiExtra?: components["schemas"]["PackageNote"] | null;
             /** Menutext */
             menuText: string;
             /** Url */

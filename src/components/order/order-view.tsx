@@ -9,7 +9,7 @@ import { WhereField } from "@/components/places/where-field";
 import { cuts, getCut } from "@/lib/catalog";
 import { formatDate, formatPrice, formatPriceShort, plural } from "@/lib/format";
 import { COMMON, itemNote, MOST_CUTS, MOST_PIECES, orderPath, parseOrder, writeOrder, type Order, type OrderAnswer, type Quote } from "@/lib/order";
-import { townOf } from "@/lib/places";
+import { offerLimits, townOf } from "@/lib/places";
 import type { CutId } from "@/lib/types";
 import { undoable } from "@/lib/toast";
 import { useApi } from "@/lib/use-api";
@@ -203,7 +203,7 @@ function Offers({ answer: { offers, quotes }, order }: { answer: OrderAnswer; or
               <p className="mt-1 text-muted">
                 {townOf(place)}
                 {place.distanceMi != null && `, ${place.distanceMi} mi`}. {offer.name}
-                {offer.timeLimitMinutes != null && `, ${offer.timeLimitMinutes} minutes`}
+                {offerLimits(offer).map((limit) => `, ${limit}`)}
                 {offer.includes?.length ? `, with ${offer.includes.slice(0, 4).map((cut) => getCut(cut as CutId).label.toLowerCase()).join(", ")}` : ""}
               </p>
             </div>

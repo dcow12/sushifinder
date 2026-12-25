@@ -1077,7 +1077,7 @@
   "url": "https://jcfuji.com/menu",
   "cut": "kanikama",
   "price": 7.0,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "fuji-hibachi-sushi-gambrills",
@@ -1087,7 +1087,7 @@
   "url": "https://jcfuji.com/menu",
   "cut": "tobiko",
   "price": 7.25,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "fuji-hibachi-sushi-gambrills",
@@ -1097,7 +1097,7 @@
   "url": "https://jcfuji.com/menu",
   "cut": "amaebi",
   "price": 13.95,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "fuji-hibachi-sushi-gambrills",
@@ -1208,16 +1208,6 @@
   "cut": "salmon",
   "price": 14.0,
   "pieces": 2
- },
- {
-  "place": "sake-japanese-steakhouse-glen-burnie",
-  "text": "Tuna Roll, Salmon Roll & California Roll  $15.95 / Spicy Tuna, Ocean Roll & Eel Cucumber Roll",
-  "name": "Tuna Roll, Salmon Roll & California Roll",
-  "why": "Names more than one fish",
-  "url": "https://sake-japanesesteakhouse.com/lunch-special/",
-  "cut": "maguro",
-  "price": 15.95,
-  "pieces": null
  },
  {
   "place": "ziki-japanese-steak-house-annapolis",
@@ -1990,16 +1980,6 @@
   "pieces": null
  },
  {
-  "place": "fujiyama-dunkirk",
-  "text": "Tuna roll, yellowtail roll and California roll / Spicy Maki Combo  18.95",
-  "name": "Tuna roll, yellowtail roll and California roll",
-  "why": "Names more than one fish",
-  "url": "https://fujiyamaatdunkirk.com/menu/",
-  "cut": "maguro",
-  "price": 18.95,
-  "pieces": null
- },
- {
   "place": "golden-chicken-and-japanese-grill-calvert-county",
   "text": "Crab Sticks (3) 5.49",
   "name": "Crab Sticks",
@@ -2321,16 +2301,6 @@
  },
  {
   "place": "sushi-q5-westminster",
-  "text": "Tuna Tataki  10 / lightly seared-tuna seasoned with homemade ponzu sauce / 2 salmon avocado rolls, 2 spicy salmon rolls",
-  "name": "Tuna Tataki",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
-  "cut": "maguro",
-  "price": 10.0,
-  "pieces": null
- },
- {
-  "place": "sushi-q5-westminster",
   "text": "Mrs. Tuna  20",
   "name": "Mrs. Tuna",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -2380,6 +2350,96 @@
   "pieces": null
  },
  {
+  "place": "sushi-q5-westminster",
+  "text": "Shrimp  14  21",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Scallops  14  22 / rice noodle, eggs, bean sprouts, Lunch",
+  "name": "Scallops",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "hotate",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Shrimp  14  23",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Shrimp & Scallop  16  23 / eggs, mix vegetables, stir-fried / cantonese rice noodle / FRIED RICE / eggs, onions, carrots & beans",
+  "name": "Shrimp & Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Shrimp  14  23",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Shrimp  11  15",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 11.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Scallop  11  15",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "hotate",
+  "price": 11.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Shrimp  9",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 9.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q5-westminster",
+  "text": "Scallop  9",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "hotate",
+  "price": 9.0,
+  "pieces": null
+ },
+ {
   "place": "tokyo-sushi-north-east",
   "text": "Flying Fish Roe(Masago)  5.95",
   "name": "Flying Fish Roe(Masago)",
@@ -2387,6 +2447,106 @@
   "url": "https://tokyonortheast.com/menu.php",
   "cut": "tobiko",
   "price": 5.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "General Tsos Shrimp  18.95",
+  "name": "General Tsos Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Sesame Shrimp  18.95",
+  "name": "Sesame Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Orange Shrimp  18.95",
+  "name": "Orange Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Coconut Shrimp  19.95",
+  "name": "Coconut Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 19.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Fried shrimp stir-fried with creamy coconut sauce 18.95 Chicken Katsu 18.95 Chicken w Broccoli 18.95 Shrimp w Broccoli 18.95 Beef Broccoli 18.95 Chicken Garlic Sauce 18.95 Shrimp w Garlic Sauce 18.95 ",
+  "name": "Shrimp w Broccoli",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "General Tsos Shrimp(L)  15.95",
+  "name": "General Tsos Shrimp(L)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 15.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Fried shrimp stir-fried with creamy coconut sauce 14.95 Chicken Broccoli(L) 14.95 Shrimp Broccoli(L) 14.95 Beef w Broccoli(L) 14.95 Chicken Garlic Sauce(L) 14.95 Shrimp Garlic Sauce(L) 14.95 Beef w Ga",
+  "name": "Shrimp Broccoli(L)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 14.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Shrimp(S)  9.95",
+  "name": "Shrimp(S)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "ebi",
+  "price": 9.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Salmon (S)  11.95",
+  "name": "Salmon (S)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "salmon",
+  "price": 11.95,
+  "pieces": null
+ },
+ {
+  "place": "tokyo-sushi-north-east",
+  "text": "Scallop(S)  13.95",
+  "name": "Scallop(S)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://tokyonortheast.com/menu.php",
+  "cut": "hotate",
+  "price": 13.95,
   "pieces": null
  },
  {
@@ -2807,6 +2967,96 @@
   "url": "http://www.linshibachi.com/menu.php",
   "cut": "tobiko",
   "price": 5.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Orange Shrimp  19.95",
+  "name": "Orange Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "ebi",
+  "price": 19.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Sesame Shrimp  19.95",
+  "name": "Sesame Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "ebi",
+  "price": 19.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Shrimp w. Mixed Veg  18.95",
+  "name": "Shrimp w. Mixed Veg",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Japanese Noodle Soup or stir-fried with seafood 16.95 Veg Mai Fun 18.95 Chicken Mai Fun 18.95 Beef Mai Fun 18.95 Shrimp Mai Fun 20.95 Combo Mai Fan 20.95 Combo Udon",
+  "name": "Shrimp Mai Fun",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "ebi",
+  "price": 20.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Fried shrimp stir-fried with creamy coconut sauce 14.95 Chk w Broccoli(L) 14.95 Shp w Broccoli(L) 14.95 Beef w Broccoli(L) 14.95 Chk w Garlic Sauce(L) 14.95 Shp w Garlic Sauce(L) 14.95 Beef w Garlic S",
+  "name": "Orange Shrimp(L)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "ebi",
+  "price": 15.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Fried shrimp stir-fried with creamy coconut sauce 14.95 Chk w Broccoli(L) 14.95 Shp w Broccoli(L) 14.95 Beef w Broccoli(L) 14.95 Chk w Garlic Sauce(L) 14.95 Shp w Garlic Sauce(L) 14.95 Beef w Garlic S",
+  "name": "Sesame Shrimp(L) Sesame Ck",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "ebi",
+  "price": 17.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Shrimp(S)  9.95",
+  "name": "Shrimp(S)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "ebi",
+  "price": 9.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Salmon (S)  11.95",
+  "name": "Salmon (S)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "salmon",
+  "price": 11.95,
+  "pieces": null
+ },
+ {
+  "place": "lin-hibachi-havre-de-grace",
+  "text": "Scallop(S)  13.95",
+  "name": "Scallop(S)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.linshibachi.com/menu.php",
+  "cut": "hotate",
+  "price": 13.95,
   "pieces": null
  },
  {
@@ -3260,6 +3510,126 @@
   "pieces": null
  },
  {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp  $19.95 / Grilled rib-eye steak with black pepper and onion / sauce / White sauce, brown sauce, garlic sauce, Hunan sauce, orange sauce",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 19.95,
+  "pieces": null
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp with String Beans  $18.95",
+  "name": "Shrimp with String Beans",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Garden Shrimp  $18.95",
+  "name": "Garden Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp Broccoli  $18.95",
+  "name": "Shrimp Broccoli",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Hunan Shrimp  $18.95",
+  "name": "Hunan Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Garlic Shrimp  $18.95 / FRIED RICE/LO MEIN / White, Brown, Teriyaki, Garlic, Hunan, Orange",
+  "name": "Garlic Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp  $18.95",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp  $19.95",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 19.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp  $19.95 / THAI BASIL FRIED RICE / contain raisin and cashew",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 19.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp  $18.95 / (Chicken & Jumbo Shrimp)",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp  $18.95",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
+  "place": "katana-sushi-elkridge",
+  "text": "Shrimp  $18.95 / (V*). = Vegetarian / (V*). = Vegetarian",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://static1.squarespace.com/static/5849a1775016e1094e1d0763/t/6aaf3a7d26c13c6138ba1234/1789868669099/New+Menu+9-19-2026.pdf",
+  "cut": "ebi",
+  "price": 18.95,
+  "pieces": 16
+ },
+ {
   "place": "koto-sake-japanese-steakhouse-columbia",
   "text": "Crab Stick (Kani)  $2.50",
   "name": "Crab Stick (Kani)",
@@ -3420,26 +3790,6 @@
   "pieces": 3
  },
  {
-  "place": "paper-lantern-asian-grill-sushi-marriottsville",
-  "text": "1 Tuna Roll , 1 Salmon Roll, 1 California Roll",
-  "name": "Tuna Roll",
-  "why": "The price is unusually low",
-  "url": "https://www.paper-lantern.com/copy-of-sushi-lunch-special",
-  "cut": "maguro",
-  "price": 1.0,
-  "pieces": null
- },
- {
-  "place": "paper-lantern-asian-grill-sushi-marriottsville",
-  "text": "1 Tuna Roll , 1 Salmon Roll, 1 California Roll",
-  "name": "Salmon Roll, California Roll",
-  "why": "The price is unusually low",
-  "url": "https://www.paper-lantern.com/copy-of-sushi-lunch-special",
-  "cut": "salmon",
-  "price": 1.0,
-  "pieces": null
- },
- {
   "place": "sushi-farm-ellicott-city",
   "text": "Tuna Salmon Sushi & Roll     15.75",
   "name": "Tuna Salmon Sushi & Roll",
@@ -3531,16 +3881,6 @@
  },
  {
   "place": "sushi-q-elkridge-elkridge",
-  "text": "Tuna Tataki  10 / lightly seared-tuna seasoned with homemade ponzu sauce / 2 salmon avocado rolls, 2 spicy salmon rolls",
-  "name": "Tuna Tataki",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
-  "cut": "maguro",
-  "price": 10.0,
-  "pieces": null
- },
- {
-  "place": "sushi-q-elkridge-elkridge",
   "text": "Mrs. Tuna  20",
   "name": "Mrs. Tuna",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -3587,6 +3927,96 @@
   "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
   "cut": "maguro",
   "price": 12.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Shrimp  14  21",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Scallops  14  22 / rice noodle, eggs, bean sprouts, Lunch",
+  "name": "Scallops",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "hotate",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Shrimp  14  23",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Shrimp & Scallop  16  23 / eggs, mix vegetables, stir-fried / cantonese rice noodle / FRIED RICE / eggs, onions, carrots & beans",
+  "name": "Shrimp & Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Shrimp  14  23",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 14.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Shrimp  11  15",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 11.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Scallop  11  15",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "hotate",
+  "price": 11.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Shrimp  9",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "ebi",
+  "price": 9.0,
+  "pieces": null
+ },
+ {
+  "place": "sushi-q-elkridge-elkridge",
+  "text": "Scallop  9",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.sushiqmd.com/wp-content/uploads/2024/11/Sushi_Q8_2024_w-1.pdf",
+  "cut": "hotate",
+  "price": 9.0,
   "pieces": null
  },
  {
@@ -4440,6 +4870,36 @@
   "pieces": null
  },
  {
+  "place": "18-8-sushi-baltimore",
+  "text": "Chilean Sea Bass  28",
+  "name": "Chilean Sea Bass",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.18-8sushi.com/menu.pdf",
+  "cut": "suzuki",
+  "price": 28.0,
+  "pieces": null
+ },
+ {
+  "place": "18-8-sushi-baltimore",
+  "text": "Shrimp or Salmon  16",
+  "name": "Shrimp or Salmon",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.18-8sushi.com/menu.pdf",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "18-8-sushi-baltimore",
+  "text": "Scallop 20",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.18-8sushi.com/menu.pdf",
+  "cut": "hotate",
+  "price": 20.0,
+  "pieces": null
+ },
+ {
   "place": "chiyo-sushi-baltimore",
   "text": "Tuna  $9.50 / Chicken Tempura",
   "name": "Tuna",
@@ -5081,16 +5541,6 @@
  },
  {
   "place": "cafe-ile-mclean",
-  "text": "Super Dragon roll, Île Crab roll* $42",
-  "name": "Super Dragon roll, Île Crab roll",
-  "why": "The price is unusually high",
-  "url": "https://www.cafeile.com/menus",
-  "cut": "kani",
-  "price": 42.0,
-  "pieces": null
- },
- {
-  "place": "cafe-ile-mclean",
   "text": "Kappachi* $12 / in: cucmber, radish, shitake mushroom, yama gobo, egg / out: avocado",
   "name": "Kappachi",
   "why": "“kappachi” was read as kanpachi",
@@ -5251,12 +5701,82 @@
  },
  {
   "place": "izumi-sushi-great-falls",
-  "text": "Tuna roll, salmon roll & yellowtail roll  $ 17.95",
-  "name": "Tuna roll, salmon roll & yellowtail roll",
-  "why": "Names more than one fish",
+  "text": "Shrimp Dinner / Yu-Shan Shrimp  $ 17.50",
+  "name": "Yu-Shan Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
   "url": "https://www.izumiva.com/",
-  "cut": "maguro",
-  "price": 17.95,
+  "cut": "ebi",
+  "price": 17.5,
+  "pieces": null
+ },
+ {
+  "place": "izumi-sushi-great-falls",
+  "text": "Shrimp w. Cashew Nuts  $ 17.50",
+  "name": "Shrimp w. Cashew Nuts",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.izumiva.com/",
+  "cut": "ebi",
+  "price": 17.5,
+  "pieces": null
+ },
+ {
+  "place": "izumi-sushi-great-falls",
+  "text": "Shrimp w. Broccoli  $ 17.50",
+  "name": "Shrimp w. Broccoli",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.izumiva.com/",
+  "cut": "ebi",
+  "price": 17.5,
+  "pieces": null
+ },
+ {
+  "place": "izumi-sushi-great-falls",
+  "text": "Hunan Shrimp  $ 17.50",
+  "name": "Hunan Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.izumiva.com/",
+  "cut": "ebi",
+  "price": 17.5,
+  "pieces": null
+ },
+ {
+  "place": "izumi-sushi-great-falls",
+  "text": "Yu-Shan Scallop  $ 18.95",
+  "name": "Yu-Shan Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.izumiva.com/",
+  "cut": "hotate",
+  "price": 18.95,
+  "pieces": null
+ },
+ {
+  "place": "izumi-sushi-great-falls",
+  "text": "Shrimp w. Asparagus  $ 18.50 / Fried Rice Dinner",
+  "name": "Shrimp w. Asparagus",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.izumiva.com/",
+  "cut": "ebi",
+  "price": 18.5,
+  "pieces": null
+ },
+ {
+  "place": "izumi-sushi-great-falls",
+  "text": "Shrimp Lo Mein  $ 14.95",
+  "name": "Shrimp Lo Mein",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.izumiva.com/",
+  "cut": "ebi",
+  "price": 14.95,
+  "pieces": null
+ },
+ {
+  "place": "izumi-sushi-great-falls",
+  "text": "Steamed Shrimp w. Broccoli  $ 17.50",
+  "name": "Steamed Shrimp w. Broccoli",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.izumiva.com/",
+  "cut": "ebi",
+  "price": 17.5,
   "pieces": null
  },
  {
@@ -5301,6 +5821,16 @@
  },
  {
   "place": "khao-hom-thai-sushi-fairfax-station",
+  "text": "White Tuna Roll (Escolar)  $6.99",
+  "name": "White Tuna Roll (Escolar)",
+  "why": "Names more than one fish",
+  "url": "https://khaohomthaiandsushiva.com/food-menu",
+  "cut": "albacore",
+  "price": 6.99,
+  "pieces": null
+ },
+ {
+  "place": "khao-hom-thai-sushi-fairfax-station",
   "text": "White Tuna (Escolar)  $7.50",
   "name": "White Tuna (Escolar)",
   "why": "Names more than one fish",
@@ -5338,6 +5868,16 @@
   "cut": "albacore",
   "price": 2.0,
   "pieces": 5
+ },
+ {
+  "place": "khao-hom-thai-sushi-fairfax-station",
+  "text": "White Tuna Roll (Escolar)  $6.99",
+  "name": "White Tuna Roll (Escolar)",
+  "why": "Names more than one fish",
+  "url": "https://khaohomthaiandsushiva.com/food-menu?menu_id=1644263",
+  "cut": "albacore",
+  "price": 6.99,
+  "pieces": null
  },
  {
   "place": "khao-hom-thai-sushi-fairfax-station",
@@ -5381,6 +5921,16 @@
  },
  {
   "place": "khao-hom-thai-sushi-fairfax-station",
+  "text": "White Tuna Roll (Escolar)  $6.99",
+  "name": "White Tuna Roll (Escolar)",
+  "why": "Names more than one fish",
+  "url": "https://khaohomthaiandsushiva.com/food-menu?menu_id=1644262",
+  "cut": "albacore",
+  "price": 6.99,
+  "pieces": null
+ },
+ {
+  "place": "khao-hom-thai-sushi-fairfax-station",
   "text": "White Tuna (Escolar)  $7.50",
   "name": "White Tuna (Escolar)",
   "why": "Names more than one fish",
@@ -5421,6 +5971,16 @@
  },
  {
   "place": "khao-hom-thai-sushi-fairfax-station",
+  "text": "White Tuna Roll (Escolar)  $6.99",
+  "name": "White Tuna Roll (Escolar)",
+  "why": "Names more than one fish",
+  "url": "https://khaohomthaiandsushiva.com/food-menu?menu_id=1644264",
+  "cut": "albacore",
+  "price": 6.99,
+  "pieces": null
+ },
+ {
+  "place": "khao-hom-thai-sushi-fairfax-station",
   "text": "White Tuna (Escolar)  $7.50",
   "name": "White Tuna (Escolar)",
   "why": "Names more than one fish",
@@ -5458,6 +6018,16 @@
   "cut": "albacore",
   "price": 2.0,
   "pieces": 5
+ },
+ {
+  "place": "khao-hom-thai-sushi-fairfax-station",
+  "text": "White Tuna Roll (Escolar)  $6.99",
+  "name": "White Tuna Roll (Escolar)",
+  "why": "Names more than one fish",
+  "url": "https://khaohomthaiandsushiva.com/food-menu?menu_id=1644261",
+  "cut": "albacore",
+  "price": 6.99,
+  "pieces": null
  },
  {
   "place": "kizuna-sushi-ramen-vienna",
@@ -7361,6 +7931,46 @@
  },
  {
   "place": "gold-taste-sushi-and-japanese-williamsburg",
+  "text": "Tuna, Salmon, Tilapia, Shrimp  $ 21.00",
+  "name": "Tuna, Salmon, Tilapia, Shrimp",
+  "why": "Names more than one fish",
+  "url": "https://goldtaste.net/?page_id=229",
+  "cut": "maguro",
+  "price": 21.0,
+  "pieces": 4
+ },
+ {
+  "place": "gold-taste-sushi-and-japanese-williamsburg",
+  "text": "Tuna, Salmon, Shrimp  $ 28.00",
+  "name": "Tuna, Salmon, Shrimp",
+  "why": "Names more than one fish",
+  "url": "https://goldtaste.net/?page_id=229",
+  "cut": "maguro",
+  "price": 28.0,
+  "pieces": 6
+ },
+ {
+  "place": "gold-taste-sushi-and-japanese-williamsburg",
+  "text": "Tuna, Salmon, Super White Tuna, Tilapia  $ 32.00",
+  "name": "Tuna, Salmon, Super White Tuna, Tilapia",
+  "why": "Names more than one fish",
+  "url": "https://goldtaste.net/?page_id=229",
+  "cut": "maguro",
+  "price": 32.0,
+  "pieces": 8
+ },
+ {
+  "place": "gold-taste-sushi-and-japanese-williamsburg",
+  "text": "16 Pieces of Fish Slices(Tuna, Salmon, Tilapia)  $ 56.00",
+  "name": "Fish Slices(Tuna, Salmon, Tilapia)",
+  "why": "Names more than one fish",
+  "url": "https://goldtaste.net/?page_id=229",
+  "cut": "maguro",
+  "price": 56.0,
+  "pieces": 16
+ },
+ {
+  "place": "gold-taste-sushi-and-japanese-williamsburg",
   "text": "Sea Urchin(Uni)  $ 8.00",
   "name": "Sea Urchin(Uni)",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -8031,6 +8641,46 @@
  },
  {
   "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "Chelsey Roll (Sweet Ama-Ebi, Yellowtail, Avocado,  16.95",
+  "name": "Chelsey Roll Sweet Ama-Ebi, Yellowtail, Avocado",
+  "why": "Names more than one fish",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf",
+  "cut": "amaebi",
+  "price": 16.95,
+  "pieces": null
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "*Tropical Roll (Spicy Scallops, Kani Cream Cheese, &  16.95",
+  "name": "Tropical Roll Spicy Scallops, Kani Cream Cheese",
+  "why": "Names more than one fish",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf",
+  "cut": "hotate",
+  "price": 16.95,
+  "pieces": null
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "Tekka Maki (Roll) (Fresh Tuna)  9.50",
+  "name": "Tekka Maki (Roll) (Fresh Tuna)",
+  "why": "Names more than one fish",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf",
+  "cut": "akami",
+  "price": 9.5,
+  "pieces": null
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
+  "text": "*Boston Roll (Ebi, Cucumber, Tobiko & Mayo)  14.95",
+  "name": "Boston Roll (Ebi, Cucumber, Tobiko & Mayo)",
+  "why": "Names more than one fish",
+  "url": "https://okadajapaneserestaurant.com/wp-content/uploads/2023/05/Sushi-Menu-5-7-23.pdf",
+  "cut": "ebi",
+  "price": 14.95,
+  "pieces": null
+ },
+ {
+  "place": "okada-japanese-restaurant-sushi-bar-ashburn",
   "text": "Orange Peel Shrimp       $18.95 / Spicy Sichuan chili sauce with peanuts, celery, bamboo shoots, water chestnut, scallions,  and / red chili peppers. / Crispy prawns with shells in aromatic spices wit",
   "name": "Orange Peel Shrimp",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -8127,306 +8777,6 @@
   "url": "https://rasushi.com/menu/all-day-happy-hour/",
   "cut": "ebi",
   "price": 9.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Spicy crabmeat with salmon & green tobiko  29",
-  "name": "Spicy crabmeat with salmon & green tobiko",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "salmon",
-  "price": 29.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Kani (Crabstick)  46",
-  "name": "Kani (Crabstick)",
-  "why": "Names more than one fish",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "kani",
-  "price": 46.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Kani (Crabstick)  46",
-  "name": "Kani (Crabstick)",
-  "why": "Names more than one fish",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "kani",
-  "price": 46.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Masago (Capelin fish roe) Raw  47",
-  "name": "Masago (Capelin fish roe) Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "masago",
-  "price": 47.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Masago (Capelin fish roe) Raw  47",
-  "name": "Masago (Capelin fish roe) Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "masago",
-  "price": 47.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Salmon Raw  48",
-  "name": "Salmon Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "salmon",
-  "price": 48.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Salmon Raw  48",
-  "name": "Salmon Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "salmon",
-  "price": 48.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Shrimp  49",
-  "name": "Shrimp",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "ebi",
-  "price": 49.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Shrimp  49",
-  "name": "Shrimp",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "ebi",
-  "price": 49.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Tamago (Omelet)  50",
-  "name": "Tamago (Omelet)",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "tamago",
-  "price": 50.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Tamago (Omelet)  50",
-  "name": "Tamago (Omelet)",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "tamago",
-  "price": 50.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Tilapia (Red snapper) Raw  51",
-  "name": "Tilapia (Red snapper) Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "tai",
-  "price": 51.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Tilapia (Red snapper) Raw  51",
-  "name": "Tilapia (Red snapper) Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "tai",
-  "price": 51.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Toasted Eel  52",
-  "name": "Toasted Eel",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "unagi",
-  "price": 52.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Toasted Eel  52",
-  "name": "Toasted Eel",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "unagi",
-  "price": 52.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Tuna Raw  55",
-  "name": "Tuna Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "maguro",
-  "price": 55.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Tuna Raw  55",
-  "name": "Tuna Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "maguro",
-  "price": 55.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Yellowtail Raw  56",
-  "name": "Yellowtail Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "hamachi",
-  "price": 56.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Yellowtail Raw  56",
-  "name": "Yellowtail Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "hamachi",
-  "price": 56.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "White Tuna Raw  57",
-  "name": "White Tuna Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "albacore",
-  "price": 57.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "White Tuna Raw  57",
-  "name": "White Tuna Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "albacore",
-  "price": 57.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Red Clam Raw  58",
-  "name": "Red Clam Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "hokkigai",
-  "price": 58.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Red Clam Raw  58",
-  "name": "Red Clam Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "hokkigai",
-  "price": 58.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Salmon Roll Raw  69",
-  "name": "Salmon Roll Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "salmon",
-  "price": 69.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Spicy Salmon Roll Raw Spicy  71",
-  "name": "Spicy Salmon Roll Raw Spicy",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "salmon",
-  "price": 71.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Spicy Shrimp Roll Spicy  72",
-  "name": "Spicy Shrimp Roll Spicy",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "ebi",
-  "price": 72.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Spicy Tuna Roll Raw Spicy  73",
-  "name": "Spicy Tuna Roll Raw Spicy",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "spicy-tuna",
-  "price": 73.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Spicy Yellowtail Roll Raw Spicy  74",
-  "name": "Spicy Yellowtail Roll Raw Spicy",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "hamachi",
-  "price": 74.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Tuna Roll Raw  75",
-  "name": "Tuna Roll Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "maguro",
-  "price": 75.0,
-  "pieces": null
- },
- {
-  "place": "sushi-queen-sterling",
-  "text": "Yellowtail Roll Raw  76",
-  "name": "Yellowtail Roll Raw",
-  "why": "The price is unusually high",
-  "url": "https://sushiqueenva.com/menu.html",
-  "cut": "hamachi",
-  "price": 76.0,
   "pieces": null
  },
  {
@@ -8641,16 +8991,6 @@
  },
  {
   "place": "aka-sushi-bristow",
-  "text": "6 pcs each california roll, tuna roll, salmon roll  $18.95",
-  "name": "Each california roll, tuna roll, salmon roll",
-  "why": "Names more than one fish",
-  "url": "https://www.akasushibar.com/menus?location=Bristow+Center+Drive&menu=lunch-specials",
-  "cut": "maguro",
-  "price": 18.95,
-  "pieces": 6
- },
- {
-  "place": "aka-sushi-bristow",
   "text": "10 pcs sliced fresh tuna  $21.95 / *Salmon Sashimi",
   "name": "Sliced fresh tuna",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -8668,26 +9008,6 @@
   "cut": "salmon",
   "price": 19.95,
   "pieces": 10
- },
- {
-  "place": "aka-sushi-bristow",
-  "text": "6 pcs each california roll, tuna roll, eel roll  $19.95 / *Spicy Roll Combo",
-  "name": "Each california roll, tuna roll, eel roll",
-  "why": "Names more than one fish",
-  "url": "https://www.akasushibar.com/menus?location=Bristow+Center+Drive&menu=dinner-specials",
-  "cut": "maguro",
-  "price": 19.95,
-  "pieces": 6
- },
- {
-  "place": "aka-sushi-bristow",
-  "text": "6 pcs each california roll, tuna roll, salmon roll  $21.95 / *Vegetarian Roll Combo",
-  "name": "Each california roll, tuna roll, salmon roll",
-  "why": "Names more than one fish",
-  "url": "https://www.akasushibar.com/menus?location=Bristow+Center+Drive&menu=dinner-specials",
-  "cut": "maguro",
-  "price": 21.95,
-  "pieces": 6
  },
  {
   "place": "bento-cafe-woodbridge",
@@ -8718,16 +9038,6 @@
   "cut": "salmon",
   "price": 14.0,
   "pieces": 2
- },
- {
-  "place": "sake-japanese-steakhouse-woodbridge",
-  "text": "Tuna Roll, Salmon Roll & California Roll  $15.95 / Spicy Tuna, Ocean Roll & Eel Cucumber Roll",
-  "name": "Tuna Roll, Salmon Roll & California Roll",
-  "why": "Names more than one fish",
-  "url": "https://sake-japanesesteakhouse.com/lunch-special/",
-  "cut": "maguro",
-  "price": 15.95,
-  "pieces": null
  },
  {
   "place": "kobe-japanese-steak-house-cave-spring",
@@ -9901,6 +10211,236 @@
  },
  {
   "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  17",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 17.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  15",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 15.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  15",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 15.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  16 / (shrimp, chicken, pork) / (shrimp, chicken, pork) / Yaki Udon or Soba Noodle",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  16 / w. curry powder, sauces and spices / (in mild garlic sauce w.)",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp or Scallop  19 / (in brown sauce w.)",
+  "name": "Shrimp or Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 19.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp or Scallop  19",
+  "name": "Shrimp or Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 19.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp or Scallop  19 /   Hunan Style or Garlic Style",
+  "name": "Shrimp or Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 19.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp or Scallop  19 / Served with white or brown rice",
+  "name": "Shrimp or Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 19.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Asian Style BBQ Salmon  20 / Pan-seared w. asparagus",
+  "name": "Asian Style BBQ Salmon",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "salmon",
+  "price": 20.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp 20",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 20.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  20",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 20.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Scallop 20",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "hotate",
+  "price": 20.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Scallop 20",
+  "name": "Scallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "hotate",
+  "price": 20.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Salmon 20 / (Choice of any two items above) / (Choice of any two items above)",
+  "name": "Salmon",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "salmon",
+  "price": 20.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  19",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 19.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp 19 / (shrimp, scallop & chicken)",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 19.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp 19",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 19.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp 18 / (shrimp, scallop & chicken) / Served with fried rice or white rice or brown rice Except Noodles Plus choice of soup (miso, wonton, egg drop or hot & sour) or Green salad / Sesame White Mea",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 18.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp orScallop  12.5",
+  "name": "Shrimp orScallop",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 12.5,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp or ScallopSolo     9 /   Baby Eggplant or String Bean in mild garlic Sauce with  ~",
+  "name": "Shrimp or ScallopSolo",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 9.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp or ScallopSolo     9.5 / (Shrimp, chicken, pork)",
+  "name": "Shrimp or ScallopSolo",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 9.5,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "10  Shrimp / (Shrimp, chicken, pork) / Served with soup and salad / *",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/DineinMenu.pdf?pdf=menu-dine-in",
+  "cut": "ebi",
+  "price": 10.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
   "text": "Shrimp or Scallop      12.5 /   Garlic Style with  ~",
   "name": "Shrimp or Scallop",
   "why": "The menu does not say if it is nigiri, sashimi or a roll",
@@ -10090,113 +10630,133 @@
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Spicy Shrimp Roll  109",
-  "name": "Spicy Shrimp Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "ebi",
-  "price": 109.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-newport-news",
-  "text": "Salmon Roll  110",
-  "name": "Salmon Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "salmon",
-  "price": 110.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-newport-news",
-  "text": "Tuna Roll  111",
-  "name": "Tuna Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "* Tuna 2.5",
+  "name": "Tuna",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
   "cut": "maguro",
-  "price": 111.0,
+  "price": 2.5,
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Spicy Tuna Roll  114",
-  "name": "Spicy Tuna Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "spicy-tuna",
-  "price": 114.0,
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "* Squid  2.5",
+  "name": "Squid",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "ika",
+  "price": 2.5,
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Spicy Salmon Roll  116 / Deep fried salmon skin, cucumber. Sauce: eel sauce",
-  "name": "Spicy Salmon Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "salmon",
-  "price": 116.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-newport-news",
-  "text": "Spicy Shrimp Roll  109",
-  "name": "Spicy Shrimp Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Shrimp  6 * / 17tobiko & scallion",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
   "cut": "ebi",
-  "price": 109.0,
+  "price": 6.0,
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Salmon Roll  110",
-  "name": "Salmon Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "salmon",
-  "price": 110.0,
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "* White Tuna(Escolar) 2.5 / * Red Snapper",
+  "name": "White Tuna(Escolar)",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "albacore",
+  "price": 2.5,
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Tuna Roll  111",
-  "name": "Tuna Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "maguro",
-  "price": 111.0,
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Urchin  6 / Outside- spicy tuna, avocado & spicy sweet / * Fresh Salmon",
+  "name": "Urchin",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "uni",
+  "price": 6.0,
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Spicy Tuna Roll  114",
-  "name": "Spicy Tuna Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "spicy-tuna",
-  "price": 114.0,
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "2.5*Red Clam  2.5 / mango sauce / Outside-shrimp, eel, avocado, caviar, scallion",
+  "name": "Red Clam",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "hokkigai",
+  "price": 2.5,
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Spicy Salmon Roll  115",
-  "name": "Spicy Salmon Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "salmon",
-  "price": 115.0,
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "* Smoked Salmon 2.5",
+  "name": "Smoked Salmon",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "smoked-salmon",
+  "price": 2.5,
   "pieces": null
  },
  {
-  "place": "sushi-king-newport-news",
-  "text": "Spicy Yellowtail Roll  116 / Deep fried salmon skin, cucumber. Sauce: eel sauce",
-  "name": "Spicy Yellowtail Roll",
-  "why": "The price is unusually high",
-  "url": "https://sushiking757.com/menu.html",
-  "cut": "hamachi",
-  "price": 116.0,
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "* Tobiko Red or Black 2.5",
+  "name": "Tobiko Red or Black",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "tobiko",
+  "price": 2.5,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "King Crab Meat 8 / *  Spicy Girl Roll / * Yellowtail2.5",
+  "name": "King Crab Meat",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "kani",
+  "price": 8.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "* Wasabi Tobiko  2.5",
+  "name": "Wasabi Tobiko",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "tobiko",
+  "price": 2.5,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "*  Fatty Tuna  8 / Inside-black pepper tuna, avocado",
+  "name": "Fatty Tuna",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "toro-any",
+  "price": 8.0,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "* Flying Fish Roe 2.5",
+  "name": "Flying Fish Roe",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "tobiko",
+  "price": 2.5,
+  "pieces": null
+ },
+ {
+  "place": "saisaki-asian-bistro-newport-news",
+  "text": "Cooked Eel  2.5 / the owner, manager, chef or your server",
+  "name": "Cooked Eel",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "http://www.saisakiasianbistro.com/attach/TakeoutMenu.pdf?pdf=menu-take-out",
+  "cut": "unagi",
+  "price": 2.5,
   "pieces": null
  },
  {
@@ -10481,133 +11041,13 @@
  },
  {
   "place": "sushi-king-norfolk",
-  "text": "Red Snapper 4.50",
-  "name": "Red Snapper",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "tai",
-  "price": 4.5,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Escolar 5.00",
-  "name": "Escolar",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "escolar",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Salmon 5.00",
-  "name": "Salmon",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "salmon",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Tuna 5.00",
-  "name": "Tuna",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "maguro",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Tamago 4.50",
-  "name": "Tamago",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "tamago",
-  "price": 4.5,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
   "text": "Kani (Crabstick) 4.50",
   "name": "Kani (Crabstick)",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "why": "Names more than one fish",
   "url": "https://sushikinglc.com/menu.html",
   "cut": "kani",
   "price": 4.5,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Shrimp 5.00",
-  "name": "Shrimp",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "ebi",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Squid 5.00",
-  "name": "Squid",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "ika",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Saba 5.00",
-  "name": "Saba",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "saba",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Surf Red Clam 5.00",
-  "name": "Surf Red Clam",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "hokkigai",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Yellowtail 5.00",
-  "name": "Yellowtail",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "hamachi",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Toasted Eel 5.00",
-  "name": "Toasted Eel",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "unagi",
-  "price": 5.0,
-  "pieces": null
- },
- {
-  "place": "sushi-king-norfolk",
-  "text": "Octopus 5.00",
-  "name": "Octopus",
-  "why": "The menu does not say if it is nigiri, sashimi or a roll",
-  "url": "https://sushikinglc.com/menu.html",
-  "cut": "tako",
-  "price": 5.0,
-  "pieces": null
+  "pieces": 2
  },
  {
   "place": "edo-squid-richmond",
@@ -11178,5 +11618,225 @@
   "cut": "hotate",
   "price": 3.0,
   "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00 / Pineapple Fried Rice",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $17.00",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 17.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00 / Udon (Soup Or Stir Fried)",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00 / Pineapple Fried Rice",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $17.00",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 17.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00 / Udon (Soup Or Stir Fried)",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $16.00",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 16.0,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "passion-fin-ashburn",
+  "text": "Shrimp $20.50",
+  "name": "Shrimp",
+  "why": "The menu does not say if it is nigiri, sashimi or a roll",
+  "url": "https://www.passionfinashburn.com/fullmenu",
+  "cut": "ebi",
+  "price": 20.5,
+  "pieces": null
+ },
+ {
+  "place": "sushi-kabuki-herndon",
+  "text": "Yellowtail Belly/Toro Hamachi* / White meat fish/Izumidai* / served with your choice of miso soup or chicken broth soup and house salad  $ 26.95",
+  "name": "Yellowtail Belly/Toro Hamachi",
+  "why": "Names more than one fish",
+  "url": "https://www.sushikabuki.com/menu",
+  "cut": "hamachi-belly",
+  "price": 26.95,
+  "pieces": 2
+ },
+ {
+  "place": "sushi-kabuki-herndon",
+  "text": "Yellowtail Belly/Toro Hamachi* / White meat fish/Izumidai* / served with your choice of miso soup or chicken broth soup and house salad  $ 26.95",
+  "name": "Yellowtail Belly/Toro Hamachi",
+  "why": "Names more than one fish",
+  "url": "https://www.sushikabuki.com/menu",
+  "cut": "hamachi-belly",
+  "price": 26.95,
+  "pieces": 2
  }
 ]

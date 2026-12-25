@@ -159,7 +159,8 @@ def keep_history(menus: list[PlaceMenu], before: dict[str, PlaceMenu]) -> list[P
     kept = []
     for menu in menus:
         old = before.get(menu.place)
-        if old and old.lines and menu.status in ("unreachable", "scripts", "gone"):
+        had = old and (old.lines or old.packages)
+        if had and menu.status in ("unreachable", "scripts", "gone"):
             kept.append(old)
             continue
         first = {x.id: x.first_seen for x in [*old.lines, *old.packages]} if old else {}
