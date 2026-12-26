@@ -72,7 +72,7 @@ export function RareOnMenus() {
                   ))}
                 </ul>
                 <Link href={`/alerts?${new URLSearchParams({ q: cut.label, ...(near && { near, mi: "25" }) })}`} className="btn mt-8">
-                  Tell me when it lands
+                  Tell me when it lands<span className="sr-only">: {cut.label}</span>
                 </Link>
               </div>
             </section>

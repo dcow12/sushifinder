@@ -90,7 +90,7 @@ export function PlaceRow({
               {quotes.length > LINES && (
                 <li className="pl-3.5">
                   <Link href={`/places/${place.id}`} className="link">
-                    {quotes.length - LINES} more on this menu
+                    {quotes.length - LINES} more on this menu<span className="sr-only">, at {place.name}</span>
                   </Link>
                 </li>
               )}
@@ -136,7 +136,8 @@ function Proof({ place, url }: { place: PlaceCard; url?: string }) {
     <p className="mt-2 text-sm text-muted">
       {link ? (
         <a href={link} target="_blank" rel="noopener noreferrer nofollow" className="link">
-          Its own menu<span aria-hidden="true">&nbsp;↗</span>
+          Its own menu<span className="sr-only">, {place.name}</span>
+          <span aria-hidden="true">&nbsp;↗</span>
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       ) : (
@@ -153,7 +154,7 @@ function Proof({ place, url }: { place: PlaceCard; url?: string }) {
   );
 }
 
-export function Contact({ place }: { place: Pick<PlaceCard, "website" | "phone"> }) {
+export function Contact({ place }: { place: Pick<PlaceCard, "website" | "phone" | "name"> }) {
   const site = safeUrl(place.website);
   return (
     <>
@@ -161,7 +162,8 @@ export function Contact({ place }: { place: Pick<PlaceCard, "website" | "phone">
         <>
           .{" "}
           <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="link">
-            Website<span aria-hidden="true">&nbsp;↗</span>
+            Website<span className="sr-only"> of {place.name}</span>
+            <span aria-hidden="true">&nbsp;↗</span>
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </>
