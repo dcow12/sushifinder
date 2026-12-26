@@ -7,11 +7,12 @@ import { Blank } from "@/components/blank";
 import { Source } from "@/components/omakase/ayce-places";
 import { WhereField } from "@/components/places/where-field";
 import { getCut } from "@/lib/catalog";
-import { formatPrice, formatPriceShort, plural } from "@/lib/format";
+import { formatPrice, formatPriceShort, midSentence, plural } from "@/lib/format";
 import { namePicks, PICK_NOTES, pickGroups } from "@/lib/omakase";
 import { MOST_CUTS, writeOrder } from "@/lib/order";
 import { BUDGETS, choices, hungerPath, hungerRequest, MILES, payoffNote, payoffs, PIECES, readHunger, spread, type Hunger, type Passed, type Payoff } from "@/lib/payoff";
 import { offerLimits, quote, townOf } from "@/lib/places";
+import { toast } from "@/lib/toast";
 import { useApi } from "@/lib/use-api";
 import { useSpot } from "@/lib/use-spot";
 import type { WorthAnswer } from "@/lib/worth";
@@ -79,15 +80,20 @@ export function RealOptimizer() {
         <div className="mt-3 flex flex-wrap gap-2">
           {choices(hunger.fish).map((cut) => {
             const on = hunger.fish.includes(cut);
+            const full = !on && hunger.fish.length >= MOST_CUTS;
             return (
+              // Not disabled when full: a disabled button drops out of the tab order and says nothing.
               <button
                 key={cut}
                 type="button"
-                className="chip min-h-11"
+                className={`chip min-h-11 ${full ? "opacity-60" : ""}`}
                 data-on={on}
                 aria-pressed={on}
-                disabled={!on && hunger.fish.length >= MOST_CUTS}
-                onClick={() => go({ fish: on ? hunger.fish.filter((other) => other !== cut) : [...hunger.fish, cut] })}
+                onClick={() =>
+                  full
+                    ? toast(`Up to ${MOST_CUTS} fish at once. Take one off to add ${midSentence(getCut(cut).label)}.`)
+                    : go({ fish: on ? hunger.fish.filter((other) => other !== cut) : [...hunger.fish, cut] })
+                }
               >
                 {getCut(cut).label}
               </button>
