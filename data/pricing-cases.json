@@ -1,0 +1,171 @@
+{
+  "about": "What a plate costs, by hand. Both the C# and the Python test suites run these. Restaurants, menus and prices are invented.",
+  "cases": [
+    {
+      "name": "A set of pieces rounds up",
+      "plate": [{"cut": "otoro", "pieces": 3}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "otoro", "style": "nigiri", "price": 24, "pieces": 2}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "otoro", "pieces": 3, "state": "priced", "line": "a1", "orders": 2, "cost": 48}], "total": 48, "complete": true}
+      ]
+    },
+    {
+      "name": "The set that costs least for this many pieces wins, not the lowest price",
+      "plate": [{"cut": "salmon", "pieces": 4}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "salmon", "style": "nigiri", "price": 3.5, "pieces": 1}, {"id": "a2", "cut": "salmon", "style": "nigiri", "price": 12, "pieces": 5}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "salmon", "pieces": 4, "state": "priced", "line": "a2", "orders": 1, "cost": 12}], "total": 12, "complete": true}
+      ]
+    },
+    {
+      "name": "The same line loses when fewer pieces are wanted",
+      "plate": [{"cut": "salmon", "pieces": 2}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "salmon", "style": "nigiri", "price": 3.5, "pieces": 1}, {"id": "a2", "cut": "salmon", "style": "nigiri", "price": 12, "pieces": 5}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "salmon", "pieces": 2, "state": "priced", "line": "a1", "orders": 2, "cost": 7}], "total": 7, "complete": true}
+      ]
+    },
+    {
+      "name": "Rolls never price a piece",
+      "plate": [{"cut": "salmon", "pieces": 2}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "salmon", "style": "roll", "price": 6, "pieces": 6}, {"id": "a2", "cut": "salmon", "style": "handroll", "price": 5, "pieces": 1}]},
+        {"id": "chou", "lines": [{"id": "c1", "cut": "salmon", "style": "sashimi", "price": 9, "pieces": 3}, {"id": "c2", "cut": "salmon", "style": "roll", "price": 4, "pieces": 8}]}
+      ],
+      "quotes": [
+        {"restaurant": "chou", "items": [{"cut": "salmon", "pieces": 2, "state": "priced", "line": "c1", "orders": 1, "cost": 9}], "total": 9, "complete": true}
+      ]
+    },
+    {
+      "name": "A price without a piece count is shown and never added",
+      "plate": [{"cut": "uni", "pieces": 2}, {"cut": "salmon", "pieces": 2}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "uni", "style": "nigiri", "price": 18}, {"id": "a2", "cut": "uni", "style": "nigiri", "price": 14}, {"id": "a3", "cut": "salmon", "style": "nigiri", "price": 6, "pieces": 2}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "uni", "pieces": 2, "state": "no-count", "line": "a2", "orders": null, "cost": null}, {"cut": "salmon", "pieces": 2, "state": "priced", "line": "a3", "orders": 1, "cost": 6}], "total": 6, "complete": false}
+      ]
+    },
+    {
+      "name": "A counted price is used even when an uncounted one is lower",
+      "plate": [{"cut": "uni", "pieces": 2}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "uni", "style": "nigiri", "price": 5}, {"id": "a2", "cut": "uni", "style": "nigiri", "price": 9, "pieces": 1}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "uni", "pieces": 2, "state": "priced", "line": "a2", "orders": 2, "cost": 18}], "total": 18, "complete": true}
+      ]
+    },
+    {
+      "name": "Nothing priced means no total, and a price of zero is no price",
+      "plate": [{"cut": "uni", "pieces": 1}, {"cut": "salmon", "pieces": 1}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a2", "cut": "uni", "style": "nigiri"}, {"id": "a1", "cut": "uni", "style": "nigiri", "price": 0, "pieces": 2}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "uni", "pieces": 1, "state": "no-price", "line": "a2", "orders": null, "cost": null}, {"cut": "salmon", "pieces": 1, "state": "missing", "line": null, "orders": null, "cost": null}], "total": null, "complete": false}
+      ]
+    },
+    {
+      "name": "A plain word is answered by the exact cut, but not the other way around",
+      "plate": [{"cut": "maguro", "pieces": 2}, {"cut": "otoro", "pieces": 1}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "akami", "style": "nigiri", "price": 7, "pieces": 2}, {"id": "a2", "cut": "toro-any", "style": "nigiri", "price": 15, "pieces": 1}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "maguro", "pieces": 2, "state": "priced", "line": "a1", "orders": 1, "cost": 7}, {"cut": "otoro", "pieces": 1, "state": "missing", "line": null, "orders": null, "cost": null}], "total": 7, "complete": false}
+      ]
+    },
+    {
+      "name": "Every plain word and what it also answers",
+      "plate": [{"cut": "maguro", "pieces": 1}, {"cut": "toro-any", "pieces": 1}, {"cut": "uni", "pieces": 1}, {"cut": "bluefin-any", "pieces": 1}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "yellowfin", "style": "nigiri", "price": 3, "pieces": 1}, {"id": "a2", "cut": "akami", "style": "nigiri", "price": 4, "pieces": 1}, {"id": "a3", "cut": "otoro", "style": "nigiri", "price": 12, "pieces": 1}, {"id": "a4", "cut": "chutoro", "style": "nigiri", "price": 10, "pieces": 1}, {"id": "a5", "cut": "hokkaido-uni", "style": "nigiri", "price": 11, "pieces": 1}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "maguro", "pieces": 1, "state": "priced", "line": "a1", "orders": 1, "cost": 3}, {"cut": "toro-any", "pieces": 1, "state": "priced", "line": "a4", "orders": 1, "cost": 10}, {"cut": "uni", "pieces": 1, "state": "priced", "line": "a5", "orders": 1, "cost": 11}, {"cut": "bluefin-any", "pieces": 1, "state": "priced", "line": "a2", "orders": 1, "cost": 4}], "total": 28, "complete": true}
+      ]
+    },
+    {
+      "name": "Equal costs go to nigiri, then to the lower id",
+      "plate": [{"cut": "salmon", "pieces": 2}, {"cut": "hamachi", "pieces": 2}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "salmon", "style": "sashimi", "price": 6, "pieces": 2}, {"id": "a3", "cut": "salmon", "style": "nigiri", "price": 6, "pieces": 2}, {"id": "a2", "cut": "salmon", "style": "nigiri", "price": 3, "pieces": 1}, {"id": "b2", "cut": "hamachi", "style": "nigiri", "price": 8}, {"id": "b1", "cut": "hamachi", "style": "nigiri", "price": 8}, {"id": "b0", "cut": "hamachi", "style": "sashimi", "price": 8}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "salmon", "pieces": 2, "state": "priced", "line": "a2", "orders": 2, "cost": 6}, {"cut": "hamachi", "pieces": 2, "state": "no-count", "line": "b1", "orders": null, "cost": null}], "total": 6, "complete": false}
+      ]
+    },
+    {
+      "name": "Costs that are equal to the cent are equal: 3 times 5.10 is 15.30",
+      "plate": [{"cut": "salmon", "pieces": 3}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "salmon", "style": "sashimi", "price": 5.1, "pieces": 1}, {"id": "a2", "cut": "salmon", "style": "nigiri", "price": 15.3, "pieces": 3}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "salmon", "pieces": 3, "state": "priced", "line": "a2", "orders": 1, "cost": 15.3}], "total": 15.3, "complete": true}
+      ]
+    },
+    {
+      "name": "Cents add up exactly",
+      "plate": [{"cut": "salmon", "pieces": 3}, {"cut": "hamachi", "pieces": 1}, {"cut": "uni", "pieces": 7}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "a1", "cut": "salmon", "style": "nigiri", "price": 1.1, "pieces": 1}, {"id": "a2", "cut": "hamachi", "style": "nigiri", "price": 2.2, "pieces": 1}, {"id": "a3", "cut": "uni", "style": "nigiri", "price": 8.95, "pieces": 1}]}
+      ],
+      "quotes": [
+        {"restaurant": "aki", "items": [{"cut": "salmon", "pieces": 3, "state": "priced", "line": "a1", "orders": 3, "cost": 3.3}, {"cut": "hamachi", "pieces": 1, "state": "priced", "line": "a2", "orders": 1, "cost": 2.2}, {"cut": "uni", "pieces": 7, "state": "priced", "line": "a3", "orders": 7, "cost": 62.65}], "total": 68.15, "complete": true}
+      ]
+    },
+    {
+      "name": "The cheapest comes first, then the nearest, then the lower id, and no distance last",
+      "plate": [{"cut": "salmon", "pieces": 1}],
+      "restaurants": [
+        {"id": "no-miles", "lines": [{"id": "l1", "cut": "salmon", "style": "nigiri", "price": 4, "pieces": 1}]},
+        {"id": "far", "lines": [{"id": "l2", "cut": "salmon", "style": "nigiri", "price": 4, "pieces": 1}], "miles": 9.5},
+        {"id": "b-near", "lines": [{"id": "l3", "cut": "salmon", "style": "nigiri", "price": 4, "pieces": 1}], "miles": 1.2},
+        {"id": "B-near", "lines": [{"id": "l4", "cut": "salmon", "style": "nigiri", "price": 4, "pieces": 1}], "miles": 1.2},
+        {"id": "cheap", "lines": [{"id": "l5", "cut": "salmon", "style": "nigiri", "price": 3.5, "pieces": 1}], "miles": 30}
+      ],
+      "quotes": [
+        {"restaurant": "cheap", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l5", "orders": 1, "cost": 3.5}], "total": 3.5, "complete": true},
+        {"restaurant": "B-near", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l4", "orders": 1, "cost": 4}], "total": 4, "complete": true},
+        {"restaurant": "b-near", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l3", "orders": 1, "cost": 4}], "total": 4, "complete": true},
+        {"restaurant": "far", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l2", "orders": 1, "cost": 4}], "total": 4, "complete": true},
+        {"restaurant": "no-miles", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l1", "orders": 1, "cost": 4}], "total": 4, "complete": true}
+      ]
+    },
+    {
+      "name": "The most answered plate comes first, whatever it costs",
+      "plate": [{"cut": "salmon", "pieces": 1}, {"cut": "uni", "pieces": 1}],
+      "restaurants": [
+        {"id": "cheap-missing", "lines": [{"id": "l1", "cut": "salmon", "style": "nigiri", "price": 2, "pieces": 1}]},
+        {"id": "cheap-no-price", "lines": [{"id": "l2", "cut": "salmon", "style": "nigiri", "price": 3, "pieces": 1}, {"id": "l3", "cut": "uni", "style": "nigiri"}]},
+        {"id": "cheap-no-count", "lines": [{"id": "l4", "cut": "salmon", "style": "nigiri", "price": 4, "pieces": 1}, {"id": "l5", "cut": "uni", "style": "nigiri", "price": 9}]},
+        {"id": "whole", "lines": [{"id": "l6", "cut": "salmon", "style": "nigiri", "price": 20, "pieces": 1}, {"id": "l7", "cut": "uni", "style": "nigiri", "price": 30, "pieces": 1}]},
+        {"id": "none-priced", "lines": [{"id": "l8", "cut": "salmon", "style": "nigiri", "price": 2}, {"id": "l9", "cut": "uni", "style": "nigiri", "price": 2}]},
+        {"id": "other-fish", "lines": [{"id": "l0", "cut": "hamachi", "style": "nigiri", "price": 2, "pieces": 1}]}
+      ],
+      "quotes": [
+        {"restaurant": "whole", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l6", "orders": 1, "cost": 20}, {"cut": "uni", "pieces": 1, "state": "priced", "line": "l7", "orders": 1, "cost": 30}], "total": 50, "complete": true},
+        {"restaurant": "cheap-no-count", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l4", "orders": 1, "cost": 4}, {"cut": "uni", "pieces": 1, "state": "no-count", "line": "l5", "orders": null, "cost": null}], "total": 4, "complete": false},
+        {"restaurant": "cheap-no-price", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l2", "orders": 1, "cost": 3}, {"cut": "uni", "pieces": 1, "state": "no-price", "line": "l3", "orders": null, "cost": null}], "total": 3, "complete": false},
+        {"restaurant": "cheap-missing", "items": [{"cut": "salmon", "pieces": 1, "state": "priced", "line": "l1", "orders": 1, "cost": 2}, {"cut": "uni", "pieces": 1, "state": "missing", "line": null, "orders": null, "cost": null}], "total": 2, "complete": false},
+        {"restaurant": "none-priced", "items": [{"cut": "salmon", "pieces": 1, "state": "no-count", "line": "l8", "orders": null, "cost": null}, {"cut": "uni", "pieces": 1, "state": "no-count", "line": "l9", "orders": null, "cost": null}], "total": null, "complete": false}
+      ]
+    },
+    {
+      "name": "No menu lists any of it",
+      "plate": [{"cut": "kohada", "pieces": 1}],
+      "restaurants": [
+        {"id": "aki", "lines": [{"id": "l1", "cut": "salmon", "style": "nigiri", "price": 4, "pieces": 1}]}
+      ],
+      "quotes": []
+    }
+  ]
+}

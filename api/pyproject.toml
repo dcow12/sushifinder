@@ -41,6 +41,7 @@ testpaths = ["tests"]
 markers = [
     "postgres: needs a PostgreSQL server in TEST_POSTGRES_URL",
     "redis: needs a Redis server in TEST_REDIS_URL",
+    "pricing: needs the C# pricing service in TEST_PRICING_URL",
 ]
 
 [tool.ruff]

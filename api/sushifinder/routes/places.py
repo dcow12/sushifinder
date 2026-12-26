@@ -109,7 +109,8 @@ def order(
 ) -> OrderAnswer:
     """The cost of the same order at each restaurant, as far as its menu tells."""
     items = _items(want, set(services.ontology.by_id))
-    return price_order(services.real, items, _found(services, near, lat, lng))
+    found = _found(services, near, lat, lng)
+    return price_order(services.real, items, found, services.pricing)
 
 
 @router.get("/ayce")

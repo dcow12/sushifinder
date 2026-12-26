@@ -2,17 +2,23 @@
 
 A total only counts what the menu settles. A price without a piece count is
 shown beside the total, never turned into a price a piece.
+
+The C# service in pricing/ has the same rules and answers instead when it is set up.
+data/pricing-cases.json tests both, so a rule that changes here changes there too.
 """
 
 from __future__ import annotations
 
 from math import ceil
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from ..schemas import Model
 from .models import PlaceCard, PlaceLine, PlacePackage, Where
 from .store import RealData
 from .where import NEARBY, Found
+
+if TYPE_CHECKING:
+    from .pricing import PricingService
 
 #: Cuts in one order, and pieces of one cut.
 MOST_CUTS = 12
@@ -69,7 +75,12 @@ class OrderAnswer(Model):
     offers: list[Offer]
 
 
-def price_order(data: RealData, want: dict[str, int], found: Found | None) -> OrderAnswer:
+def price_order(
+    data: RealData,
+    want: dict[str, int],
+    found: Found | None,
+    service: PricingService | None = None,
+) -> OrderAnswer:
     where = found.where if found else None
     point = where is not None and where.kind == "point"
     cards = {
@@ -84,11 +95,9 @@ def price_order(data: RealData, want: dict[str, int], found: Found | None) -> Or
     lines = data.lines(cuts) if want else {}
     listed = {place: rows for place, rows in lines.items() if place in cards}
     packages = data.packages(cards)
-    quotes = []
-    for place, rows in listed.items():
-        if quote := quote_for(cards[place], want, rows, packages.get(place, [])):
-            quotes.append(quote)
-    quotes.sort(key=_rank)
+    quotes = service.quotes(want, cards, listed, packages) if service else None
+    if quotes is None:
+        quotes = quotes_for(want, cards, listed, packages)
     return OrderAnswer(
         where=where,
         quotes=quotes[:PAGE],
@@ -96,6 +105,21 @@ def price_order(data: RealData, want: dict[str, int], found: Found | None) -> Or
         complete=sum(q.complete for q in quotes),
         offers=_offers(cards, packages),
     )
+
+
+def quotes_for(
+    want: dict[str, int],
+    cards: dict[str, PlaceCard],
+    lines: dict[str, list[PlaceLine]],
+    packages: dict[str, list[PlacePackage]],
+) -> list[Quote]:
+    """The order at every restaurant whose menu lists some of it, best first."""
+    quotes = [
+        quote
+        for place, rows in lines.items()
+        if (quote := quote_for(cards[place], want, rows, packages.get(place, [])))
+    ]
+    return sorted(quotes, key=_rank)
 
 
 def quote_for(
@@ -111,8 +135,12 @@ def quote_for(
         items=items,
         total=round(sum(costs), 2) if costs else None,
         complete=len(costs) == len(items),
-        package=min(packages, key=lambda p: p.price, default=None),
+        package=cheapest(packages),
     )
+
+
+def cheapest(packages: list[PlacePackage]) -> PlacePackage | None:
+    return min(packages, key=lambda p: p.price, default=None)
 
 
 def _offers(cards: dict[str, PlaceCard], packages: dict[str, list[PlacePackage]]) -> list[Offer]:
@@ -139,7 +167,7 @@ def _item(cut: str, pieces: int, rows: list[PlaceLine]) -> OrderItem:
             state="priced",
             line=best,
             orders=orders,
-            cost=round(orders * (best.price or 0), 2),
+            cost=_cost(best, pieces),
         )
     priced = [r for r in fit if r.price]
     if priced:
@@ -151,7 +179,8 @@ def _item(cut: str, pieces: int, rows: list[PlaceLine]) -> OrderItem:
 
 
 def _cost(line: PlaceLine, pieces: int) -> float:
-    return ceil(pieces / (line.pieces or 1)) * (line.price or 0)
+    # To the cent, because 3 * 5.10 is a hair under 15.30 as a float and would win a tie.
+    return round(ceil(pieces / (line.pieces or 1)) * (line.price or 0), 2)
 
 
 def _rank(quote: Quote) -> tuple:
