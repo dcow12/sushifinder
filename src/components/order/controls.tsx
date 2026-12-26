@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
 import { cuts, getCut } from "@/lib/catalog";
 import { COMMON, MOST_CUTS, MOST_PIECES, type Order } from "@/lib/order";
@@ -70,6 +70,15 @@ export function OrderEditor({ order, onChange }: { order: Order; onChange: (orde
 
 function AddCut({ cuts: options, first, onAdd }: { cuts: CutId[]; first: boolean; onAdd: (cut: CutId) => void }) {
   const id = useId();
+  // On some systems the arrow keys change a closed list, one change per press. Adding a cut
+  // on each of those would fill the order with every fish passed on the way, so a choice made
+  // with the arrows waits for Enter, or for leaving the list.
+  const [pending, setPending] = useState<CutId | "">("");
+  const arrowed = useRef(false);
+  const commit = (cut: CutId | "") => {
+    setPending("");
+    if (cut) onAdd(cut);
+  };
   return (
     <div className="mt-5">
       <div className="flex flex-wrap gap-2">
@@ -84,8 +93,22 @@ function AddCut({ cuts: options, first, onAdd }: { cuts: CutId[]; first: boolean
       </label>
       <select
         id={id}
-        value=""
-        onChange={(event) => event.target.value && onAdd(event.target.value as CutId)}
+        value={pending}
+        onKeyDown={(event) => {
+          if (/^(Arrow|Home$|End$|Page)/.test(event.key)) arrowed.current = true;
+          if (event.key === "Enter" && pending) {
+            event.preventDefault();
+            commit(pending);
+          }
+        }}
+        onChange={(event) => {
+          const cut = event.target.value as CutId | "";
+          if (arrowed.current) {
+            arrowed.current = false;
+            setPending(cut);
+          } else commit(cut);
+        }}
+        onBlur={() => commit(pending)}
         className="min-h-11 w-full border-b-2 border-soy bg-transparent text-lg text-soy outline-none focus:border-glaze"
       >
         <option value="">Choose</option>
