@@ -44,7 +44,7 @@ export function RealCalculator({ places }: { places: PricedAyce[] }) {
               <p className="text-sm text-muted">{group.title}</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {group.places.map((place) => (
-                  <label key={place.id} className="chip min-h-14 justify-start" data-on={place.id === at.id}>
+                  <label key={place.id} className="chip min-h-14 justify-start has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-glaze" data-on={place.id === at.id}>
                     <input type="radio" name="restaurant" value={place.id} checked={place.id === at.id} onChange={() => go({ at: place.id })} className="sr-only" />
                     <span className="min-w-0 wrap-anywhere">
                       {place.name}

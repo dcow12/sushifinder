@@ -57,7 +57,7 @@ export function Calculator() {
             <legend className="text-xl font-light">Where</legend>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {withPackages.map((r) => (
-                <label key={r.id} className="chip min-h-14 justify-start" data-on={r.id === restaurantId}>
+                <label key={r.id} className="chip min-h-14 justify-start has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-glaze" data-on={r.id === restaurantId}>
                   <input
                     type="radio"
                     name="restaurant"
