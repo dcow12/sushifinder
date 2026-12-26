@@ -17,6 +17,7 @@ from .reader import MenuReader
 from .reader.fetch import PageFetcher
 from .reader.vision import VisionReader
 from .real.desk import Desk
+from .real.pricing import PricingService
 from .real.search import PlaceSearchService
 from .real.store import RealData
 from .real.watch import Watches
@@ -46,6 +47,7 @@ class Services:
     places: PlaceSearchService
     desk: Desk
     watches: Watches
+    pricing: PricingService | None
 
     def close(self) -> None:
         self.jobs.close()
@@ -96,6 +98,7 @@ def build_services(settings: Settings, embedder: Embedder | None = None) -> Serv
         settings=settings,
         desk=desk,
         watches=watches,
+        pricing=PricingService(settings.pricing_url) if settings.pricing_url else None,
         real=real,
         where=where,
         places=places,

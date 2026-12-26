@@ -49,3 +49,7 @@ __pycache__/
 /api/.data/
 /api/.models/
 /api/.cache/
+
+# c# service
+/pricing/*/bin/
+/pricing/*/obj/

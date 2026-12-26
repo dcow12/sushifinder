@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     redis_url: str | None = None
     #: An Anthropic API key. Set it to have Claude read menu photos instead of the local reader.
     vision_key: SecretStr | None = None
+    #: Address of the C# service in pricing/, such as http://127.0.0.1:5080. It then adds up
+    #: orders. Without it, or while it does not answer, Python does the same.
+    pricing_url: str | None = None
     #: Opens the admin page. Without it the page and its routes stay closed.
     admin_secret: SecretStr | None = None
     data_dir: Path = REPO_DIR / "data"

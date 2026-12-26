@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "api:types": "api/.venv/bin/python -m sushifinder.export_schema > api/openapi.json && openapi-typescript api/openapi.json -o src/lib/api-schema.ts",
-    "api": "api/.venv/bin/python -m uvicorn sushifinder.main:app --port 8000"
+    "api": "api/.venv/bin/python -m uvicorn sushifinder.main:app --port 8000",
+    "pricing": "dotnet run --project pricing/SushiPricing",
+    "pricing:test": "dotnet test pricing/SushiPricing.Tests"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.0",

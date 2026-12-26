@@ -17,7 +17,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
 | Scheduled menu checks | Every week GitHub Actions reads a fifth of the menus again that could be read before, asks sites once more that failed for now, and opens a pull request with what changed. Sites that refused are left alone. An import that lost too much is refused, nothing goes to main without a person, and no site is read while an update waits. | `.github/workflows/menus.yml`, `api/sushifinder/menus/check.py` |
 | Build your omakase | Fill a plate, then add it up at one named restaurant, or see where all you can eat has it. A fish on the menu is not taken as proof that the set price covers it. | `api/sushifinder/real/ayce.py`, `src/lib/omakase.ts`, `src/components/omakase` |
-| Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `api/sushifinder/real/order.py`, `src/components/order` |
+| Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `pricing`, `api/sushifinder/real/order.py`, `src/components/order` |
 | Taste profile | Love or pass on fish and get explained picks from real menus, with budget and area limits. Preferences stay in the browser. | `src/components/taste`, `src/lib/taste.ts` |
 | Rare finds | Real menus naming uncommon cuts, with serving prices, source dates and season notes. The historical sightings tracker remains a demo. | `src/components/rare/on-menus.tsx`, `/demo/rare` |
 | Exact craving | One fish, how it is served, a budget and a distance. Near misses stay in, with what is off about each. | `api/sushifinder/real/crave.py`, `src/components/crave` |
@@ -75,11 +75,25 @@ npm run dev                                       # http://localhost:3000
 
 The site also runs without the service. It then searches names only and says so. Set `API_URL` if the service is not on port 8000.
 
+### The pricing service
+
+`pricing/` is a small C# service on ASP.NET Core. It takes a plate, which is a list of fish with a number of pieces, and the menu lines of the restaurants in reach. It returns the total at each restaurant, best first. The omakase page and "Price an order" use it.
+
+It is optional and needs the .NET SDK, version 10 or newer (`brew install dotnet` on a Mac).
+
+```bash
+npm run pricing                                        # http://127.0.0.1:5080
+SUSHI_PRICING_URL=http://127.0.0.1:5080 npm run api    # in a second terminal
+```
+
+Without `SUSHI_PRICING_URL`, or when the service gives no answer within a second, Python prices the plate by the same rules. So a rule lives in two places: `pricing/SushiPricing/PlatePricer.cs` and `api/sushifinder/real/order.py`. Both test suites run `data/pricing-cases.json`, and CI compares both on every real menu.
+
 | Command | Checks |
 | --- | --- |
 | `npm run lint` | ESLint, and that the generated API types are current |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests |
+| `npm run pricing:test` | C# tests of the pricing service |
 | `npm run build` | Production build |
 | `cd api && .venv/bin/python -m sushifinder.discovery` | Builds the restaurant list again |
 | `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--part 2/5` a fixed share of the sites, `--retry` only failed ones, `--render` only those that need a browser |
@@ -92,6 +106,7 @@ The site also runs without the service. It then searches names only and says so.
 ```
 Next.js site  ──/api──▶  FastAPI service  ──▶  SQLite, or PostgreSQL with PostGIS and pgvector
                               │
+                              ├── C# pricing service, optional (Python has the same rules)
                               ├── gte-small embeddings on ONNX Runtime (no GPU, no API key)
                               └── background jobs: threads, or Celery with Redis
 ```
@@ -133,6 +148,7 @@ data/
   sample-menus.json    Invented restaurants, menu lines and AYCE packages
   sample-sightings.json Earlier checks of the rare cuts, also invented
   query-cases.json     Expected readings of example queries, run by both test suites
+  pricing-cases.json   Plates with what they should cost, run by the C# and Python tests
   semantic-cases.json  Descriptions with the cuts they should find
   sample-drops.json    Invented deliveries for trying out alerts
   real/                Real restaurants, menus, prices and coverage, with their licenses
@@ -145,6 +161,9 @@ api/
   sushifinder/real/    Search, orders, feed and review over the real list
   sushifinder/store/   One storage interface for SQLite and PostgreSQL
   tests/
+pricing/
+  SushiPricing/        C# service that prices a plate at each restaurant
+  SushiPricing.Tests/
 src/
   app/                 Routes: home, search, places, order, compare, feed, coverage, admin, demo/search, demo/ayce, demo/ayce/optimizer, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art
