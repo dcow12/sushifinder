@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Nigiri } from "@/components/art/nigiri";
 import { Blank } from "@/components/blank";
 import { Source } from "@/components/omakase/ayce-places";
+import { OpenNow } from "@/components/places/open-now";
 import { WhereField } from "@/components/places/where-field";
 import { getCut } from "@/lib/catalog";
 import { formatPrice, formatPriceShort, midSentence, plural } from "@/lib/format";
@@ -155,7 +156,8 @@ function Row({ fit, hunger }: { fit: Payoff; hunger: Hunger }) {
         </div>
         <p className="mt-1 text-muted">
           {townOf(place)}
-          {place.distanceMi != null && `, ${place.distanceMi} mi`}. {offer.name}
+          {place.distanceMi != null && `, ${place.distanceMi} mi`}
+          <OpenNow hours={place.hours} />. {offer.name}
           {offerLimits(offer).map((limit) => `, ${limit}`)}
         </p>
         {ask && <p className="mt-1 font-medium">{ask}</p>}

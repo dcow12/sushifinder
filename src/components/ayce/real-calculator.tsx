@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Nigiri } from "@/components/art/nigiri";
 import { Source } from "@/components/omakase/ayce-places";
 import { OrderEditor } from "@/components/order/controls";
+import { OpenNow } from "@/components/places/open-now";
 import { getCut } from "@/lib/catalog";
 import { formatPrice, formatPriceShort, plural } from "@/lib/format";
 import { drawn, namePicks, PICK_NOTES, pickGroups, piecesOn } from "@/lib/omakase";
@@ -201,6 +202,7 @@ function Details({ found: { place, packages, picks, own, elsewhere } }: { found:
                     {" "}
                     {townOf(other)}, {other.distanceMi} mi away
                     {other.formats?.byPiece?.channel === "takeout" && ", take-out prices"}
+                    <OpenNow hours={other.hours} />
                   </span>
                   {items[0]?.line && <Source url={items[0].line.url} date={items[0].line.readOn} text="Menu" />}
                 </div>
