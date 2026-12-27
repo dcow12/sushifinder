@@ -94,9 +94,25 @@ function Page({ data }: { data: PlacePage }) {
                 {plural(countDishes(lines), "dish", "dishes")} we recognized on its menu
               </h2>
               <MenuNote page={data} />
+              {/* A long menu is easier to get around with a way straight to each part. */}
+              {styles.length > 1 && (
+                <nav aria-label="Parts of the menu" className="mt-4 flex flex-wrap gap-2">
+                  {styles.map((style) => (
+                    <a key={style} href={`#menu-${style}`} className="chip min-h-10">
+                      {STYLE_LABELS[style]}
+                      <span className="tabular text-muted">
+                        {countDishes(lines.filter((l) => l.style === style))}
+                        <span className="sr-only"> dishes</span>
+                      </span>
+                    </a>
+                  ))}
+                </nav>
+              )}
               {styles.map((style) => (
                 <div key={style} className="mt-8">
-                  <h3 className="border-b border-soy pb-2 text-lg font-medium">{STYLE_LABELS[style]}</h3>
+                  <h3 id={`menu-${style}`} className="scroll-mt-24 border-b border-soy pb-2 text-lg font-medium">
+                    {STYLE_LABELS[style]}
+                  </h3>
                   <ul>
                     {lines
                       .filter((l) => l.style === style)
