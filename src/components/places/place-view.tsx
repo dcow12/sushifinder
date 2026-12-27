@@ -12,6 +12,7 @@ import { useApi } from "@/lib/use-api";
 import { useMinute } from "@/lib/use-minute";
 import { useToday } from "@/lib/use-today";
 import { KeepButton } from "./keep-button";
+import { OpenNow } from "./open-now";
 import { OrderingFacts } from "./ordering";
 import { PriceTimeline } from "./price-timeline";
 import { Reports } from "./reports";
@@ -67,6 +68,8 @@ function Page({ data }: { data: PlacePage }) {
         </Link>
       </p>
       <h1 className="display mt-4 text-section wrap-anywhere">{place.name}</h1>
+      {/* On a phone the hours sit below the whole menu, so whether it is open is said up here too. */}
+      {place.status === "open" && <OpenNow hours={place.hours} alone className="mt-3 text-lg font-medium lg:hidden" />}
       {place.status !== "open" && (
         <p className="mt-4 text-lg font-medium text-akami">
           {place.status === "closed" ? "Listed as closed" : "May have closed, call first"}
