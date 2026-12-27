@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Nigiri } from "@/components/art/nigiri";
+import { OpenNow } from "@/components/places/open-now";
 import { WhereField } from "@/components/places/where-field";
 import type { components } from "@/lib/api-schema";
 import { getCut } from "@/lib/catalog";
@@ -64,7 +65,8 @@ export function RareOnMenus() {
                         </Link>
                         <p className="mt-1 text-muted">
                           {line.name}. {townOf(place)}
-                          {place.distanceMi != null && `, ${place.distanceMi} mi`}. Menu read {formatDate(line.readOn)}
+                          {place.distanceMi != null && `, ${place.distanceMi} mi`}
+                          <OpenNow hours={place.hours} />. Menu read {formatDate(line.readOn)}
                         </p>
                       </div>
                       <p className={`tabular shrink-0 text-right ${line.price == null ? "text-sm text-muted" : "font-medium text-akami"}`}>{line.price == null ? "No price" : linePrice(line)}</p>
