@@ -6,6 +6,7 @@ import { STYLE_LABELS } from "@/lib/describe";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
 import { countDishes, formatPhone, kindOf, linePrice, MENU_GAPS, offerLimits, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { easternNow, openNow, readableHours, todaysLines } from "@/lib/hours";
+import { useKept } from "@/lib/kept";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -53,6 +54,7 @@ export function PlaceView({ id }: { id: string }) {
 
 function Page({ data }: { data: PlacePage }) {
   const { place, menu, prices } = data;
+  const kept = useKept().length;
   const lines = menu.lines ?? [];
   const packages = menu.packages ?? [];
   const site = safeUrl(place.website);
@@ -79,9 +81,12 @@ function Page({ data }: { data: PlacePage }) {
 
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
         <KeepButton id={place.id} name={place.name} />
-        <Link href="/compare" className="link">
-          Compare the places you kept
-        </Link>
+        {/* Only once there is something to compare, so the link never leads to an empty page. */}
+        {kept > 0 && (
+          <Link href="/compare" className="link">
+            Compare the {plural(kept, "place")} you kept
+          </Link>
+        )}
       </div>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
