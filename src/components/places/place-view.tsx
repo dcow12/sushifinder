@@ -152,7 +152,7 @@ function Page({ data }: { data: PlacePage }) {
                 rel="noopener noreferrer"
                 className="link mt-1 block w-fit"
               >
-                Directions<span aria-hidden="true">&nbsp;↗</span>
+                Directions on OpenStreetMap<span aria-hidden="true">&nbsp;↗</span>
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </Fact>
