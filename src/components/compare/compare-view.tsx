@@ -132,6 +132,8 @@ function Table({ pages }: { pages: PlacePage[] }) {
   return (
     <div className="-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] focus-visible:outline-2" role="region" aria-label="Comparison" tabIndex={0}>
       <table className="w-full table-fixed border-collapse" style={{ minWidth: `${7 + pages.length * 10}rem` }}>
+        {/* Screen readers announce a table by its caption when they enter it, so it says what is compared. */}
+        <caption className="sr-only">{pages.map(({ place }) => place.name).join(", ")}, side by side</caption>
         <colgroup>
           <col className="w-28 sm:w-44" />
         </colgroup>
