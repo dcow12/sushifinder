@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api";
 import { getCut } from "@/lib/catalog";
 import { best, cheapest, sharedCuts } from "@/lib/compare";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural } from "@/lib/format";
-import { openNow, readableHours } from "@/lib/hours";
+import { easternNow, openNow, readableHours, todaysLines } from "@/lib/hours";
 import { MOST_COMPARED, toggleKept, useKept } from "@/lib/kept";
 import { countDishes, formatPhone, linePrice, MENU_GAPS, townOf, type PlacePage } from "@/lib/places";
 import { toast } from "@/lib/toast";
@@ -196,9 +196,15 @@ function Table({ pages }: { pages: PlacePage[] }) {
               <>
                 {now && openNow(place.hours, now) && <p className="font-medium">{openNow(place.hours, now)}</p>}
                 <ul>
-                  {readableHours(place.hours).map((line, index) => (
-                    <li key={index}>{line}</li>
-                  ))}
+                  {readableHours(place.hours).map((line, index) => {
+                    const today = now && todaysLines(place.hours!, easternNow(now).day)[index];
+                    return (
+                      <li key={index} className={today ? "font-medium" : undefined}>
+                        {line}
+                        {today && <span className="sr-only">, today</span>}
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             ) : (

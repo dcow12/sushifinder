@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openNow, readableHours } from "./hours";
+import { openNow, readableHours, todaysLines } from "./hours";
 
 describe("readableHours", () => {
   it.each([
@@ -83,4 +83,21 @@ it("does not trust a stretch that is far too short or too long", () => {
   const at = new Date("2026-12-22T14:00:00-05:00");
   expect(openNow("11:30-12:00", at)).toBeNull();
   expect(openNow("Su 13:00-20:00; Tu-Th 23:00-21:00", at)).toBeNull();
+});
+
+describe("todaysLines", () => {
+  // Tuesday is 1.
+  it("marks the line that covers today", () => {
+    expect(todaysLines("Mo-Th 11:00-21:30; Fr-Sa 11:00-22:00; Su 12:00-21:00", 1)).toEqual([true, false, false]);
+    expect(todaysLines("Mo-Th 11:00-21:30; Fr-Sa 11:00-22:00; Su 12:00-21:00", 6)).toEqual([false, false, true]);
+  });
+  it("lets a later rule replace an earlier one", () => {
+    expect(todaysLines("Mo-Su 11:00-21:00; Tu off", 1)).toEqual([false, true]);
+  });
+  it("marks every stretch of the same rule that covers today", () => {
+    expect(todaysLines("Mo-Fr 11:00-15:00, Mo-Th 16:30-21:30, Fr 16:30-22:30", 1)).toEqual([true, true, false]);
+  });
+  it("marks nothing it cannot read", () => {
+    expect(todaysLines('Mo-Fr 11:30-15:00 open "lunch"', 1)).toEqual([false]);
+  });
 });

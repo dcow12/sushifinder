@@ -56,6 +56,38 @@ export function readableHours(text: string): string[] {
     });
 }
 
+/** Which of readableHours' lines say what happens on this weekday (0 is Monday). A later rule replaces an earlier one. */
+export function todaysLines(text: string, day: number): boolean[] {
+  const rules = text
+    .split(/\s*;\s*/)
+    .filter(Boolean)
+    .map((rule) => {
+      const covers: boolean[] = [];
+      PART.lastIndex = 0;
+      let match: RegExpExecArray | null;
+      while ((match = PART.exec(rule))) {
+        covers.push(daysIn(match[1]).has(day));
+        if (PART.lastIndex >= rule.length) return covers;
+      }
+      return [false];
+    });
+  const last = rules.findLastIndex((covers) => covers.some(Boolean));
+  return rules.flatMap((covers, index) => covers.map((on) => on && index === last));
+}
+
+function daysIn(spec: string | undefined): Set<number> {
+  const found = new Set<number>();
+  for (const span of (spec ?? "Mo-Su").split(/\s*,\s*/)) {
+    if (span.includes("PH")) continue;
+    const [first, last = first] = span.split("-").map((name) => ORDER.indexOf(name));
+    for (let day = first, n = 0; n < 7; day = (day + 1) % 7, n++) {
+      found.add(day);
+      if (day === last) break;
+    }
+  }
+  return found;
+}
+
 const ORDER = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const minutes = (text: string) => {
   const [h, m] = text.split(":").map(Number);

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { STYLE_LABELS } from "@/lib/describe";
 import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER_DAYS } from "@/lib/format";
 import { countDishes, formatPhone, kindOf, linePrice, MENU_GAPS, offerLimits, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
-import { openNow, readableHours } from "@/lib/hours";
+import { easternNow, openNow, readableHours, todaysLines } from "@/lib/hours";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -199,13 +199,18 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function Hours({ text }: { text: string }) {
   const now = useMinute();
   const state = now && openNow(text, now);
+  // Today's line stands out, so nobody has to find the weekday in a list.
+  const today = now ? todaysLines(text, easternNow(now).day) : [];
   return (
     <>
       {/* Plain words, no colour: in this palette red means by the piece and blue means AYCE. */}
       {state && <p className="font-medium">{state}</p>}
       <ul>
         {readableHours(text).map((line, index) => (
-          <li key={index}>{line}</li>
+          <li key={index} className={today[index] ? "font-medium" : undefined}>
+            {line}
+            {today[index] && <span className="sr-only">, today</span>}
+          </li>
         ))}
       </ul>
     </>
