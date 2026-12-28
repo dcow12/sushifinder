@@ -23,7 +23,16 @@ const NEXT: Record<string, Call> = {
   "/taste": { href: "/rare", big: "Catch the rare ones", small: "See where they were last on a menu" },
   "/rare": { href: "/alerts", big: "Tell me when it lands", small: "Save a craving as an alert" },
   "/alerts": { href: "/menu-reader", big: "Got a menu?", small: "Read it from a photo, a link or text" },
+  "/crave": { href: "/alerts", big: "Tell me when it lands", small: "Save this craving as an alert" },
+  "/order": { href: "/omakase", big: "Build a plate", small: "Pick the pieces by eye and see what they cost" },
+  "/omakase": { href: "/crave", big: "Exactly that bite", small: "Find who serves one fish the way you want it" },
+  "/compare": { href: "/search", big: "One more place?", small: "Search real restaurants" },
+  "/feed": { href: "/alerts", big: "Tell me when it lands", small: "Save a craving as an alert" },
+  "/coverage": { href: "/search", big: "What is here?", small: "Search the restaurants we have" },
 };
+
+/** A restaurant's own page leads on to lining it up against others. */
+const PLACE: Call = { href: "/compare", big: "Side by side", small: "Compare the places you kept" };
 
 /** Some addresses are only known when the page is asked for. Until then the footer starts over. */
 export function FooterCall() {
@@ -35,7 +44,8 @@ export function FooterCall() {
 }
 
 function Next() {
-  return <Offer {...(NEXT[usePathname()] ?? START)} />;
+  const path = usePathname();
+  return <Offer {...(NEXT[path] ?? (path.startsWith("/places/") ? PLACE : START))} />;
 }
 
 function Offer({ href, big, small }: Call) {
