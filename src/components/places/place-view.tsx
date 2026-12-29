@@ -7,6 +7,7 @@ import { formatDate, formatPrice, formatPriceShort, isStale, plural, STALE_AFTER
 import { countDishes, formatPhone, kindOf, linePrice, MENU_GAPS, offerLimits, safeUrl, townOf, type PlaceLine, type PlacePage, type PlacePackage } from "@/lib/places";
 import { easternNow, openNow, readableHours, todaysLines } from "@/lib/hours";
 import { useKept } from "@/lib/kept";
+import { toast } from "@/lib/toast";
 import { history } from "@/lib/timeline";
 import type { Style } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -151,15 +152,19 @@ function Page({ data }: { data: PlacePage }) {
           <dl className="grid gap-5">
             <Fact label="Address">
               {address}
-              <a
-                href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link mt-1 block w-fit"
-              >
-                Directions on OpenStreetMap<span aria-hidden="true">&nbsp;↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              <span className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+                <a
+                  href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link w-fit"
+                >
+                  Directions on OpenStreetMap<span aria-hidden="true">&nbsp;↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                {/* For pasting into whichever maps or ride app people already use. */}
+                <CopyAddress address={`${place.name}, ${address}`} />
+              </span>
             </Fact>
             {place.phone && (
               <Fact label="Phone">
@@ -188,6 +193,25 @@ function Page({ data }: { data: PlacePage }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+function CopyAddress({ address }: { address: string }) {
+  return (
+    <button
+      type="button"
+      className="link w-fit"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(address);
+          toast("Address copied");
+        } catch {
+          toast(`Copying is blocked here. The address is ${address}`);
+        }
+      }}
+    >
+      Copy address
+    </button>
   );
 }
 
