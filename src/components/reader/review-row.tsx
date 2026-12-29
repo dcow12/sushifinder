@@ -54,6 +54,7 @@ export function ReviewRow({
             aria-label="Name"
             value={row.name}
             maxLength={80}
+            spellCheck={false}
             placeholder="Name on the menu"
             autoComplete="off"
             onChange={(event) => fill({ name: event.target.value })}

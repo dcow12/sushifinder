@@ -122,6 +122,7 @@ export function SearchView() {
             autoComplete="off"
             enterKeyHint="search"
             maxLength={200}
+            spellCheck={false}
             placeholder="Bluefin fatty tuna"
             value={draft}
             onChange={(event) => {

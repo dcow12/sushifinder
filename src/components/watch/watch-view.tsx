@@ -96,6 +96,7 @@ export function WatchView() {
           required
           autoComplete="off"
           maxLength={200}
+          spellCheck={false}
           placeholder="Otoro"
           value={query}
           onChange={(event) => {

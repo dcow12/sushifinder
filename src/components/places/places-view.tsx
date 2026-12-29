@@ -220,6 +220,7 @@ export function PlacesView() {
             autoComplete="off"
             enterKeyHint="search"
             maxLength={200}
+            spellCheck={false}
             placeholder="Bluefin tuna in Arlington"
             value={draft}
             onChange={(event) => {

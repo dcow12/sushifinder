@@ -48,6 +48,7 @@ export function FishCase({
           autoComplete="off"
           enterKeyHint="done"
           maxLength={60}
+          spellCheck={false}
           placeholder="Fatty tuna, uni, eel"
           value={typed}
           aria-describedby={`${id}-note`}

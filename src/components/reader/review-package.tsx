@@ -55,6 +55,7 @@ export function ReviewPackage({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <input
             aria-label="Name of the package"
+            spellCheck={false}
             value={row.name}
             maxLength={80}
             autoComplete="off"

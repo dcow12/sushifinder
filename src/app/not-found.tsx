@@ -23,6 +23,7 @@ export default function NotFound() {
             autoComplete="off"
             enterKeyHint="search"
             maxLength={200}
+            spellCheck={false}
             placeholder="What are you craving?"
             className="min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-muted"
           />

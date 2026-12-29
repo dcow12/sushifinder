@@ -114,6 +114,7 @@ export function SourcePicker({
             </label>
             <textarea
               id="menu-text"
+              spellCheck={false}
               required
               rows={4}
               maxLength={40_000}

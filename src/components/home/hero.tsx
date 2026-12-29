@@ -71,6 +71,7 @@ export function Hero({ stats }: { stats: { value: number; label: string }[] }) {
               autoComplete="off"
               enterKeyHint="search"
               maxLength={200}
+              spellCheck={false}
               placeholder={EXAMPLE}
               value={text}
               onChange={(event) => setText(event.target.value)}

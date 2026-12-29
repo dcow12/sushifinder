@@ -145,6 +145,7 @@ export function AlertsView() {
               required
               autoComplete="off"
               maxLength={200}
+              spellCheck={false}
               placeholder="Nodoguro under $15"
               value={query}
               onChange={(event) => {
