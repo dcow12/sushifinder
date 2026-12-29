@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { dismiss, useToasts, type Toast } from "@/lib/toast";
 
 const READ_MS = 5_000;
@@ -45,11 +45,13 @@ function Item({ toast }: { toast: Toast }) {
     };
   }, []);
 
+  const away = useHidden();
   useEffect(() => {
-    if (held) return;
+    // Someone who switched tabs has not had the chance to read it or press Undo.
+    if (held || away) return;
     const timer = setTimeout(() => dismiss(toast.id), toast.action ? UNDO_MS : READ_MS);
     return () => clearTimeout(timer);
-  }, [held, toast]);
+  }, [held, away, toast]);
 
   return (
     <div
@@ -88,5 +90,17 @@ function Item({ toast }: { toast: Toast }) {
         <span aria-hidden="true">×</span>
       </button>
     </div>
+  );
+}
+
+/** Whether the page is out of sight, in another tab or a minimized window. */
+function useHidden() {
+  return useSyncExternalStore(
+    (listener) => {
+      document.addEventListener("visibilitychange", listener);
+      return () => document.removeEventListener("visibilitychange", listener);
+    },
+    () => document.hidden,
+    () => false,
   );
 }
