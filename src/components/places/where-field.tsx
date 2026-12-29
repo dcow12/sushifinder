@@ -73,6 +73,9 @@ export function WhereField({
           list={`${id}-list`}
           autoComplete="off"
           enterKeyHint="search"
+          // Town and county names: a capital for each word on phones, and no red underline.
+          autoCapitalize="words"
+          spellCheck={false}
           maxLength={80}
           placeholder={located ? "Around you" : (label ?? "Town, county or ZIP")}
           value={draft}
