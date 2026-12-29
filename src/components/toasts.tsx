@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { dismiss, useToasts, type Toast } from "@/lib/toast";
 
 const READ_MS = 5_000;
@@ -26,6 +26,24 @@ export function Toasts() {
 function Item({ toast }: { toast: Toast }) {
   const [held, setHeld] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  /** Where keyboard focus was before it came into the message, so it can go back there. */
+  const came = useRef<HTMLElement | null>(null);
+
+  // Pressing Undo or Close removes the message with focus inside it, which would drop
+  // focus to the top of the page. It goes back to where it came from instead.
+  useLayoutEffect(() => {
+    const node = box.current;
+    return () => {
+      if (!node?.contains(document.activeElement)) return;
+      const back = came.current;
+      requestAnimationFrame(() => {
+        if (document.activeElement && document.activeElement !== document.body) return;
+        if (back?.isConnected) back.focus({ preventScroll: true });
+        else document.getElementById("main")?.focus({ preventScroll: true });
+      });
+    };
+  }, []);
 
   useEffect(() => {
     if (held) return;
@@ -35,10 +53,15 @@ function Item({ toast }: { toast: Toast }) {
 
   return (
     <div
+      ref={box}
       className="toast on-dark pointer-events-auto flex max-w-full items-center gap-2 rounded-md bg-soy py-2 pl-5 pr-2 text-blush"
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
+      onFocus={(event) => {
+        const from = event.relatedTarget;
+        if (from instanceof HTMLElement && !event.currentTarget.contains(from)) came.current = from;
+        setHeld(true);
+      }}
       onBlur={() => setHeld(false)}
       onKeyDown={(event) => event.key === "Escape" && dismiss(toast.id)}
     >
