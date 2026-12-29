@@ -87,7 +87,7 @@ export function CraveView() {
                 ? offline
                   ? "The service is not running, so menus cannot be compared right now"
                   : error
-                : !data
+                : !data || loading
                   ? "Reading the menus"
                   : data.exact
                     ? `${plural(data.exact, "restaurant")} ${data.exact === 1 ? "has" : "have"} all of it`
@@ -96,7 +96,8 @@ export function CraveView() {
                       : "No menu we have read lists it here"}
           </h2>
           {cut && data && data.total > 0 && <p className="mt-3 max-w-2xl text-muted">Menus were read by software, and most restaurants have none we could read. Call before you drive.</p>}
-          <ol>
+          {/* The last answer stays while the next one loads, faded, so it is not read as the answer to the new craving. */}
+          <ol className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
             {cut && data && data.results.map((result) => <ClosestRow key={result.place.id} result={result} fish={getCut(cut).label} budget={params.get("budget")} />)}
           </ol>
           {cut && data && data.total > data.results.length && <p className="mt-5 text-muted">The {data.results.length} closest of {data.total}.</p>}
