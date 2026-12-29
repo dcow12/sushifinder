@@ -109,6 +109,24 @@ export function CompareView() {
         </div>
       )}
       {ids.length === 1 && pages.length === 1 && <p className="mt-6 text-muted">Add another one to compare.</p>}
+      {/* The list lives in this browser, so a link with the places in it is the way to show someone else. */}
+      {pages.length > 1 && (
+        <button
+          type="button"
+          className="chip mt-8"
+          onClick={async () => {
+            const link = `${location.origin}/compare?ids=${pages.map(({ place }) => encodeURIComponent(place.id)).join(",")}`;
+            try {
+              await navigator.clipboard.writeText(link);
+              toast("Link copied. It opens these places side by side.");
+            } catch {
+              toast(`Copying is blocked here. The link is ${link}`);
+            }
+          }}
+        >
+          Copy link to this comparison
+        </button>
+      )}
     </div>
   );
 }
