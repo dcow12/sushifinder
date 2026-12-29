@@ -29,8 +29,10 @@ export function PlaceView({ id }: { id: string }) {
   const { data, error, offline } = useApi<PlacePage>(`/places/${encodeURIComponent(id)}`);
 
   useEffect(() => {
-    if (data) document.title = `${data.place.name} | SushiFinder`;
-  }, [data]);
+    // The tab says what the page holds, also when there is no restaurant to show.
+    const name = data ? data.place.name : error ? (offline ? "Kitchen’s closed" : "Not on the list") : null;
+    if (name) document.title = `${name} | SushiFinder`;
+  }, [data, error, offline]);
 
   if (!data)
     return (
