@@ -10,5 +10,25 @@
    "read": 1,
    "unreachable": 66
   }
+ },
+ {
+  "on": "2026-12-29",
+  "kind": "old menus",
+  "sites": 3,
+  "minutes": 0.0,
+  "results": {
+   "scripts": 3
+  }
+ },
+ {
+  "on": "2026-12-29",
+  "kind": "another try",
+  "sites": 64,
+  "minutes": 3.7,
+  "results": {
+   "nothing": 3,
+   "scripts": 1,
+   "unreachable": 61
+  }
  }
 ]
