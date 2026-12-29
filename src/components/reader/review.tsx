@@ -177,13 +177,14 @@ export function Review({
               </label>
               <label>
                 Miles from you
+                {/* Plain text with a decimal keypad: a number field changes its value when the page
+                    is scrolled with the pointer over it, and nobody notices before saving. */}
                 <input
                   required
-                  type="number"
-                  min={0}
-                  max={100}
-                  step="any"
                   inputMode="decimal"
+                  autoComplete="off"
+                  pattern="\d{0,2}(\.\d{1,2})?|100"
+                  title="A distance up to 100 miles, like 2.5"
                   value={miles}
                   onChange={(event) => setMiles(event.target.value)}
                   className="field tabular mt-1.5 w-full"
