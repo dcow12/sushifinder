@@ -52,7 +52,7 @@ export function OrderView() {
                 ? offline
                   ? "The service is not running, so menus cannot be compared right now"
                   : error
-                : !data
+                : !data || loading
                   ? "Reading the menus"
                   : data.complete
                     ? `${plural(data.complete, "restaurant")} can be priced in full`
@@ -65,7 +65,8 @@ export function OrderView() {
               {plural(data.total, "menu")} {data.total === 1 ? "lists" : "list"} some of it. Totals count only prices with a number of pieces, before tax and tip. Menus were read by software.
             </p>
           )}
-          <ol>{data && chosen.length > 0 && data.quotes.map((quote) => <QuoteRow key={quote.place.id} quote={quote} />)}</ol>
+          {/* The last quotes stay while new ones load, faded, so they are not read as prices for the changed order. */}
+          <ol className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>{data && chosen.length > 0 && data.quotes.map((quote) => <QuoteRow key={quote.place.id} quote={quote} />)}</ol>
           {data && data.total > data.quotes.length && <p className="mt-5 text-muted">These are the {data.quotes.length} that answer the most. Name a town to see others.</p>}
           {data && chosen.length > 0 && data.offers.length > 0 && <Offers answer={data} order={order} />}
         </section>
