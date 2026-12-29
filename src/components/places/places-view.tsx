@@ -134,7 +134,9 @@ export function PlacesView() {
 
   const choose = (id: string | null) => {
     setChosen(id);
-    if (id) document.getElementById(`place-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // A script's smooth scroll ignores the page's reduced-motion rule, so it asks for itself.
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (id) document.getElementById(`place-${id}`)?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   };
 
   const panel = filters && (
