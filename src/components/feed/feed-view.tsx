@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId } from "react";
 import type { components } from "@/lib/api-schema";
+import { OpenNow } from "@/components/places/open-now";
 import { formatDate, formatPrice } from "@/lib/format";
 import { linePrice, townOf, type PlaceCard, type PlaceLine } from "@/lib/places";
 import { useApi } from "@/lib/use-api";
@@ -63,7 +64,10 @@ export function FeedView() {
                   <Link href={`/places/${place.id}`} className="link">
                     {place.name}
                   </Link>
-                  <span className="block text-sm text-muted">{townOf(place)}</span>
+                  <span className="block text-sm text-muted">
+                    {townOf(place)}
+                    <OpenNow hours={place.hours} />
+                  </span>
                 </li>
               ))}
             </Part>
@@ -97,6 +101,8 @@ function Dish({ place, line, price, note }: { place: PlaceCard; line: PlaceLine;
             {place.name}
           </Link>
           , {townOf(place)}
+          {/* A rare cut or a price drop is most useful to someone who can go now. */}
+          <OpenNow hours={place.hours} />
           {note && `. ${note}`}
         </span>
       </span>
