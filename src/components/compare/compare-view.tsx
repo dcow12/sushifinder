@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OrderingLine } from "@/components/places/ordering";
 import { ApiError } from "@/lib/api";
 import { getCut } from "@/lib/catalog";
@@ -135,6 +135,18 @@ function Table({ pages }: { pages: PlacePage[] }) {
   const today = useToday();
   const now = useMinute();
   const cuts = sharedCuts(pages);
+  // Keyboard users need a tab stop to scroll a wide table sideways, but only when it is wider than the screen.
+  const frame = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) return;
+    const measure = () => setScrolls(node.scrollWidth > node.clientWidth + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    if (node.firstElementChild) observer.observe(node.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
   const row = (label: string, cell: (page: PlacePage, index: number) => React.ReactNode) => (
     <tr key={label} className="border-b border-line align-top">
       <th scope="row" className="sticky left-0 z-10 bg-otoro py-3 pr-4 text-left font-normal text-muted">
@@ -148,7 +160,13 @@ function Table({ pages }: { pages: PlacePage[] }) {
     </tr>
   );
   return (
-    <div className="-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] focus-visible:outline-2" role="region" aria-label="Comparison" tabIndex={0}>
+    <div
+      ref={frame}
+      className="-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] focus-visible:outline-2"
+      role="region"
+      aria-label="Comparison"
+      tabIndex={scrolls ? 0 : undefined}
+    >
       <table className="w-full table-fixed border-collapse" style={{ minWidth: `${7 + pages.length * 10}rem` }}>
         {/* Screen readers announce a table by its caption when they enter it, so it says what is compared. */}
         <caption className="sr-only">{pages.map(({ place }) => place.name).join(", ")}, side by side</caption>
