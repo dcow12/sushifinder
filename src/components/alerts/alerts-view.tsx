@@ -15,7 +15,7 @@ import { readSearchState, writeSearchParams } from "@/lib/search-params";
 import type { Filters } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { refreshInbox } from "@/lib/inbox";
-import { undoable } from "@/lib/toast";
+import { toast, undoable } from "@/lib/toast";
 import { visitorApi } from "@/lib/visitor";
 import { Deliveries } from "./deliveries";
 import { PreviewPlate } from "./preview-plate";
@@ -127,7 +127,8 @@ export function AlertsView() {
         void refreshInbox();
       });
     } catch (error) {
-      setProblem(messageOf(error));
+      // Said where the eye is, not in the form at the top of the page, which may be out of view.
+      toast(`The alert for “${alert.query}” was not removed. ${messageOf(error)}`);
     }
   }
 
