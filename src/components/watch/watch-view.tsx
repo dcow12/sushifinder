@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { OpenNow } from "@/components/places/open-now";
 import { Pick } from "@/components/places/pick";
 import { WhereField } from "@/components/places/where-field";
 import { ApiError } from "@/lib/api";
@@ -233,7 +234,8 @@ function FindRow({ find: { place, line, reason, before, query, foundAt, read } }
           <Link href={`/places/${place.id}`} className="link">
             {place.name}
           </Link>
-          , {townOf(place)}. For “{query}”, {formatAgo(foundAt, new Date())}
+          , {townOf(place)}
+          <OpenNow hours={place.hours} />. For “{query}”, {formatAgo(foundAt, new Date())}
         </p>
       </div>
       <p className="tabular shrink-0 text-right">
