@@ -97,7 +97,18 @@ export function Contribute({ kind, place, onDone }: { kind: ContributionKind; pl
   }
 
   return (
-    <form onSubmit={send} className="mt-6 max-w-md border-t border-soy pt-5" aria-labelledby={`${id}title`}>
+    <form
+      onSubmit={send}
+      // Escape closes it, as it would any other panel that opened in place.
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !sending) {
+          event.preventDefault();
+          onDone();
+        }
+      }}
+      className="mt-6 max-w-md border-t border-soy pt-5"
+      aria-labelledby={`${id}title`}
+    >
       <h3 id={`${id}title`} className="text-lg font-medium">
         {title}
       </h3>
