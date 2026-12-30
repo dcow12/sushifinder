@@ -20,7 +20,8 @@ export function NavLink(props: Props) {
 type Props = React.ComponentProps<typeof Link> & { href: string };
 
 function Marked({ href, className, children, onClick }: Props) {
-  const current = usePathname() === href;
+  // A link to a part of a page, like "/alerts#inbox", is still a link to that page.
+  const current = usePathname() === href.split("#")[0];
   return (
     <Link
       href={href}

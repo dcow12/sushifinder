@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
 import { plural } from "@/lib/format";
 import { refreshInbox } from "@/lib/inbox";
 import { refreshFinds, useFinds } from "@/lib/watches";
+import { NavLink } from "./nav-link";
 
 /** Loads what alerts found, once and again whenever the tab regains focus. */
 export function InboxSync() {
@@ -26,17 +26,19 @@ export function AlertsLink({ onlyUnread, className = "" }: { onlyUnread?: boolea
   if (onlyUnread && !unread) return null;
 
   return (
-    <Link
+    // Marked as the current page on Alerts, like the other links in the top bar.
+    <NavLink
       href={unread ? "/alerts#inbox" : "/alerts"}
-      className={`flex items-center justify-center gap-2 font-medium transition-colors hover:text-akami ${className}`}
+      className={`group flex items-center justify-center gap-2 font-medium transition-colors hover:text-akami data-current:text-akami ${className}`}
     >
-      <span className={onlyUnread ? "max-xs:sr-only" : undefined}>Alerts</span>
+      {/* Only the word is underlined on its own page, not the count beside it. */}
+      <span className={`decoration-2 underline-offset-8 group-data-current:underline ${onlyUnread ? "max-xs:sr-only" : ""}`}>Alerts</span>
       {unread > 0 && (
         <span className="plate-count tabular">
           {unread}
           <span className="sr-only"> {plural(unread, "unread match", "unread matches").replace(/^\d+ /, "")}</span>
         </span>
       )}
-    </Link>
+    </NavLink>
   );
 }
