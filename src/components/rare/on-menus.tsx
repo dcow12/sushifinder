@@ -33,7 +33,7 @@ export function RareOnMenus() {
     <div className="wrap pb-28 pt-10 md:pt-16">
       <h1 className="display max-w-[11ch] text-page">Catch it while it lasts</h1>
       <p className="quiet mt-6 max-w-[44ch] text-lead!" aria-live="polite">
-        {data ? `${data.cuts.length} cuts few menus have, looked up on ${plural(data.menus, "real menu")}${place}.` : error ? (offline ? "The service is not running, so menus cannot be looked up right now." : error) : "Looking through the menus"}
+        {data && !loading ? `${data.cuts.length} cuts few menus have, looked up on ${plural(data.menus, "real menu")}${place}.` : error ? (offline ? "The service is not running, so menus cannot be looked up right now." : error) : "Looking through the menus"}
       </p>
       <div className="mt-8">
         <WhereField near={near ?? ""} label={where?.label ?? null} located={spot !== null && !near} onNear={(value) => window.history.replaceState(null, "", value ? `/rare?${new URLSearchParams({ near: value })}` : "/rare")} />
@@ -54,7 +54,8 @@ export function RareOnMenus() {
         </nav>
       )}
 
-      <div className="mt-12" aria-busy={loading}>
+      {/* After a new place is named, the last place's menus stay faded until the new ones arrive. */}
+      <div className={`mt-12 transition-opacity ${loading && data ? "opacity-60" : ""}`} aria-busy={loading}>
         {cuts.map(({ cut: id, found }) => {
           const cut = getCut(id as CutId);
           const season = seasonIn(cut, month);
