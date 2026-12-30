@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Contribute } from "@/components/places/contribute";
 import type { Coverage } from "@/lib/coverage";
 import { formatDate } from "@/lib/format";
@@ -12,6 +13,7 @@ const n = (value: number) => value.toLocaleString("en-US");
 export function CoverageView() {
   const { data, error, offline } = useApi<Coverage>("/places/coverage");
   const [adding, setAdding] = useState(false);
+  const tell = useRef<HTMLButtonElement>(null);
   if (!data)
     return (
       <div className="wrap min-h-[60dvh] py-20">
@@ -80,9 +82,16 @@ export function CoverageView() {
             ))}
           </ul>
           {adding ? (
-            <Contribute kind="missing" onDone={() => setAdding(false)} />
+            <Contribute
+              kind="missing"
+              onDone={() => {
+                // The form goes with focus inside it, so focus goes to the button that comes back in its place.
+                flushSync(() => setAdding(false));
+                tell.current?.focus();
+              }}
+            />
           ) : (
-            <button type="button" className="btn mt-8" onClick={() => setAdding(true)}>
+            <button ref={tell} type="button" className="btn mt-8" onClick={() => setAdding(true)}>
               Tell us about a place
             </button>
           )}
