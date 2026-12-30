@@ -6,16 +6,28 @@ import { refreshInbox } from "@/lib/inbox";
 import { refreshFinds, useFinds } from "@/lib/watches";
 import { NavLink } from "./nav-link";
 
-/** Loads what alerts found, once and again whenever the tab regains focus. */
+/** Loads what alerts found, once and again whenever the tab comes back into view. */
 export function InboxSync() {
   useEffect(() => {
+    let last = 0;
     const refresh = () => {
+      // Coming back to a tab on a computer fires both events, and one look is enough.
+      if (Date.now() - last < 2_000) return;
+      last = Date.now();
       void refreshFinds();
       void refreshInbox();
     };
+    // Phones often bring a tab back without a focus event, so a page shown again counts too.
+    const shown = () => {
+      if (!document.hidden) refresh();
+    };
     refresh();
     window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", shown);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", shown);
+    };
   }, []);
   return null;
 }
