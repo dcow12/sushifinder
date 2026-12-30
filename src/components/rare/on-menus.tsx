@@ -39,6 +39,21 @@ export function RareOnMenus() {
         <WhereField near={near ?? ""} label={where?.label ?? null} located={spot !== null && !near} onNear={(value) => window.history.replaceState(null, "", value ? `/rare?${new URLSearchParams({ near: value })}` : "/rare")} />
       </div>
 
+      {/* Each cut is a tall section, so the list of them doubles as a way straight to one. */}
+      {cuts.length > 1 && (
+        <nav aria-label="Rare cuts on this page" className="mt-8 flex flex-wrap gap-2">
+          {cuts.map(({ cut: id, found }) => (
+            <a key={id} href={`#rare-${id}`} className="chip min-h-10">
+              {getCut(id as CutId).label}
+              <span className="tabular text-muted">
+                {found.length}
+                <span className="sr-only"> {found.length === 1 ? "menu" : "menus"}</span>
+              </span>
+            </a>
+          ))}
+        </nav>
+      )}
+
       <div className="mt-12" aria-busy={loading}>
         {cuts.map(({ cut: id, found }) => {
           const cut = getCut(id as CutId);
