@@ -8,7 +8,7 @@ import { WhereField } from "@/components/places/where-field";
 import { ApiError } from "@/lib/api";
 import { formatAgo, formatPrice, plural } from "@/lib/format";
 import { linePrice, townOf, type PlaceSearch } from "@/lib/places";
-import { undoable } from "@/lib/toast";
+import { toast, undoable } from "@/lib/toast";
 import { useApi } from "@/lib/use-api";
 import { visitorApi } from "@/lib/visitor";
 import { markFindsRead, MILES, PRICES, refreshFinds, useFinds, watchNote, type Find, type Watch } from "@/lib/watches";
@@ -66,7 +66,8 @@ export function WatchView() {
     try {
       await visitorApi(`/watches/${watch.id}`, "DELETE");
     } catch (error) {
-      setProblem(messageOf(error));
+      // Said where the eye is, not under the form at the top of the page, which may be out of view.
+      toast(`The alert for “${watch.query}” was not removed. ${messageOf(error)}`);
       return;
     }
     heading.current?.focus({ preventScroll: true });
