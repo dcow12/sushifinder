@@ -304,14 +304,28 @@ function Packages({ packages, worth }: { packages: PlacePackage[]; worth: string
             {[offer.menuText, offer.weekdaysOnly?.text, offer.sashimiExtra?.text]
               .filter((text, at, all) => text && all.indexOf(text) === at)
               .map((text) => (
-                <blockquote key={text} className="mt-2 line-clamp-3 text-sm font-light wrap-anywhere">
-                  {text}
-                </blockquote>
+                <MenuWords key={text} text={text!} />
               ))}
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+/** The menu's own words for a set price. A long one is cut to three lines, with a way to read the rest. */
+function MenuWords({ text }: { text: string }) {
+  const [whole, setWhole] = useState(false);
+  const long = text.length > 180;
+  return (
+    <>
+      <blockquote className={`mt-2 text-sm font-light wrap-anywhere ${long && !whole ? "line-clamp-3" : ""}`}>{text}</blockquote>
+      {long && (
+        <button type="button" className="link mt-1 min-h-8 text-sm text-muted" aria-expanded={whole} onClick={() => setWhole(!whole)}>
+          {whole ? "Show less" : "Show what the menu says in full"}
+        </button>
+      )}
+    </>
   );
 }
 
