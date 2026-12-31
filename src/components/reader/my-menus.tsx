@@ -31,6 +31,8 @@ export function MyMenus({
               {!menu.restaurant && (
                 <button type="button" className="chip min-h-11" onClick={() => onOpen(menu.id)}>
                   Finish checking
+                  {/* Every unsaved menu has one, so a list of buttons says which menu each is for. */}
+                  <span className="sr-only">: {name}</span>
                 </button>
               )}
               <button
