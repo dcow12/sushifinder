@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+tool_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+build_dir=$(mktemp -d "${TMPDIR:-/tmp}/sushi-java.XXXXXXXX")
+trap 'rm -rf "$build_dir"' EXIT HUP INT TERM
+find "$tool_dir/src" -name '*.java' -print > "$build_dir/sources"
+if [ "${1:-}" = '--test' ]; then
+    find "$tool_dir/test" -name '*.java' -print >> "$build_dir/sources"
+fi
+# Quote each source path so javac argument files also work in paths with spaces.
+sed 's/.*/"&"/' "$build_dir/sources" > "$build_dir/args"
+javac --release 21 -Xlint:all -Werror -d "$build_dir" @"$build_dir/args"
+if [ "${1:-}" = '--test' ]; then
+    for source in "$tool_dir"/test/sushifinder/audit/*Test.java; do
+        name=$(basename "$source" .java)
+        java -ea -cp "$build_dir" "sushifinder.audit.$name"
+    done
+else
+    java -cp "$build_dir" sushifinder.audit.AuditCli "$@"
+fi
