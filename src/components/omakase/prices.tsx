@@ -44,8 +44,10 @@ function Row({ quote: { place, items, total }, used, onPick }: { quote: Quote; u
         {gaps.length > 0 && <p className="text-sm text-muted">Leaves out {gaps.map((item) => `${namePicks([item])} (${gapNote(item)})`).join(", ")}</p>}
       </div>
       <p className="display tabular text-right text-2xl text-akami">{total == null ? "No total" : formatPrice(total)}</p>
-      <button type="button" className="chip min-h-11 justify-center max-sm:col-span-full" data-on={used} aria-pressed={used} aria-label={`Use the prices of ${place.name}`} onClick={() => onPick(place.id)}>
-        {used ? "In use" : "Use these"}
+      {/* A toggle keeps its words, and the pressed state says it is the one in use, as the Keep button does. */}
+      <button type="button" className="chip min-h-11 justify-center max-sm:col-span-full" data-on={used} aria-pressed={used} aria-label={`Use these prices: ${place.name}`} onClick={() => onPick(place.id)}>
+        {used && <span aria-hidden="true">✓</span>}
+        Use these
       </button>
     </li>
   );
