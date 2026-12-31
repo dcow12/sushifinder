@@ -55,7 +55,10 @@ export function SourcePicker({
             event.preventDefault();
             setOver(true);
           }}
-          onDragLeave={() => setOver(false)}
+          // Moving over the words or the drawings inside the tray is still being over it.
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false);
+          }}
           onDrop={(event) => {
             event.preventDefault();
             setOver(false);
