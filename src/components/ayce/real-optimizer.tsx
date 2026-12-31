@@ -110,7 +110,7 @@ export function RealOptimizer() {
         <p className="border-b border-soy pb-4 text-xl font-light" aria-live="polite">
           {hunger.fish.length === 0
             ? "Pick a fish to start"
-            : !data
+            : !data || loading
               ? error
                 ? offline
                   ? "The service is not running, so prices cannot be compared right now"
@@ -125,7 +125,8 @@ export function RealOptimizer() {
             <p className="mt-3 max-w-2xl text-muted">
               Pieces are counted at the restaurant’s own prices, or at the nearest menu that prices all of these fish. Whose prices are used moves a restaurant up or down this list: next to an expensive menu, a set price pays off sooner. No menu says which fish its set price covers, so ask first.
             </p>
-            <ol>
+            {/* The last answer stays while the next loads, faded, since it was worked out for other fish or another place. */}
+            <ol className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
               {fits.map((fit) => (
                 <Row key={fit.offer.id} fit={fit} hunger={hunger} />
               ))}
