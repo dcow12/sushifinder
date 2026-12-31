@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
 
 export type Source =
@@ -41,6 +41,20 @@ export function SourcePicker({
     if (problem) onRefuse(problem);
     else onPick({ kind: "photo", file });
   };
+
+  // A screenshot of a menu is often already on the clipboard, so pasting it anywhere here reads it.
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const file = [...(event.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+      if (!file) return;
+      event.preventDefault();
+      const problem = refusal(file);
+      if (problem) onRefuse(problem);
+      else onPick({ kind: "photo", file });
+    };
+    addEventListener("paste", onPaste);
+    return () => removeEventListener("paste", onPaste);
+  }, [onPick, onRefuse]);
   const [over, setOver] = useState(false);
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
@@ -81,7 +95,7 @@ export function SourcePicker({
           </span>
           <span className="flex items-end justify-between gap-6 max-sm:flex-col-reverse max-sm:items-start">
             <span className="max-w-xs text-lg font-light">
-              Or drop one here. Straight on and well lit works best. JPEG, PNG or WebP, up to 10 MB.
+              Or drop or paste one here. Straight on and well lit works best. JPEG, PNG or WebP, up to 10 MB.
               {sentToClaude && " Photos are sent to Claude, a service by Anthropic, to be read."}
             </span>
             <span className="flex w-full max-w-72 gap-1 sm:w-1/2" aria-hidden="true">
