@@ -27,6 +27,11 @@ export function ReviewPackage({
     ...(row.draft.also.length ? [`Also named, but not on the craving map: ${midSentence(row.draft.also.join(", "))}`] : []),
   ];
 
+  const note = `line-${row.key}-note`;
+  /** The field a missing part belongs in is marked, and points to the line that says what it needs. */
+  const lacks = (part: string) =>
+    gaps.includes(part) ? { "aria-invalid": true as const, "aria-describedby": note } : problems.length ? { "aria-describedby": note } : {};
+
   /** Filling in the last gap also puts the package back in. */
   const fill = (patch: Partial<PackageRow>) => {
     const done = !row.keep && missingInPackage(row).length > 0 && missingInPackage({ ...row, ...patch }).length === 0;
@@ -55,6 +60,7 @@ export function ReviewPackage({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <input
             aria-label="Name of the package"
+            {...lacks("a name")}
             spellCheck={false}
             value={row.name}
             maxLength={80}
@@ -66,6 +72,7 @@ export function ReviewPackage({
             $
             <input
               aria-label={`Price of ${row.name} per person`}
+              {...lacks("a price")}
               inputMode="decimal"
               autoComplete="off"
               value={row.price}
@@ -77,6 +84,7 @@ export function ReviewPackage({
           <span className="flex items-center gap-1.5">
             <input
               aria-label={`Time limit of ${row.name} in minutes`}
+              {...lacks("a time limit in minutes, or none")}
               inputMode="numeric"
               autoComplete="off"
               placeholder="no"
@@ -89,7 +97,9 @@ export function ReviewPackage({
         </div>
 
         {problems.length > 0 && (
-          <p className={`mt-2 ${row.keep ? "font-medium text-akami" : "text-muted"}`}>{problems.join(". ")}</p>
+          <p id={note} className={`mt-2 ${row.keep ? "font-medium text-akami" : "text-muted"}`}>
+            {problems.join(". ")}
+          </p>
         )}
 
         <ul className="mt-3 grid gap-x-8 md:max-lg:grid-cols-2 xl:grid-cols-2">
