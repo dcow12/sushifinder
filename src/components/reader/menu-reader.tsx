@@ -122,7 +122,7 @@ export function MenuReader() {
           <p role="alert" className="mt-8 max-w-2xl border-l-4 border-akami pl-4 text-lg font-medium empty:hidden">
             {notice}
           </p>
-          <SourcePicker sentToClaude={sentToClaude} onPick={read} />
+          <SourcePicker sentToClaude={sentToClaude} onPick={read} onRefuse={setProblem} />
         </>
       )}
 

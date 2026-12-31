@@ -9,6 +9,16 @@ export type Source =
   | { kind: "text"; text: string }
   | { kind: "sample"; sample: "photo" | "board" | "page" };
 
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MOST_BYTES = 10_000_000;
+
+/** What the server would refuse, said before a large file is sent over a phone connection. */
+function refusal(file: File): string | null {
+  if (!PHOTO_TYPES.includes(file.type)) return "This file is not a JPEG, PNG or WebP image.";
+  if (file.size > MOST_BYTES) return "This photo is larger than 10 MB.";
+  return null;
+}
+
 const SAMPLES = [
   ["photo", "A printed menu"],
   ["board", "A chalkboard"],
@@ -18,11 +28,19 @@ const SAMPLES = [
 export function SourcePicker({
   sentToClaude,
   onPick,
+  onRefuse,
 }: {
   /** Photos leave the server to be read, which has to be said before one is chosen. */
   sentToClaude: boolean;
   onPick: (source: Source) => void;
+  /** Says why a chosen file cannot be read. */
+  onRefuse: (problem: string) => void;
 }) {
+  const pickPhoto = (file: File) => {
+    const problem = refusal(file);
+    if (problem) onRefuse(problem);
+    else onPick({ kind: "photo", file });
+  };
   const [over, setOver] = useState(false);
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
@@ -42,16 +60,16 @@ export function SourcePicker({
             event.preventDefault();
             setOver(false);
             const file = event.dataTransfer.files[0];
-            if (file) onPick({ kind: "photo", file });
+            if (file) pickPhoto(file);
           }}
         >
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={PHOTO_TYPES.join(",")}
             className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) onPick({ kind: "photo", file });
+              if (file) pickPhoto(file);
               event.target.value = "";
             }}
           />
