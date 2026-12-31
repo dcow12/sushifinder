@@ -72,7 +72,8 @@ export function RealCalculator({ places }: { places: PricedAyce[] }) {
         )}
       </div>
 
-      <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+      {/* The last comparison stays while the next one loads, faded, so it is not read as the answer for the changed order. */}
+      <div className={`min-w-0 transition-opacity lg:sticky lg:top-24 lg:self-start ${loading && found ? "opacity-60" : ""}`}>
         <section id="comparison" className="scroll-mt-20 bg-shari p-5 sm:p-8" aria-label="Comparison" aria-busy={loading}>
           {pieces === 0 ? (
             <>
