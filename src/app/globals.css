@@ -332,6 +332,10 @@
     border-color: var(--color-akami);
     background: var(--color-shari);
   }
+  /* A field a saved line still needs is underlined in red, next to the words that say what is missing. */
+  .field-quiet[aria-invalid="true"] {
+    border-bottom: 2px solid var(--color-akami);
+  }
 
   .chip-dark,
   .belt .chip {

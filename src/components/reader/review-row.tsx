@@ -23,6 +23,11 @@ export function ReviewRow({
   const likely = row.draft?.options.length ? row.draft.options : [];
   const gaps = row.keep ? missing(row) : [];
   const id = `line-${row.key}`;
+  const note = `${id}-note`;
+  const said = gaps.length > 0 || (row.draft?.issues.length ?? 0) > 0;
+  /** The field a missing part belongs in is marked, and points to the line that says what it needs. */
+  const lacks = (part: string) =>
+    gaps.includes(part) ? { "aria-invalid": true as const, "aria-describedby": note } : said ? { "aria-describedby": note } : {};
 
   /** Filling in the last gap also puts the line back in. */
   const fill = (patch: Partial<Row>) => {
@@ -52,6 +57,7 @@ export function ReviewRow({
         <div className="flex flex-wrap items-center gap-2">
           <input
             aria-label="Name"
+            {...lacks("a name")}
             value={row.name}
             maxLength={80}
             spellCheck={false}
@@ -64,6 +70,7 @@ export function ReviewRow({
             $
             <input
               aria-label={`Price of ${row.name}`}
+              {...lacks("a price")}
               inputMode="decimal"
               autoComplete="off"
               value={row.price}
@@ -73,6 +80,7 @@ export function ReviewRow({
             <span className="text-muted">for</span>
             <input
               aria-label={`Pieces of ${row.name}`}
+              {...lacks("a piece count")}
               inputMode="numeric"
               autoComplete="off"
               value={row.pieces}
@@ -85,6 +93,7 @@ export function ReviewRow({
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <select
             aria-label={`Cut of ${row.name}`}
+            {...lacks("a cut")}
             value={row.cut}
             onChange={(event) => fill({ cut: event.target.value })}
             className="field-quiet min-w-0 max-w-full max-sm:flex-1"
@@ -122,8 +131,8 @@ export function ReviewRow({
           {cut && cut.species !== cut.label && <span className="text-muted max-sm:w-full max-sm:pl-1.5">{cut.species}</span>}
         </div>
 
-        {(gaps.length > 0 || (row.draft?.issues.length ?? 0) > 0) && (
-          <p className={`mt-2 ${row.keep ? "font-medium text-akami" : "text-muted"}`}>
+        {said && (
+          <p id={note} className={`mt-2 ${row.keep ? "font-medium text-akami" : "text-muted"}`}>
             {[...(row.draft?.issues ?? []), ...(gaps.length ? [`Needs ${gaps.join(" and ")}`] : [])].join(". ")}
           </p>
         )}
