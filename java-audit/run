@@ -16,5 +16,5 @@ if [ "${1:-}" = '--test' ]; then
         java -ea -cp "$build_dir" "sushifinder.audit.$name"
     done
 else
-    java -cp "$build_dir" sushifinder.audit.AuditCli "$@"
+    java "-Dsushi.audit.defaultFolder=$tool_dir/../data/real" -cp "$build_dir" sushifinder.audit.AuditCli "$@"
 fi
