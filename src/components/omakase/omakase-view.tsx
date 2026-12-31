@@ -123,7 +123,14 @@ export function OmakaseView() {
         ) : nothing ? (
           <p className="text-xl font-light">No menu we have read lists any of this{where ? ` near ${where}` : ""} as a single piece</p>
         ) : way === "piece" ? (
-          prices.data && bill ? <Prices answer={prices.data} bill={bill} onPick={(id) => go({ at: id })} /> : <p className="text-xl font-light">Reading the menus</p>
+          prices.data && bill ? (
+            // The last prices stay while the plate's new ones load, faded like the total in the bar.
+            <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
+              <Prices answer={prices.data} bill={bill} onPick={(id) => go({ at: id })} />
+            </div>
+          ) : (
+            <p className="text-xl font-light">Reading the menus</p>
+          )
         ) : ayce.data ? (
           <AycePlaces
             answer={ayce.data}
