@@ -62,11 +62,12 @@ record Report(int menus, List<Entry> lines, List<Entry> packages, SnapshotAudit.
         out.put("path", e.context().path());
         out.put("place", e.context().place());
         out.put("item", e.context().item());
-        for (String key : List.of("name", "style", "url", "menuText", "readOn", "seenOn", "certainty"))
+        for (String key : List.of("name", "style", "url", "menuText", "readOn", "seenOn"))
             out.put(key, e.source().get(key));
+        out.put("certainty", e.kind().equals("observation") ? null : e.source().getOrDefault("certainty", "machine"));
         out.put("priceState", e.pricing().price().state().name());
         out.put("price", e.pricing().price().value());
-        out.put("piecesState", e.pricing().pieces().state().name());
+        out.put("piecesState", e.kind().equals("package") ? "not_applicable" : e.pricing().pieces().state().name());
         out.put("pieces", e.pricing().pieces().value());
         out.put("perListedPiece", e.pricing().perPiece());
         out.put("fishPerPiece", fishComparable(e) ? e.pricing().perPiece() : null);
