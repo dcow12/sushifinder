@@ -21,6 +21,36 @@ final class Json {
         return result;
     }
 
+    static String write(Object value) {
+        if (value == null) return "null";
+        if (value instanceof String s) {
+            var out = new StringBuilder("\"");
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                if (c == '"' || c == '\\') out.append('\\').append(c);
+                else if (c < 32) out.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c));
+                else out.append(c);
+            }
+            return out.append('"').toString();
+        }
+        if (value instanceof BigDecimal n) return n.toPlainString();
+        if (value instanceof Integer || value instanceof Long || value instanceof Boolean) return value.toString();
+        if (value instanceof Map<?, ?> map) {
+            var out = new java.util.StringJoiner(",", "{", "}");
+            for (var entry : map.entrySet()) {
+                if (!(entry.getKey() instanceof String)) throw new IllegalArgumentException("JSON keys must be strings");
+                out.add(write(entry.getKey()) + ":" + write(entry.getValue()));
+            }
+            return out.toString();
+        }
+        if (value instanceof Iterable<?> items) {
+            var out = new java.util.StringJoiner(",", "[", "]");
+            for (var item : items) out.add(write(item));
+            return out.toString();
+        }
+        throw new IllegalArgumentException("Unsupported JSON value: " + value.getClass().getName());
+    }
+
     private IllegalArgumentException error(String message) {
         return new IllegalArgumentException(message + " at column " + (pos + 1));
     }

@@ -36,8 +36,8 @@ final class MenuAudit {
                 identity(line, place, at);
                 Fields.text(line, "name", at);
                 String style = Fields.text(line, "style", at);
-                if (style != null && !Set.of("nigiri", "sashimi", "roll").contains(style))
-                    at.at("style").error("invalid_style", "Unknown serving style", "Restore nigiri, sashimi or roll from the source.");
+                if (style != null && !Set.of("nigiri", "sashimi", "roll", "handroll").contains(style))
+                    at.at("style").error("invalid_style", "Unknown serving style", "Restore nigiri, sashimi, roll or handroll from the source.");
                 Fields.evidence(line, at);
                 certainty(line, at);
                 entries.add(new Entry("line", line, at, Fields.pricing(line, at)));
