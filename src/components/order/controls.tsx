@@ -134,6 +134,8 @@ function Stepper({ cut, label, value, onChange }: { cut: CutId; label: string; v
       </button>
       <span className="display tabular w-10 text-center text-2xl" aria-live="polite">
         {value}
+        {/* A bare number heard after pressing + says nothing about which fish it counts. */}
+        <span className="sr-only"> {label}</span>
       </span>
       {/* At the most an order holds, + stays in reach and says why it adds nothing, instead of doing nothing. */}
       <button
