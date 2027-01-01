@@ -84,6 +84,7 @@ function Page({ data }: { data: PlacePage }) {
 
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
         <KeepButton id={place.id} name={place.name} />
+        <ShareButton name={place.name} town={townOf(place)} />
         {/* Only once there is something to compare, so the link never leads to an empty page. */}
         {kept > 0 && (
           <Link href="/compare" className="link">
@@ -195,6 +196,35 @@ function Page({ data }: { data: PlacePage }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/** The phone's own share sheet where there is one, so the place can go straight into a chat. Elsewhere the link is copied. */
+function ShareButton({ name, town }: { name: string; town: string }) {
+  return (
+    <button
+      type="button"
+      className="chip min-h-11"
+      onClick={async () => {
+        const url = `${location.origin}${location.pathname}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: name, text: `${name}, ${town}`, url });
+          } catch {
+            // Closing the share sheet is not a failure worth a message.
+          }
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(url);
+          toast("Link copied");
+        } catch {
+          toast(`Copying is blocked here. The link is ${url}`);
+        }
+      }}
+    >
+      Share
+    </button>
   );
 }
 
