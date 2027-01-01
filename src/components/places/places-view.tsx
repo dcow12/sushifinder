@@ -351,7 +351,7 @@ export function PlacesView() {
           ) : !data ? (
             <Placeholder />
           ) : results.length === 0 ? (
-            <Nothing data={data} chips={chips.length} onReset={() => swap(() => go(Object.fromEntries(chips.map((c) => [c.key, cleared(c.key)]))))} onTry={(q) => swap(() => go({ q, near: null, box: null }))} />
+            <Nothing data={data} chips={chips.length} alert={query ? `/alerts?${alertParams(params)}` : null} onReset={() => swap(() => go(Object.fromEntries(chips.map((c) => [c.key, cleared(c.key)]))))} onTry={(q) => swap(() => go({ q, near: null, box: null }))} />
           ) : (
             <ol ref={list} className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
               {results.map((result, index) => (
@@ -458,7 +458,7 @@ function Summary({ data, browsing, loading }: { data: PlaceSearch; browsing: boo
   );
 }
 
-function Nothing({ data, chips, onReset, onTry }: { data: PlaceSearch; chips: number; onReset: () => void; onTry: (query: string) => void }) {
+function Nothing({ data, chips, alert, onReset, onTry }: { data: PlaceSearch; chips: number; alert: string | null; onReset: () => void; onTry: (query: string) => void }) {
   return (
     <div className="py-14">
       <p className="display text-5xl md:text-7xl">{data.answerable ? "Nothing fits yet" : "Not on the menu"}</p>
@@ -473,6 +473,14 @@ function Nothing({ data, chips, onReset, onTry }: { data: PlaceSearch; chips: nu
         <button type="button" className="btn mt-8" onClick={onReset}>
           Clear filters
         </button>
+      )}
+      {/* Nobody has it today, but a menu may add it, and an alert is the way to hear about that. */}
+      {data.answerable && alert && (
+        <p className="mt-6">
+          <Link href={alert} className="link text-lg">
+            Tell me when a menu has it
+          </Link>
+        </p>
       )}
       <div className="mt-8">
         <p className="text-muted">Try one of these</p>
