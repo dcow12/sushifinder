@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Nigiri } from "@/components/art/nigiri";
 import { cuts, getCut } from "@/lib/catalog";
 import { COMMON, MOST_CUTS, MOST_PIECES, type Order } from "@/lib/order";
-import { undoable } from "@/lib/toast";
+import { toast, undoable } from "@/lib/toast";
 import type { CutId } from "@/lib/types";
 
 /** The fish on an order, with their counts, and the way to add another. */
@@ -135,7 +135,15 @@ function Stepper({ cut, label, value, onChange }: { cut: CutId; label: string; v
       <span className="display tabular w-10 text-center text-2xl" aria-live="polite">
         {value}
       </span>
-      <button type="button" id={`order-more-${cut}`} className={STEP} aria-label={`One more ${label}`} onClick={() => onChange(value + 1)}>
+      {/* At the most an order holds, + stays in reach and says why it adds nothing, instead of doing nothing. */}
+      <button
+        type="button"
+        id={`order-more-${cut}`}
+        className={`${STEP} ${value >= MOST_PIECES ? "opacity-60" : ""}`}
+        aria-label={`One more ${label}`}
+        aria-disabled={value >= MOST_PIECES}
+        onClick={() => (value >= MOST_PIECES ? toast(`${MOST_PIECES} pieces of one fish is the most an order holds.`) : onChange(value + 1))}
+      >
         +
       </button>
     </span>
