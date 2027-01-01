@@ -257,16 +257,29 @@ export function PlaceMap({
 }
 
 /** What a tapped marker says before the restaurant's page is opened. */
-export function PointPreview({ point, onClose, children }: { point: PlacePoint; onClose: () => void; children?: React.ReactNode }) {
+export function PointPreview({ point, onClose: close, children }: { point: PlacePoint; onClose: () => void; children?: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Closing with focus inside would drop it to the top of the page, so it goes to the place's row in the list.
+  const onClose = () => {
+    if (box.current?.contains(document.activeElement)) document.getElementById(`place-${point.id}`)?.focus({ preventScroll: true });
+    close();
+  };
   return (
-    <div className="flex items-start justify-between gap-3">
+    // Escape closes it from the link or the button inside, as it would any note that pops up over a map.
+    <div
+      ref={box}
+      className="flex items-start justify-between gap-3"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
+    >
       <div className="min-w-0">
         <Link href={`/places/${point.id}`} className="link font-semibold wrap-anywhere">
           {point.name}
         </Link>
         <div className="mt-1 text-sm text-muted">{children}</div>
       </div>
-      <button type="button" aria-label="Close" className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded text-2xl leading-none hover:bg-blush" onClick={onClose}>
+      <button type="button" aria-label={`Close the note about ${point.name}`} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded text-2xl leading-none hover:bg-blush" onClick={onClose}>
         <span aria-hidden="true">×</span>
       </button>
     </div>
