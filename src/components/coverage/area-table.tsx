@@ -37,10 +37,11 @@ export function AreaTable({ coverage }: { coverage: Coverage }) {
               className="chip min-h-11"
               data-on={state === s.state}
               aria-pressed={state === s.state}
-              aria-label={s.name}
               onClick={() => setState(state === s.state ? "" : s.state)}
             >
+              {/* The name starts with the letters on screen, so saying "click VA" works with voice control. */}
               {s.state}
+              <span className="sr-only"> ({s.name})</span>
             </button>
           ))}
         </div>
