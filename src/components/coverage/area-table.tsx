@@ -72,6 +72,14 @@ export function AreaTable({ coverage }: { coverage: Coverage }) {
           </tr>
         </thead>
         <tbody ref={body}>
+          {/* An empty table under its headings reads as still loading, so it says that nothing matches. */}
+          {found.length === 0 && (
+            <tr className="border-t border-line">
+              <td colSpan={3} className="py-4 text-muted">
+                {text.trim() ? `No ${kind === "counties" ? "county or independent city" : "city"} matches “${text.trim()}”${state ? ` in ${state}` : ""}.` : "No areas to show."}
+              </td>
+            </tr>
+          )}
           {shown.map((area) => (
             <tr key={`${area.state}${area.name}`} className="border-t border-line">
               <th scope="row" className="py-2.5 font-normal">
