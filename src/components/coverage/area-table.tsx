@@ -64,6 +64,11 @@ export function AreaTable({ coverage }: { coverage: Coverage }) {
         {plural(found.length, "area")}, {found.filter((a) => !a.sushi).length} with no sushi place found
       </p>
       <table className="mt-3 w-full border-t border-soy text-left">
+        {/* Screen readers announce a table by its caption when they reach it, so it says what is counted and where. */}
+        <caption className="sr-only">
+          Sushi places by {kind === "counties" ? "county or independent city" : "city"}
+          {state ? ` in ${coverage.states.find((s) => s.state === state)?.name ?? state}` : ""}
+        </caption>
         <thead>
           <tr className="text-sm text-muted">
             <th scope="col" className="py-2 font-normal">{kind === "counties" ? "County or independent city" : "Postal city"}</th>
