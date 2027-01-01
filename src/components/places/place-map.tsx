@@ -179,7 +179,9 @@ export function PlaceMap({
           const source = current.getSource(hit.source) as GeoJSONSource;
           const zoom = await source.getClusterExpansionZoom(hit.properties.cluster_id);
           const center = (hit.geometry as GeoJSON.Point).coordinates as [number, number];
-          current.easeTo({ center, zoom: zoom + 0.3 }, { originalEvent: event.originalEvent });
+          // Fitting the results already skips its glide for reduced motion, and opening a cluster does too.
+          const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          current.easeTo({ center, zoom: zoom + 0.3, duration: calm ? 0 : undefined }, { originalEvent: event.originalEvent });
         });
         for (const layer of LAYERS) {
           current.on("mouseenter", layer, () => (current.getCanvas().style.cursor = "pointer"));
