@@ -70,7 +70,16 @@ export function Bar({
         {pieces === 0 || failed ? "" : way === "piece" ? (bill?.total != null ? formatPrice(bill.total) : loading ? "" : "No total") : offer ? formatPriceShort(offer.offer.price) : ""}
       </p>
       {/* Marked unavailable rather than disabled, so focus stays here after the last undo. */}
-      <button type="button" id="plate-undo" className="chip chip-dark min-h-11" aria-disabled={!onUndo} onClick={onUndo ?? undefined}>
+      {/* The page also undoes with Ctrl+Z or ⌘Z, which nothing said. The tooltip and aria-keyshortcuts say it now. */}
+      <button
+        type="button"
+        id="plate-undo"
+        className="chip chip-dark min-h-11"
+        aria-disabled={!onUndo}
+        aria-keyshortcuts="Control+Z Meta+Z"
+        title="Undo (Ctrl+Z or ⌘Z)"
+        onClick={onUndo ?? undefined}
+      >
         Undo
       </button>
     </div>
