@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Sushi } from "@/components/art/sushi";
 import { STYLE_LABELS } from "@/lib/describe";
 import type { Facets, Grain } from "@/lib/facets";
@@ -161,29 +162,40 @@ export function Slider({
   const end = max + step;
   const position = value === null ? end : Math.min(max, Math.max(min, value));
   const text = value === null ? "Any" : `Up to ${format(value)}`;
+  const id = useId();
+  // A greyed-out slider that says nothing reads as broken, so it says why, and the note is read with it.
+  const said = disabled ? `Not used for the ordering chosen above.${note ? ` ${note}` : ""}` : note;
   return (
-    <label className={disabled ? "opacity-40" : undefined}>
-      <span className="flex justify-between gap-4">
-        <span className="font-medium">{label}</span>
-        <span className={`tabular ${ayce ? "text-glaze" : "text-akami"}`}>{text}</span>
+    <label>
+      {/* The slider is greyed out, and the words that say why stay readable. */}
+      <span className={`block ${disabled ? "opacity-40" : ""}`}>
+        <span className="flex justify-between gap-4">
+          <span className="font-medium">{label}</span>
+          <span className={`tabular ${ayce ? "text-glaze" : "text-akami"}`}>{text}</span>
+        </span>
+        <Grains grains={grains} min={min} end={end} limit={value} />
       </span>
-      <Grains grains={grains} min={min} end={end} limit={value} />
       <input
         type="range"
-        className={`range ${ayce ? "[--ink:var(--color-glaze)]" : ""}`}
+        className={`range ${ayce ? "[--ink:var(--color-glaze)]" : ""} ${disabled ? "opacity-40" : ""}`}
         min={min}
         max={end}
         step={step}
         value={position}
         disabled={disabled}
         aria-valuetext={text}
+        aria-describedby={said ? id : undefined}
         style={{ "--at": `${((position - min) / (end - min)) * 100}%` } as React.CSSProperties}
         onChange={(event) => {
           const next = Number(event.target.value);
           onChange(next >= end ? null : next);
         }}
       />
-      {note && <span className="block text-sm text-muted">{note}</span>}
+      {said && (
+        <span id={id} className="block text-sm text-muted">
+          {said}
+        </span>
+      )}
     </label>
   );
 }
