@@ -13,6 +13,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  java-audit:
+    runs-on: ubuntu-24.04
+    name: java menu audit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Java unit and regression tests (no dependencies)
+        run: sh java-audit/run --test
+      - name: Audit real menu data without changing it
+        run: |
+          sh java-audit/run --format json > "$RUNNER_TEMP/java-menu-audit.json"
+          git diff --exit-code -- data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: java-menu-audit
+          path: ${{ runner.temp }}/java-menu-audit.json
+
   web:
     runs-on: ubuntu-latest
     strategy:

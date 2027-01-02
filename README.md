@@ -16,6 +16,7 @@ Search sushi by craving: type "bluefin fatty tuna" or "unlimited bluefin within 
 | Map and list | Clustered markers that follow the list, search in the visible area, and links to share that never hold where you are. | `src/components/places/place-map.tsx` |
 | Menus | Reads restaurants' own sites, within robots.txt and their terms, a few pages at a time. PDFs and pages that need a browser work too. Lines it is not sure of wait for a person. | `api/sushifinder/menus` |
 | Scheduled menu checks | Every week GitHub Actions reads a fifth of the menus again that could be read before, asks sites once more that failed for now, and opens a pull request with what changed. Sites that refused are left alone. An import that lost too much is refused, nothing goes to main without a person, and no site is read while an update waits. | `.github/workflows/menus.yml`, `api/sushifinder/menus/check.py` |
+| Offline Java audit | Checks serving prices, explicit piece counts, AYCE allowances and same-day price history without changing data or fetching pages. Unknowns stay explicit. | [Java audit guide](java-audit/README.md) |
 | Build your omakase | Fill a plate, then add it up at one named restaurant, or see where all you can eat has it. A fish on the menu is not taken as proof that the set price covers it. | `api/sushifinder/real/ayce.py`, `src/lib/omakase.ts`, `src/components/omakase` |
 | Price an order | The same order at every restaurant in reach. A price without a number of pieces is shown but never added up. | `pricing`, `api/sushifinder/real/order.py`, `src/components/order` |
 | Taste profile | Love or pass on fish and get explained picks from real menus, with budget and area limits. Preferences stay in the browser. | `src/components/taste`, `src/lib/taste.ts` |
@@ -94,6 +95,8 @@ Without `SUSHI_PRICING_URL`, or when the service gives no answer within a second
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests |
 | `npm run pricing:test` | C# tests of the pricing service |
+| `npm run audit:java` | Offline real-menu pricing and piece-count audit; requires JDK 21 or newer, no npm dependencies |
+| `npm run audit:java:test` | Java decimal, parser, audit and read-only regression tests |
 | `npm run build` | Production build |
 | `cd api && .venv/bin/python -m sushifinder.discovery` | Builds the restaurant list again |
 | `cd api && .venv/bin/python -m sushifinder.menus` | Reads all menus again, about 25 minutes. `--stale 30` only old ones, `--part 2/5` a fixed share of the sites, `--retry` only failed ones, `--render` only those that need a browser |
@@ -164,6 +167,7 @@ api/
 pricing/
   SushiPricing/        C# service that prices a plate at each restaurant
   SushiPricing.Tests/
+java-audit/            Dependency-free Java 21 audit of menu pricing, pieces and snapshots
 src/
   app/                 Routes: home, search, places, order, compare, feed, coverage, admin, demo/search, demo/ayce, demo/ayce/optimizer, ayce, ayce/optimizer, taste, rare, menu-reader, alerts, roadmap
   components/          UI, with the drawn artwork in components/art

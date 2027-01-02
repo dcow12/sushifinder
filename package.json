@@ -12,7 +12,9 @@
     "api:types": "api/.venv/bin/python -m sushifinder.export_schema > api/openapi.json && openapi-typescript api/openapi.json -o src/lib/api-schema.ts",
     "api": "api/.venv/bin/python -m uvicorn sushifinder.main:app --port 8000",
     "pricing": "dotnet run --project pricing/SushiPricing",
-    "pricing:test": "dotnet test pricing/SushiPricing.Tests"
+    "pricing:test": "dotnet test pricing/SushiPricing.Tests",
+    "audit:java": "sh java-audit/run",
+    "audit:java:test": "sh java-audit/run --test"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.0",
